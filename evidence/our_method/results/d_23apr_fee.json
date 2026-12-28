@@ -1,0 +1,249 @@
+{
+ "run": "2026-12-25T16:17:44",
+ "seconds": 66.0,
+ "your_copy": {
+  "source": "YOUR COPY",
+  "text_layer_chars": 707,
+  "programme": "Ph.D.",
+  "phase": "II",
+  "session": "2025-26",
+  "issued": "2026-04-23",
+  "last_date": "2026-05-05",
+  "weekday_ok": true,
+  "scope": "all",
+  "about": "fee payment"
+ },
+ "status": "replaced 1 time(s)",
+ "chain": [
+  {
+   "source": "YOUR COPY",
+   "text_layer_chars": 707,
+   "programme": "Ph.D.",
+   "phase": "II",
+   "session": "2025-26",
+   "issued": "2026-04-23",
+   "last_date": "2026-05-05",
+   "weekday_ok": true,
+   "scope": "all",
+   "about": "fee payment"
+  },
+  {
+   "source": "https://admission.uod.ac.in/userfiles/downloads/2026/05052026_extension-of-fees.pdf",
+   "text_layer_chars": 0,
+   "programme": "Ph.D.",
+   "phase": "II",
+   "session": "2025-26",
+   "issued": "2026-05-05",
+   "last_date": "2026-05-15",
+   "weekday_ok": true,
+   "scope": "all",
+   "about": "fee payment"
+  }
+ ],
+ "refund_if_withdrawn_on": "2026-12-18",
+ "refund": {},
+ "pages_checked": [
+  "https://admission.uod.ac.in/",
+  "https://admission.uod.ac.in/?Ph.D.-Admissions"
+ ],
+ "links_opened": 57,
+ "links_skipped_as_older": 13,
+ "could_not_read": [
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/02112026-anthro-Revised%20Notice%20for%20PhD%20Interview%20%20(DUCC)%20(1).pdf",
+   "HTTPError"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/28112026-Ph.d.%20Hindi%20Corrigendum%20interview%20Phase%20I,%202026-27%20(1).pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://www.du.ac.in/uploads/new-web/13102026_PhD-BoI_Revised_compressed.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/10112026_PhD-reschedule.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/25-08-2026-Corrigendum_ECA%20Round 2 CEMs Maximum &amp; Minimum Allocation Scores and Colleges.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/19082026_CSAS.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/17082026_Notification-LastDateofAdmission_AcademicSession-2026-27.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/14082026_CSAS-UG_ThirdRound_ExtensionPayment.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/10082026_RevisedSchedule_CSAS-UG_CW-ECA-Sports.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/26072026_RevisedScheduleUG-CSAS-Round%20II.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/31072026_Extension-of-Registration-ITEP.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/01092026_Extension-of-Payment_BTech_SpotAdmissionRound-IV.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/27082026-admission-b.tech-Revised%20Schedule%20for%20Spot%20Round%20III.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/14082026_BTech_Extension-Mid-Entry_SpotRound-II.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/15062026_BTech_Extension.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/18082026_Extension-Verification-and-payment_fees_OneYearPostgraduateProgrammes.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/09082026_Extention_PGOneYear.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/31072026_PG_Matrix.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/21082026_CSAS-PG_Extension-of-Acceptance-Verification-and-Payment_SpotRound-II.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/05082026_Extension-of-CSAS_PG-SpotRound-I.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/28072026_Corrigendum-for-BPEd-admission.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/26072026RevisedSchedule_Admission-PG.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/12072026_RevisedSchedule-PG.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/CSAS-PG_RevisedSchedule_compressed.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/Revised_PG_Minimum_Allocation_Scores_Round2.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/18062026_CSAS-PG_Extension-of-Acceptance-verification-and-payment.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/11062026_CSAS-PG_Extension-of-Correction-Window_compressed.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/05062026_CSAS-PG_Extension-of-Registration_Correction-Window-and-Admission-Schedule.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/05052026_Corrigendum_MSc-OperationalResearch.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/15062026Extension%20of Payment and Admission Schedule_B.A.LL.B. (H) and B.B.A. LL.B. (H).pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/04062026_Extension_BA-LLB-H_BBA-LLB-H_First-Round.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/18052026_Extension_registration-admissionSchedule_BA-LLB(H)andBBALLB-H.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/11122026_RevisedListPhDInterviewSelectedPhase%20I_BuddhistStudies.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/25112026_PhD_Phase_I_Admission_Notice.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/01112026-education-Revised%20Interview%20List%20for%20PhD%20Admissions_2026_27_Phase_I_Department%20of%20Education_0001_compressed.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/28102026_psychology_SeatMatrix.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/19112026_PolSci-Corrigendum.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/28102026-polsci-phd-interview.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/03112026_Revised%20List%20of%20Shortlisted%20Candidates%20for%20Interview%20of%20Ph.D.%20Botany%202026-27%20(Phase-l).pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/30102026_EAS_SeatMatrix.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/30102026_EAS_AdmissionNotice.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/27102026-cs-admission.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/29102026-phd-interview-CORRIGENDUM-DCEE.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/28102026-bulletin-Corrigendum_East%20Asian%20Studies.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/17102026_Library_SeatMatrix.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/11052026_PhD_Buddhist.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/02052026_Revised-SecondMeritList.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/02052026_Revised-FirstMeritList-BlockA.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/02052026_Revised-FirstMeritList-BlockB.pdf",
+   "date not read by this script"
+  ]
+ ]
+}
