@@ -1,0 +1,23 @@
+# Read this first. Coordinator checks, 29 December 2026. Overrides other notes where they differ.
+## Opened again by the coordinator
+- Shiva Sharma (Delhi HC, W.P.(C) 10126/2024, 31 Jan 2025) CONFIRMED in text. Teacher recruitment (NESTS), not college admission. Para 21-22: extension notices silent on the eligibility date, "The implication, in my view, was that the cut-off date remained unchanged." Candidates LOST (petitions dismissed, para 29). Para 25: judge followed a Delhi Division Bench and declined to follow Punjab and Haryana and Patna High Courts. General rule also stated: if NO cut-off date was printed, the last application date governs. So the test is whether a separate date was printed.
+- Preeti Umarao v JNU (26 Feb 2018) CONFIRMED on Indian Kanoon: 18 students, circulars quashed, 2016 Regulations "could not be made applicable". JNU's counsel conceded the point (para 6). Say so.
+- Sreeparna Ghosh, Calcutta HC (June 2026) CONFIRMED: Rs 9,50,000 and originals within two weeks, UGC 12 June 2024 letter, relied on Praneeth paras 86-88. The programme is a private dental MDS. Not a central university. Praneeth para 88 leans on a 2003 exam regulation.
+- UGC grievance rules CONFIRMED: committee "preferably" 15 working days; student appeal within 15 days of receiving the decision; Ombudsperson 30 days.
+- US SSA audit CONFIRMED: 58 of 126 (46 percent), more than 469,000 projected, "policy-compliant" notices. Say "broke the agency's own policy", not "illegal". 30 lacked required information, 26 had wrong or conflicting information, 8 had no notice found.
+- UGC 2018 clause 4.1.4 (NEW DETAIL): in the 100% row only, the college may keep up to 5% of fees, at most Rs 5,000. So write "100% less a small processing charge" for that row. It does not touch the 90, 80 or 50 rows.
+- RegDivergence-101: 0.830 flat against 0.663 graph CONFIRMED verbatim, both Claude Haiku 4.5.
+- PolicyGuard: 92.1% against 69.1% right on all ten runs CONFIRMED verbatim. F1 73.7 against 42.2. The accuracy comparison of 93.4 against 84.4 is against a prompt given tightened rules (researcher's reading); 76.1 is the raw policy prompt.
+- "The More the Better?" CONFIRMED: no controller and no selective second reader tested.
+- CLASH: .840 to .921 verbatim. Its whole-document baseline used Mistral Large and Llama 4, on self-contradictions only. Baseline figures in the abstract (at most .340) and the NLI table (.611, .469, .330) do not obviously fit together; quote neither as "one prompt fails".
+- DocChecker: coordinator could NOT open it. All DocChecker statements rest on one researcher's read of the authors' long version. Say so.
+## NEW EVIDENCE, found by the coordinator, on "does this rule reach this person?"
+Opened pages, partly summarised by the fetch tool:
+- TALD-Bench, arXiv 2608.14610 (Chinese civil judgments, 51,956 cases, 100 sampled per split per run, 4 seeds, 9 models incl. GPT-5.4, Claude Opus 4.6, Gemini 3.1 Pro). Choosing which version of the law governs: above 0.70 when the new law governs, BELOW 0.25 for all nine when the OLD law governs. 69 to 94% of errors wrongly pick the new law. A strong hint in the prompt helps but the best reaches about 0.51. LIMITS: closed book (no search, no texts supplied), Chinese civil law, about dates not groups of people.
+- German statutory QA, arXiv 2605.23497 (312 questions): giving date-filtered texts raised Claude Opus 4.5 from about 35% to about 81% on older-law questions (summary figures).
+- CALRK-Bench, arXiv 2603.26332 (Korean).
+- None tests notices, students or citizens, or membership of a group. In one Consensus search (30 results) and one web search we did not find one that does. Never write "first".
+- COUNTER-EVIDENCE: the team's own test had Claude answer 13 of 13 clear questions with both notices in hand, but only 2 of 5 on "who does this change apply to". So with the right texts present the advantage may vanish. This lead is UNTESTED on Indian notices.
+## Direction for the report
+Lead: the deciding question is usually "does this paper reach you?" (who, which batch, which date), not "which is newest or highest". Support: 13 of 21 chosen Indian cases; scope required in all five of the second foreign group and useful or required in all of the first; TALD-Bench. It joins the earlier three questions as the one between them. Treat it as a lead with a kill test, not a proven edge.
+Relation to Round 9 "fix the notice": silent and unnamed scope is exactly what only the office can settle, so the two fit together: first "does it reach you?", and if the paper does not say, ask the right body. Relation to the merged report: "Is it the highest rule?" must be softened, since UGC on DU is unsettled.

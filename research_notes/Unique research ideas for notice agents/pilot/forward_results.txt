@@ -1,0 +1,8 @@
+held papers 120 replaced 57 not replaced in corpus 63
+rule                        warned/replaced   right newest   wrong newest   missed   false warning/not replaced
+latest earlier, same issuer 57/57             13             44             0        50/63
+pre-set vote                53/57             31             22             4        15/63
+programme+session+event     53/57             45             8              4        5/63
+POST HOC + value differs    51/57             46             5              6        2/63
+POST HOC soft blanks        54/57             50             4              3        2/63
+   missed ['cu_a', 'cu_d', 'net1'] wrong newest ['cu_b', 'cuetug5', 'du_oy1', 'du_phd0'] false ['netadv', 'du_oy2']

@@ -1,0 +1,671 @@
+UnfoldIt | CodeSolstice round 2 | Theme: Decode the Boring
+
+Everything we found: ideas, features and
+evidence
+
+One report that joins all the research rounds from 24 to 28 December 2026 with Jemin's idea session
+of 28 December. It says what to build, what we tested, and what happened to every idea.
+
+Tarun Ahuja and Jemin Morabiya | 28 December 2026 | Research done with AI agents
+
+1. The short version
+
+A chatbot reads the paper you give it. UnfoldIt should check the paper itself. Three questions do that, and a
+student may not know to ask them:
+
+Is it the newest?                    Is it the highest rule?                          What does it leave out?
+
+A later notice may have changed the  A national rule may promise more                 It may skip a rule, or not say who it
+date.                                than the college notice.                         covers.
+
+The first came from our earlier rounds. The second is the best idea from Jemin's session. The third comes from both.
+One real Delhi University (DU) case shows all three.
+
+# Build this                         Why it matters                                      Role       From
+                                                                                         Core       Earlier rounds
+1 Newest notice check, always        Asked neutrally, signed out ChatGPT gave the old
+        on                           date 7 times out of 7                               Core       Jemin
+                                                                                         Core       Jemin
+2 Higher rule check                  DU's notice gives 50%. The UGC table gives 80%      Core       Both
+
+3 Which papers apply to you          Eleven official papers surround one student         Core       Jemin
+
+4 What your paper leaves out         A summary shows what is on the page, not what is    Next step  Earlier rounds
+                                     missing                                             Support    Earlier rounds
+                                                                                         Support    Both
+5 UGC rule pack, with certificate One rulebook gives six checks on any admission
+                                                                                         Support    Both
+check                                paper                                               Support    Jemin
+
+6 Ask once, publish for everyone When the notice does not say, only the office can
+
+7 An answer that expires             44 of 55 changes came on or after the old deadline
+
+8 Live link and QR label             Old forwards and printed notices cannot correct
+                                     themselves
+
+9 A letter that names the clause A precise question is harder to ignore
+
+10 Start with a real case            A new user learns by seeing an answer change
+
+How sure is this? Ideas 1 to 5 rest on official documents. We opened the main ones again for this report. The list of
+eleven papers comes from Jemin's session. Nobody has tested any feature with students. The app is not built; only a
+small script exists. The order above is our judgement.
+
+UnfoldIt research report                                                                                                     1
+2. One student, three checks
+
+A Ph.D. student at DU withdraws on 18 December 2026. How much of the fee comes back? The answer depends on
+which paper you trust.
+
+If the last date is              18 December is               DU's own rule  UGC table  Difference
+25 November (first extension)    23 days after                0%             50%        UGC gives 50 points more
+10 December (second extension)   8 days after                 50%            80%        UGC gives 30 points
+                                                                                        more
+20 December (a few departments)  2 days before                100%           90%        DU gives 10 points more
+
+Newest? A student holding the first extension would expect nothing. The current date gives 50%.
+Highest? The UGC table gives 80% for the same day. A 2025 UGC letter says the policy stays in force until a new
+one is issued, and it covers research programmes.
+Left out? The 15 December notice extends the date "for few departments" and names none. No reader, human or
+AI, can finish the answer from the page.
+
+DU refund notification, 1 June 2026, page 2. The Ph.D. rows.  UGC notification, October 2018, clause 4.1.3.
+
+DU notice of 15 December 2026. "Few departments" are not named, and the
+reference number is blank.
+
+   Say this carefully. "DU's figure appears below the UGC table." Never "illegal" or "they owe you". This is our reading of
+   two documents, not legal advice. We do not know if a student could make DU follow the table. It also assumes refunds
+   follow the extended date. The table is for admission schedules that run past 31 October, as this one did. For earlier
+   schedules, UGC's 2024 letter gives a full refund up to 30 September, then deducts at most Rs 1,000 up to 31 October.
+
+UnfoldIt research report                                                                                                     2
+3. The core ideas in detail
+
+1 Newest notice check, always on                                                       Core
+
+"Replaced twice. Your date is now 10 December, or 20 December for a few departments."
+
+In the product            Every scan is checked against the issuer's own pages, without being asked. The app matches on
+                          programme, session and event, because reference numbers are often blank or reused.
+
+Evidence                  We gave signed out ChatGPT seven replaced DU notices. Asked neutrally it found 0 of 7 later
+                          notices. Told to check, it found 6 of 7. Gemini found 2 of the 5 it answered, and 6 of 7 when told.
+
+Limits                    This is a good default, not a technology. A rival can copy it. Never say chatbots cannot find newer
+                          notices.
+
+Closest thing             GVD links document versions, but whole revisions. GST Press marks replaced tax circulars. A 2026
+                          paper describes a similar ledger for Indian portals (abstract only).
+
+2 Higher rule check                                                                    Core
+
+"This notice gives you 50%. The UGC table gives 80%."
+
+In the product            After working out the student's result, the app runs the same facts through the national rule. The
+                          card shows both figures and both clauses.
+
+Evidence                  Both documents above, read by Jemin's session and checked again for this report. In 7 plain runs,
+                          no chatbot mentioned UGC. Those runs used command line tools, not the public apps. Asked
+                          "does any rule entitle me to more?", Claude with web search found the 80%. In the 25 December
+                          test, the Claude app also listed the UGC table after a detailed prompt, but did not work out 80%.
+
+Limits                    One real refund case. In a check of 20 colleges, 0 were clearly below the table, 2 matched, 5 were
+                          unclear and 13 had no policy found by search. Those 13 college sites were not opened. Give no
+                          figure for medical seats or standalone AICTE institutes. Show it too when the college pays more.
+
+Possible second           A DU notice of 25 August gives a full refund only up to 31 August 2026. UGC's 2024 policy gives
+case, not confirmed       one up to 30 September. This could touch far more students. But section E of DU's own rules may
+                          already give many of them 100% for 30 days after classes start, and the UGC letters print 2024 and
+                          2025 dates. Check both before using it.
+
+Closest thing             UGC's own complaints cell, which acts after a complaint. No tool that compares a notice with the
+                          UGC table was found in a general search.
+
+History                   Our round 2 had this as "Which Paper Wins?" and parked it for later. Jemin's session found the
+                          case that brings it back.
+
+3 Which papers apply to you                                                            Core
+
+"Eleven official papers. Five clearly count for you."
+
+In the product            Show the whole pile, then remove papers one by one with a reason: replaced, not about you, or
+                          falls short of a higher rule. Changing "Ph.D." to "undergraduate" changes what survives.
+
+Evidence                  Eleven real papers around one DU Ph.D. student, listed in section 8. Five count, five do not, and
+                          one depends on the department.
+Our related find
+                          A new notice often changes only some things for some people. In KCET 2026, a 4 March notice
+Limits                    moved payment to 7 March "only" for students who had already submitted the form.
+Closest thing
+                          Show "depends" honestly. Do not declare which rule wins in law. The full pile exists for DU only.
+                          Catala, a language for coding laws, and published work on nested exceptions. No student version
+                          was found.
+
+UnfoldIt research report                                                                                                       3
+4 What your paper leaves out                                                                                                Core
+
+"Your notice does not mention this. The rule above it does."
+
+In the product            Under the result, list what is missing: rights the higher rule gives, groups the notice does not
+                          name, eligibility rules a new date disturbs, and pages or annexures that are absent.
+
+Evidence                  DU's five page refund notice never mentions caution money or how soon it must pay. UGC says
+Second case               deposits "shall be refunded in full" and fees within fifteen days of a written application. Of 81
+                          change notices we read, 41 neither quote the old value nor cite the earlier notice.
+
+                          KEAM 2026 wants a quota certificate "not earlier than six months from the last date". The
+                          extension moved that date by six days and says nothing about certificates. One dated 2 August
+                          2025 passes on the old date and fails on the new one.
+
+Limits                    Silence is not refusal. Gaps that change an answer may be uncommon: 7 of 27 extended cycles
+                          had a rule tied to the closing date. Claude noticed a missing page, so page counting alone is not
+                          special.
+
+Closest thing             CLASH finds contradictions in policy documents, including real ones in a university's rules.
+
+5 UGC rule pack, with certificate check                                                                                     Core
+
+One rulebook, six checks on any admission paper
+
+In the product            Check                                       Clause                       Real case?
+
+                          Refund percentage by date                   4.1.3                        Yes: DU Ph.D. rule
+
+                          Originals must be returned                  4.2.1 to 4.2.4               Yes: one college, two
+                                                                                                   courses
+
+                          Caution money back in full                  Note to 4.1.3                DU's notice is silent
+
+                          Refund within 15 days of applying           4.1.5                        DU's notice is silent
+
+                          No fees for more than one semester or year  4.1.2                        Not searched yet
+                          ahead
+
+                          Buying the prospectus is optional           4.1.1                        Not searched yet
+
+Certificate case          A college's 2026-27 joining instructions say it "will retain your original documents for the duration
+Limits                    of the course". UGC clause 4.2.4 says taking certificates into custody "under any circumstance or
+                          pretext is strictly prohibited".
+
+                          Point at the 10th and 12th marksheets, because colleges normally collect leaving and transfer
+                          certificates. Maharashtra's own rules were not checked. Find a real paper for the last two checks
+                          before claiming them.
+
+                                                             UGC notification 2018, clause 4.2.4.
+
+A college's 2026-27 MBA joining instructions, page 2.
+
+UnfoldIt research report                                                                                                          4
+6 Ask once, publish for everyone                                                                                    Next step
+
+"Is my department covered: yes or no? Please publish the list."
+
+In the product            When a gap changes the result, the app drafts one question that any answer settles, and asks the
+Evidence                  office to publish it. The student sends it. The app watches the page and carries a published
+                          answer to every holder.
+
+                          Told to check, Claude found the 15 December notice 3 of 3 times and each time stopped at
+                          "which departments?". Issuers do sometimes add a missing line: JNCASR published an age rule
+                          eight days after an extension that left it out. What prompted it is unknown.
+
+Limits                    This depends on offices replying, and we found no reply rate for Indian colleges. An email that
+                          contradicts a clear bulletin may not protect a student. Gemini already offers to draft the query, so
+                          drafting is not special.
+
+Jemin's caution           That session rejected reports sent to universities, because they help the office and not a student
+Closest thing             facing a deadline. So show both results first. The question runs beside them and never blocks the
+                          safe step.
+
+                          WhatDoTheyKnow publishes UK information requests. Indian procurement rules send each answer
+                          to all bidders. ConRAP writes clarification questions for contracts.
+
+4. Supporting features
+
+Useful in the product. None is the reason to choose us.
+
+Feature                   What the student sees           What we know                                              From
+An answer that
+expires                   "Checked today at 9:00. We      Of 55 dated changes, 11 came before the old               Earlier rounds
+                          will check again on deadline    deadline, 27 on the day and 17 after. ChatGPT tasks
+Every possible result     day."                           can do this if set up, so the default is the difference.
+
+Live share link           "100% if your department        Never merge two results into one or show a range.         Both
+                          was extended. 50% if not."      Jemin's session notes round 1 already does this.
+
+                          "Replaced. New date: 10         WhatsApp's official group API allows only 8 people,       Both
+                          December."                      so a bot in a class group will not work. A link will.
+                                                          Old previews may not refresh.
+
+QR label for printed      "Still current? Scan."          Works for engineering drawings today (seen in a           Jemin
+notices                                                   listing only). Anyone can print a fake label, so never
+                                                          say "verified".
+
+Letter that names the A draft quoting the college's       UGC's 2023 rules list delayed or denied refunds as a Both
+                                                          grievance. The student reviews and sends it.
+clause                    clause and the UGC clause
+
+Start with a real case "You quit on 18 December.          The answer changes twice: once for the newer              Jemin
+                                   How much comes back?"  notice, once for the higher rule. Not tried on anyone
+                                                          yet.
+
+Payment check             One warning before paying:      Court reports describe students who missed fee            Both
+                          method, bank limit, and         deadlines. Only one of three cases is linked to a
+                          whether the code and            bank holiday. We cannot see the verified name
+                          amount match the notice         behind a UPI code.
+
+Reminders with the        Your planned day, latest safe   Plain reminders often have no effect in trials. Free      Earlier rounds
+next step                 start, the day before, the day  chatbots already offer them.
+                          after
+
+Approval that cancels "The date changed. Please           Already published as a method. Keep it as a safety        Earlier rounds
+                                                          feature.
+itself                    approve again."
+
+Source line beside        A crop of the notice next to    In a small study of 20 people, linked sources raised      Earlier rounds
+each date                 the answer                      correct answers from 12.5% to 70% when the AI was
+                                                          wrong.
+
+UnfoldIt research report                                                                                                            5
+Feature                   What the student sees          What we know                                           From
+Unread and weekday
+marks                     "We could not read this part.  A printed weekday caught 3,140 of 3,330 simulated      Earlier rounds
+Result card               Please check."                 one digit date errors. The unread ink test was tuned
+Office contact finder                                    on 7 clean pages.
+
+Reply tracking            Status, your result, your date, One screen first, detail below. It keeps "your paper  Earlier rounds
+Add to calendar
+Dated receipt             one action, one warning        says" apart from "we found outside your paper".
+
+Shut out check            "Ask the Ph.D. section.        Read contacts from official pages only, never from a Earlier rounds
+                          Address from the official      search snippet or AI memory. Show the proof.
+                          page."
+
+                          Sent, replied, answered, partly AI may suggest the label. The student decides. One Earlier rounds
+
+                          answered, or dodged            follow up, then stop.
+
+                          The confirmed date in your     It still works if our server is down.                  Earlier rounds
+                          own calendar
+
+                          "On 28 November this app       May help explain an honest mistake. Not shown to       Both
+                          showed 10 December, from       any office yet. Jemin's session found no dispute that
+                          this notice."                  turned on one.
+
+                          "You can still meet every      In one court case, exam candidates lost out over       Earlier rounds
+                          condition in time" or "you     certificate dates. Not tested against a chatbot.
+                          cannot"
+
+5. What our tests showed
+
+These are small tests. AI agents ran and scored them, so a person should rescore them before any number goes on a
+slide.
+
+Do chatbots already do this?
+
+Test                                             Result                                         What it means
+
+Seven replaced DU notices, neutral question,     ChatGPT 0 of 7. Gemini 2 of the 5 it           They often do not look
+signed out                                       answered
+
+Same notices, told to check for a later one      ChatGPT 6 of 7. Gemini 6 of 7                  They can find it when asked
+
+One DU Ph.D. notice, plain question (Jemin, 25 ChatGPT, Gemini and Claude: 0 of 9 runs          Same pattern, one notice chain
+December)
+
+National CMAT date (Jemin, 25 December)          Gemini 3 of 3. ChatGPT and Claude 0 of 3       Do not use famous exams as
+                                                 each                                           the contrast
+
+DU refund, plain question, command line          Claude 3 runs and Gemini 4 runs: 50% every They stop at the paper in hand
+(Jemin)                                          time, UGC never mentioned
+
+DU refund, "any rule for more?", command line Claude with search, 1 run: 80%, citing UGC        They can find the higher rule
+(Jemin)                                                                                         when asked
+
+Reasoning over old and new notice together       Claude: 13 of 13 clear questions, in 3 runs    Do not claim we reason better
+
+Explaining a notice; comparing promises with     All three apps did well. Promises: 5 of 5      Both claims dropped
+terms (Jemin, 25 December)
+
+What did we learn about notices?                      Result                                    Careful with this
+
+ Count                                                172 of 1,400 were changes to an earlier   Not a random sample. One
+ Titles on 19 official lists                          notice                                    coder
+
+UnfoldIt research report                                                                                                        6
+Count                                          Result                                     Careful with this
+Large exam and admission cycles for 2026       24 of 43 changed a key date on official    Chosen list of big exams.
+                                               evidence                                   Most changes gave more
+Change notices that name no old value and no                                              time
+earlier notice                                 41 of 81                                   Mostly DU and NTA
+DU extension notices that name the date they
+replace (Jemin)                                0 of 5                                     Too few for a percentage
+Extensions that say nothing about eligibility
+                                               35 of 38                                   Matters only if a rule hangs
+Matching a replaced notice to its newer one                                               on the date: 7 of 27 cycles
+                                               53 of 57 warned, 45 with the right newest  Fields were typed by hand,
+                                               notice, 5 false alarms in 63               so reading was not tested
+
+6. What to say, and what never to say
+
+Fair to say                                                 Never say
+    "UnfoldIt is designed to check every paper for a newer      "Chatbots cannot find newer notices" or "cannot find
+    notice, without being asked."                               the UGC rule"
+    "Asked neutrally about seven replaced DU notices,           "First", "only" or "100% accurate"
+    signed out ChatGPT gave the old date every time."           "DU broke the law" or "they owe you 30%"
+    "DU's figure appears below the UGC table for this           "Colleges do this" from one refund case and one
+    day."                                                       certificate case
+    "It is designed to show both results when the notice        "This notice is current", "verified" or "genuine"
+    does not say who is covered."                               "We explain better" or "we compare promises better"
+
+    "In a general search we did not find a tool that
+    compares a college notice with the UGC table."
+
+If a judge asks "why not just ChatGPT?" "It answers what you ask about the paper you have. A student may not know
+there is a newer notice or a higher rule to ask about. UnfoldIt is designed to ask those questions every time, show the
+clause, and say what the paper leaves out."
+
+7. Every research direction we studied
+
+Two lists were studied in depth: nine directions first, then six sharper ones.
+
+Direction                            What we found                                        Now
+1. Point to the right source line    Useful for trust. Rivals are improving fast          Supporting feature
+2. Outdated documents                The gap is in looking, not finding                   Core idea 1
+3. Speak up without being asked      Free chatbots have scheduled tasks                   Recheck by default
+4. Approval tied to one action       Already published                                    Safety feature
+5. Memory over time                  A dated table does the job                           Plumbing
+6. Page structure checks             Mark what was not read                               Supporting feature
+7. Weigh sources by claim type       Little support in its own paper                      Dropped, replaced by the
+                                                                                          higher rule check
+8. "Behaves unlike a chatbot" score  Compares two products of one company                 Dropped
+9. Check, then update                A method, not a feature                              Used inside idea 1
+
+UnfoldIt research report                                                                                                 7
+Direction                                What we found                                         Now
+A. Replacement with no stated link                                                             Core idea 1
+                                         Linking versions is published. Our matching works
+B. Scope trees                           on typed fields                                       Core ideas 3 and 4
+                                         Published for nested exceptions. Unnamed groups
+C. Unread parts that matter              are still open                                        Inside core idea 4
+D. Validity windows                      The principle is old database theory                  Answer that expires
+E. Approval bound to a notice version    Moving dependent dates is published                   Safety feature
+F. What only the office can settle       Already published                                     Idea 6
+Every unknown has an owner               The gap no better prompt closes                       Internal design
+The app that refuses to guess            Partly published. Good design rule                    Display rule: name the gap
+                                         A US preprint supports it. Claude held back on all 3  first
+                                         clear cases we tried. The 60 pair test was never run
+
+8. The eleven papers around one Ph.D. student
+
+From Jemin's session. This list is what makes core idea 3 more than a lookup.
+
+Paper                                                 Counts?  Why
+Ph.D. bulletin, fees by 15 November                   No       The date was later extended
+Extension to 25 November                              No       Extended again
+Extension to 10 December                              Yes      Current date for most departments
+Extension to 20 December                              Depends  "Few departments", never named
+DU refund notification 309, 1 June 2026               Yes      Only rows f to h are for Ph.D. students
+DU last date notification, 17 August                  No       Lists 8 programme types. Ph.D. is not one
+DU refund notice, 25 August                           No       Tied to the 31 August date
+DU refund notice, 12 November                         No       About undergraduate payments
+UGC letter, 12 June 2024                              Yes      Sends late schedules to the 2018 table
+UGC letter, 27 October 2025                           Yes      Keeps the policy in force
+UGC notification, October 2018                        Yes      Contains the 80% row
+
+The strongest objection. DU's bulletin says fees were due by 15 November. Counted from then, 18 December is 33
+days late and both rules give 0%. Our answer: that was the original date. Later notices extend it for Phase I, and both
+rules count from the last date as notified. This is our reading, not a legal ruling.
+
+9. Where the two research efforts differ
+
+Topic                     Jemin's session             Earlier rounds               What we use
+Refund on 18                                          50% or 100% under DU only    Show all of them, as in section 2
+December                  50%, and 80% under UGC      Was our lead for a day       A display rule, not a headline
+"Refuses to guess"
+                          Rejected as the main idea,  Our lead before this report  The next step, never the first screen
+Reporting gaps to         because round 1 already
+the office                shows both results
+                          Rejected: too late for the
+                          student
+
+UnfoldIt research report                                                                                                   8
+Topic                     Jemin's session            Earlier rounds                     What we use
+Main idea                 Higher rule check          Fix the notice, not the reader
+                                                                                        Three questions. The higher rule
+                                                                                        check is the strongest demo because
+                                                                                        it shows money
+
+10. All other ideas, and what happened to them
+
+From our product rounds
+
+Idea                                                 What happened
+
+Bank complaint check (round 1 lead)                  Rejected by the team as tied to one case
+
+One Notice, One Answer (round 2 lead)                Became idea 6. Its weak point is still office silence
+
+Said vs Signed: compare promises with terms          Failed our test. All three chatbots got 5 of 5
+
+Which Paper Wins?                                    Back as core idea 2
+
+Notice ledger: a checked list per issuer             Keep as the engine. Not new, so never claim it is
+
+Recall alert to everyone holding an old notice       Keep small. The closest trial of a recall email found no detectable effect
+
+Notice board capture                                 Parked until 50 or more board notices are counted. A photo may warn,
+                                                     never move a date
+
+Status chain with dated copies                       Part of the version log, with one confirmed silent change: UGC NET
+                                                     moved a correction window by a day
+
+College fee and refund table                         Parked. Useful data for the higher rule check later
+
+Calculated picture, such as a date strip             Keep. Draw it from data, never decorate
+
+Line counter: every line placed                      Keep a short count. It proves lines were handled, not understood
+
+Board sweep and check before you submit              Later. One wide board photo will probably not be readable
+
+Automatic WhatsApp to offices                        Not allowed without opt in. Use email after approval, or one tap
+
+Signed QR that answers offline                       Parked. Needs the issuer or a trusted desk
+
+The one question that matters                        Kept inside idea 4: skip doubts that cannot change the result
+
+Same notice, many holders                            Empty on day one. Growth story only
+
+Check before publishing (notice linter)              Parked. Offices are hard to reach, though it is the same engine as idea 4
+
+Papers that disagree                                 A chatbot can do it once the papers are uploaded
+
+Chance a notice will change                          Use only to time rechecks. Telling students would invite waiting
+
+Gaps in serial numbers                               Dropped. Most issuers checked have no usable numbers
+
+One Event, All My Papers; Same Page; Odd             Parked or dropped in round 2: thin evidence, close rivals, or empty at
+Clause Out; What Happened Next                       launch
+
+Extension audit: which eligibility rules a new date  Kept inside idea 4. Claude reasons well once it has both notices
+moves, keeps or leaves unclear
+
+Witness record: what the board, web page and PDF Part of the version log. Its value is not measured
+each said that day
+
+Echo test: do chatbots repeat coaching site          Not run. We hold one confirmed wrong page
+mistakes?
+
+Match a photo to a stored notice without             Not built. Useful later for speed
+reading it
+
+Safe side rule: a user's photo may warn but never    Keep as a safety rule
+move a date
+
+UnfoldIt research report                                                                                                         9
+Idea                                                       What happened
+False comfort test: delete known links and count           Keep as an internal test, not a slide
+wrong "all clear" answers
+Match a user's two copies that disagree                    Later. A cheap warning sign
+Hindi and voice                                            Needed for reach. Chatbots already do both, so not a reason to choose
+                                                           us
+Trust graph, AI debate, metaphor picker,                   Dropped. Slow, or no evidence that they help readers
+difference receipt
+
+Rejected or dropped in Jemin's session
+
+Idea                                                          Why
+
+Changed line detector; PDF tamper forensics                   A similar open source tool exists. Forensics fail on photos and scans
+
+Missing link alarm with an RTI draft                          Notices rarely cite earlier ones, and RTI replies can take 30 days
+
+Conflict report to the university                             Helps the office, not the student with a deadline
+
+Accessibility receipt and complaint; missed call for the      A separate product; sender approval may take too long
+date
+
+Which tax Act governs your notice; a version for people       One prompt can do it; no strong case found in two rounds
+who are not students
+
+Second chance list; crowd votes; class rep channel;           Content site, open to abuse, only a message, or unclear jurisdiction
+helpline complaint
+
+Stale copy alarm alone; cost of waiting; figure linked to     Already part of UnfoldIt or promised in round 1
+its clause
+
+Logic solver; receipt for the day you paid; grievance         Too heavy, no dispute found, or most limits are only targets
+countdown
+
+Live duel on a stranger's notice                              An unknown notice would not be in the system
+
+Privacy counter; pinned board; judges draw a notice           Nobody asked for it; a stage prop; became "Start with a real case".
+                                                              There is no live finale
+
+Chat with your document; more languages alone; scheme         Ruled out from the start
+finder; blockchain; points and badges; browser extension;
+needs the university first
+
+Deadline scoreboard; WhatsApp correction card; exam           Close rivals, or no documented harm
+clash finder; seat freeze warning; expiring certificate
+checks
+
+Airline, coaching and ATM refunds; GST on insurance;          No current paper found below the rule, or no clean public data
+crop insurance; pensions; electricity
+
+The 50 ideas from round 1, scored out of 100
+
+Scored on 24 December, before we chose notices. The scores are judgement. Bold ideas still live in the product.
+
+# Idea                                                 Score       # Idea                                               Score
+1 Bank complaint acceptance check                      81          26 Sign language notices                             58
+2 Right Door, all regulators                           69          27 Scanned PDF rescue                                63
+3 Claim denial helper                                  65          28 Loan offer comparison                             76
+4 Rejection repair                                     72          29 Loan understanding check                          74
+5 Status chaser                                        73          30 Rent and job contract check                       73
+6 Wrongful cut off kit                                 59          31 With and without fact box                         63
+7 Document mismatch check                              75          32 Consent memory                                    64
+
+UnfoldIt research report                                                                                                            10
+# Idea                                  Score                      # Idea                                              Score
+8 One paper, many doors                 69                         33 Family decision table                            66
+9 Form rehearsal                        81                         34 Discharge buddy                                  65
+10 Risky field guide                    66                         35 Medicine card                                    65
+11 Last mile pack                       77                         36 Questions for the doctor                         72
+12 Campus scholarship desk              64                         37 Consent tell back                                61
+13 Life event calendar                  72                         38 Before you are admitted                          66
+14 One next benefit                     68                         39 Fraud first hour                                 65
+15 Notice eligibility check             78                         40 Share to check                                   67
+16 Original idea, extension with cards  55                         41 Pause before paying                              67
+17 Does this change affect me?          79                         42 72 hour crop alarm                               67
+18 Missed call eligibility line         65                         43 Helper copilot                                   71
+19 Group meeting mode                   65                         44 Paralegal release finder                         55
+20 Entitlement receipt                  70                         45 Family bridge                                    71
+21 Fair fee card                        71                         46 Notice linter                                    72
+22 Letter to next step                  71                         47 Reader testing lab                               65
+23 Court and police notice card         60                         48 Rule watch                                       49
+24 Tax notice triage                    62                         49 Caveat keeper                                    61
+25 Circular to voice task               61                         50 Wrong answer drill                               64
+
+Also ruled out in round 1: scratchcards with prizes, page summariser, privacy policy summariser, scheme lists, mass reminders, yes or no
+verdict on any website, WhatsApp only bot, signing avatar, handwritten prescriptions, and predicting insurance disputes.
+
+11. What to do next
+
+Step                      How                                             Keep going if                   Stop if
+1. Test the higher rule                                                                                   Plain answers mention
+question                  Ask ChatGPT and Gemini the DU refund            Plain answers rarely            UGC in most runs
+                          question, 3 times each, plainly and with "does  mention UGC
+2. Find more gaps         any rule entitle me to more?"                                                   0 or 1. Then keep it as
+against UGC                                                                                               a DU example only
+3. Label 30 notices       Open the refund and certificate pages of 30     5 or more clear cases           2 or fewer
+                          colleges. Two people read each
+4. Show ten students                                                                                      They are confused by
+                          Two people mark gaps that change a student's    6 or more of 30                 two figures
+5. Ask 40 colleges        answer, without seeing each other's work
+                                                                                                          None publish and 3 or
+                          Give them the DU case and ask what they would   Most notice the 80%             fewer settle the point
+                          do                                              row and trust the
+                                                                          source line
+
+                          20 ordinary questions and 20 that ask for a     2 or more publish
+                          published answer. Students send them
+
+All pass and stop marks are our choice. Fix them before starting.
+
+Which ideas help which round 2 marks
+
+Marks are as listed in Jemin's report, from the participant rulebook. The right column is our judgement.
+
+Marks  Criterion                                                   Ideas that help most
+30     Feasibility and technical depth                             Which papers apply, UGC rule pack, notice matching
+20     Problem and impact                                          Higher rule check, certificate check
+
+UnfoldIt research report                                                                                                           11
+Marks  Criterion                            Ideas that help most
+20     Innovation and originality           Higher rule check, which papers apply, what is left out
+20     Working product and user experience  Start with a real case, live link
+10     Presentation                         The 0%, 50%, 80% result on one screen
+
+12. What we still do not know
+
+    Whether a student could make DU follow the UGC table, or whether another Ph.D. rule covers refunds.
+    Which departments the 15 December notice means.
+    How common either gap is. We have one refund case and one certificate case.
+    Whether Indian offices reply, and whether they would publish an answer.
+    Whether students want this. Nobody has been asked.
+    How well the app reads phone photos and Hindi notices.
+
+Mistakes we caught, so they are not repeated
+
+    "No chatbot mentions UGC" is true only for plain questions. After a detailed prompt, the Claude app did.
+    "50% or 100%" was treated as the full refund answer. It left out UGC.
+    Eighteen days after the last date, DU gives 0% but the UGC table gives 50%. An earlier report called 0% simply "the
+    true answer".
+    SSC CGL's extension did not move the age or degree date. It moved only the tests tied to the closing date (original,
+    extension).
+    UPSC did settle its certificate date, in a November notice.
+    NEFT and RTGS run all day, every day. An early payment idea assumed they close on holidays.
+    The papers "CTE-RAG" and "LRT-ReviChain" could not be found. Do not cite them.
+
+13. How this was made, and main sources
+
+The earlier rounds used AI research agents led by Claude. Jemin ran the live chatbot test on 25 December. Jemin's 28
+December session used 14 AI agents, also led by Claude. For this report we opened the DU refund rules, the UGC
+notification and letters, the DU notices of 25 August and 15 December and the college instructions again, by eye and
+with text recognition. We did not recheck the other parts of Jemin's report.
+
+Official documents: DU refund notification, DU extension 1, extension 2, extension 3, UGC letters and 2018 notification, college
+instructions, KEAM prospectus, KEAM extension, KCET 21 February, KCET 4 March, UGC NET 26 May, UPSC notice.
+
+Full detail in the project folder: reports/Unique research ideas for notice agents.md, reports/Nine research directions
+reconsidered.md, reports/Scientific evidence for our document agent.md, reports/Live chatbot test.md, and the research_notes folder.
+Jemin's full report is UnfoldIt_Research_Report.pdf.
+
+Research search tool notices, copied word for word: Create or connect a free Consensus account to return more than 3 results per
+search in Claude Code.: https://consensus.app/sign-up/?utm_source=claude_code&auth=claude_code Upgrade to Consensus Pro to
+include more data like study design and key takeaways for every result.: https://consensus.app/pricing/?utm_source=claude_desktop
+
+UnfoldIt research report                                                                             12
+
