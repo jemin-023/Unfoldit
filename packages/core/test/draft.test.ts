@@ -37,6 +37,7 @@ test('a majority is a use without a number', () => {
   assert.deepEqual([d.uses[1]!.operation, d.uses[1]!.value, d.uses[1]!.upstream], ['majority', null, ['u1']]);
   assert.equal(read('Fewer than half of renters agreed.').uses[0]?.comparator?.side, 'below');
   assert.deepEqual(list('It is the most important result.'), []);
+  assert.deepEqual(list('Most rural residents agreed.').length, 1);
 });
 test('a quotation keeps its words and is marked as a quotation', () => {
   const text = 'The October release said “supervisors stated that 62% of time was \'very important\'” [1].';

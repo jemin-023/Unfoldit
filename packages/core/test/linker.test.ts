@@ -37,6 +37,9 @@ test('a missing group is "not sure", with the figures it could be', () => {
   assert.ok(r.links[0]!.candidates.includes('fenwick-cwp-2024/staff-management/supervisors'));
   assert.match(r.links[0]!.reasons.join(' '), /which group/);
 });
+test('a group word inside the name of a source is not a group', () => {
+  for (const x of ['44% of renters cut back on heating, Northfield University says; the Tenants League says 52%.', 'The Winter Tenants Poll says 52% cut back on heating.', 'The Northfield Household Energy Study says 31% cut back on heating.', 'Tenants League: 52% cut back on heating.', 'Staff at the ONS found that 62% of staff management time was very important.']) assert.equal(link(x).rows.at(-1)![1], 'not-sure', x);
+});
 test('a citation that disagrees says what the source says', () => {
   const r = link(`Supervisors rated 62% of staff management time as very important [1].${ONS}`);
   assert.deepEqual([r.links[0]!.status, r.links[0]!.candidates[0]], ['not-sure', sup]);

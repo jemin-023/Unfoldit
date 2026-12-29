@@ -219,7 +219,7 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       base.push(make(n.start, n.end, operation, { value: n.value, unit: n.unit, numberAt: n.at }, { doubts: doubtsAbout(p, s, n), quoted }));
     });
 
-    for (const m of p.slice(s.start, s.end).matchAll(/\b(?:(not (?:quite |yet |even )?|no longer )?(?:a|the|an) (?:clear |small |slim |narrow |bare |large |overwhelming |simple |comfortable )?(majority|minority)|(not )?((?:well |just )?(?:more|over|greater|less|fewer|under)(?: than)? half)|(most)(?= (?:of|people|workers|staff|residents|households|homes|women|men|students|renters|owners|homeowners|tenants|supervisors|non-supervisors|adults|respondents)\b))/g)) {
+    for (const m of p.slice(s.start, s.end).matchAll(/\b(?:(not (?:quite |yet |even )?|no longer )?(?:a|the|an) (?:clear |small |slim |narrow |bare |large |overwhelming |simple |comfortable )?(majority|minority)|(not )?((?:well |just )?(?:more|over|greater|less|fewer|under)(?: than)? half)|(most)(?= (?:of|(?:[a-z-]+ )?(?:people|workers|staff|residents|households|homes|women|men|students|renters|owners|homeowners|tenants|supervisors|non-supervisors|adults|respondents))\b))/g)) {
       const start = s.start + m.index, end = start + m[0].length;
       if (quotes.some((q) => q.start < start && end < q.end)) continue;
       const negated = !!(m[1] ?? m[3]), below = (m[2] === 'minority' || /^(?:well |just )?(?:less|fewer|under)/.test(m[4] ?? '')) !== negated;
