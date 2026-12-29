@@ -1,4 +1,5 @@
 import { diagnosticsAvailable } from '#diagnostics';
+import { SelfTestCard } from '#selftest';
 import { Body, Button, Card, Page } from '../ui';
 
 export const Home = () => (
@@ -19,6 +20,7 @@ export const Updates = () => (
 export const Settings = ({ openProof, openEngine }: { openProof: () => void; openEngine: () => void }) => (
   <Page title="Settings">
     <Card title="Privacy"><Body>Nothing leaves this phone. Google backup and phone transfer are switched off for this app.</Body></Card>
+    <SelfTestCard />
     {diagnosticsAvailable && (
       <Card title="Phase 1 check">
         <Body>Try the notices, the ONS correction and a paragraph of your own.</Body>

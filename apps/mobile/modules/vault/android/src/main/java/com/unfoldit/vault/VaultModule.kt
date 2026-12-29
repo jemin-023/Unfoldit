@@ -1,0 +1,84 @@
+package com.unfoldit.vault
+
+import android.app.KeyguardManager
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Coroutine
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+
+class VaultModule : Module() {
+  private val context: Context get() = appContext.reactContext?.applicationContext ?: throw Exceptions.ReactContextLost()
+  private var watch: LockWatch? = null
+  private var words = "UnfoldIt" to ""
+  private val one = Mutex()
+  private var lastUnlock = "none"
+  private var trial = false
+  private fun place(folder: String, prefix: String) = VaultKeys(File(context.noBackupFilesDir, folder), prefix, true, SystemPrompt({ appContext.currentActivity }, { words }, { lastUnlock = it })).apply { tidy() }
+  private val mine by lazy { place("vault", "unfoldit.vault.") }
+  private val practice by lazy { place("vault-trial", "unfoldit.trial.") }
+  private val keys get() = if (trial) practice else mine
+
+  private fun selfTestOnly() = check(context.packageName.endsWith(".selftest")) { "self-test app only" }
+
+  /** One change at a time. The answer is a value or a named failure, and never says more than that. */
+  private suspend fun answer(work: suspend () -> Any?): Map<String, Any?> = one.withLock {
+    withContext(Dispatchers.IO) {
+      try { mapOf("ok" to true, "value" to work().takeIf { it !is Unit }) }
+      catch (e: Failed) { mapOf("ok" to false, "failure" to e.reason) }
+      catch (e: CancellationException) { throw e }
+      catch (e: Exception) { mapOf("ok" to false, "failure" to "unavailable") }
+    }
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("Vault")
+    Events("onDeviceLocked")
+
+    OnCreate { watch = LockWatch(context) { sendEvent("onDeviceLocked", emptyMap<String, Any>()) }.also { it.start() } }
+    OnDestroy { watch?.stop(); watch = null }
+
+    AsyncFunction("status") Coroutine { ->
+      answer {
+        mapOf(
+          "exists" to keys.exists(), "slots" to keys.slots().toList(),
+          "screenLock" to context.getSystemService(KeyguardManager::class.java).isDeviceSecure,
+          "lockSupported" to (Build.VERSION.SDK_INT >= 30),
+        )
+      }
+    }
+    AsyncFunction("create") Coroutine { -> answer { keys.create() } }
+    AsyncFunction("openDevice") Coroutine { -> answer { keys.openDevice() } }
+    AsyncFunction("openLocked") Coroutine { -> answer { keys.openLocked() } }
+    AsyncFunction("openRecovery") Coroutine { code: String -> answer { keys.openRecovery(code) } }
+    AsyncFunction("turnLockOn") Coroutine { -> answer { keys.turnLockOn() } }
+    AsyncFunction("confirmCode") Coroutine { code: String -> answer { keys.confirmCode(code) } }
+    AsyncFunction("turnLockOff") Coroutine { -> answer { keys.turnLockOff() } }
+    AsyncFunction("newCode") Coroutine { -> answer { keys.newCode() } }
+    AsyncFunction("forget") Coroutine { -> answer { keys.forget() } }
+    AsyncFunction("destroy") Coroutine { -> answer { keys.destroy() } }
+
+    /** The words on Android's unlock window. */
+    Function("promptWords") { title: String, detail: String -> words = title to detail }
+    /** Blocks screenshots, for the screen that shows the code. */
+    Function("secureScreen") { on: Boolean -> appContext.currentActivity?.let { Shield.secure(it, on) }; Unit }
+    /** Time since the phone started. It keeps going while the phone sleeps, and nobody can set it back. */
+    Function("elapsed") { SystemClock.elapsedRealtime().toDouble() }
+    Function("freeBytes") { context.filesDir.usableSpace.toDouble() }
+
+    AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
+    /** The lock trial on the self-test app uses its own vault, so a saved one is never touched. */
+    Function("useTrial") { on: Boolean -> selfTestOnly(); trial = on }
+    Function("lastUnlock") { lastUnlock }
+    /** Stands in for a removed screen lock, on the self-test app's own throwaway vault. */
+    AsyncFunction("removeLockedKey") Coroutine { -> selfTestOnly(); answer { keys.removeLockedKey() } }
+  }
+}
