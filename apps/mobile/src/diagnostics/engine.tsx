@@ -134,10 +134,10 @@ export function EngineScreen() {
   return (
     <Page title="Engine check">
       <Body id="engine-build">{identity.buildId ? `Build ${identity.buildId}${SCRIPT_BUILD === identity.buildId ? '' : ' with OLD JavaScript'}` : 'Reading the build'}</Body>
+      {identity.appId.endsWith('.selftest') && <ScanCard />}
       <DuCard />
       <OnsCard />
       <PasteCard />
-      {identity.appId.endsWith('.selftest') && <ScanCard />}
     </Page>
   );
 }

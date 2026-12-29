@@ -221,7 +221,7 @@ function DraftAnswer({ c, shown, view, busy, decide }: Parts & { view: DraftView
               </Row>}
             </View>
           )}
-          {live && r.linked && r.status === 'automatic' && <Button id={`row-${i}-not-this`} quiet label={`${t('common.no')}: ${r.words}`} disabled={busy} onPress={() => decide(r.useId, { choice: 'reject', claimId: r.linked!.claimId, evidenceVersionId: r.linked!.evidenceVersionId })} />}
+          {live && r.linked && r.status === 'automatic' && <Button id={`row-${i}-not-this`} quiet label={t('draft.notMine')} disabled={busy} onPress={() => decide(r.useId, { choice: 'reject', claimId: r.linked!.claimId, evidenceVersionId: r.linked!.evidenceVersionId })} />}
           {live && r.resettable && <Button id={`row-${i}-reset`} quiet label={t('draft.reset')} disabled={busy} onPress={() => decide(r.useId, { choice: 'reset' })} />}
         </Card>
       ))}

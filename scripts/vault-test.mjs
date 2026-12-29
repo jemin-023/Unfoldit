@@ -17,7 +17,7 @@ const tab = async (name) => { await tap(`tab-${name}`, { scroll: false }); };
 const settings = async () => { await tab('home'); await tab('settings'); };
 const stop = async () => { home(); await sleep(800); sh(`am force-stop ${APP}`); await sleep(800); if (pid()) throw new Error('still running'); };
 const start = async () => { launch(); await sleep(2500); };
-const type = async (id, words) => { await tap(id); await sleep(400); sh(`input text '${words.replaceAll('%', '%%').replaceAll(' ', '%s')}'`); await sleep(900); sh('input keyevent KEYCODE_BACK'); await sleep(500); };
+const type = async (id, words) => { await tap(id); await sleep(400); sh(`input text '${words.replaceAll(' ', '%s')}'`); await sleep(900); sh('input keyevent KEYCODE_BACK'); await sleep(500); };
 const wait = async (id, busy, seconds = 40) => { for (let i = 0; i < seconds; i++) { const t = await text(id); if (!busy.test(t)) return t; await sleep(1000); } return 'timed out'; };
 const clear = async (id, n) => { await tap(id); sh('input keyevent KEYCODE_MOVE_END'); sh(`input keyevent ${'KEYCODE_DEL '.repeat(n)}`); await sleep(300); };
 /** Starts from an empty app, using the app's own button. The self-test app holds nothing real. */
