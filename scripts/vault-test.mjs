@@ -11,7 +11,7 @@ const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const check = (good, what) => { say(good ? 'ok  ' : 'FAIL', what); if (!good) bad.push(what); };
 const text = async (id, o) => (await find(id, o)).text;
 const shown = (re) => nodes().some((n) => re.test(n.text) || re.test(n.desc));
-const top = async () => { for (let i = 0; i < 6; i++) sh('input swipe 540 700 540 2100 120'); await sleep(400); };
+const top = async () => { sh(Array.from({ length: 7 }, () => 'input swipe 540 600 540 2100 90').join('; ')); await sleep(700); };
 const tab = async (name) => { await tap(`tab-${name}`, { scroll: false }); };
 /** Leaves and comes back, so the page starts at its top. */
 const settings = async () => { await tab('home'); await tab('settings'); };

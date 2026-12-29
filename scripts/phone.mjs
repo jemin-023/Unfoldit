@@ -30,6 +30,12 @@ export function nodes() {
 }
 const matches = (want) => (n) => n.h > 20 && (want instanceof RegExp ? want.test(n.text) || want.test(n.desc) : n.id === want || n.id.endsWith(`/${want}`));
 
+/** Drags, holds, and lets go. The page is then at rest, so a tap that follows is not taken as "stop scrolling". */
+export function drag(down) {
+  const [from, to] = down ? [2050, 350] : [350, 2050], move = (type, y) => `input motionevent ${type} 540 ${y}`;
+  sh([move('DOWN', from), move('MOVE', (from + to) / 2), move('MOVE', to), move('MOVE', to), move('UP', to)].join('; '));
+}
+
 /** Finds something on the screen, scrolling if asked. Throws when it is not there. */
 export async function find(want, { scroll = true, tries = 28 } = {}) {
   let down = true, before = '';
@@ -43,9 +49,9 @@ export async function find(want, { scroll = true, tries = 28 } = {}) {
       const now = list.map((x) => `${x.id}${x.text}${x.y}`).join('|');
       if (now === before) down = !down;
       before = now;
-      sh(`input swipe 540 ${down ? 1900 : 700} 540 ${down ? 700 : 1900} 450`);
+      drag(down);
     }
-    await sleep(250);
+    await sleep(150);
   }
   throw new Error(`Not on screen: ${want}`);
 }

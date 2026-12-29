@@ -19,6 +19,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
   return (
     <Page title={t('set.title')}>
       {message && <Notice>{t(message)}</Notice>}
+      <SelfTestCard />
       <Card title={t('set.language')}>
         <Choices id="language" chosen={language} onChoose={setLanguage} items={[{ key: 'en', label: 'English' }, { key: 'hi', label: 'हिन्दी' }]} />
         <Body>{t('set.languageText')}</Body>
@@ -46,7 +47,6 @@ export function Settings({ go }: { go: (r: Route) => void }) {
         {sure ? <><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="delete-all-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="delete-all-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></>
           : <Button id="delete-all" quiet label={t('set.deleteAll')} onPress={() => setSure(true)} />}
       </Card>
-      <SelfTestCard />
       {diagnosticsAvailable && (
         <Card title={t('set.checks')}>
           <Button id="open-engine" quiet label={t('set.engine')} onPress={() => go({ at: 'engine' })} />
