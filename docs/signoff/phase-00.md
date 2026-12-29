@@ -1,6 +1,6 @@
 # Phase 0 sign-off
 
-**Status: not signed off.** Fields marked "not run" have no result yet.
+**Status: signed off by the user on 30 December 2026.**
 
 ## Build
 
@@ -69,6 +69,6 @@ Checked on 30 December 2026 with `scripts/device-proof.ps1`: **accepted**. The s
 
 ## User sign-off
 
-Name and date:
+Name and date: Tarun Ahuja, 30 December 2026
 
-Result:
+Result: Passed, accepting that the job after a process kill needs Autostart on. Given in chat: "Yes, passed".
