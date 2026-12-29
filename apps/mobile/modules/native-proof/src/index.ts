@@ -11,6 +11,8 @@ declare class NativeProof extends NativeModule<{ onShare: () => void }> {
   airplaneMode(): boolean;
   renderPage(asset: string, page: number, width: number, regions: GridRegion[]): Promise<RenderedPage>;
   findInFiles(prefix: string, text: string): Promise<{ files: string[]; bytes: number; found: boolean }>;
+  /** Self-test app only. Searches everything the app has stored, and a planted control. */
+  scanPrivateFiles(text: string): Promise<{ files: number; unreadable: number; found: string[]; control: boolean }>;
   writePlainFile(path: string, text: string): Promise<void>;
   deleteFile(path: string): Promise<boolean>;
   shares(): string;

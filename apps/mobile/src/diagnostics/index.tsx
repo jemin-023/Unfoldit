@@ -14,6 +14,7 @@ import { databaseSubtests } from './database';
 import { pdfSubtests, shareSubtests } from './evidence';
 import { loadResults, saveResults } from './results';
 
+export { EngineScreen } from './engine';
 export const diagnosticsAvailable = true;
 
 const NOTICE = '2026-12-15_extension.pdf';

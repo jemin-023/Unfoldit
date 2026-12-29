@@ -1,4 +1,4 @@
-import { ProofScreen, hasWaitingShare } from '#diagnostics';
+import { EngineScreen, ProofScreen, hasWaitingShare } from '#diagnostics';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { AppState, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -11,11 +11,11 @@ type Tab = (typeof TABS)[number];
 
 export function App() {
   const [tab, setTab] = useState<Tab>('Home');
-  const [proof, setProof] = useState(false);
+  const [check, setCheck] = useState<'proof' | 'engine' | null>(null);
 
   // A shared file opens the proof screen, where the user accepts or cancels it.
   useEffect(() => {
-    const look = () => { if (hasWaitingShare()) { setTab('Settings'); setProof(true); } };
+    const look = () => { if (hasWaitingShare()) { setTab('Settings'); setCheck('proof'); } };
     look();
     const timer = setTimeout(look, 1500);
     const active = AppState.addEventListener('change', (state) => { if (state === 'active') setTimeout(look, 500); });
@@ -24,12 +24,12 @@ export function App() {
 
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (proof) { setProof(false); return true; }
+      if (check) { setCheck(null); return true; }
       if (tab !== 'Home') { setTab('Home'); return true; }
       return false;
     });
     return () => back.remove();
-  }, [proof, tab]);
+  }, [check, tab]);
 
   return (
     <SafeAreaProvider>
@@ -39,13 +39,13 @@ export function App() {
           {tab === 'Home' && <Home />}
           {tab === 'Cases' && <Cases />}
           {tab === 'Updates' && <Updates />}
-          {tab === 'Settings' && (proof ? <ProofScreen /> : <Settings openProof={() => setProof(true)} />)}
+          {tab === 'Settings' && (check === 'proof' ? <ProofScreen /> : check === 'engine' ? <EngineScreen /> : <Settings openProof={() => setCheck('proof')} openEngine={() => setCheck('engine')} />)}
         </View>
         <View style={s.tabs} accessibilityRole="tablist">
           {TABS.map((name) => (
             <Pressable
               key={name} testID={`tab-${name}`} accessibilityRole="tab" accessibilityState={{ selected: tab === name }}
-              onPress={() => { setTab(name); setProof(false); }} style={[s.tab, tab === name && s.chosen]}
+              onPress={() => { setTab(name); setCheck(null); }} style={[s.tab, tab === name && s.chosen]}
             >
               <Text style={[s.tabText, tab === name && s.chosenText]}>{name}</Text>
             </Pressable>

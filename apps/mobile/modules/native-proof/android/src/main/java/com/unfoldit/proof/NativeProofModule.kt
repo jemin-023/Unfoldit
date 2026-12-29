@@ -63,6 +63,25 @@ class NativeProofModule : Module() {
       )
     }
 
+    /** Reads every file the app has stored and looks for the text, as UTF-8 and as UTF-16. Links are not followed. Self-test app only. */
+    AsyncFunction("scanPrivateFiles") { text: String ->
+      check(context.packageName.endsWith(".selftest")) { "self-test app only" }
+      require(text.length >= 8)
+      val control = "control-" + UUID.randomUUID()
+      val planted = File(context.cacheDir, "scan-control.txt").apply { writeText("before " + control + " after") }
+      try {
+        val roots = listOfNotNull(context.dataDir, context.externalCacheDir, context.getExternalFilesDir(null))
+        val files = roots.flatMap { r -> r.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) }.filter { it.isFile }.toList() }
+        val all = files.map { f -> f to runCatching { Pair(containsText(f, text), containsText(f, control)) }.getOrNull() }
+        mapOf(
+          "files" to all.count { it.second != null },
+          "unreadable" to all.count { it.second == null },
+          "found" to all.filter { it.second?.first == true }.map { it.first.name },
+          "control" to all.any { it.first == planted && it.second?.second == true },
+        )
+      } finally { planted.delete() }
+    }
+
     AsyncFunction("writePlainFile") { path: String, text: String -> File(path).writeText(text) }
     AsyncFunction("deleteFile") { path: String -> File(path).delete() }
 

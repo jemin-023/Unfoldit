@@ -16,9 +16,15 @@ export const Updates = () => (
     <Card title="Nothing is being watched"><Body>No source has been checked. That is different from “checked, no changes”.</Body></Card>
   </Page>
 );
-export const Settings = ({ openProof }: { openProof: () => void }) => (
+export const Settings = ({ openProof, openEngine }: { openProof: () => void; openEngine: () => void }) => (
   <Page title="Settings">
     <Card title="Privacy"><Body>Nothing leaves this phone. Google backup and phone transfer are switched off for this app.</Body></Card>
+    {diagnosticsAvailable && (
+      <Card title="Phase 1 check">
+        <Body>Try the notices, the ONS correction and a paragraph of your own.</Body>
+        <Button id="open-engine" label="Engine check" onPress={openEngine} />
+      </Card>
+    )}
     {diagnosticsAvailable && (
       <Card title="Phase 0 check">
         <Body>Tests the encrypted database, PDF, share, background job and voice on this phone.</Body>

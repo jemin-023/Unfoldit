@@ -18,7 +18,7 @@ async function bundle(name, flag) {
 const errors = [];
 try {
   const [pilot, open] = await Promise.all([bundle('pilot', '0'), bundle('public', '1')]);
-  for (const words of ['Proof screen', 'Export proof report', 'NativeProof', 'phase0-proof']) {
+  for (const words of ['Proof screen', 'Export proof report', 'NativeProof', 'phase0-proof', 'DU withdrawal', 'du-2026-12-15', 'ons-tus-2024']) {
     if (!pilot.includes(words)) errors.push(`control failed: pilot bundle has no "${words}"`);
     if (open.includes(words)) errors.push(`public bundle contains "${words}"`);
   }
