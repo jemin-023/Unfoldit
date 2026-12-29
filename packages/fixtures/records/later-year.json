@@ -1,0 +1,8 @@
+{
+  "note": "Made-up 2026 edition of the made-up India Digital Access Survey. Used only to test what a newer figure does to an older draft.",
+  "value": "65",
+  "published": "2026-09-08",
+  "period": { "label": "2026", "year": 2026, "month": null },
+  "sameMethod": { "comparable": true, "difference": "" },
+  "changedMethod": { "comparable": false, "difference": "The 2026 survey asked by phone and counted people aged 12 and over, so the two figures are not comparable." }
+}
