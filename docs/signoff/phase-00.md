@@ -7,10 +7,10 @@
 | Item | Self-test app | Pilot app |
 |---|---|---|
 | App ID | `com.unfoldit.app.selftest` | `com.unfoldit.app.pilot` |
-| Source commit | not run | not run |
-| Build ID | not run | not run |
-| APK SHA-256 | not run | not run |
-| Certificate SHA-256 | not run | not run |
+| Source commit | `8333787dc9` | not run |
+| Build ID | `8333787dc9-202612292201` | not run |
+| APK SHA-256 | `40d0361a44055b192c3eaa114b8ec39a86839d1c3d59ee7345ca71949c27e100` | not run |
+| Certificate SHA-256 | `61e87509db3af57cada1e6488c51f0be18758652b566f521b31e5bbc8546bd89` | not run |
 
 Started from commit `05c1b09`. Phone and settings are listed under the background trials.
 
@@ -20,17 +20,17 @@ Automatic results and what the user saw or heard are separate. One app's result 
 
 | Proof | Self-test, automatic | Pilot, automatic | User saw or heard |
 |---|---|---|---|
-| First open in airplane mode | not run | not applicable | not run |
-| Four tabs | not run | not applicable | not run |
-| Encrypted database | not run | not run | not applicable |
-| PDF page, 20 December visible | not run | not run | not run |
-| Share, app closed | not run | not run | not run |
-| Share, app open | not run | not run | not run |
-| Cancel leaves nothing | not run | not run | not run |
-| Background job, normal | not run | not run | not run |
-| Background job, after process kill | not run | not run | not applicable |
-| Background job, after force stop (recorded only) | not run | not applicable | not applicable |
-| Offline voice | not run | not run | not run |
+| First open in airplane mode | Pass | not applicable | not run |
+| Four tabs | Pass on an earlier build, not repeated on this one | not applicable | not run |
+| Encrypted database | Pass, 5 of 5 | not run | not applicable |
+| PDF page, 20 December visible | Pass, 6 of 6 | not run | not run |
+| Share, app closed | Pass | not run | not run |
+| Share, app open | Pass | not run | not run |
+| Cancel leaves nothing | Pass | not run | not run |
+| Background job, normal | Pass, default settings | not run | not run |
+| Background job, after process kill | **Pass only with Autostart on.** Blocked with default settings | not run | not applicable |
+| Background job, after force stop (recorded only) | Did not run until the app was opened, as Android intends | not applicable | not applicable |
+| Offline voice | Played fully in airplane mode, en-IN. No listener yet | not run | not run |
 
 ## Background trials on the self-test app
 
@@ -41,6 +41,8 @@ Phone: Redmi Note 14 5G, Android 16, HyperOS 3. Autostart off and battery settin
 | Normal background | default | Pass, finished before the app was reopened |
 | After process kill, first try | default | Interrupted. The phone pre-started the app after 5.5 minutes, with the job still waiting |
 | After process kill, second try | default | **Blocked.** 15 undisturbed minutes, job still in Android's list, app never started |
+| After process kill, third try | **Autostart on**, battery setting unchanged | Pass. Android started the app for the job 38 seconds after the kill, with no screen open |
+| After force stop | Autostart on | Job did not run until the app was opened. Recorded only |
 
 Two earlier builds showed "pass" for the process kill and force stop trials. Both were false: opening the app had started the job. The rule, the build and the watcher were corrected, and those results are not used.
 
