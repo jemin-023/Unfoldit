@@ -24,6 +24,7 @@ test('the same case with the date unread: no percentage, and the place is named'
     assert.deepEqual([v.status, v.percents, v.reasons, v.level, v.action, v.warning, v.question], ['needs-evidence', [], [], 'found', 'show-clear-page', 'older-date-not-used', null], `${withdrawalDate} ${coverage}`);
     assert.deepEqual(v.unread, [{ noticeId: 'du-2026-12-15', field: 'lastAdmissionDate' }]);
     assert.ok(!JSON.stringify(v).includes('2026-12-20'), 'the covered date appears nowhere');
+    assert.deepEqual(v.national, { state: 'unresolved', alternatives: [] }, 'with no answer, no other figure can be taken for one');
   }
 });
 test('an unread contact does not stop the date', () => {

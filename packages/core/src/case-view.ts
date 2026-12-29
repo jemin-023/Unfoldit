@@ -79,7 +79,7 @@ export function duCase(input: DuInput): DuView {
   }
   const asked: readonly string[] = r.question.ask, asks = asked.includes('officialCoverage'), openStill = status === 'split';
   return {
-    ...base, status, percents, reasons, notices, unread, level: percents.length ? 'decided' : 'found',
+    ...base, ...(percents.length ? {} : { national: { state: 'unresolved', alternatives: [] } }), status, percents, reasons, notices, unread, level: percents.length ? 'decided' : 'found',
     // What the user says matters only where the two readings differ.
     hypothetical: said !== null && percents.length > 0 && (() => { const open = run(null); return open.kind === 'result' && open.outcomes.status === 'split'; })(),
     source: unread[0] ?? (openStill || said === true ? from(group) : from(general)),
