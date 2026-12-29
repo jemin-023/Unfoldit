@@ -1,0 +1,62 @@
+{
+  "note": "Typed in by hand from the saved ONS page (sources.json, ons-2024-page) and checked against it by a test. The section 5 figure of 62% before the correction is known only from the correction notice. That earlier edition is not archived here.",
+  "sources": [
+    {
+      "id": "ons-tus-2024",
+      "synthetic": false,
+      "title": "Time use in the public sector, Great Britain: further analysis, February 2024",
+      "publisher": "Office for National Statistics",
+      "published": "2024-10-21",
+      "observed": "2026-12-29",
+      "names": ["Office for National Statistics", "ONS", "public service online Time Use Study"],
+      "identifiers": ["furtheranalysisfebruary2024", "timeuseinthepublicsectorgreatbritain"],
+      "period": { "label": "February 2024", "year": 2024, "month": 2 },
+      "geography": "Great Britain",
+      "geographyNames": ["Great Britain", "British", "Britain", "GB"],
+      "method": "online time use diary",
+      "methodNames": ["time use study", "time use survey", "time use diary", "online diary", "diary study"],
+      "metrics": {
+        "staff-management": { "label": "Share of staff management time rated very important", "words": [["staff management", "managing staff", "management of staff"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "general-administration": { "label": "Share of general administration time rated very important", "words": [["general administration", "general admin"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "communication": { "label": "Share of communication time rated very important", "words": [["communication activities", "communication", "communicating"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "meetings": { "label": "Share of time planning and attending meetings that took too much time", "words": [["meetings", "planning and attending meetings"], ["too much time", "too long"]], "unit": "percent", "denominator": "time" },
+        "multitasking": { "label": "Share of work time spent multi-tasking", "words": [["multi-tasking", "multitasking", "more than one activity"]], "unit": "percent", "denominator": "time" }
+      },
+      "groups": {
+        "overall": { "label": "all public sector workers", "whole": true, "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "public service workers", "public service workforce", "public sector workforce", "workforce as a whole", "across the board", "in total"] },
+        "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
+        "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "non-supervisory workers", "non-supervisory staff"] },
+        "frontline": { "label": "frontline workers", "names": ["frontline workers", "frontline staff"] },
+        "non-frontline": { "label": "non-frontline workers", "names": ["non-frontline workers", "non-frontline staff"] },
+        "frontline-supervisors": { "label": "frontline supervisors", "names": ["frontline supervisors"] }
+      },
+      "excerpt": [
+        "Section 5. Supervisors stated that 65% of time spent on staff management was \"very important\", while non-supervisors reported 51%. Frontline workers reported 71%, and non-frontline workers 58%.",
+        "Section 5. For general administration, the share of time considered \"very important\" was 55% for supervisors, 45% for non-supervisors, 58% for frontline workers and 49% for non-frontline workers.",
+        "Section 5. Communication activities were considered \"very important\" 30% of the time for supervisors, 42% for non-supervisors, 47% for frontline workers and 32% for non-frontline workers.",
+        "Section 5. Of the time spent planning and attending meetings, 25% took too much time according to supervisors, and 27% according to non-supervisors.",
+        "Figure 6. Across all public sector workers, 62% of staff management time was rated \"very important\".",
+        "Figure 4. Overall, 16% of working time involved multi-tasking. Frontline supervisors spent the highest proportion, 20%."
+      ],
+      "claims": [
+        { "metric": "staff-management", "group": "supervisors", "value": "65", "published": "2024-11-21", "anchor": "Section 5, corrected 21 November 2024", "earlier": { "value": "62", "published": "2024-10-21", "anchor": "Section 5 of the earlier edition, as quoted in the correction notice" } },
+        { "metric": "staff-management", "group": "non-supervisors", "value": "51", "anchor": "Section 5" },
+        { "metric": "staff-management", "group": "frontline", "value": "71", "anchor": "Section 5" },
+        { "metric": "staff-management", "group": "non-frontline", "value": "58", "anchor": "Section 5" },
+        { "metric": "staff-management", "group": "overall", "value": "62", "anchor": "Figure 6" },
+        { "metric": "general-administration", "group": "supervisors", "value": "55", "anchor": "Section 5" },
+        { "metric": "general-administration", "group": "non-supervisors", "value": "45", "anchor": "Section 5" },
+        { "metric": "general-administration", "group": "frontline", "value": "58", "anchor": "Section 5" },
+        { "metric": "general-administration", "group": "non-frontline", "value": "49", "anchor": "Section 5" },
+        { "metric": "communication", "group": "supervisors", "value": "30", "anchor": "Section 5" },
+        { "metric": "communication", "group": "non-supervisors", "value": "42", "anchor": "Section 5" },
+        { "metric": "communication", "group": "frontline", "value": "47", "anchor": "Section 5" },
+        { "metric": "communication", "group": "non-frontline", "value": "32", "anchor": "Section 5" },
+        { "metric": "meetings", "group": "supervisors", "value": "25", "anchor": "Section 5" },
+        { "metric": "meetings", "group": "non-supervisors", "value": "27", "anchor": "Section 5" },
+        { "metric": "multitasking", "group": "overall", "value": "16", "anchor": "Figure 4" },
+        { "metric": "multitasking", "group": "frontline-supervisors", "value": "20", "anchor": "Figure 4" }
+      ]
+    }
+  ]
+}

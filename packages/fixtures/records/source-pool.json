@@ -1,0 +1,248 @@
+{
+  "note": "Made-up sources for testing links. No publisher, survey or figure here is real. Fixed before any linker code or unseen draft existed. With the ONS record they make four pairs, and each unseen draft uses one pair.",
+  "pairs": [["ons-tus-2024", "fenwick-cwp-2024"], ["idas-2024", "homelink-2024"], ["marlow-2023", "marlow-2021"], ["northfield-2025", "tenants-poll-2025"]],
+  "sources": [
+    {
+      "id": "fenwick-cwp-2024", "synthetic": true,
+      "title": "Civic Work Panel 2024", "publisher": "Fenwick Institute",
+      "published": "2024-06-03", "observed": "2026-12-30",
+      "names": ["Civic Work Panel", "Fenwick Institute", "Fenwick", "CWP"],
+      "identifiers": ["FI-CWP-2024", "10.5555/fenwick.cwp.2024"],
+      "period": { "label": "April 2024", "year": 2024, "month": 4 },
+      "geography": "Great Britain", "geographyNames": ["Great Britain", "British", "Britain", "GB"],
+      "method": "telephone interviews", "methodNames": ["telephone survey", "telephone interviews", "telephone panel", "phone interviews", "phone survey"],
+      "metrics": {
+        "staff-management": { "label": "Share of workers who call staff management very important", "words": [["staff management", "managing staff", "management of staff"], ["very important"]], "unit": "percent", "denominator": "people" },
+        "meetings": { "label": "Share of workers who say they attend too many meetings", "words": [["too many meetings"]], "unit": "percent", "denominator": "people" },
+        "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime"]], "unit": "percent", "denominator": "people" }
+      },
+      "groups": {
+        "overall": { "label": "all public sector workers", "whole": true, "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "workforce as a whole", "across the board", "in total"] },
+        "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
+        "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "non-supervisory workers", "non-supervisory staff"] }
+      },
+      "excerpt": [
+        "Table 1. 54% of all public sector workers called staff management \"very important\". Among supervisors the share was 62%, and among non-supervisors 48%.",
+        "Table 2. 36% of all public sector workers said they attend too many meetings. Among supervisors it was 41%, and among non-supervisors 33%.",
+        "Table 3. 58% of all public sector workers can choose flexible hours. The share was 51% for supervisors and 62% for non-supervisors."
+      ],
+      "claims": [
+        { "metric": "staff-management", "group": "overall", "value": "54", "anchor": "Table 1" },
+        { "metric": "staff-management", "group": "supervisors", "value": "62", "anchor": "Table 1" },
+        { "metric": "staff-management", "group": "non-supervisors", "value": "48", "anchor": "Table 1" },
+        { "metric": "meetings", "group": "overall", "value": "36", "anchor": "Table 2" },
+        { "metric": "meetings", "group": "supervisors", "value": "41", "anchor": "Table 2" },
+        { "metric": "meetings", "group": "non-supervisors", "value": "33", "anchor": "Table 2" },
+        { "metric": "flexible-hours", "group": "overall", "value": "58", "anchor": "Table 3" },
+        { "metric": "flexible-hours", "group": "supervisors", "value": "51", "anchor": "Table 3" },
+        { "metric": "flexible-hours", "group": "non-supervisors", "value": "62", "anchor": "Table 3" }
+      ]
+    },
+    {
+      "id": "idas-2024", "synthetic": true,
+      "title": "India Digital Access Survey 2024", "publisher": "Institute for Digital Measurement",
+      "published": "2024-09-10", "observed": "2026-12-30",
+      "names": ["India Digital Access Survey", "Digital Access Survey", "Institute for Digital Measurement", "IDAS"],
+      "identifiers": ["IDM-IDAS-2024", "10.5555/idm.idas.2024"],
+      "period": { "label": "2024", "year": 2024, "month": null },
+      "geography": "India", "geographyNames": ["India", "Indian"],
+      "method": "face-to-face interviews", "methodNames": ["face-to-face interviews", "in-person interviews", "face-to-face survey"],
+      "metrics": {
+        "internet-use": { "label": "Share of people aged 15 and over who used the internet in the last three months", "words": [["used the internet", "use the internet", "using the internet", "internet use", "went online", "internet users", "were online"]], "unit": "percent", "denominator": "people" },
+        "smartphone": { "label": "Share of people aged 15 and over who own a smartphone", "words": [["own a smartphone", "owned a smartphone", "owning a smartphone", "smartphone ownership", "have a smartphone", "had a smartphone", "smartphone owners"]], "unit": "percent", "denominator": "people" }
+      },
+      "groups": {
+        "overall": { "label": "all people aged 15 and over", "whole": true, "names": ["overall", "all people", "people aged 15 and over", "all people aged 15 and over", "people in India", "all Indians", "Indians aged 15 and over", "nationally", "national figure", "across India", "in total"] },
+        "rural": { "label": "rural people", "names": ["rural people", "rural residents", "rural areas", "rural India", "rural Indians", "villages"] },
+        "urban": { "label": "urban people", "names": ["urban people", "urban residents", "urban areas", "urban India", "urban Indians", "cities", "towns and cities"] },
+        "women": { "label": "women", "names": ["women"] },
+        "men": { "label": "men", "names": ["men"] }
+      },
+      "excerpt": [
+        "Table 2. In 2024, 62% of all people aged 15 and over in India used the internet in the last three months. The share was 54% in rural areas and 78% in urban areas.",
+        "Table 3. Internet use was 55% among women and 69% among men.",
+        "Table 5. 71% of all people aged 15 and over own a smartphone: 65% of rural residents, 84% of urban residents, 62% of women and 79% of men."
+      ],
+      "claims": [
+        { "metric": "internet-use", "group": "overall", "value": "62", "anchor": "Table 2" },
+        { "metric": "internet-use", "group": "rural", "value": "54", "anchor": "Table 2" },
+        { "metric": "internet-use", "group": "urban", "value": "78", "anchor": "Table 2" },
+        { "metric": "internet-use", "group": "women", "value": "55", "anchor": "Table 3" },
+        { "metric": "internet-use", "group": "men", "value": "69", "anchor": "Table 3" },
+        { "metric": "smartphone", "group": "overall", "value": "71", "anchor": "Table 5" },
+        { "metric": "smartphone", "group": "rural", "value": "65", "anchor": "Table 5" },
+        { "metric": "smartphone", "group": "urban", "value": "84", "anchor": "Table 5" },
+        { "metric": "smartphone", "group": "women", "value": "62", "anchor": "Table 5" },
+        { "metric": "smartphone", "group": "men", "value": "79", "anchor": "Table 5" }
+      ]
+    },
+    {
+      "id": "homelink-2024", "synthetic": true,
+      "title": "HomeLink Connectivity Monitor 2024", "publisher": "HomeLink Foundation",
+      "published": "2024-11-05", "observed": "2026-12-30",
+      "names": ["HomeLink Connectivity Monitor", "Connectivity Monitor", "HomeLink Foundation", "HomeLink"],
+      "identifiers": ["HLF-CM-2024", "10.5555/homelink.cm.2024"],
+      "period": { "label": "2024", "year": 2024, "month": null },
+      "geography": "India", "geographyNames": ["India", "Indian"],
+      "method": "online panel", "methodNames": ["online panel", "web panel", "online survey"],
+      "metrics": {
+        "home-internet": { "label": "Share of households with an internet connection at home", "words": [["internet connection", "internet connections", "connected to the internet", "home internet", "internet at home", "home connection", "home broadband", "internet access at home"]], "unit": "percent", "denominator": "households" },
+        "monthly-cost": { "label": "Average monthly spending on home internet, connected households", "words": [["spend", "spent", "spending", "pay", "paid", "paying", "cost", "bill"], ["internet", "connection", "broadband"]], "unit": "rupees", "denominator": "households" }
+      },
+      "groups": {
+        "overall": { "label": "all households", "whole": true, "names": ["overall", "all households", "households in India", "Indian households", "households nationally", "households across India", "nationally", "national figure", "across India", "in total"] },
+        "rural": { "label": "rural households", "names": ["rural households", "rural homes", "rural areas", "rural India", "villages"] },
+        "urban": { "label": "urban households", "names": ["urban households", "urban homes", "urban areas", "urban India", "cities", "towns and cities"] }
+      },
+      "excerpt": [
+        "Chart 1. In 2024, 59% of all households in India had an internet connection at home: 54% of rural households and 71% of urban households.",
+        "Chart 4. Connected households spend an average of ₹620 a month on their home internet connection. Rural households spend ₹480 and urban households ₹710."
+      ],
+      "claims": [
+        { "metric": "home-internet", "group": "overall", "value": "59", "anchor": "Chart 1" },
+        { "metric": "home-internet", "group": "rural", "value": "54", "anchor": "Chart 1" },
+        { "metric": "home-internet", "group": "urban", "value": "71", "anchor": "Chart 1" },
+        { "metric": "monthly-cost", "group": "overall", "value": "620", "anchor": "Chart 4" },
+        { "metric": "monthly-cost", "group": "rural", "value": "480", "anchor": "Chart 4" },
+        { "metric": "monthly-cost", "group": "urban", "value": "710", "anchor": "Chart 4" }
+      ]
+    },
+    {
+      "id": "marlow-2023", "synthetic": true,
+      "title": "Marlow Bay Travel Survey 2023", "publisher": "Marlow Bay City Council",
+      "published": "2024-02-12", "observed": "2026-12-30",
+      "names": ["Marlow Bay Travel Survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
+      "identifiers": ["MBTS-2023"],
+      "period": { "label": "2023", "year": 2023, "month": null },
+      "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
+      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
+      "metrics": {
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle to work", "cycled to work", "cycling to work", "commute by bike", "commuted by bike", "bike to work", "biked to work", "cycle commuting"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus to work", "commute by bus", "commuted by bus", "bus commuting", "travel to work by bus", "travelled to work by bus"]], "unit": "percent", "denominator": "people" },
+        "commute-time": { "label": "Average one-way commute", "words": [["commute", "commuting", "journey to work", "trip to work", "commutes"]], "unit": "minutes", "denominator": "journeys" }
+      },
+      "groups": {
+        "overall": { "label": "all residents", "whole": true, "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "women": { "label": "women", "names": ["women"] },
+        "men": { "label": "men", "names": ["men"] },
+        "students": { "label": "students", "names": ["students"] }
+      },
+      "excerpt": [
+        "Table 4. In 2023, 18% of all residents cycled to work at least once a week. The share was 14% among women, 22% among men and 31% among students.",
+        "Table 5. 27% of all residents took the bus to work at least once a week: 31% of women, 23% of men and 44% of students.",
+        "Table 9. The average one-way commute was 31 minutes for all residents, 34 minutes for women and 28 minutes for men."
+      ],
+      "claims": [
+        { "metric": "cycling", "group": "overall", "value": "18", "anchor": "Table 4" },
+        { "metric": "cycling", "group": "women", "value": "14", "anchor": "Table 4" },
+        { "metric": "cycling", "group": "men", "value": "22", "anchor": "Table 4" },
+        { "metric": "cycling", "group": "students", "value": "31", "anchor": "Table 4" },
+        { "metric": "bus", "group": "overall", "value": "27", "anchor": "Table 5" },
+        { "metric": "bus", "group": "women", "value": "31", "anchor": "Table 5" },
+        { "metric": "bus", "group": "men", "value": "23", "anchor": "Table 5" },
+        { "metric": "bus", "group": "students", "value": "44", "anchor": "Table 5" },
+        { "metric": "commute-time", "group": "overall", "value": "31", "anchor": "Table 9" },
+        { "metric": "commute-time", "group": "women", "value": "34", "anchor": "Table 9" },
+        { "metric": "commute-time", "group": "men", "value": "28", "anchor": "Table 9" }
+      ]
+    },
+    {
+      "id": "marlow-2021", "synthetic": true,
+      "title": "Marlow Bay Travel Survey 2021", "publisher": "Marlow Bay City Council",
+      "published": "2022-02-14", "observed": "2026-12-30",
+      "names": ["Marlow Bay Travel Survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
+      "identifiers": ["MBTS-2021"],
+      "period": { "label": "2021", "year": 2021, "month": null },
+      "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
+      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
+      "metrics": {
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle to work", "cycled to work", "cycling to work", "commute by bike", "commuted by bike", "bike to work", "biked to work", "cycle commuting"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus to work", "commute by bus", "commuted by bus", "bus commuting", "travel to work by bus", "travelled to work by bus"]], "unit": "percent", "denominator": "people" },
+        "commute-time": { "label": "Average one-way commute", "words": [["commute", "commuting", "journey to work", "trip to work", "commutes"]], "unit": "minutes", "denominator": "journeys" }
+      },
+      "groups": {
+        "overall": { "label": "all residents", "whole": true, "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "women": { "label": "women", "names": ["women"] },
+        "men": { "label": "men", "names": ["men"] }
+      },
+      "excerpt": [
+        "Table 4. In 2021, 14% of all residents cycled to work at least once a week. The share was 10% among women and 18% among men.",
+        "Table 5. 22% of all residents took the bus to work at least once a week: 27% of women and 17% of men.",
+        "Table 9. The average one-way commute was 28 minutes for all residents, 31 minutes for women and 25 minutes for men."
+      ],
+      "claims": [
+        { "metric": "cycling", "group": "overall", "value": "14", "anchor": "Table 4" },
+        { "metric": "cycling", "group": "women", "value": "10", "anchor": "Table 4" },
+        { "metric": "cycling", "group": "men", "value": "18", "anchor": "Table 4" },
+        { "metric": "bus", "group": "overall", "value": "22", "anchor": "Table 5" },
+        { "metric": "bus", "group": "women", "value": "27", "anchor": "Table 5" },
+        { "metric": "bus", "group": "men", "value": "17", "anchor": "Table 5" },
+        { "metric": "commute-time", "group": "overall", "value": "28", "anchor": "Table 9" },
+        { "metric": "commute-time", "group": "women", "value": "31", "anchor": "Table 9" },
+        { "metric": "commute-time", "group": "men", "value": "25", "anchor": "Table 9" }
+      ]
+    },
+    {
+      "id": "northfield-2025", "synthetic": true,
+      "title": "Northfield Household Energy Study 2025", "publisher": "Northfield University",
+      "published": "2025-05-20", "observed": "2026-12-30",
+      "names": ["Northfield Household Energy Study", "Household Energy Study", "Northfield University", "Northfield"],
+      "identifiers": ["NHES-2025", "10.5555/northfield.nhes.2025"],
+      "period": { "label": "winter 2024 to 2025", "year": 2025, "month": null },
+      "geography": "England", "geographyNames": ["England", "English"],
+      "method": "home interviews", "methodNames": ["home interviews", "home visits", "interviews at home"],
+      "metrics": {
+        "cut-heating": { "label": "Share of households that cut back on heating", "words": [["cut back on heating", "cut back on their heating", "cutting back on heating", "cut their heating", "cut heating", "reduced their heating", "reduced heating", "turned down the heating", "turned their heating down"]], "unit": "percent", "denominator": "households" },
+        "energy-bill": { "label": "Average monthly energy bill", "words": [["energy bill", "energy bills", "energy costs", "spent on energy", "paid for energy", "energy spending"]], "unit": "pounds", "denominator": "households" }
+      },
+      "groups": {
+        "overall": { "label": "all households", "whole": true, "names": ["overall", "all households", "households in England", "English households", "households overall", "across all homes", "in total"] },
+        "renters": { "label": "renting households", "names": ["renters", "renting households", "rented homes", "households that rent", "tenants"] },
+        "owners": { "label": "owner households", "names": ["owners", "homeowners", "home owners", "owner households", "owner-occupiers", "households that own their home"] }
+      },
+      "excerpt": [
+        "Table 1. Over winter 2024 to 2025, 31% of all households in England cut back on heating. The share was 44% for renting households and 23% for owner households.",
+        "Table 6. The average monthly energy bill was £142 for all households, £128 for renting households and £151 for owner households."
+      ],
+      "claims": [
+        { "metric": "cut-heating", "group": "overall", "value": "31", "anchor": "Table 1" },
+        { "metric": "cut-heating", "group": "renters", "value": "44", "anchor": "Table 1" },
+        { "metric": "cut-heating", "group": "owners", "value": "23", "anchor": "Table 1" },
+        { "metric": "energy-bill", "group": "overall", "value": "142", "anchor": "Table 6" },
+        { "metric": "energy-bill", "group": "renters", "value": "128", "anchor": "Table 6" },
+        { "metric": "energy-bill", "group": "owners", "value": "151", "anchor": "Table 6" }
+      ]
+    },
+    {
+      "id": "tenants-poll-2025", "synthetic": true,
+      "title": "Winter Tenants Poll 2025", "publisher": "Tenants League",
+      "published": "2025-03-18", "observed": "2026-12-30",
+      "names": ["Winter Tenants Poll", "Tenants Poll", "Tenants' Poll", "Tenants League", "Tenants' League"],
+      "identifiers": ["TL-WTP-2025"],
+      "period": { "label": "February 2025", "year": 2025, "month": 2 },
+      "geography": "England", "geographyNames": ["England", "English"],
+      "method": "online poll", "methodNames": ["online poll", "web poll"],
+      "metrics": {
+        "cut-heating": { "label": "Share of tenants who cut back on heating", "words": [["cut back on heating", "cut back on their heating", "cutting back on heating", "cut their heating", "cut heating", "reduced their heating", "reduced heating", "turned down the heating", "turned their heating down"]], "unit": "percent", "denominator": "people" },
+        "behind-bills": { "label": "Share of tenants behind on energy bills", "words": [["behind on energy bills", "behind on their energy bills", "behind with energy bills", "behind with their energy bills", "energy arrears", "energy debt"]], "unit": "percent", "denominator": "people" }
+      },
+      "groups": {
+        "overall": { "label": "all tenants", "whole": true, "names": ["overall", "all tenants", "tenants overall", "tenants as a whole", "tenants in England", "in total"] },
+        "private": { "label": "private tenants", "names": ["private tenants", "private renters", "tenants of private landlords"] },
+        "social": { "label": "social housing tenants", "names": ["social tenants", "social housing tenants", "social renters", "council tenants"] }
+      },
+      "excerpt": [
+        "Question 3. 52% of all tenants in England said they cut back on heating: 57% of private tenants and 44% of social housing tenants.",
+        "Question 7. 19% of all tenants were behind on energy bills. The share was 23% of private tenants and 14% of social housing tenants."
+      ],
+      "claims": [
+        { "metric": "cut-heating", "group": "overall", "value": "52", "anchor": "Question 3" },
+        { "metric": "cut-heating", "group": "private", "value": "57", "anchor": "Question 3" },
+        { "metric": "cut-heating", "group": "social", "value": "44", "anchor": "Question 3" },
+        { "metric": "behind-bills", "group": "overall", "value": "19", "anchor": "Question 7" },
+        { "metric": "behind-bills", "group": "private", "value": "23", "anchor": "Question 7" },
+        { "metric": "behind-bills", "group": "social", "value": "14", "anchor": "Question 7" }
+      ]
+    }
+  ]
+}
