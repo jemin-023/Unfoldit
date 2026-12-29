@@ -5,3 +5,5 @@ export * from './values.ts';
 export * from './model.ts';
 export * from './rules.ts';
 export * from './outcomes.ts';
+export * from './notices.ts';
+export * from './scenario.ts';

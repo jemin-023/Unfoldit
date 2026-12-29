@@ -1,0 +1,24 @@
+{
+  "note": "Test example with stated assumptions, not refund advice.",
+  "assumptions": [
+    "The refund steps (100% up to the last date, 50% up to 15 days after it, then 0%) come from the worked example, not from the notices.",
+    "The withdrawal is approved on the day it is made. This also comes from the worked example."
+  ],
+  "goals": {
+    "refund": {
+      "op": "if",
+      "when": { "op": "compare", "is": "at-most", "a": { "op": "days-between", "from": { "op": "fact", "name": "lastAdmissionDate" }, "to": { "op": "fact", "name": "withdrawalDate" } }, "b": { "op": "constant", "value": { "type": "number", "value": "0" } } },
+      "then": { "op": "constant", "value": { "type": "number", "value": "100" } },
+      "else": {
+        "op": "if",
+        "when": { "op": "compare", "is": "at-most", "a": { "op": "days-between", "from": { "op": "fact", "name": "lastAdmissionDate" }, "to": { "op": "fact", "name": "withdrawalDate" } }, "b": { "op": "constant", "value": { "type": "number", "value": "15" } } },
+        "then": { "op": "constant", "value": { "type": "number", "value": "50" } },
+        "else": { "op": "constant", "value": { "type": "number", "value": "0" } }
+      }
+    },
+    "coverage": { "op": "fact", "name": "officialCoverage" }
+  },
+  "domains": {
+    "officialCoverage": { "values": [{ "type": "boolean", "value": true }, { "type": "boolean", "value": false }], "settledBy": "official-list", "effort": 2, "sensitivity": 0 }
+  }
+}

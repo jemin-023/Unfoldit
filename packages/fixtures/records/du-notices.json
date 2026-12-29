@@ -1,0 +1,34 @@
+{
+  "note": "Typed in by hand from the page images. The 27 November file has no readable text layer, so its record was checked against the picture of the page. None of the notices names the notice it extends; the order comes from their words 'extended' and 'further extended'.",
+  "event": "phd-admission-2026-27",
+  "phase": "Phase I",
+  "notices": [
+    {
+      "id": "du-2026-11-16", "title": "Extension of last date of admission to Ph.D. Programme", "issuer": "University of Delhi, Admission Branch",
+      "event": "phd-admission-2026-27", "phase": "Phase I", "issued": "2026-11-16",
+      "file": { "path": "UnfoldIt_Final/Sources/evidence/inputs/du_phd_notice.pdf", "sha256": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae" },
+      "extends": null,
+      "scope": { "kind": "all" },
+      "fields": { "lastAdmissionDate": { "value": { "type": "date", "value": "2026-11-25" }, "quote": "has been extended till Wednesday, November 25, 2026" } }
+    },
+    {
+      "id": "du-2026-11-27", "title": "Extension of last date of admission to Ph.D. Programme", "issuer": "University of Delhi, Admission Branch",
+      "event": "phd-admission-2026-27", "phase": "Phase I", "issued": "2026-11-27",
+      "file": { "path": "packages/fixtures/raw/du/2026-11-27_extension.pdf", "sha256": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d" },
+      "extends": "du-2026-11-16",
+      "scope": { "kind": "all" },
+      "fields": { "lastAdmissionDate": { "value": { "type": "date", "value": "2026-12-10" }, "quote": "has been further extended till Thursday, December 10, 2026" } }
+    },
+    {
+      "id": "du-2026-12-15", "title": "Extension of last date of admission to Ph.D. Programme", "issuer": "University of Delhi, Admission Branch",
+      "event": "phd-admission-2026-27", "phase": "Phase I", "issued": "2026-12-15",
+      "file": { "path": "packages/fixtures/raw/du/2026-12-15_extension.pdf", "sha256": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d" },
+      "extends": "du-2026-11-27",
+      "scope": { "kind": "group", "label": "few departments, not named", "fact": "officialCoverage" },
+      "fields": {
+        "lastAdmissionDate": { "value": { "type": "date", "value": "2026-12-20" }, "quote": "for few departments has been further extended till Sunday, December 20, 2026" },
+        "contact": { "value": { "type": "text", "value": "the student's own department" }, "quote": "Students may contact their respective departments for further information" }
+      }
+    }
+  ]
+}
