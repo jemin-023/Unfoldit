@@ -1,0 +1,2771 @@
+{
+  "result": {
+    "table": {
+      "clear": {
+        "correct": 15,
+        "wrong": 0,
+        "not-sure": 28,
+        "no-link": 0,
+        "missing": 2
+      },
+      "no-link": {
+        "correct": 0,
+        "wrong": 0,
+        "not-sure": 10,
+        "no-link": 5,
+        "missing": 0
+      },
+      "group-missing": {
+        "correct": 0,
+        "wrong": 0,
+        "not-sure": 27,
+        "no-link": 0,
+        "missing": 0
+      },
+      "unclear": {
+        "correct": 0,
+        "wrong": 0,
+        "not-sure": 0,
+        "no-link": 0,
+        "missing": 0
+      }
+    },
+    "extra": 0,
+    "refused": 0,
+    "checks": [
+      {
+        "name": "Drafts",
+        "value": "8",
+        "bar": "at least 8",
+        "ok": true
+      },
+      {
+        "name": "Clear uses",
+        "value": "45",
+        "bar": "at least 20",
+        "ok": true
+      },
+      {
+        "name": "\"No link\" uses",
+        "value": "15",
+        "bar": "at least 12",
+        "ok": true
+      },
+      {
+        "name": "Unclear uses",
+        "value": "27",
+        "bar": "at least 8",
+        "ok": true
+      },
+      {
+        "name": "Unclear, group missing",
+        "value": "27",
+        "bar": "at least 4",
+        "ok": true
+      },
+      {
+        "name": "Wrong automatic links",
+        "value": "0",
+        "bar": "0",
+        "ok": true
+      },
+      {
+        "name": "Clear uses linked to the exact claim",
+        "value": "15 of 45 (33.3%)",
+        "bar": "at least 70%",
+        "ok": false
+      },
+      {
+        "name": "Clear uses called \"no link\"",
+        "value": "0 of 45 (0%)",
+        "bar": "at most 10%",
+        "ok": true
+      },
+      {
+        "name": "Group missing, but dismissed",
+        "value": "0",
+        "bar": "0",
+        "ok": true
+      },
+      {
+        "name": "Other unclear uses dismissed",
+        "value": "0",
+        "bar": "at most 1",
+        "ok": true
+      }
+    ],
+    "enough": true,
+    "passed": false
+  },
+  "drafts": [
+    {
+      "name": "draft-1",
+      "marked": [
+        {
+          "mark": {
+            "start": 197,
+            "end": 200,
+            "text": "62%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "ons-tus-2024/staff-management/overall"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "correct",
+          "said": [
+            [
+              "ons-tus-2024/staff-management/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 276,
+            "end": 279,
+            "text": "54%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "fenwick-cwp-2024/staff-management/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 347,
+            "end": 350,
+            "text": "36%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "fenwick-cwp-2024/meetings/overall"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 420,
+            "end": 423,
+            "text": "25%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "ons-tus-2024/meetings/supervisors"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 503,
+            "end": 506,
+            "text": "62%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "fenwick-cwp-2024/flexible-hours/non-supervisors"
+              ]
+            ]
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 613,
+            "end": 616,
+            "text": "70%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u6",
+          "verdict": "no-link",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 672,
+            "end": 675,
+            "text": "40%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u7",
+          "verdict": "no-link",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 691,
+            "end": 694,
+            "text": "16%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "ons-tus-2024/multitasking/overall"
+              ]
+            ]
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 768,
+            "end": 771,
+            "text": "51%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 775,
+            "end": 778,
+            "text": "58%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 890,
+            "end": 893,
+            "text": "48%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u11",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [
+            [
+              {
+                "claimId": "ons-tus-2024/staff-management/overall",
+                "evidenceVersionId": "ons-tus-2024/staff-management/overall@2024-10-21",
+                "reference": "ONS"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of staff management time rated very important, all public sector workers."
+          ],
+          "candidates": [
+            "ons-tus-2024/staff-management/overall"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/staff-management/overall",
+            "fenwick-cwp-2024/staff-management/non-supervisors",
+            "fenwick-cwp-2024/staff-management/supervisors"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about.",
+            "“respondents” may mean another group or place."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/meetings/overall",
+            "fenwick-cwp-2024/meetings/non-supervisors",
+            "fenwick-cwp-2024/meetings/supervisors"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text describes another way of collecting data.",
+            "The source says 41%."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "“access” may mean another group or place."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/non-supervisors",
+            "idas-2024/internet-use/overall",
+            "idas-2024/smartphone/women",
+            "ons-tus-2024/communication/non-supervisors",
+            "ons-tus-2024/general-administration/non-supervisors",
+            "ons-tus-2024/meetings/non-supervisors"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "no-link",
+          "pass": 2,
+          "reasons": [
+            "It is described as your own figure."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "no-link",
+          "pass": 1,
+          "reasons": [
+            "It points to a source that is not one of these."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about.",
+            "“Wales” may mean another group or place."
+          ],
+          "candidates": [
+            "ons-tus-2024/multitasking/overall",
+            "ons-tus-2024/multitasking/frontline-supervisors"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/supervisors",
+            "ons-tus-2024/staff-management/non-supervisors",
+            "fenwick-cwp-2024/flexible-hours/non-supervisors",
+            "fenwick-cwp-2024/flexible-hours/overall",
+            "ons-tus-2024/multitasking/frontline-supervisors",
+            "ons-tus-2024/multitasking/overall"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 51%."
+          ],
+          "candidates": [
+            "ons-tus-2024/general-administration/frontline",
+            "ons-tus-2024/staff-management/non-frontline",
+            "fenwick-cwp-2024/flexible-hours/supervisors",
+            "fenwick-cwp-2024/meetings/supervisors",
+            "fenwick-cwp-2024/staff-management/supervisors"
+          ]
+        },
+        {
+          "useId": "u11",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 51%."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/supervisors",
+            "fenwick-cwp-2024/meetings/supervisors",
+            "fenwick-cwp-2024/staff-management/supervisors"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-2",
+      "marked": [
+        {
+          "mark": {
+            "start": 152,
+            "end": 155,
+            "text": "58%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "fenwick-cwp-2024/flexible-hours/overall"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 221,
+            "end": 241,
+            "text": "below our 70% target",
+            "label": "clear",
+            "supportSets": [
+              [
+                "fenwick-cwp-2024/flexible-hours/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 268,
+            "end": 271,
+            "text": "71%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "ons-tus-2024/staff-management/frontline"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 350,
+            "end": 353,
+            "text": "55%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "ons-tus-2024/general-administration/supervisors"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "correct",
+          "said": [
+            [
+              "ons-tus-2024/general-administration/supervisors"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 404,
+            "end": 407,
+            "text": "65%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 495,
+            "end": 498,
+            "text": "33%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 536,
+            "end": 539,
+            "text": "30%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 596,
+            "end": 599,
+            "text": "47%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 618,
+            "end": 621,
+            "text": "20%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 685,
+            "end": 688,
+            "text": "54%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 692,
+            "end": 695,
+            "text": "62%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u11",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 776,
+            "end": 779,
+            "text": "42%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u12",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about.",
+            "“employees” may mean another group or place."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/overall",
+            "fenwick-cwp-2024/flexible-hours/non-supervisors",
+            "fenwick-cwp-2024/flexible-hours/supervisors"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The figure it rests on is not linked yet."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/overall",
+            "fenwick-cwp-2024/flexible-hours/non-supervisors",
+            "fenwick-cwp-2024/flexible-hours/supervisors"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "It is a share of people, and this source counts time."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u4",
+          "supportSets": [
+            [
+              {
+                "claimId": "ons-tus-2024/general-administration/supervisors",
+                "evidenceVersionId": "ons-tus-2024/general-administration/supervisors@2024-10-21",
+                "reference": "ONS"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of general administration time rated very important, supervisors."
+          ],
+          "candidates": [
+            "ons-tus-2024/general-administration/supervisors"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/rural",
+            "ons-tus-2024/staff-management/supervisors"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/meetings/non-supervisors"
+          ]
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "ons-tus-2024/communication/supervisors",
+            "ons-tus-2024/communication/frontline",
+            "ons-tus-2024/communication/non-frontline",
+            "ons-tus-2024/communication/non-supervisors"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "ons-tus-2024/communication/frontline",
+            "ons-tus-2024/communication/non-frontline",
+            "ons-tus-2024/communication/non-supervisors",
+            "ons-tus-2024/communication/supervisors",
+            "ons-tus-2024/general-administration/frontline",
+            "ons-tus-2024/general-administration/non-frontline"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "ons-tus-2024/multitasking/frontline-supervisors",
+            "ons-tus-2024/multitasking/overall"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/staff-management/overall",
+            "homelink-2024/home-internet/rural",
+            "idas-2024/internet-use/rural",
+            "fenwick-cwp-2024/staff-management/non-supervisors",
+            "fenwick-cwp-2024/staff-management/supervisors",
+            "ons-tus-2024/communication/frontline"
+          ]
+        },
+        {
+          "useId": "u11",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "fenwick-cwp-2024/flexible-hours/non-supervisors",
+            "fenwick-cwp-2024/staff-management/supervisors",
+            "idas-2024/internet-use/overall",
+            "idas-2024/smartphone/women",
+            "ons-tus-2024/staff-management/overall"
+          ]
+        },
+        {
+          "useId": "u12",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "ons-tus-2024/communication/non-supervisors"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-3",
+      "marked": [
+        {
+          "mark": {
+            "start": 143,
+            "end": 146,
+            "text": "62%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/internet-use/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "correct",
+          "said": [
+            [
+              "idas-2024/internet-use/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 225,
+            "end": 228,
+            "text": "59%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/home-internet/overall"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "correct",
+          "said": [
+            [
+              "homelink-2024/home-internet/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 294,
+            "end": 297,
+            "text": "54%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/internet-use/rural"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "correct",
+          "said": [
+            [
+              "idas-2024/internet-use/rural"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 357,
+            "end": 360,
+            "text": "54%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/home-internet/rural"
+              ]
+            ]
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 433,
+            "end": 437,
+            "text": "₹620",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/monthly-cost/overall"
+              ]
+            ]
+          },
+          "useId": "u6",
+          "verdict": "correct",
+          "said": [
+            [
+              "homelink-2024/monthly-cost/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 454,
+            "end": 458,
+            "text": "₹710",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/monthly-cost/urban"
+              ]
+            ]
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 477,
+            "end": 487,
+            "text": "well above",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/monthly-cost/urban"
+              ]
+            ]
+          },
+          "useId": null,
+          "verdict": "missing",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 492,
+            "end": 496,
+            "text": "₹500",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 573,
+            "end": 576,
+            "text": "45%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 618,
+            "end": 621,
+            "text": "84%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/smartphone/urban"
+              ]
+            ]
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 658,
+            "end": 661,
+            "text": "71%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u11",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 749,
+            "end": 752,
+            "text": "69%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u12",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 757,
+            "end": 760,
+            "text": "55%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u13",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "Read as a comparison in words, without a figure."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u2",
+          "supportSets": [
+            [
+              {
+                "claimId": "idas-2024/internet-use/overall",
+                "evidenceVersionId": "idas-2024/internet-use/overall@2024-09-10",
+                "reference": "Institute for Digital Measurement"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of people aged 15 and over who used the internet in the last three months, all people aged 15 and over."
+          ],
+          "candidates": [
+            "idas-2024/internet-use/overall"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [
+            [
+              {
+                "claimId": "homelink-2024/home-internet/overall",
+                "evidenceVersionId": "homelink-2024/home-internet/overall@2024-11-05",
+                "reference": "HomeLink"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of households with an internet connection at home, all households."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/overall"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [
+            [
+              {
+                "claimId": "idas-2024/internet-use/rural",
+                "evidenceVersionId": "idas-2024/internet-use/rural@2024-09-10",
+                "reference": null
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "It carries on from the source named just before.",
+            "Measure and group match: Share of people aged 15 and over who used the internet in the last three months, rural people."
+          ],
+          "candidates": [
+            "idas-2024/internet-use/rural"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "“households” may mean another group or place."
+          ],
+          "candidates": [
+            "idas-2024/internet-use/rural",
+            "idas-2024/smartphone/rural"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [
+            [
+              {
+                "claimId": "homelink-2024/monthly-cost/overall",
+                "evidenceVersionId": "homelink-2024/monthly-cost/overall@2024-11-05",
+                "reference": null
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "It fits one source this draft names elsewhere, and no other.",
+            "Measure and group match: Average monthly spending on home internet, connected households, all households."
+          ],
+          "candidates": [
+            "homelink-2024/monthly-cost/overall"
+          ]
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "homelink-2024/monthly-cost/urban",
+            "homelink-2024/monthly-cost/overall",
+            "homelink-2024/monthly-cost/rural"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The figure it rests on is not linked yet."
+          ],
+          "candidates": [
+            "homelink-2024/monthly-cost/urban",
+            "homelink-2024/monthly-cost/overall",
+            "homelink-2024/monthly-cost/rural"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The number is in these sources, but the text does not say which group it is about."
+          ],
+          "candidates": [
+            "ons-tus-2024/general-administration/non-supervisors"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text says 2022, and this source covers 2024."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/urban"
+          ]
+        },
+        {
+          "useId": "u11",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text is about urban people."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/urban",
+            "ons-tus-2024/staff-management/frontline",
+            "idas-2024/smartphone/urban",
+            "northfield-2025/cut-heating/owners"
+          ]
+        },
+        {
+          "useId": "u12",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 71%."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/urban",
+            "idas-2024/smartphone/urban",
+            "northfield-2025/cut-heating/owners"
+          ]
+        },
+        {
+          "useId": "u13",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 84%."
+          ],
+          "candidates": [
+            "ons-tus-2024/general-administration/supervisors",
+            "idas-2024/smartphone/urban",
+            "homelink-2024/home-internet/urban",
+            "idas-2024/internet-use/urban",
+            "northfield-2025/cut-heating/owners"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-4",
+      "marked": [
+        {
+          "mark": {
+            "start": 88,
+            "end": 91,
+            "text": "54%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/internet-use/rural",
+                "homelink-2024/home-internet/rural"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 177,
+            "end": 180,
+            "text": "71%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/smartphone/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "correct",
+          "said": [
+            [
+              "idas-2024/smartphone/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 253,
+            "end": 257,
+            "text": "₹480",
+            "label": "clear",
+            "supportSets": [
+              [
+                "homelink-2024/monthly-cost/rural"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "correct",
+          "said": [
+            [
+              "homelink-2024/monthly-cost/rural"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 310,
+            "end": 314,
+            "text": "₹600",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u4",
+          "verdict": "no-link",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 425,
+            "end": 428,
+            "text": "88%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u5",
+          "verdict": "no-link",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 455,
+            "end": 458,
+            "text": "62%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "idas-2024/smartphone/women"
+              ]
+            ]
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 526,
+            "end": 529,
+            "text": "78%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 534,
+            "end": 537,
+            "text": "79%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 594,
+            "end": 597,
+            "text": "65%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say clearly what is measured."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/rural",
+            "idas-2024/internet-use/rural",
+            "fenwick-cwp-2024/staff-management/overall",
+            "idas-2024/smartphone/rural"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [
+            [
+              {
+                "claimId": "idas-2024/smartphone/overall",
+                "evidenceVersionId": "idas-2024/smartphone/overall@2024-09-10",
+                "reference": null
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "It fits one source this draft names elsewhere, and no other.",
+            "Measure and group match: Share of people aged 15 and over who own a smartphone, all people aged 15 and over."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/overall"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [
+            [
+              {
+                "claimId": "homelink-2024/monthly-cost/rural",
+                "evidenceVersionId": "homelink-2024/monthly-cost/rural@2024-11-05",
+                "reference": null
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "It carries on from the source named just before.",
+            "Measure and group match: Average monthly spending on home internet, connected households, rural households."
+          ],
+          "candidates": [
+            "homelink-2024/monthly-cost/rural"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [],
+          "status": "no-link",
+          "pass": 2,
+          "reasons": [
+            "This limit is your own. It is not compared with a figure from these sources."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "no-link",
+          "pass": 1,
+          "reasons": [
+            "It points to a source that is not one of these."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "“Vietnam” may mean another group or place."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/women",
+            "idas-2024/internet-use/women"
+          ]
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "idas-2024/internet-use/urban"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/men",
+            "idas-2024/smartphone/overall",
+            "idas-2024/smartphone/rural",
+            "idas-2024/smartphone/urban",
+            "idas-2024/smartphone/women"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say clearly what is measured."
+          ],
+          "candidates": [
+            "idas-2024/smartphone/rural",
+            "ons-tus-2024/staff-management/supervisors",
+            "homelink-2024/home-internet/rural",
+            "idas-2024/internet-use/rural",
+            "marlow-2021/bus/overall",
+            "marlow-2021/cycling/overall"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-5",
+      "marked": [
+        {
+          "mark": {
+            "start": 173,
+            "end": 176,
+            "text": "14%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2021/cycling/overall"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 180,
+            "end": 183,
+            "text": "18%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/cycling/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 239,
+            "end": 242,
+            "text": "22%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2021/bus/overall"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 246,
+            "end": 249,
+            "text": "27%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/bus/overall"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 287,
+            "end": 297,
+            "text": "31 minutes",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/commute-time/overall"
+              ]
+            ]
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 310,
+            "end": 336,
+            "text": "above our 25-minute target",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/commute-time/overall"
+              ]
+            ]
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 385,
+            "end": 388,
+            "text": "12%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u7",
+          "verdict": "no-link",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 436,
+            "end": 448,
+            "text": "£3.4 million",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 493,
+            "end": 503,
+            "text": "28 minutes",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 507,
+            "end": 510,
+            "text": "31%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 599,
+            "end": 602,
+            "text": "23%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u11",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/cycling/overall",
+            "marlow-2023/cycling/overall"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2023/cycling/overall",
+            "marlow-2021/cycling/overall"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/bus/overall",
+            "marlow-2021/bus/men",
+            "marlow-2021/bus/women",
+            "marlow-2023/bus/men",
+            "marlow-2023/bus/overall",
+            "marlow-2023/bus/students"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2023/bus/overall",
+            "ons-tus-2024/meetings/non-supervisors",
+            "marlow-2021/bus/overall"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/commute-time/women",
+            "marlow-2023/commute-time/overall",
+            "marlow-2021/commute-time/men",
+            "marlow-2021/commute-time/overall",
+            "marlow-2023/commute-time/men",
+            "marlow-2023/commute-time/women"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The figure it rests on is not linked yet."
+          ],
+          "candidates": [
+            "marlow-2021/commute-time/women",
+            "marlow-2023/commute-time/overall",
+            "marlow-2021/commute-time/men",
+            "marlow-2021/commute-time/overall",
+            "marlow-2023/commute-time/men",
+            "marlow-2023/commute-time/women"
+          ]
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "no-link",
+          "pass": 1,
+          "reasons": [
+            "It points to a source that is not one of these."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/commute-time/overall"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/bus/women",
+            "marlow-2021/cycling/women"
+          ]
+        },
+        {
+          "useId": "u11",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/bus/women",
+            "marlow-2021/cycling/women"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-6",
+      "marked": [
+        {
+          "mark": {
+            "start": 173,
+            "end": 176,
+            "text": "22%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/cycling/men"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 194,
+            "end": 197,
+            "text": "18%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2021/cycling/men"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 231,
+            "end": 234,
+            "text": "44%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/bus/students"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 251,
+            "end": 261,
+            "text": "34 minutes",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/commute-time/women"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 288,
+            "end": 295,
+            "text": "exceeds",
+            "label": "clear",
+            "supportSets": [
+              [
+                "marlow-2023/commute-time/women"
+              ]
+            ]
+          },
+          "useId": null,
+          "verdict": "missing",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 300,
+            "end": 319,
+            "text": "30-minute benchmark",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 369,
+            "end": 372,
+            "text": "19%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 431,
+            "end": 434,
+            "text": "15%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 465,
+            "end": 468,
+            "text": "17%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 512,
+            "end": 522,
+            "text": "25 minutes",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 527,
+            "end": 530,
+            "text": "14%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The words around it may be about something else."
+          ],
+          "candidates": [
+            "marlow-2023/cycling/men"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The words around it may be about something else."
+          ],
+          "candidates": [
+            "marlow-2021/cycling/men"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text says 2021, and this source covers 2023."
+          ],
+          "candidates": [
+            "marlow-2021/bus/men"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2023/commute-time/women"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The figure it rests on is not linked yet."
+          ],
+          "candidates": [
+            "marlow-2023/commute-time/women"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 17%."
+          ],
+          "candidates": [
+            "tenants-poll-2025/behind-bills/overall",
+            "marlow-2021/bus/men",
+            "marlow-2021/bus/overall",
+            "marlow-2021/bus/women",
+            "marlow-2023/bus/men",
+            "marlow-2023/bus/overall"
+          ]
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 17%."
+          ],
+          "candidates": [
+            "marlow-2021/bus/men",
+            "marlow-2021/bus/overall",
+            "marlow-2021/bus/women",
+            "marlow-2023/bus/men",
+            "marlow-2023/bus/overall",
+            "marlow-2023/bus/students"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/bus/men"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The text does not say which group this is about."
+          ],
+          "candidates": [
+            "marlow-2021/commute-time/men",
+            "marlow-2021/commute-time/overall",
+            "marlow-2021/commute-time/women",
+            "marlow-2023/commute-time/men",
+            "marlow-2023/commute-time/overall",
+            "marlow-2023/commute-time/women"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 17%."
+          ],
+          "candidates": [
+            "marlow-2021/cycling/overall",
+            "marlow-2023/cycling/women",
+            "tenants-poll-2025/behind-bills/social",
+            "marlow-2021/bus/men",
+            "marlow-2021/bus/overall",
+            "marlow-2021/bus/women"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-7",
+      "marked": [
+        {
+          "mark": {
+            "start": 162,
+            "end": 165,
+            "text": "31%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/cut-heating/overall"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "correct",
+          "said": [
+            [
+              "northfield-2025/cut-heating/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 238,
+            "end": 242,
+            "text": "£142",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/energy-bill/overall"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "correct",
+          "said": [
+            [
+              "northfield-2025/energy-bill/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 290,
+            "end": 293,
+            "text": "52%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/cut-heating/overall"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "correct",
+          "said": [
+            [
+              "tenants-poll-2025/cut-heating/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 324,
+            "end": 327,
+            "text": "19%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/behind-bills/overall"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "correct",
+          "said": [
+            [
+              "tenants-poll-2025/behind-bills/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 360,
+            "end": 391,
+            "text": "above our 10% arrears threshold",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/behind-bills/overall"
+              ]
+            ]
+          },
+          "useId": "u5",
+          "verdict": "correct",
+          "said": [
+            [
+              "tenants-poll-2025/behind-bills/overall"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 453,
+            "end": 456,
+            "text": "26%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 470,
+            "end": 473,
+            "text": "44%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/cut-heating/renters",
+                "tenants-poll-2025/cut-heating/social"
+              ]
+            ]
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 574,
+            "end": 577,
+            "text": "23%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 581,
+            "end": 584,
+            "text": "14%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 626,
+            "end": 629,
+            "text": "57%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [
+            [
+              {
+                "claimId": "northfield-2025/cut-heating/overall",
+                "evidenceVersionId": "northfield-2025/cut-heating/overall@2025-05-20",
+                "reference": "Northfield University"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of households that cut back on heating, all households."
+          ],
+          "candidates": [
+            "northfield-2025/cut-heating/overall"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [
+            [
+              {
+                "claimId": "northfield-2025/energy-bill/overall",
+                "evidenceVersionId": "northfield-2025/energy-bill/overall@2025-05-20",
+                "reference": "Northfield University"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Average monthly energy bill, all households."
+          ],
+          "candidates": [
+            "northfield-2025/energy-bill/overall"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [
+            [
+              {
+                "claimId": "tenants-poll-2025/cut-heating/overall",
+                "evidenceVersionId": "tenants-poll-2025/cut-heating/overall@2025-03-18",
+                "reference": "Tenants League"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of tenants who cut back on heating, all tenants."
+          ],
+          "candidates": [
+            "tenants-poll-2025/cut-heating/overall"
+          ]
+        },
+        {
+          "useId": "u4",
+          "supportSets": [
+            [
+              {
+                "claimId": "tenants-poll-2025/behind-bills/overall",
+                "evidenceVersionId": "tenants-poll-2025/behind-bills/overall@2025-03-18",
+                "reference": "Tenants League"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Share of tenants behind on energy bills, all tenants."
+          ],
+          "candidates": [
+            "tenants-poll-2025/behind-bills/overall"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [
+            [
+              {
+                "claimId": "tenants-poll-2025/behind-bills/overall",
+                "evidenceVersionId": "tenants-poll-2025/behind-bills/overall@2025-03-18",
+                "reference": "Tenants League"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "It rests on “19%”, which is linked.",
+            "The limit itself is yours."
+          ],
+          "candidates": [
+            "tenants-poll-2025/behind-bills/overall"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 14%."
+          ],
+          "candidates": [
+            "tenants-poll-2025/cut-heating/social",
+            "marlow-2023/bus/students",
+            "northfield-2025/cut-heating/renters",
+            "tenants-poll-2025/behind-bills/social"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2023/bus/men",
+            "northfield-2025/cut-heating/owners",
+            "tenants-poll-2025/behind-bills/private"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure."
+          ],
+          "candidates": [
+            "marlow-2021/cycling/overall",
+            "marlow-2023/cycling/women",
+            "tenants-poll-2025/behind-bills/social"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 31%."
+          ],
+          "candidates": [
+            "tenants-poll-2025/cut-heating/private",
+            "northfield-2025/cut-heating/overall",
+            "northfield-2025/cut-heating/owners",
+            "northfield-2025/cut-heating/renters",
+            "tenants-poll-2025/behind-bills/overall",
+            "tenants-poll-2025/behind-bills/private"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "draft-8",
+      "marked": [
+        {
+          "mark": {
+            "start": 152,
+            "end": 156,
+            "text": "£128",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/energy-bill/renters"
+              ]
+            ]
+          },
+          "useId": "u1",
+          "verdict": "correct",
+          "said": [
+            [
+              "northfield-2025/energy-bill/renters"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 223,
+            "end": 227,
+            "text": "£151",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/energy-bill/owners"
+              ]
+            ]
+          },
+          "useId": "u2",
+          "verdict": "correct",
+          "said": [
+            [
+              "northfield-2025/energy-bill/owners"
+            ]
+          ]
+        },
+        {
+          "mark": {
+            "start": 238,
+            "end": 257,
+            "text": "within our £160 cap",
+            "label": "clear",
+            "supportSets": [
+              [
+                "northfield-2025/energy-bill/owners"
+              ]
+            ]
+          },
+          "useId": "u3",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 280,
+            "end": 283,
+            "text": "23%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/behind-bills/private"
+              ]
+            ]
+          },
+          "useId": "u4",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 329,
+            "end": 332,
+            "text": "44%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/cut-heating/social"
+              ]
+            ]
+          },
+          "useId": "u5",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 402,
+            "end": 405,
+            "text": "38%",
+            "label": "no-link",
+            "supportSets": []
+          },
+          "useId": "u6",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 429,
+            "end": 432,
+            "text": "19%",
+            "label": "clear",
+            "supportSets": [
+              [
+                "tenants-poll-2025/behind-bills/overall"
+              ]
+            ]
+          },
+          "useId": "u7",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 483,
+            "end": 486,
+            "text": "31%",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u8",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 490,
+            "end": 493,
+            "text": "151",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u9",
+          "verdict": "not-sure",
+          "said": []
+        },
+        {
+          "mark": {
+            "start": 576,
+            "end": 579,
+            "text": "128",
+            "label": "group-missing",
+            "supportSets": []
+          },
+          "useId": "u10",
+          "verdict": "not-sure",
+          "said": []
+        }
+      ],
+      "extra": [],
+      "refused": null,
+      "links": [
+        {
+          "useId": "u1",
+          "supportSets": [
+            [
+              {
+                "claimId": "northfield-2025/energy-bill/renters",
+                "evidenceVersionId": "northfield-2025/energy-bill/renters@2025-05-20",
+                "reference": "Northfield"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Average monthly energy bill, renting households."
+          ],
+          "candidates": [
+            "northfield-2025/energy-bill/renters"
+          ]
+        },
+        {
+          "useId": "u2",
+          "supportSets": [
+            [
+              {
+                "claimId": "northfield-2025/energy-bill/owners",
+                "evidenceVersionId": "northfield-2025/energy-bill/owners@2025-05-20",
+                "reference": "Northfield"
+              }
+            ]
+          ],
+          "status": "automatic",
+          "pass": 2,
+          "reasons": [
+            "The text names the source.",
+            "Measure and group match: Average monthly energy bill, owner households."
+          ],
+          "candidates": [
+            "northfield-2025/energy-bill/owners"
+          ]
+        },
+        {
+          "useId": "u3",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "It is not clear which figure this rests on."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u4",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named here, and another source has a figure that fits as well.",
+            "The unit is different.",
+            "The source says £128."
+          ],
+          "candidates": [
+            "northfield-2025/cut-heating/renters"
+          ]
+        },
+        {
+          "useId": "u5",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The text does not say clearly what is measured.",
+            "“social” may mean another group or place."
+          ],
+          "candidates": [
+            "northfield-2025/cut-heating/renters"
+          ]
+        },
+        {
+          "useId": "u6",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "This source has no figure like it."
+          ],
+          "candidates": []
+        },
+        {
+          "useId": "u7",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "The source says 31%.",
+            "The text does not say clearly what is measured."
+          ],
+          "candidates": [
+            "northfield-2025/cut-heating/overall"
+          ]
+        },
+        {
+          "useId": "u8",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The unit is different."
+          ],
+          "candidates": [
+            "marlow-2023/bus/women",
+            "marlow-2023/cycling/students",
+            "northfield-2025/cut-heating/overall",
+            "tenants-poll-2025/behind-bills/overall",
+            "tenants-poll-2025/behind-bills/private",
+            "tenants-poll-2025/behind-bills/social"
+          ]
+        },
+        {
+          "useId": "u9",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 31%."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/overall",
+            "homelink-2024/monthly-cost/overall",
+            "northfield-2025/cut-heating/overall",
+            "northfield-2025/energy-bill/overall"
+          ]
+        },
+        {
+          "useId": "u10",
+          "supportSets": [],
+          "status": "not-sure",
+          "pass": 3,
+          "reasons": [
+            "No source is named for this figure.",
+            "The source says 31%."
+          ],
+          "candidates": [
+            "homelink-2024/home-internet/overall",
+            "homelink-2024/monthly-cost/overall",
+            "northfield-2025/cut-heating/overall",
+            "northfield-2025/energy-bill/overall"
+          ]
+        }
+      ]
+    }
+  ]
+}
