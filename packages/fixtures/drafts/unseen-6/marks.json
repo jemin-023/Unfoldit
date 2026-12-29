@@ -1,0 +1,1092 @@
+{
+  "finished": false,
+  "drafts": {
+    "draft-1": [
+      {
+        "start": 216,
+        "end": 219,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 330,
+        "end": 333,
+        "text": "54%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/staff-management/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 404,
+        "end": 407,
+        "text": "25%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/meetings/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 470,
+        "end": 473,
+        "text": "36%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/meetings/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 568,
+        "end": 571,
+        "text": "16%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/multitasking/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 588,
+        "end": 598,
+        "text": "a majority",
+        "choice": null
+      },
+      {
+        "start": 632,
+        "end": 635,
+        "text": "58%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/flexible-hours/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 746,
+        "end": 749,
+        "text": "40%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 783,
+        "end": 786,
+        "text": "22%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 812,
+        "end": 815,
+        "text": "62%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-2": [
+      {
+        "start": 171,
+        "end": 174,
+        "text": "65%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 251,
+        "end": 254,
+        "text": "51%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/non-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 286,
+        "end": 289,
+        "text": "71%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/frontline"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 331,
+        "end": 334,
+        "text": "30%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/communication/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 355,
+        "end": 358,
+        "text": "47%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/communication/frontline"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 407,
+        "end": 410,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/staff-management/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 455,
+        "end": 458,
+        "text": "33%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/meetings/non-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 520,
+        "end": 539,
+        "text": "below our 20% limit",
+        "choice": null
+      },
+      {
+        "start": 585,
+        "end": 588,
+        "text": "20%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/multitasking/frontline-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 655,
+        "end": 658,
+        "text": "51%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 709,
+        "end": 712,
+        "text": "12%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 742,
+        "end": 745,
+        "text": "48%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 749,
+        "end": 752,
+        "text": "58%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-3": [
+      {
+        "start": 171,
+        "end": 174,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 240,
+        "end": 243,
+        "text": "78%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/urban"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 263,
+        "end": 266,
+        "text": "55%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 309,
+        "end": 312,
+        "text": "71%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 334,
+        "end": 337,
+        "text": "79%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 395,
+        "end": 398,
+        "text": "59%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/home-internet/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 443,
+        "end": 447,
+        "text": "₹620",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 452,
+        "end": 456,
+        "text": "₹480",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/rural"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 515,
+        "end": 525,
+        "text": "a majority",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 602,
+        "end": 605,
+        "text": "54%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 625,
+        "end": 629,
+        "text": "₹900",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 669,
+        "end": 672,
+        "text": "54%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 758,
+        "end": 761,
+        "text": "71%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/overall",
+              "homelink-2024/home-internet/urban"
+            ]
+          ]
+        }
+      }
+    ],
+    "draft-4": [
+      {
+        "start": 80,
+        "end": 83,
+        "text": "69%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 111,
+        "end": 114,
+        "text": "65%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/rural"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 182,
+        "end": 185,
+        "text": "84%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/urban"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 247,
+        "end": 251,
+        "text": "₹710",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/urban"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 283,
+        "end": 305,
+        "text": "above our ₹650 ceiling",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/urban"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 362,
+        "end": 365,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 408,
+        "end": 411,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 518,
+        "end": 521,
+        "text": "48%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 576,
+        "end": 579,
+        "text": "19%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 646,
+        "end": 649,
+        "text": "78%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 654,
+        "end": 657,
+        "text": "59%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-5": [
+      {
+        "start": 84,
+        "end": 130,
+        "text": "gradual shifts toward active and shared travel",
+        "choice": null,
+        "added": true
+      },
+      {
+        "start": 157,
+        "end": 160,
+        "text": "14%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/cycling/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 164,
+        "end": 167,
+        "text": "18%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/cycling/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 200,
+        "end": 203,
+        "text": "22%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/cycling/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 233,
+        "end": 236,
+        "text": "31%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/cycling/students"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 263,
+        "end": 266,
+        "text": "22%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/bus/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 270,
+        "end": 273,
+        "text": "27%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/bus/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 328,
+        "end": 338,
+        "text": "28 minutes",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/commute-time/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 342,
+        "end": 352,
+        "text": "31 minutes",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/commute-time/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 369,
+        "end": 379,
+        "text": "34 minutes",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/commute-time/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 402,
+        "end": 412,
+        "text": "25 minutes",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/commute-time/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 465,
+        "end": 477,
+        "text": "at least 25%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 504,
+        "end": 527,
+        "text": "current rates still lag",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/cycling/overall"
+            ]
+          ]
+        },
+        "added": true
+      },
+      {
+        "start": 562,
+        "end": 564,
+        "text": "9%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 638,
+        "end": 648,
+        "text": "45 minutes",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 698,
+        "end": 701,
+        "text": "31%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-6": [
+      {
+        "start": 148,
+        "end": 151,
+        "text": "10%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/cycling/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 179,
+        "end": 182,
+        "text": "27%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/bus/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 206,
+        "end": 209,
+        "text": "44%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/bus/students"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 258,
+        "end": 261,
+        "text": "17%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2021/bus/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 334,
+        "end": 344,
+        "text": "31 minutes",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "marlow-2023/commute-time/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 368,
+        "end": 378,
+        "text": "a majority",
+        "choice": null
+      },
+      {
+        "start": 473,
+        "end": 483,
+        "text": "18 minutes",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 508,
+        "end": 511,
+        "text": "63%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 556,
+        "end": 559,
+        "text": "22%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 564,
+        "end": 567,
+        "text": "14%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-7": [
+      {
+        "start": 51,
+        "end": 153,
+        "text": "energy stress looks sharper in the Tenants League poll than in Northfield University's home interviews",
+        "choice": null,
+        "added": true
+      },
+      {
+        "start": 180,
+        "end": 183,
+        "text": "31%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 262,
+        "end": 265,
+        "text": "44%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/renters"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 281,
+        "end": 284,
+        "text": "23%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/owners"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 326,
+        "end": 330,
+        "text": "£142",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 350,
+        "end": 353,
+        "text": "52%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/cut-heating/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 390,
+        "end": 393,
+        "text": "19%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 437,
+        "end": 441,
+        "text": "£151",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/owners"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 454,
+        "end": 478,
+        "text": "above our £135 benchmark",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/owners"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 557,
+        "end": 560,
+        "text": "38%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 608,
+        "end": 612,
+        "text": "£128",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 651,
+        "end": 654,
+        "text": "44%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-8": [
+      {
+        "start": 63,
+        "end": 66,
+        "text": "23%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/private"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 132,
+        "end": 135,
+        "text": "14%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/social"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 169,
+        "end": 172,
+        "text": "57%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/cut-heating/private"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 270,
+        "end": 274,
+        "text": "£128",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/renters"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 280,
+        "end": 290,
+        "text": "a minority",
+        "choice": null
+      },
+      {
+        "start": 392,
+        "end": 395,
+        "text": "31%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 443,
+        "end": 479,
+        "text": "Northfield's headline heating figure",
+        "choice": null,
+        "added": true
+      },
+      {
+        "start": 508,
+        "end": 512,
+        "text": "£200",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 547,
+        "end": 550,
+        "text": "23%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 555,
+        "end": 558,
+        "text": "52%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ]
+  }
+}
