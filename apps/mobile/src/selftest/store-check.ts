@@ -1,5 +1,5 @@
 /** Checks that only the phone can answer: the same store on Android's SQLCipher. Everything here is made up, and the key is published. */
-import { StoreError, VAULT_STEPS, migrate, type SavedEvaluation } from '@unfoldit/store';
+import { StoreError, VAULT_STEPS, migrate, type NewCase, type SavedEvaluation } from '@unfoldit/store';
 import * as SQLite from 'expo-sqlite';
 import proof from '../../modules/native-proof/src';
 import { answerCoverage, changeDate, newDuCase, newTextCase, onsText, relinkFor } from '../case/build';
@@ -72,11 +72,13 @@ export async function timings(): Promise<string> {
   return out.join('; ');
 }
 
+const killCase = () => newTextCase('kill-0', 'text', 'check', 'kill-0', 'x', Array.from({ length: 60 }, () => 'Supervisors rated 62% of staff management time as very important, says the Office for National Statistics.').join('\n\n'));
 /** Saves large cases without end. The script stops the app somewhere in the middle. */
 export async function saveUntilKilled(tell: (n: number) => void): Promise<void> {
   await remove(KILL);
-  const { vault } = await openVaultFile(TEST_KEY, KILL), text = Array.from({ length: 120 }, (_, i) => `Line ${i} says 62% again.`).join('\n');
-  for (let i = 0; i < 500; i++) { await vault.createCase(newTextCase(`k${i}`, 'text', 'check', `k${i}`, 'x', text)); tell(i + 1); }
+  // Worked out once and copied, so that nearly all of the time is spent writing.
+  const { vault } = await openVaultFile(TEST_KEY, KILL), first = JSON.stringify(killCase());
+  for (let i = 0; i < 500; i++) { await vault.createCase(JSON.parse(first.replaceAll('kill-0', `kill-${i}`)) as NewCase); tell(i + 1); }
   await vault.close();
 }
 export async function afterKill(): Promise<string> {
@@ -84,7 +86,8 @@ export async function afterKill(): Promise<string> {
   try {
     const n = (await vault.listCases()).length, count = async (q: string) => Number((await db.all<{ n: number }>(q))[0]!.n);
     const lines = await count('SELECT count(*) AS n FROM document_line'), uses = await count('SELECT count(*) AS n FROM statement_use'), links = await count('SELECT count(*) AS n FROM use_link'), results = await count('SELECT count(*) AS n FROM evaluation'), found = await count('SELECT count(*) AS n FROM search_index');
-    const whole = n > 0 && lines === 120 * n && uses === 120 * n && links === uses && results === n && found === 2 * n && (await db.all('PRAGMA integrity_check'))[0]?.['integrity_check'] === 'ok';
+    const one = killCase(), perLines = one.documents[0]!.lines.length, perUses = one.uses!.length;
+    const whole = n > 0 && lines === perLines * n && uses === perUses * n && links === uses && results === n && found === 2 * n && (await db.all('PRAGMA integrity_check'))[0]?.['integrity_check'] === 'ok';
     return `${whole ? 'Whole' : 'BROKEN'}: ${n} cases, ${lines} lines, ${uses} uses`;
   } finally { await vault.close(); await remove(KILL); }
 }

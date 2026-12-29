@@ -8,8 +8,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.biometrics.BiometricManager.Authenticators
 import android.hardware.biometrics.BiometricPrompt
+import android.graphics.Color
 import android.os.Build
 import android.os.CancellationSignal
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -55,6 +58,18 @@ internal class SystemPrompt(private val activity: () -> Activity?, private val w
 internal object Shield {
   /** The recent-apps picture is always hidden. Older phones can only do that by blocking screenshots too. */
   fun start(a: Activity) { if (Build.VERSION.SDK_INT >= 33) a.setRecentsScreenshotEnabled(false) else secure(a, true) }
+
+  private var cover: View? = null
+  /**
+   * An empty sheet over the whole app from the moment it leaves the front. The JavaScript side takes it off, and only after it has
+   * checked the lock. If that side is still busy with a long text, the sheet simply stays, so an old screen is never seen.
+   */
+  fun cover(a: Activity) {
+    if (cover?.isAttachedToWindow == true) return
+    cover = View(a).apply { setBackgroundColor(Color.rgb(0xEF, 0xF4, 0xF7)); isClickable = true; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+      .also { a.addContentView(it, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+  }
+  fun uncover(a: Activity) = a.runOnUiThread { (cover?.parent as? ViewGroup)?.removeView(cover); cover = null }
 
   fun secure(a: Activity, on: Boolean) = a.runOnUiThread {
     if (on || Build.VERSION.SDK_INT < 33) a.window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)

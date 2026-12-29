@@ -35,8 +35,10 @@ const PARTS = {
     await tap('sample-open'); const s = await wait('sample-result', /^Running|^Not run/); check(s === 'Opened: 4 cases', `committed sample vault: ${s}`);
   },
   async kill() {
-    for (const ms of [2500, 4100]) {
-      await start(); await settings(); await tap('kill-start'); await sleep(ms);
+    for (const ms of [700, 1150]) {
+      await start(); await settings(); await tap('kill-start');
+      if (!/^Saved \d+/.test(await wait('kill-result', /^Starting|^Not run/))) throw new Error('nothing was saved');
+      await sleep(ms);
       sh(`am force-stop ${APP}`); await sleep(700); check(!pid(), `killed ${ms} ms into saving`);
       await start(); await settings(); await tap('kill-check');
       const r = await wait('kill-result', /^Running|^Not run/); check(/^Whole: \d+ cases/.test(r), `after the kill: ${r}`);

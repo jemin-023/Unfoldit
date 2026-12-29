@@ -28,6 +28,7 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
   destroy(): Promise<Answer<null>>;
   promptWords(title: string, detail: string): void;
   secureScreen(on: boolean): void;
+  uncover(): void;
   elapsed(): number;
   freeBytes(): number;
   renderPage(asset: string, page: number, width: number, covers: number[][]): Promise<{ data: string; width: number; height: number }>;

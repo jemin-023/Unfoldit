@@ -74,6 +74,8 @@ class VaultModule : Module() {
     Function("promptWords") { title: String, detail: String -> words = title to detail }
     /** Blocks screenshots, for the screen that shows the code. */
     Function("secureScreen") { on: Boolean -> appContext.currentActivity?.let { Shield.secure(it, on) }; Unit }
+    /** Takes off the sheet that Android put over the app when it was left. */
+    Function("uncover") { appContext.currentActivity?.let { Shield.uncover(it) }; Unit }
     /** Time since the phone started. It keeps going while the phone sleeps, and nobody can set it back. */
     Function("elapsed") { SystemClock.elapsedRealtime().toDouble() }
     Function("freeBytes") { context.filesDir.usableSpace.toDouble() }

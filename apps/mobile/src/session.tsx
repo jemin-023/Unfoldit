@@ -47,9 +47,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void session.start();
     savePublic().catch(() => undefined);
+    const uncover = () => { setTimeout(() => { if (AppState.currentState === 'active') native.uncover(); }, 60); };
+    uncover(); // the app may have been left and reopened before this code was running
     const state = AppState.addEventListener('change', (s) => {
       // The check for the time away comes before the cover is taken off.
-      if (s === 'active') { session.comeBack(); setCovered(false); } else { setCovered(true); session.leave(); }
+      if (s === 'active') { session.comeBack(); setCovered(false); uncover(); } else { setCovered(true); session.leave(); }
     });
     const off = native.addListener('onDeviceLocked', () => session.lock());
     return () => { state.remove(); off.remove(); };

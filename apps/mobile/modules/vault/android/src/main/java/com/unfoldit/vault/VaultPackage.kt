@@ -11,6 +11,7 @@ class VaultPackage : Package {
   override fun createReactActivityLifecycleListeners(activityContext: Context): List<ReactActivityLifecycleListener> = listOf(
     object : ReactActivityLifecycleListener {
       override fun onCreate(activity: Activity, savedInstanceState: Bundle?) = Shield.start(activity)
+      override fun onPause(activity: Activity) = Shield.cover(activity)
     }
   )
 }
