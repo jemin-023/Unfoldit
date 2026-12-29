@@ -3,7 +3,12 @@ import { execFileSync } from 'node:child_process';
 
 const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb.exe`;
 export const APP = 'com.unfoldit.app.selftest';
-export const adb = (...a) => execFileSync(adbPath, a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+export function adb(...a) {
+  try { return execFileSync(adbPath, a, { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) {
+    if (/INJECT_EVENTS/.test(e.stderr)) { console.error('The phone refuses taps from the PC. Turn on "USB debugging (Security settings)" in Developer options.'); process.exit(3); }
+    throw new Error(`adb ${a.join(' ')}: ${(e.stderr || e.message).trim().split('\n')[0]}`);
+  }
+}
 export const sh = (command) => adb('shell', command).trim();
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const unescape = (s) => s.replaceAll('&#10;', '\n').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
