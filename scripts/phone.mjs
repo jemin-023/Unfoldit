@@ -31,7 +31,7 @@ export function nodes() {
 const matches = (want) => (n) => n.h > 20 && (want instanceof RegExp ? want.test(n.text) || want.test(n.desc) : n.id === want || n.id.endsWith(`/${want}`));
 
 /** Finds something on the screen, scrolling if asked. Throws when it is not there. */
-export async function find(want, { scroll = true, tries = 14 } = {}) {
+export async function find(want, { scroll = true, tries = 28 } = {}) {
   for (let i = 0; i < tries; i++) {
     let list = [];
     try { list = nodes(); } catch { /* the screen was still moving */ }

@@ -23,10 +23,11 @@ if ($Step -eq 'install') {
   "Installed, not opened. Session code: $code"
 } else {
   $code = (Get-Content $record -Raw | ConvertFrom-Json).sessionCode
-  $name = adb shell "ls -t /sdcard/Download/ | grep '^unfoldit-proof-$code-' | head -1"
+  # Android's save window remembers the last folder, so the report can be in a subfolder of Downloads.
+  $name = adb shell "find /sdcard/Download -name 'unfoldit-proof-$code-*' -exec ls -t {} + | head -1"
   if (-not $name) { throw "No report for session $code in Downloads" }
   $local = "$folder\$Variant.report.json"
-  adb pull "/sdcard/Download/$($name.Trim())" $local | Out-Null; if ($LASTEXITCODE) { throw 'Could not copy the report' }
+  adb pull $name.Trim() $local | Out-Null; if ($LASTEXITCODE) { throw 'Could not copy the report' }
   $more = @(); if ($Variant -eq 'selftest') { $more += '--self-test' }; if ($Run) { $more += '--run', $Run }
   node "$PSScriptRoot\check-report.ts" $record $local "$folder\used-runs.json" @more
   exit $LASTEXITCODE

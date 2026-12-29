@@ -78,7 +78,7 @@ const steps = {
   'process-death': () => trial('process-death', async () => { for (let i = 0; i < 5 && pid(); i++) { sh(`am kill ${APP}`); await sleep(1200); } if (pid()) throw new Error('process was not killed'); }),
   'force-stop': () => trial('force-stop', async () => { sh(`am force-stop ${APP}`); await sleep(800); }),
   export: async () => {
-    const { sessionCode } = JSON.parse(readFileSync('D:/UnfoldIt-tools/proof/selftest.manifest.json', 'utf8').replace(/^\uFEFF/, ''));
+    const { sessionCode } = JSON.parse(readFileSync(`D:/UnfoldIt-tools/proof/${APP.split('.').at(-1)}.manifest.json`, 'utf8').replace(/^\uFEFF/, ''));
     await openProof(); await tap('session-code'); sh(`input text ${sessionCode}`); await sleep(500); sh('input keyevent KEYCODE_BACK'); await sleep(700);
     await tap('export'); await sleep(3000);
     await tap(/^(save|SAVE|Save)$/, { scroll: false }); await sleep(2500);

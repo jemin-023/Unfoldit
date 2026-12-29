@@ -23,17 +23,17 @@ Automatic results and what the user saw or heard are separate. One app's result 
 
 | Proof | Self-test, automatic | Pilot, automatic | User saw or heard |
 |---|---|---|---|
-| First open in airplane mode | Pass | not applicable | not run |
-| Four tabs | Pass on an earlier build, not repeated on this one | not applicable | not run |
-| Encrypted database | Pass, 5 of 5 | not run | not applicable |
-| PDF page, 20 December visible | Pass, 6 of 6 | not run | not run |
-| Share, app closed | Pass | not run | not run |
-| Share, app open | Pass | not run | not run |
-| Cancel leaves nothing | Pass | not run | not run |
-| Background job, normal | Pass, default settings | not run | not run |
-| Background job, after process kill | **Pass only with Autostart on.** Blocked with default settings | not run | not applicable |
+| First open in airplane mode | Pass | not applicable | Reported as passed by the user, cable unplugged. Not measured |
+| Four tabs | Pass on an earlier build, not repeated on this one | not applicable | Reported as passed by the user |
+| Encrypted database | Pass, 5 of 5 | Pass, 5 of 5 | not applicable |
+| PDF page, 20 December visible | Pass, 6 of 6 | Pass, 6 of 6 | Reported as passed by the user |
+| Share, app closed | Pass | Pass, run by the script | User could not do it by hand and asked for the script |
+| Share, app open | Pass | Pass, run by the script | Same |
+| Cancel leaves nothing | Pass | Pass, run by the script | Same |
+| Background job, normal | Pass, default settings | Pass, default settings | Job started by the user |
+| Background job, after process kill | **Pass only with Autostart on.** Blocked with default settings | **Pass only with Autostart on** | not applicable |
 | Background job, after force stop (recorded only) | Did not run until the app was opened, as Android intends | not applicable | not applicable |
-| Offline voice | Played fully in airplane mode, en-IN. No listener yet | not run | not run |
+| Offline voice | Played fully in airplane mode, en-IN. No listener yet | Played fully in airplane mode, en-IN | Heard, confirmed on the phone and in chat |
 
 ## Background trials on the self-test app
 
@@ -49,23 +49,18 @@ Phone: Redmi Note 14 5G, Android 16, HyperOS 3. Autostart off and battery settin
 
 Two earlier builds showed "pass" for the process kill and force stop trials. Both were false: opening the app had started the job. The rule, the build and the watcher were corrected, and those results are not used.
 
-## Pilot app, first check on 29 December 2026
+## Pilot app, final report
 
-The user reported that all steps passed. The app's own record, read afterwards on the same installed APK, shows less. It was opened once, for 46 seconds.
+Checked on 30 December 2026 with `scripts/device-proof.ps1`: **accepted**. The session code, app ID, build ID, version and APK hash match the record made before installing. The same report is refused a second time.
 
-| Step | App's record |
-|---|---|
-| Encrypted database | Pass, 5 of 5 |
-| PDF page | Pass, 6 of 6 |
-| Normal background job, default settings | Pass. The next opening was by the test script, not the user |
-| Voice | Not played |
-| Share, app closed, app open, and Cancel | Nothing received |
-| Export proof report | No report in Downloads |
-
-These steps stay open until the app records them. The user's sign-off is still blank.
+- At the user's first "all steps passed", the app's record held no voice, share or export result. Those were completed afterwards, the shares by the script at the user's request.
+- The accepted process kill trial had Autostart on and the battery setting unchanged. Android's log shows it started the app for the job service with no screen open. The job finished 62 seconds after it was queued.
+- The report also keeps earlier tries started by hand. Some carry the "force stop" or "process death" label although the app was not stopped or killed. The rule does not count them.
 
 ## Known limits
 
+- **On this phone, with its normal settings, a job does not run after Android removes the app from memory.** It runs with Autostart on. Otherwise updates are caught up when the app is next opened. Phase 8 must explain this to users.
+- One phone model was tested.
 - This phase uses throwaway test data. The real vault key is designed in Phase 2.
 - The Android voice flag shows only that a voice says it needs no network. It does not approve a voice for private documents.
 - Fifteen minutes is our own limit for the background job. Android does not promise a time.
