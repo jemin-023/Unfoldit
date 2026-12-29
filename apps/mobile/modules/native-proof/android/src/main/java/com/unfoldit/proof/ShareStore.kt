@@ -1,12 +1,8 @@
 package com.unfoldit.proof
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
-import expo.modules.core.interfaces.Package
-import expo.modules.core.interfaces.ReactActivityLifecycleListener
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -91,19 +87,4 @@ internal object ShareStore {
     if (left.isEmpty()) return
     each(c) { if (it.getString("state") == "received") { copy(c, it.getString("id")).delete(); it.put("state", "expired") } }
   }
-}
-
-/** Found by Expo autolinking because of its name. */
-class NativeProofPackage : Package {
-  override fun createReactActivityLifecycleListeners(activityContext: Context): List<ReactActivityLifecycleListener> = listOf(
-    object : ReactActivityLifecycleListener {
-      override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
-        if (savedInstanceState == null) ShareStore.receive(activity.applicationContext, activity.intent, cold = true)
-      }
-      override fun onNewIntent(intent: Intent): Boolean {
-        ShareStore.receive(activityContext.applicationContext, intent, cold = false)
-        return false
-      }
-    }
-  )
 }
