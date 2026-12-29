@@ -111,7 +111,7 @@ const OWN = /\b(?:our|we|my|i|us|in-house|ours|mine)\b/;
 const OWN_FINDING = /\b(?:our|my) (?!(?:sources?|notes?|reading|table|chart|summary|review|evidence|view|question|point)\b)|\b(?:ours|mine|in-house)\b|\b(?:we|i) (?:also )?(?:found|counted|count|measured|asked|surveyed|recorded|tested|polled|interviewed|spend|spent|pay|paid|had|got|estimate|estimated)\b/;
 const OWN_BUT_CITING = /\b(?:we|i) (?:also |then |now )?(?:cite|note|use|take|quote|draw|rely|refer|compare|start|begin|see|read|follow|know)\b/g;
 /** "our 30-minute target" does not make the sentence about our own figures. */
-const LIMIT_OF_OURS = /\bour (?:[\w%₹£.,-]+ ){0,3}(?:target|limit|threshold|cut-?off|goal|benchmark|ceiling|bar)\b|\bwe (?:set|chose|agreed)\b/g;
+const LIMIT_OF_OURS = /\bour (?:[\w%₹£.,-]+ ){0,3}(?:target|limit|threshold|cut-?off|goal|benchmark|ceiling|bar|cap|line|level|mark|maximum|minimum|budget|allowance)\b|\b(?:above|below|over|under|beyond|within|against|exceeds?|beats?|misses|past) our [₹£]?\d[\d.,]*%?(?: [\w-]+){0,3}|\bwe (?:set|chose|agreed)\b/g;
 const THAT_FIGURE = /^(?:and |but |so |clearly,? |still,? |even so,? |in short,? |in other words,? )?(?:that|this|it|which|the (?:figure|share|result|number|rate|level|proportion|percentage|estimate))\b/;
 
 const show = (value: string, unit: Claim['unit']) => (unit === 'percent' ? `${value}%` : unit === 'minutes' ? `${value} minutes` : unit === 'pounds' ? `£${value}` : `₹${value}`);
@@ -181,6 +181,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     for (const run of capitalRuns(s, list)) {
       if (run.some((t) => covered(t.start)) || run.every((t) => BODY.test(t.t))) continue; // "Audit summary", "Survey results"
       const after = list.find((t) => t.start >= run.at(-1)!.end);
+      if (after && /^reports?$/.test(after.t) && /^ (?:from|of|on|in|by)\b/.test(p.slice(after.end, after.end + 6))) continue; // "Coverage reports from India"
       if (run.length > 1 || run.some((t) => BODY.test(t.t)) || (after && (SAYS.test(after.t) || BODY.test(after.t)))) out.push({ start: run[0]!.start, end: run.at(-1)!.end, ids: [], citation: false, exact: false });
     }
     return out.sort((a, b) => a.start - b.start);
@@ -274,8 +275,10 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 
         if (use.operation === 'compares' && use.threshold === null) return done('not-sure', 3, (note?.doubts ?? []).map((d) => `Read as ${d}.`), [], []);
         if (use.operation === 'compares' || use.operation === 'majority') {
-          const rest = restsOn(use, s, seg, text, finding || foreign);
+          const rest = restsOn(use, s, seg, text, OWN_FINDING.test(ownText.replace(p.slice(use.start, use.end), ' ').replace(LIMIT_OF_OURS, ' ')) || foreign);
           if (rest) return rest;
+          // A figure is being compared, but which one is not settled. That is a question, not a "no".
+          if (use.operation === 'compares' && use.upstream.some((id) => { const b = draft.uses.find((x) => x.id === id)!; return b.start >= s.start || THAT_FIGURE.test(text.trim()); })) return done('not-sure', 3, ['It is not clear which figure this rests on.'], [], []);
           if (use.operation === 'compares') return done('no-link', 2, ['This limit is your own. It is not compared with a figure from these sources.']);
         }
         // "Our figure is 62%" and "Priya said 62%" do not say whom the number is about. If the number is in a source, that has to be asked, not dismissed.
@@ -283,7 +286,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
           const after = tokens(p, use.end, seg.end), tied = /^ (?:of|for|among|amongst) /.test(p.slice(use.end, seg.end)), people = (t: Token) => PEOPLE.has(t.t) || (/[^sui]s$/.test(t.t) && !ordinary(t.t) && !COMMON.has(t.stem));
           const related = [whole, ...context].some((x) => sources.some((y) => y.claims.some((c) => find(p, x, c.aliases.metric[0]!.map((w) => phrase(w, w))).length > 0)));
           const elsewhere = whole.filter((t) => t.t.length > 3 && !isCapital(t) && /\p{L}/u.test(t.t) && !ordinary(t.t) && !COMMON.has(t.stem) && !sources.some((x) => x.known.has(t.stem)));
-          const someone = (tied && after.slice(1, 5).some(people) && !mentioned.some((id) => groupsAt(sources.find((x) => x.id === id)!, after.slice(0, 6)).length > 0)) || (!related && elsewhere.length > 0 && !byValue().some((c) => mentioned.includes(claimById.get(c)!.sourceId)) && !/\b(?:said|says|told|mentioned|mentions|quoted|quotes|heard|reckons|claims|claimed)\b/.test(text));
+          const someone = (tied && after.slice(1, 5).some(people) && !(byValue().length > 0 && sources.some((x) => groupsAt(x, after.slice(0, 6)).length > 0))) || (!related && elsewhere.length > 0 && !byValue().some((c) => mentioned.includes(claimById.get(c)!.sourceId)) && !/\b(?:said|says|told|mentioned|mentions|quoted|quotes|heard|reckons|claims|claimed)\b/.test(text));
           return someone || byValue().length === 0 ? done('no-link', pass, [reason]) : done('not-sure', 3, ['The number is in these sources, but the text does not say which group it is about.'], [], byValue());
         };
         if (foreign && !named.length) return chosen.some((r) => r.citation) ? done('no-link', 1, ['It points to a source that is not one of these.']) : dismiss('It points to a source that is not one of these.', 1);
@@ -706,7 +709,7 @@ function split(p: string, s: Span, items: Use[]): Part[] {
     // "14% in 2023, compared with 10% in 2021" is the same group in another year.
     if (over && /\b(?:19|20)\d\d\b/.test(after) && between.slice(over.index + over[0].length).trim() === '') { cuts.push(a + over.index); kinds.push('change'); continue; }
     if (change) { cuts.push(a + change.index); kinds.push('change'); continue; }
-    const order = [/[;:]|\. /, /,? (?:while|whereas|but|although|though|compared (?:with|to)|against|versus|vs\.?|as opposed to|rather than|than)\b/, /, and\b/, /,? and\b/, /,/, / to\b| or\b/, /\(/].map((re) => re.exec(between)?.index ?? -1), which = order.findIndex((x) => x >= 0);
+    const order = [/[;:]|\. /, /,? (?:while|whereas|but|although|though|compared (?:with|to)|against|versus|vs\.?|as opposed to|rather than|than)\b/, /, and\b(?! (?:over|above|older))/, /,? and\b(?! (?:over|above|older))/, /,/, / to\b| or\b/, /\(/].map((re) => re.exec(between)?.index ?? -1), which = order.findIndex((x) => x >= 0);
     cuts.push(which < 0 ? a : a + order[which]!);
     kinds.push(which === 0 || which === 1 ? 'strong' : 'weak');
   }

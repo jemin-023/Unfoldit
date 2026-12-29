@@ -1,11 +1,13 @@
 // Lets another AI mark a set, when the user chooses that. It never calls the linker and never prints a draft.
 //   node scripts/marks-by-ai.ts export <round or folder> <file to hand over>
 //   node scripts/marks-by-ai.ts import <round or folder> <answer file> "<which AI>"
+//   node scripts/marks-by-ai.ts import <round or folder> <answer file> "<which AI>" <second answer file> "<second AI>"
+// With two markers, a piece keeps its answer only when both agree. The rest are left open for the user, on the marking page.
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openMarks, readSet, readText, repo, setFolder, type Choice, type Marks } from './unseen.ts';
 
-const [mode, which = '', file = '', who = ''] = process.argv.slice(2);
+const [mode, which = '', file = '', who = '', file2 = '', who2 = ''] = process.argv.slice(2);
 const folder = /^\d+$/.test(which) ? setFolder(which) : which;
 const records = ['ons-claims', 'source-pool'].map((f) => JSON.parse(readFileSync(join(repo, `packages/fixtures/records/${f}.json`), 'utf8')));
 const { drafts, problems } = readSet(folder, records[1].pairs);
@@ -44,33 +46,51 @@ ${parts.join('\n\n')}`);
   console.log(`Written: ${file}. ${drafts.length} drafts, ${drafts.reduce((n, d) => n + d.highlights.length, 0)} pieces.`);
 } else if (mode === 'import') {
   if (!who.trim()) stop(['say which AI marked them']);
-  const raw = readText(file), answer = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) as { answers: Record<string, string[]>; added?: { draft: string; text: string; occurrence?: number; answer: string }[] };
   const bad: string[] = [];
-  const read = (code: string, pair: string[], where: string): Choice => {
-    const c = String(code).trim().toUpperCase(), plain = ({ N: 'no-link', G: 'group-missing', U: 'unclear' } as const)[c as 'N' | 'G' | 'U'];
-    if (plain) return { label: plain, supportSets: [] };
-    const sets = c.split('|').map((s) => s.split('+').map((x) => figures(pair).find((f) => f.code === x.trim())?.id));
-    if (sets.some((s) => s.some((x) => !x))) { bad.push(`${where}: unknown answer`); return null; }
-    return { label: 'clear', supportSets: sets as string[][] };
-  };
-  const marks: Marks = { finished: true, drafts: {} };
-  for (const d of drafts) {
-    const list = answer.answers?.[d.name] ?? [];
-    if (list.length !== d.highlights.length) bad.push(`${d.name}: ${list.length} answers for ${d.highlights.length} pieces`);
-    marks.drafts[d.name] = d.highlights.map((h, i) => ({ ...h, choice: read(list[i] ?? '', d.pair, `${d.name} piece ${i + 1}`) }));
-    for (const [i, a] of (answer.added ?? []).filter((x) => x.draft === d.name).entries()) {
-      let start = -1; for (let k = 0; k < (a.occurrence ?? 1); k++) { start = d.text.indexOf(a.text, start + 1); if (start < 0) break; }
-      if (start < 0 || !a.text) { bad.push(`${d.name}: added piece ${i + 1} is not in the text`); continue; }
-      if (marks.drafts[d.name]!.some((m) => start < m.end && start + a.text.length > m.start)) { bad.push(`${d.name}: added piece ${i + 1} overlaps another`); continue; }
-      marks.drafts[d.name]!.push({ start, end: start + a.text.length, text: a.text, choice: read(a.answer, d.pair, `${d.name} added ${i + 1}`), added: true });
+  /** One AI's answers, placed in the text. Chat pages sometimes escape a pasted reply; only that is undone. */
+  const load = (path: string): Marks => {
+    const raw = readText(path).replace(/&#x20;/g, ' ').replace(/\\\s*$/gm, ''), answer = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)) as { answers: Record<string, string[]>; added?: { draft: string; text: string; occurrence?: number; answer: string }[] };
+    const read = (code: string, pair: string[], where: string): Choice => {
+      const c = String(code).trim().toUpperCase(), plain = ({ N: 'no-link', G: 'group-missing', U: 'unclear' } as const)[c as 'N' | 'G' | 'U'];
+      if (plain) return { label: plain, supportSets: [] };
+      const sets = c.split('|').map((s) => s.split('+').map((x) => figures(pair).find((f) => f.code === x.trim())?.id));
+      if (sets.some((s) => s.some((x) => !x))) { bad.push(`${where}: unknown answer`); return null; }
+      return { label: 'clear', supportSets: sets as string[][] };
+    };
+    const marks: Marks = { finished: true, drafts: {} };
+    for (const d of drafts) {
+      const list = answer.answers?.[d.name] ?? [];
+      if (list.length !== d.highlights.length) bad.push(`${d.name}: ${list.length} answers for ${d.highlights.length} pieces`);
+      marks.drafts[d.name] = d.highlights.map((h, i) => ({ ...h, choice: read(list[i] ?? '', d.pair, `${d.name} piece ${i + 1}`) }));
+      for (const [i, a] of (answer.added ?? []).filter((x) => x.draft === d.name).entries()) {
+        let start = -1; for (let k = 0; k < (a.occurrence ?? 1); k++) { start = d.text.indexOf(a.text, start + 1); if (start < 0) break; }
+        if (start < 0 || !a.text) { bad.push(`${d.name}: added piece ${i + 1} is not in the text`); continue; }
+        if (marks.drafts[d.name]!.some((m) => start < m.end && start + a.text.length > m.start)) { bad.push(`${d.name}: added piece ${i + 1} overlaps another`); continue; }
+        marks.drafts[d.name]!.push({ start, end: start + a.text.length, text: a.text, choice: read(a.answer, d.pair, `${d.name} added ${i + 1}`), added: true });
+      }
+      marks.drafts[d.name]!.sort((a, b) => a.start - b.start);
     }
-    marks.drafts[d.name]!.sort((a, b) => a.start - b.start);
+    return marks;
+  };
+  const marks = load(file);
+  let open = 0, both = 0;
+  if (file2) {
+    if (!who2.trim()) stop(['say which AI was the second marker']);
+    const second = load(file2), same = (x: Choice, y: Choice) => !!x && !!y && x.label === y.label && JSON.stringify(x.supportSets.map((s) => [...s].sort()).sort()) === JSON.stringify(y.supportSets.map((s) => [...s].sort()).sort());
+    for (const d of drafts) {
+      const one = marks.drafts[d.name]!, two = second.drafts[d.name]!;
+      for (const m of one) { const other = two.find((x) => x.start === m.start && x.end === m.end); if (other && same(m.choice, other.choice)) both += 1; else { m.choice = null; open += 1; } }
+      // A piece only the second marker added is open too.
+      for (const m of two) if (!one.some((x) => x.start < m.end && x.end > m.start)) { one.push({ ...m, choice: null }); open += 1; }
+      one.sort((x, y) => x.start - y.start);
+    }
   }
-  bad.push(...openMarks(marks, drafts));
+  marks.finished = open === 0;
+  bad.push(...openMarks(marks, drafts).filter((x) => !(open && /has no answer$/.test(x))));
   if (bad.length) stop([...new Set(bad)]);
   const out = join(folder, 'marks.json');
   if (existsSync(out)) copyFileSync(out, join(folder, `marks-before-ai-${Date.now()}.json`)); // earlier answers are kept
   writeFileSync(out, `${JSON.stringify(marks, null, 2)}\n`);
-  writeFileSync(join(folder, 'MARKED_BY.md'), `The answers in marks.json were given by an AI (${who.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. No person marked them.\n`);
-  console.log(`Saved ${Object.values(marks.drafts).flat().length} answers for ${drafts.length} drafts.`);
+  writeFileSync(join(folder, 'MARKED_BY.md'), `${file2 ? `Two AIs marked this set separately (${who.trim()}; ${who2.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. They agreed on ${both} pieces. The other ${open} were left for the user to decide, before the linker ran.` : `The answers in marks.json were given by an AI (${who.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. No person marked them.`}\n`);
+  console.log(`Saved ${Object.values(marks.drafts).flat().length} pieces for ${drafts.length} drafts.${file2 ? ` Both AIs agreed on ${both}; ${open} are open for the user.` : ''}`);
 } else stop(['use export or import']);

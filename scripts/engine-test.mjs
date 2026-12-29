@@ -13,13 +13,23 @@ const top = async () => { for (let i = 0; i < 14; i++) sh('input swipe 540 700 5
 const shown = (re) => nodes().some((n) => re.test(n.text));
 if (sh('settings get global airplane_mode_on') !== '1') throw new Error('Turn airplane mode on first');
 
+/** Scrolls from the answer down to the list of notices, which comes after the question. */
+async function asked() {
+  for (let i = 0; i < 12; i++) {
+    if (shown(/Does an official list/)) return true;
+    if (nodes().some((n) => n.id.endsWith('du-notices') && n.h > 40)) return false;
+    sh('input swipe 540 1500 540 1000 250'); await sleep(400);
+  }
+  throw new Error('the list of notices was not reached');
+}
+
 async function cards() {
   await open();
   check(!/OLD/.test(await text('engine-build')), 'the JavaScript belongs to this build');
   for (const [date, answer, asks] of [['2026-12-18', '50% or 100%', true], ['2026-12-22', '50%', false], ['2027-01-05', '0%', false]]) {
     await top(); await tap(`du-${date}`); 
     check((await text('du-answer')) === answer, `${date} shows ${answer}`);
-    check(shown(/Does an official list/) === asks, `${date} ${asks ? 'asks' : 'does not ask'} about coverage`);
+    check((await asked()) === asks, `${date} ${asks ? 'asks' : 'does not ask'} about coverage`);
   }
   await top(); await tap('du-moved');
   check((await text('du-answer')) === '0% or 50%', 'moved date: 5 January becomes 0% or 50%');
