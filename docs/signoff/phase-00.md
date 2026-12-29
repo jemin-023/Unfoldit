@@ -49,6 +49,21 @@ Phone: Redmi Note 14 5G, Android 16, HyperOS 3. Autostart off and battery settin
 
 Two earlier builds showed "pass" for the process kill and force stop trials. Both were false: opening the app had started the job. The rule, the build and the watcher were corrected, and those results are not used.
 
+## Pilot app, first check on 29 December 2026
+
+The user reported that all steps passed. The app's own record, read afterwards on the same installed APK, shows less. It was opened once, for 46 seconds.
+
+| Step | App's record |
+|---|---|
+| Encrypted database | Pass, 5 of 5 |
+| PDF page | Pass, 6 of 6 |
+| Normal background job, default settings | Pass. The next opening was by the test script, not the user |
+| Voice | Not played |
+| Share, app closed, app open, and Cancel | Nothing received |
+| Export proof report | No report in Downloads |
+
+These steps stay open until the app records them. The user's sign-off is still blank.
+
 ## Known limits
 
 - This phase uses throwaway test data. The real vault key is designed in Phase 2.

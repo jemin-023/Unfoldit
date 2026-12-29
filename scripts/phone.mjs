@@ -2,7 +2,8 @@
 import { execFileSync } from 'node:child_process';
 
 const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb.exe`;
-export const APP = 'com.unfoldit.app.selftest';
+// The self-test app, unless UNFOLDIT_APP names the pilot app.
+export const APP = process.env.UNFOLDIT_APP ?? 'com.unfoldit.app.selftest';
 export function adb(...a) {
   try { return execFileSync(adbPath, a, { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) {
     if (/INJECT_EVENTS/.test(e.stderr)) { console.error('The phone refuses taps from the PC. Turn on "USB debugging (Security settings)" in Developer options.'); process.exit(3); }
