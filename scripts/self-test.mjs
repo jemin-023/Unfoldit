@@ -9,7 +9,7 @@ const openProof = async () => { launch(); await sleep(1500); await tap('tab-Sett
 const card = async (title) => (await find(new RegExp(`^${title}: `))).text;
 const elapsed = () => Math.round(Number(sh('cat /proc/uptime').split(' ')[0]) * 1000);
 
-/** Shares the notice as a person does: Android's Files screen, long press, Share, UnfoldIt Test. */
+/** Shares the notice as a person does: Android's Files screen, long press, Share, then the app under test. */
 async function shareNotice() {
   sh('am start -n com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity');
   await sleep(2000);
@@ -18,7 +18,7 @@ async function shareNotice() {
   await sleep(800);
   await tap(/^Share$/, { scroll: false });
   await sleep(1500);
-  await tap(/^UnfoldIt Test$/);
+  await tap(APP.endsWith('.pilot') ? /^UnfoldIt$/ : /^UnfoldIt Test$/);
   return 'shared from Files';
 }
 /** Watches Android's own job list from outside, without opening the app. */
