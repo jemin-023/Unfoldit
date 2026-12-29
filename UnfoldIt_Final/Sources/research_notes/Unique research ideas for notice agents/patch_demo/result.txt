@@ -1,0 +1,29 @@
+PART 1. Page 2 of the refund rules is missing. Ph.D. student, 0 to 40 days late.
+  page 1 alone gives a different percentage on 15 of 41 days: 16 to 30 days late
+  last date 10 Dec, withdraw 2026-12-18: page 1 only 50%, both pages 50%
+  last date 10 Dec, withdraw 2026-12-28: page 1 only 50%, both pages 0%
+PART 2. One digit of the day or year is misread. Does the printed weekday catch it?
+  day: 3330 valid one digit misreads over all dates of 2026, 3140 caught, 190 pass last digit pairs [(0, 7), (1, 8), (2, 9)]
+  year: 12775 valid one digit misreads over all dates of 2026, 10338 caught, 2437 pass 
+  Sweep: withdraw 0 to 40 days after the true last date. Session check = date from 1 June 2026 to 31 May 2027.
+  last date 2026-11-25: 1845 (misread, day) pairs, 1235 flip the verdict, 256 also pass the weekday check, 0 also pass the session check; days late: {}
+  last date 2026-12-10: 1886 (misread, day) pairs, 1329 flip the verdict, 270 also pass the weekday check, 14 also pass the session check; days late: {'2026-12-17': [1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22]}
+  last date 2026-12-20: 1886 (misread, day) pairs, 1305 flip the verdict, 270 also pass the weekday check, 14 also pass the session check; days late: {'2026-12-27': [1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22]}
+PART 3. Real leftover regions: is the same picture printed at the same place on another page of the document?
+  cleared as repeated: 22 of 47 (37 are on the five page document): [11, 12, 13, 14, 15, 16, 18, 20, 21, 22, 23, 25, 27, 28, 29, 30, 31, 35, 36, 37, 45, 46]
+  left to look at: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 17, 19, 24, 26, 32, 33, 34, 38, 39, 40, 41, 42, 43, 44, 47]
+  same test on 187 lines the OCR did read: 14 would be cleared if they were unread:
+    p4 UNIVERSITY OF DELHI
+    p4 Scanned with OKEN Scanner
+    p3 UNIVERSITY OF DELHI
+    p3 refunded
+    p3 Scanned with OKEN Scanner
+    p1 UNIVERSITY OF DELHI
+    p1 Scanned with OKEN Scanner
+    p2 UNIVERSITY OF DELHI
+    p2 fee.
+    p2 fee.
+    p2 O: Scanned with OKEN Scanner
+    p5 UNIVERSITY OF DELHI
+    p5 ( : 27667725/27001000; : www.du.ac.in
+    p5 Scanned with OKEN Scanner

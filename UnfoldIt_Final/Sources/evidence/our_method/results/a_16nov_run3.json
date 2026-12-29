@@ -1,0 +1,100 @@
+{
+ "run": "2026-12-25T16:17:18",
+ "seconds": 12.1,
+ "your_copy": {
+  "source": "YOUR COPY",
+  "text_layer_chars": 597,
+  "programme": "Ph.D.",
+  "phase": "I",
+  "session": "2026-27",
+  "issued": "2026-11-16",
+  "last_date": "2026-11-25",
+  "weekday_ok": true,
+  "scope": "all",
+  "about": "completing admission"
+ },
+ "status": "replaced 2 time(s)",
+ "chain": [
+  {
+   "source": "YOUR COPY",
+   "text_layer_chars": 597,
+   "programme": "Ph.D.",
+   "phase": "I",
+   "session": "2026-27",
+   "issued": "2026-11-16",
+   "last_date": "2026-11-25",
+   "weekday_ok": true,
+   "scope": "all",
+   "about": "completing admission"
+  },
+  {
+   "source": "https://admission.uod.ac.in/userfiles/downloads/2026/26112026_Extension-LastDate.pdf",
+   "text_layer_chars": 10,
+   "programme": "Ph.D.",
+   "phase": "I",
+   "session": "2026-27",
+   "issued": "2026-11-27",
+   "last_date": "2026-12-10",
+   "weekday_ok": true,
+   "scope": "all",
+   "about": "completing admission"
+  },
+  {
+   "source": "https://admission.uod.ac.in/userfiles/downloads/15122026_Extension_Notice.pdf",
+   "text_layer_chars": 751,
+   "programme": "Ph.D.",
+   "phase": "I",
+   "session": "2026-27",
+   "issued": "2026-12-15",
+   "last_date": "2026-12-20",
+   "weekday_ok": true,
+   "scope": "some departments, not named",
+   "about": "completing admission"
+  }
+ ],
+ "refund_if_withdrawn_on": "2026-12-18",
+ "refund": {
+  "department not extended": [
+   "2026-12-10",
+   50,
+   "within 15 days after it"
+  ],
+  "department extended": [
+   "2026-12-20",
+   100,
+   "on or before the last date"
+  ]
+ },
+ "pages_checked": [
+  "https://admission.uod.ac.in/",
+  "https://admission.uod.ac.in/?Ph.D.-Admissions"
+ ],
+ "links_opened": 9,
+ "links_skipped_as_older": 62,
+ "could_not_read": [
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/28112026-Ph.d.%20Hindi%20Corrigendum%20interview%20Phase%20I,%202026-27%20(1).pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/CSAS-PG_RevisedSchedule_compressed.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/Revised_PG_Minimum_Allocation_Scores_Round2.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/11122026_RevisedListPhDInterviewSelectedPhase%20I_BuddhistStudies.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/25112026_PhD_Phase_I_Admission_Notice.pdf",
+   "date not read by this script"
+  ],
+  [
+   "https://admission.uod.ac.in/userfiles/downloads/2026/19112026_PolSci-Corrigendum.pdf",
+   "date not read by this script"
+  ]
+ ]
+}

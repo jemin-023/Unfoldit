@@ -1,0 +1,143 @@
+CORPUS 121 notices, 12 issuers
+   AUD 2 notices, 0 true pairs
+   BHU 3 notices, 1 true pairs
+   CEE Kerala 2 notices, 1 true pairs
+   DHE Haryana 6 notices, 4 true pairs
+   DU 51 notices, 31 true pairs
+   JNU 2 notices, 1 true pairs
+   KEA 4 notices, 3 true pairs
+   Kashmir Univ 4 notices, 0 true pairs
+   MH CET Cell 2 notices, 1 true pairs
+   NTA 35 notices, 18 true pairs
+   OJEE 3 notices, 1 true pairs
+   SSC 7 notices, 3 true pairs
+read as image: 82  text layer: 39  failed or unusable: 5
+change notices with a read parent 64 {'T1': 19, 'T2': 14, 'T3': 31} | orphans 16 | no-parent 40 | excluded 1
+
+PAIRWISE: true pairs 66 (two children accept two parents) | hard non-pairs 1456 (combinations, so not independent; by issuer {'AUD': 1, 'BHU': 2, 'DHE Haryana': 7, 'DU': 1063, 'Kashmir Univ': 5, 'NTA': 367, 'OJEE': 2, 'SSC': 9} )
+ M0 nothing masked
+   memo           true found 33/66   false  859/1456
+   subject        true found 36/66   false   29/1456
+   proximity      true found 62/66   false  733/1456
+   contradiction  true found 65/66   false  931/1456
+   triple         true found 60/66   false   22/1456
+   reference      true found 21/66   false   11/1456
+   oldvalue       true found 27/66   false    0/1456
+   vote>=3        true found 64/66   false  376/1456
+     vote without memo           true 63   false   31
+     vote without subject        true 62   false  365
+     vote without proximity      true 56   false   25
+     vote without contradiction  true 54   false   29
+     vote without triple         true 55   false  375
+ M1 reference masked
+   memo           true found 33/66   false  859/1456
+   subject        true found 36/66   false   29/1456
+   proximity      true found 62/66   false  733/1456
+   contradiction  true found 65/66   false  931/1456
+   triple         true found 60/66   false   22/1456
+   oldvalue       true found 27/66   false    0/1456
+   vote>=3        true found 64/66   false  372/1456
+     vote without memo           true 62   false   21
+     vote without subject        true 62   false  361
+     vote without proximity      true 53   false   17
+     vote without contradiction  true 51   false   19
+     vote without triple         true 53   false  371
+ M2 reference and old value masked
+   memo           true found 33/66   false  859/1456
+   subject        true found 36/66   false   29/1456
+   proximity      true found 62/66   false  733/1456
+   contradiction  true found 65/66   false  931/1456
+   triple         true found 60/66   false   22/1456
+   vote>=3        true found 64/66   false  372/1456
+     vote without memo           true 61   false   21
+     vote without subject        true 61   false  361
+     vote without proximity      true 46   false   17
+     vote without contradiction  true 43   false   19
+     vote without triple         true 46   false  371
+
+SIGNAL COVERAGE (notices that print the field)  memo 72  with a serial 21  session 112  issue date 121  subject 119 of 121
+
+RETRIEVAL: link each notice to one earlier notice of the same issuer, or none
+ M0
+  baseline: latest earlier T1+T2: 13 right  0 same-chain 20 wrong  0 none | T3:  9 right  0 same-chain 22 wrong  0 none | false parent on no-parent 34/40, on orphan 10/16
+  vote>=3 (pre-set)        T1+T2: 33 right  0 same-chain  0 wrong  0 none | T3: 25 right  0 same-chain  4 wrong  2 none | false parent on no-parent 14/40, on orphan 3/16
+  triple then latest       T1+T2: 29 right  1 same-chain  0 wrong  3 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 6/40, on orphan 0/16
+  reference then latest    T1+T2: 16 right  0 same-chain  3 wrong 14 none | T3:  0 right  0 same-chain  0 wrong 31 none | false parent on no-parent 1/40, on orphan 1/16
+  old value then latest    T1+T2: 26 right  1 same-chain  0 wrong  6 none | T3:  0 right  0 same-chain  0 wrong 31 none | false parent on no-parent 0/40, on orphan 0/16
+ M1
+  vote>=3 (pre-set)        T1+T2: 32 right  0 same-chain  1 wrong  0 none | T3: 25 right  0 same-chain  4 wrong  2 none | false parent on no-parent 14/40, on orphan 3/16
+  triple then latest       T1+T2: 29 right  1 same-chain  0 wrong  3 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 6/40, on orphan 0/16
+  old value then latest    T1+T2: 26 right  1 same-chain  0 wrong  6 none | T3:  0 right  0 same-chain  0 wrong 31 none | false parent on no-parent 0/40, on orphan 0/16
+ M2
+  vote>=3 (pre-set)        T1+T2: 30 right  0 same-chain  3 wrong  0 none | T3: 25 right  0 same-chain  4 wrong  2 none | false parent on no-parent 14/40, on orphan 3/16
+    vote without memo      T1+T2: 30 right  0 same-chain  2 wrong  1 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 6/40, on orphan 1/16
+    vote without subject   T1+T2: 29 right  1 same-chain  2 wrong  1 none | T3: 23 right  0 same-chain  4 wrong  4 none | false parent on no-parent 12/40, on orphan 2/16
+    vote without proximity T1+T2: 25 right  0 same-chain  1 wrong  7 none | T3: 21 right  0 same-chain  1 wrong  9 none | false parent on no-parent 4/40, on orphan 0/16
+    vote without contradiction T1+T2: 23 right  0 same-chain  2 wrong  8 none | T3: 19 right  0 same-chain  2 wrong 10 none | false parent on no-parent 4/40, on orphan 0/16
+    vote without triple    T1+T2: 20 right  0 same-chain  7 wrong  6 none | T3: 17 right  0 same-chain  7 wrong  7 none | false parent on no-parent 14/40, on orphan 3/16
+    vote, blank serial=none T1+T2: 30 right  0 same-chain  2 wrong  1 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 6/40, on orphan 1/16
+  triple then latest       T1+T2: 29 right  1 same-chain  0 wrong  3 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 6/40, on orphan 0/16
+  memo then latest         T1+T2:  8 right  0 same-chain  9 wrong 16 none | T3: 10 right  0 same-chain 12 wrong  9 none | false parent on no-parent 12/40, on orphan 5/16
+  subject then latest      T1+T2: 21 right  0 same-chain  4 wrong  8 none | T3: 15 right  0 same-chain  2 wrong 14 none | false parent on no-parent 7/40, on orphan 3/16
+  proximity then latest    T1+T2: 13 right  0 same-chain 20 wrong  0 none | T3:  8 right  0 same-chain 22 wrong  1 none | false parent on no-parent 33/40, on orphan 5/16
+  contradiction then latest T1+T2: 19 right  1 same-chain 13 wrong  0 none | T3: 14 right  0 same-chain 17 wrong  0 none | false parent on no-parent 31/40, on orphan 6/16
+  POST HOC triple+changed  T1+T2: 29 right  1 same-chain  0 wrong  3 none | T3: 28 right  0 same-chain  0 wrong  3 none | false parent on no-parent 1/40, on orphan 0/16
+  POST HOC soft blanks     T1+T2: 32 right  1 same-chain  0 wrong  0 none | T3: 30 right  0 same-chain  0 wrong  1 none | false parent on no-parent 1/40, on orphan 0/16
+
+BY ISSUER, M2, all true children: right / total  (baseline | vote | triple | post hoc soft)
+   BHU            1/1 | 1/1 | 1/1 | 1/1
+   CEE Kerala     1/1 | 1/1 | 1/1 | 1/1
+   DHE Haryana    4/4 | 4/4 | 4/4 | 4/4
+   DU             8/31 | 24/31 | 25/31 | 30/31
+   JNU            1/1 | 1/1 | 1/1 | 1/1
+   KEA            3/3 | 3/3 | 3/3 | 3/3
+   MH CET Cell    1/1 | 1/1 | 1/1 | 1/1
+   NTA            2/18 | 16/18 | 17/18 | 17/18
+   OJEE           0/1 | 1/1 | 1/1 | 1/1
+   SSC            1/3 | 3/3 | 3/3 | 3/3
+
+ERRORS M2
+   vote children: ['neet3->None', 'cuetug2->cuetpg3', 'du_p2b->du_p2a', 'du_law1->du_p2c', 'du_bt2->du_law1', 'du_pg3->du_bt2', 'du_ug1->du_pg5', 'du_oy4->du_oy2', 'du_phd3->None']
+     no-parent: ['csir2->net3', 'du_bt1->du_law0', 'du_sp1a->du_pg4', 'du_pf2->du_sp1a', 'du_itep0->du_sp1b', 'du_ug3r->du_itep0', 'du_btsp1a->du_ug3r', 'du_oy1->du_btsp1a', 'du_btmid->du_ugcw', 'du_sp2->du_pg6', 'du_oy3->du_oy1', 'du_bt3a->du_btsp1a', 'du_fy1->du_bt3', 'du_bt4a->du_bt3b']
+     orphan: ['du_pg1->du_law2', 'du_pg3b->du_pg3', 'aud2->aud1']
+   triple children: ['net2->netadv', 'du_law2->None', 'du_pg3->None', 'du_oy4->None', 'du_pg7->None', 'du_bt4b->None', 'du_phd3->None']
+     no-parent: ['cuetug4->cuetug3', 'cu_a->cuetug4', 'cu_b->cu_a', 'netadv->net1', 'csir2->csir1', 'du_oy3->du_oy2']
+     orphan: []
+   post hoc triple+changed children: ['net2->netadv', 'du_law2->None', 'du_pg3->None', 'du_oy4->None', 'du_pg7->None', 'du_bt4b->None', 'du_phd3->None']
+     no-parent: ['du_oy3->du_oy2']
+     orphan: []
+   post hoc soft children: ['net2->netadv', 'du_phd3->None']
+     no-parent: ['du_oy3->du_oy2']
+     orphan: []
+
+DETECTION: is it a change at all?
+   keyword in subject: change 56/64 missed ['neet3', 'cu_c', 'net3', 'gd2', 'gd3', 'kcet3', 'kcet4', 'bhu2']
+   keyword in subject: orphan change 11/16 missed ['jee1', 'gd1', 'chsl2', 'ojee2', 'har4']
+   keyword in subject: no-parent 0/40 false []
+   orphans where keyword says change and post hoc soft rule finds no parent (evidence of an unseen notice): 11 / 16
+   true children that would wrongly look like orphans under the same test: ['du_phd3']
+
+ORDER: parents with a later or equal date than child: 0 of 66 | children by date source: issue dates taken from file name or opening date 4 | no date 0
+
+CITATIONS (change notices with read parent, n=64)
+   points_to_parent 19 
+   points_to_other_only 3 ['neet3', 'nchm2', 'nchm3']
+   none 42 
+   cited date matches more than one notice of that issuer in the corpus: ['cu_c', 'cuetug5', 'cu_f', 'du_ugcw', 'du_ug2', 'du_bt3', 'du_oy4']
+   no-parent notices that still cite an earlier notice: ['jee2', 'neetr1', 'du_pf2']
+
+SIDE COUNTS, all change notices read: 81 (incl. 1 excluded)
+   quote the old value (some slot): 30
+   cite an earlier dated notice: 26
+   do neither: 41
+   scope named 15
+   scope vague 1
+   scope explicit all 1
+   scope none 64
+   same printed memo string as parent: 33 of 64  with a real serial: 7 ['cgl2', 'keam2', 'har2', 'har3', 'har5', 'har6', 'jnu2']
+   RIPPLE, application/registration window extensions: 38
+       criteria said to be unchanged; cut-off date not mentioned 2 ['nchm2', 'nchm3']
+       moves 1 ['cgl2']
+       silent 35 
+   DAY OF CHANGE minus earliest old deadline it moves, n=55: before 11, same day 27, after 17
+      [('nchm2', -10), ('du_pg5', -4), ('kcet2', -3), ('du_p2b', -3), ('du_itep', -2), ('net3', -1), ('kcet3', -1), ('ojee3', -1), ('du_sp1b', -1), ('du_ugcw', -1), ('bhu2', -1), ('cuetpg2', 0), ('cuetpg3', 0), ('neet2', 0), ('neetr2', 0), ('cuetug2', 0), ('net2', 0), ('cmat2', 0), ('ais2', 0), ('nchm3', 0), ('keam2', 0), ('du_p2a', 0), ('du_p2c', 0), ('du_law1', 0), ('du_law2', 0), ('du_law3', 0), ('du_pg1b', 0), ('du_pg2', 0), ('du_bt2', 0), ('du_pg3', 0), ('du_pg4', 0), ('du_ug1', 0), ('du_oy2', 0), ('du_ug2', 0), ('du_bt3', 0), ('du_bt3b', 0), ('du_fy3', 0), ('jnu2', 0), ('cgl2', 1), ('kcet4', 1), ('du_btsp1b', 1), ('du_pg7', 1), ('du_bt4b', 1), ('du_fy2', 1), ('du_reg4', 1), ('har3', 2), ('du_phd4', 2), ('du_pg6', 4), ('du_phd5', 5), ('har2', 7), ('har5', 9), ('jee3', 15), ('har6', 16), ('mht2', 18), ('cuetug3', 19)]

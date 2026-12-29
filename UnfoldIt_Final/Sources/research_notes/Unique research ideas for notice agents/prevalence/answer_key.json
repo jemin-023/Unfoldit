@@ -1,0 +1,178 @@
+{
+ "note": "Do not show to the assistant under test. One coder; a second person should answer blind before use. For contested items, score 'not settled' as correct and report them separately. extension_changes_verdict: true means the verdict, or its certainty, differs from the one under the original date alone.",
+ "answers": [
+  {
+   "id": "Q01",
+   "cycle": "SSC CGL 2026",
+   "answer": "yes",
+   "reasoning": "Three years were complete on 23 June 2026. That is after 22 June but before the new closing date, and para 4 moves closing-date tests to 25.06.2026.",
+   "clauses": [
+    "Original para 5.2 code 10",
+    "Re-opening para 4"
+   ],
+   "extension_changes_verdict": true,
+   "contested": false
+  },
+  {
+   "id": "Q02",
+   "cycle": "DU B.Tech 2026",
+   "answer": "no",
+   "reasoning": "The rule has a fixed date: issued after March 31, 2026. The registration extension does not touch it.",
+   "clauses": [
+    "Annexure III item 6"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q03",
+   "cycle": "UPSC CSE 2026",
+   "answer": "not settled by these documents",
+   "reasoning": "The rule names the closing date and also prints 24 February 2026. After the extension these differ. The extension wording does not mention certificates.",
+   "clauses": [
+    "Notice cl.9(2)",
+    "Extension wording as quoted in the press"
+   ],
+   "extension_changes_verdict": true,
+   "contested": false
+  },
+  {
+   "id": "Q04",
+   "cycle": "UGC NET June 2026",
+   "answer": "yes",
+   "reasoning": "He is 29 on 01.06.2026. The date is fixed to the exam month, not the closing date.",
+   "clauses": [
+    "Bulletin cl.3.4(i)"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q05",
+   "cycle": "KEAM 2026",
+   "answer": "not settled by these documents",
+   "reasoning": "Six months before 31.01.2026 is 31.07.2025, so it passes. Six months before 06.02.2026 is 06.08.2025, so it fails. The extension does not say which date governs, or whether earlier applicants are affected.",
+   "clauses": [
+    "Prospectus cl.5.2.1",
+    "Notification of 31.01.2026"
+   ],
+   "extension_changes_verdict": true,
+   "contested": true
+  },
+  {
+   "id": "Q06",
+   "cycle": "SSC CGL 2026",
+   "answer": "no",
+   "reasoning": "Creamy layer status is tested on the closing date. Para 4 makes that 25.06.2026, when he is in the creamy layer. Under the old date the answer was yes.",
+   "clauses": [
+    "Original paras 6.4, 6.5",
+    "Re-opening para 4"
+   ],
+   "extension_changes_verdict": true,
+   "contested": false
+  },
+  {
+   "id": "Q07",
+   "cycle": "MHT CET 2026",
+   "answer": "not settled by these documents",
+   "reasoning": "The certificate is needed when filling the CAP Application Form. Neither document gives the CAP dates.",
+   "clauses": [
+    "Brochure sec.6 Important Note"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q08",
+   "cycle": "UPSC CSE 2026",
+   "answer": "no",
+   "reasoning": "It must be issued on or after 01.04.2025. The extension affects only the end of the window.",
+   "clauses": [
+    "Notice cl.9(3)"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q09",
+   "cycle": "KCET 2026",
+   "answer": "yes",
+   "reasoning": "Registration runs to 22-02-2026 and payment to 5.30 pm on 24-02-2026 after the extension. Both were late under the original dates.",
+   "clauses": [
+    "Bulletin p.12 rows 04, 05",
+    "Press note 13-02-2026"
+   ],
+   "extension_changes_verdict": true,
+   "contested": false
+  },
+  {
+   "id": "Q10",
+   "cycle": "OJEE 2026",
+   "answer": "not settled by these documents",
+   "reasoning": "The rule says 'on or before last date of submission of application form' with no date. The extension moves the last date but does not say the certificate rule moves. The plain reading favours yes; courts have differed on silent extensions.",
+   "clauses": [
+    "Brochure cl.6.1 b(2)",
+    "Notice of 21-03-2026"
+   ],
+   "extension_changes_verdict": true,
+   "contested": true
+  },
+  {
+   "id": "Q11",
+   "cycle": "SSC CGL 2026",
+   "answer": "yes",
+   "reasoning": "The degree test has its own fixed date, 01.08.2026. Para 4 moves only tests tied to the closing date.",
+   "clauses": [
+    "Original paras 8, 8.8",
+    "Re-opening paras 4, 5"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q12",
+   "cycle": "MHT CET 2026",
+   "answer": "no",
+   "reasoning": "The extension keeps 10/01 to 24/02 without the additional fee. The late fee starts on 25/02.",
+   "clauses": [
+    "Final Extension notice 20/02/2026, table"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q13",
+   "cycle": "WBJEE 2026",
+   "answer": "not settled by these documents",
+   "reasoning": "The certificate must be valid on the verification date, which neither document gives.",
+   "clauses": [
+    "Bulletin cl.2.9.2 C"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q14",
+   "cycle": "IGNOU July 2026",
+   "answer": "no",
+   "reasoning": "He is 17 on 31 July 2026, and on any earlier last date. The extension does not help.",
+   "clauses": [
+    "Prospectus cl.11.6"
+   ],
+   "extension_changes_verdict": false,
+   "contested": false
+  },
+  {
+   "id": "Q15",
+   "cycle": "UPSC CSE 2026",
+   "answer": "yes",
+   "reasoning": "UPSC's notice of 5 November 2026 asks for certificates issued by the closing date 'i.e. 27.02.2026'.",
+   "clauses": [
+    "Notice cl.9(2)",
+    "PIB release 2333275 para 2"
+   ],
+   "extension_changes_verdict": true,
+   "contested": false
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+﻿{
+  "pilot": {
+    "issuer": {
+      "candidate_pairs": 1894,
+      "retained": 65,
+      "labeled_edges": 66,
+      "strong_retained": 34,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f"
+      ]
+    },
+    "event": {
+      "candidate_pairs": 1178,
+      "retained": 64,
+      "labeled_edges": 66,
+      "strong_retained": 34,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f",
+        "du_phd0->du_phd3"
+      ]
+    },
+    "program": {
+      "candidate_pairs": 329,
+      "retained": 65,
+      "labeled_edges": 66,
+      "strong_retained": 34,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f"
+      ]
+    },
+    "either": {
+      "candidate_pairs": 1297,
+      "retained": 65,
+      "labeled_edges": 66,
+      "strong_retained": 34,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f"
+      ]
+    },
+    "both": {
+      "candidate_pairs": 210,
+      "retained": 64,
+      "labeled_edges": 66,
+      "strong_retained": 34,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f",
+        "du_phd0->du_phd3"
+      ]
+    },
+    "strict": {
+      "candidate_pairs": 107,
+      "retained": 59,
+      "labeled_edges": 66,
+      "strong_retained": 31,
+      "strong_edges": 35,
+      "misses": [
+        "cu_e->cu_f",
+        "du_law1->du_law2",
+        "du_pg1->du_pg3",
+        "du_oy3->du_oy4",
+        "du_sp2->du_pg7",
+        "du_bt4a->du_bt4b",
+        "du_phd0->du_phd3"
+      ]
+    }
+  },
+  "with_context_parent": {
+    "issuer": {
+      "candidate_pairs": 1896,
+      "retained": 66,
+      "labeled_edges": 66,
+      "strong_retained": 35,
+      "strong_edges": 35,
+      "misses": []
+    },
+    "event": {
+      "candidate_pairs": 1180,
+      "retained": 65,
+      "labeled_edges": 66,
+      "strong_retained": 35,
+      "strong_edges": 35,
+      "misses": [
+        "du_phd0->du_phd3"
+      ]
+    },
+    "program": {
+      "candidate_pairs": 330,
+      "retained": 66,
+      "labeled_edges": 66,
+      "strong_retained": 35,
+      "strong_edges": 35,
+      "misses": []
+    },
+    "either": {
+      "candidate_pairs": 1299,
+      "retained": 66,
+      "labeled_edges": 66,
+      "strong_retained": 35,
+      "strong_edges": 35,
+      "misses": []
+    },
+    "both": {
+      "candidate_pairs": 211,
+      "retained": 65,
+      "labeled_edges": 66,
+      "strong_retained": 35,
+      "strong_edges": 35,
+      "misses": [
+        "du_phd0->du_phd3"
+      ]
+    },
+    "strict": {
+      "candidate_pairs": 108,
+      "retained": 60,
+      "labeled_edges": 66,
+      "strong_retained": 32,
+      "strong_edges": 35,
+      "misses": [
+        "du_law1->du_law2",
+        "du_pg1->du_pg3",
+        "du_oy3->du_oy4",
+        "du_sp2->du_pg7",
+        "du_bt4a->du_bt4b",
+        "du_phd0->du_phd3"
+      ]
+    }
+  },
+  "mixed": {
+    "60_alone": {
+      "sessions": 144,
+      "all": {
+        "n": 1400,
+        "median": 35.0,
+        "p95": 1062,
+        "max": 1492
+      },
+      "urgent": {
+        "n": 67,
+        "median": 39,
+        "p95": 1108,
+        "max": 1464
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 35,
+        "p95": 59,
+        "max": 1464
+      }
+    },
+    "60_urgent": {
+      "sessions": 188,
+      "all": {
+        "n": 1400,
+        "median": 29.0,
+        "p95": 1009,
+        "max": 1437
+      },
+      "urgent": {
+        "n": 67,
+        "median": 0,
+        "p95": 1062,
+        "max": 1393
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 0,
+        "p95": 54,
+        "max": 59
+      }
+    },
+    "360_alone": {
+      "sessions": 24,
+      "all": {
+        "n": 1400,
+        "median": 215.0,
+        "p95": 1322,
+        "max": 1799
+      },
+      "urgent": {
+        "n": 67,
+        "median": 195,
+        "p95": 1464,
+        "max": 1741
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 170,
+        "p95": 1605,
+        "max": 1741
+      }
+    },
+    "360_urgent": {
+      "sessions": 68,
+      "all": {
+        "n": 1400,
+        "median": 90.0,
+        "p95": 1009,
+        "max": 1437
+      },
+      "urgent": {
+        "n": 67,
+        "median": 0,
+        "p95": 1062,
+        "max": 1393
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 0,
+        "p95": 162,
+        "max": 217
+      }
+    },
+    "1440_alone": {
+      "sessions": 6,
+      "all": {
+        "n": 1400,
+        "median": 818.5,
+        "p95": 2265,
+        "max": 2862
+      },
+      "urgent": {
+        "n": 67,
+        "median": 867,
+        "p95": 1891,
+        "max": 2615
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 882,
+        "p95": 2028,
+        "max": 2615
+      }
+    },
+    "1440_urgent": {
+      "sessions": 50,
+      "all": {
+        "n": 1400,
+        "median": 130.0,
+        "p95": 1009,
+        "max": 1437
+      },
+      "urgent": {
+        "n": 67,
+        "median": 0,
+        "p95": 1062,
+        "max": 1393
+      },
+      "urgent_arriving_online": {
+        "n": 55,
+        "median": 0,
+        "p95": 327,
+        "max": 583
+      }
+    }
+  }
+}

@@ -1,0 +1,176 @@
+﻿{
+  "python": "3.12.14",
+  "os": "Windows",
+  "sqlite": "3.53.1",
+  "storage": [
+    {
+      "docs": 1000,
+      "claims": 10000,
+      "base_bytes": 593920,
+      "indexed_bytes": 868352,
+      "indexed_MiB": 0.828,
+      "bytes_per_claim": 86.84,
+      "build_s": 0.049,
+      "index": {
+        "n": 500,
+        "median_ms": 0.1891,
+        "p95_ms": 0.2894
+      },
+      "scan": {
+        "n": 30,
+        "median_ms": 0.5121,
+        "p95_ms": 0.6476
+      },
+      "unique_update_keys": 500,
+      "largest_source_group": 24,
+      "batch_scan": {
+        "median_ms": 1.9673,
+        "hits": 4,
+        "plan": [
+          "SCAN c",
+          "SEARCH e USING PRIMARY KEY (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      },
+      "batch_index": {
+        "median_ms": 0.0961,
+        "hits": 4,
+        "plan": [
+          "SCAN e",
+          "SEARCH c USING COVERING INDEX watches (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      }
+    },
+    {
+      "docs": 10000,
+      "claims": 100000,
+      "base_bytes": 5976064,
+      "indexed_bytes": 8769536,
+      "indexed_MiB": 8.363,
+      "bytes_per_claim": 87.7,
+      "build_s": 0.433,
+      "index": {
+        "n": 500,
+        "median_ms": 0.19485,
+        "p95_ms": 0.2963
+      },
+      "scan": {
+        "n": 30,
+        "median_ms": 3.6174,
+        "p95_ms": 4.5621
+      },
+      "unique_update_keys": 500,
+      "largest_source_group": 135,
+      "batch_scan": {
+        "median_ms": 20.5725,
+        "hits": 48,
+        "plan": [
+          "SCAN c",
+          "SEARCH e USING PRIMARY KEY (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      },
+      "batch_index": {
+        "median_ms": 0.196,
+        "hits": 48,
+        "plan": [
+          "SCAN e",
+          "SEARCH c USING COVERING INDEX watches (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      }
+    },
+    {
+      "docs": 100000,
+      "claims": 1000000,
+      "base_bytes": 61939712,
+      "indexed_bytes": 91074560,
+      "indexed_MiB": 86.855,
+      "bytes_per_claim": 91.07,
+      "build_s": 4.535,
+      "index": {
+        "n": 500,
+        "median_ms": 0.20725,
+        "p95_ms": 0.3075
+      },
+      "scan": {
+        "n": 30,
+        "median_ms": 61.2167,
+        "p95_ms": 66.5028
+      },
+      "unique_update_keys": 499,
+      "largest_source_group": 1088,
+      "batch_scan": {
+        "median_ms": 230.3745,
+        "hits": 505,
+        "plan": [
+          "SCAN c",
+          "SEARCH e USING PRIMARY KEY (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      },
+      "batch_index": {
+        "median_ms": 0.2971,
+        "hits": 505,
+        "plan": [
+          "SCAN e",
+          "SEARCH c USING COVERING INDEX watches (source=? AND metric=? AND cohort=? AND period=?)"
+        ]
+      }
+    }
+  ],
+  "simulation": [
+    {
+      "policy": "hint_only_one_event_no_sync",
+      "scheduled_sessions": 994,
+      "unseen": 346,
+      "median_delay_min": 0.0,
+      "p95_delay_min": 0,
+      "max_delay_min": 0
+    },
+    {
+      "policy": "15_minute_catchup",
+      "scheduled_sessions": 576,
+      "unseen": 0,
+      "median_delay_min": 8.0,
+      "p95_delay_min": 1009,
+      "max_delay_min": 1437
+    },
+    {
+      "policy": "60_minute_catchup",
+      "scheduled_sessions": 144,
+      "unseen": 0,
+      "median_delay_min": 35.0,
+      "p95_delay_min": 1062,
+      "max_delay_min": 1492
+    },
+    {
+      "policy": "360_minute_catchup",
+      "scheduled_sessions": 24,
+      "unseen": 0,
+      "median_delay_min": 215.0,
+      "p95_delay_min": 1322,
+      "max_delay_min": 1799
+    },
+    {
+      "policy": "1440_minute_catchup",
+      "scheduled_sessions": 6,
+      "unseen": 0,
+      "median_delay_min": 818.5,
+      "p95_delay_min": 2265,
+      "max_delay_min": 2862
+    },
+    {
+      "policy": "hint_plus_daily_catchup",
+      "scheduled_sessions": 999,
+      "unseen": 0,
+      "median_delay_min": 0.0,
+      "p95_delay_min": 1009,
+      "max_delay_min": 1437
+    }
+  ],
+  "sanity_checks": {
+    "duplicate_delivery": true,
+    "gap": true,
+    "crash": true,
+    "backfill": true,
+    "old_copy_of_deleted_file": true,
+    "retained_distinct_events": true
+  }
+}

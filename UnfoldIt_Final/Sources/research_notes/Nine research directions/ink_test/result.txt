@@ -1,0 +1,9 @@
+page | OCR lines | leftover regions, nothing deleted | deleted lines flagged | tried
+du_phd_notice_p1.png | 15 | 9 | 15 | 15
+du_refund_rules_p1.png | 49 | 7 | 44 | 44
+du_refund_rules_p2.png | 53 | 7 | 48 | 48
+du_refund_rules_p3.png | 45 | 8 | 39 | 39
+du_refund_rules_p4.png | 39 | 6 | 34 | 34
+du_refund_rules_p5.png | 30 | 9 | 22 | 22
+exam_calendar_p1.png | 72 | 1 | 56 | 60
+TOTAL deleted lines flagged 258 of 262 ; leftover regions on 7 intact pages: 47

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UnfoldIt | Mobile research planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f3;color:#102f42;font:16px/1.45 system-ui,sans-serif}
+header{background:#112e42;color:white}header div,main{width:min(1140px,93%);margin:auto}header div,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{padding:17px 0}header b{letter-spacing:.09em}header small{color:#bbebdc}h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.04em;line-height:1.1;margin:26px 0 10px}h2{font-size:21px;line-height:1.2;margin:5px 0 16px}h3{font-size:16px;margin:15px 0 5px}
+p{margin:7px 0 14px;color:#496271}button{padding:9px 16px;border:none;border-radius:8px;font:inherit;font-weight:600;background:#096758;color:white;cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px auto}article{border:1px solid #d8e0e3;border-radius:14px;background:#fff;padding:23px;min-width:0}summary{cursor:pointer;color:#006957}label{font-weight:600;font-size:14px}input,select{accent-color:#007761;font:inherit;cursor:pointer;max-width:100%}input[type=range]{width:100%;margin:6px 0 13px}output{color:#006957;font-weight:bolder;font-variant-numeric:tabular-nums}select{border:1px solid #c1cccf;background:white;padding:7px;border-radius:6px;color:inherit;font-size:14px}
+.result{background:#e5f4ee;padding:15px;border-radius:9px;margin:10px 0}.result strong{font-size:28px;letter-spacing:-.04em;display:block;color:#075b50}
+.note,footer,details{font-size:13px;color:#4c6674}.key{font-size:11px;letter-spacing:.11em;color:#006957;font-weight:700;text-transform:uppercase}
+.bar{background:#eaf0f2;height:13px;border-radius:5px;display:flex;overflow:hidden;margin:11px 0}.bar i{display:block;background:#007661;transition:width .15s}.bar i+i{background:#de944b}.bar i+i+i{background:#315d87}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 0;border-bottom:1px solid #e0e8ea;text-align:left}td:last-child{text-align:right;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.stats div{padding:11px;background:#eff4f6;border-radius:9px;color:#476475;font-size:13px}.stats b{display:block;font-size:20px;color:#17394d}footer{margin:16px auto 35px}details{margin-top:12px}input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #bd7435;outline-offset:3px}
+@media(max-width:760px){section{grid-template-columns:1fr}article{padding:17px}.result strong{font-size:25px}}
+</style></head><body>
+<header><div><b>UNFOLDIT</b><small>Mobile research &nbsp; / &nbsp; Offline calculator</small></div></header><main>
+<div class="row"><h1>How much work stays on the phone?</h1><button id="reset">Reset</button></div>
+<p>Explore storage, recovery and sync tradeoffs. These estimates use a synthetic desktop benchmark and a simulated week.</p>
+<section>
+<article><span class="key">01 &nbsp; / &nbsp; Private index</span><h2>Keep a watch after removing a file</h2>
+<div id="storeFields"></div>
+<div class="row"><label for="vector">Vectors for selected claims</label><select id="vector"><option value="0">Off</option><option value="384" selected>8-bit · 384 dimensions</option><option value="1536">32-bit · 384 dimensions</option></select></div>
+<div class="result"><span>Estimated local metadata and vectors</span><strong id="total"></strong><div class="bar"><i id="graph"></i><i id="snip"></i><i id="vec"></i></div></div>
+<table><tr><td>Core index · green</td><td id="db"></td></tr><tr><td>Extra excerpts · amber</td><td id="extra"></td></tr><tr><td>Vectors · blue</td><td id="vectors"></td></tr><tr><td>All originals at 2 MiB each, separately</td><td id="orig"></td></tr></table>
+<p class="note">Uses 91.07 bytes per claim from the largest test, including its share of file records. Other library shapes will differ. Excludes encryption, dictionaries, model files and temporary space.</p></article>
+<article><span class="key">02 &nbsp; / &nbsp; Recovery rehearsal</span><h2>What if the handset disappears?</h2>
+<form id="loss">
+<p><label><input type="checkbox" id="account" checked> I can still access my account</label></p>
+<p><label><input type="checkbox" id="backup" checked> The encrypted index backup completed</label></p>
+<p><label><input type="checkbox" id="key" checked> I have an independent recovery method</label></p>
+<p><label><input type="checkbox" id="copy"> The backup also includes every original</label></p>
+<p><label><input type="checkbox" id="provider" checked> All originals are accessible from another provider</label></p></form>
+<div class="result" role="status"><strong id="state"></strong><div id="reason"></div></div>
+<h3>What happens to the files?</h3><p id="files"></p><h3>What still needs attention?</h3><p id="risk"></p>
+<p class="note">This checks a hypothetical service-backed recovery plan. It cannot inspect your real account or test encryption. A completed backup covers only its last saved checkpoint.</p></article>
+<article><span class="key">03 &nbsp; / &nbsp; Delivery simulation</span><h2>How long could an update wait?</h2>
+<label for="mode">Choose a policy</label><br><select id="mode" style="width:100%;margin:8px 0"></select>
+<div class="stats"><div>Session minutes in week<b id="sessions"></b></div><div>Median delay<b id="median"></b></div><div>95th percentile<b id="p95"></b></div><div>Never seen in week<b id="missed"></b></div></div>
+<div class="result" id="delivery"></div>
+<p class="note">1,400 events, one day offline, 10% random loss of online hints and a perfect connection at scheduled checks outside the outage. Sessions in one minute are merged. Delays are for received events only. OS restrictions can extend them.</p>
+<div id="batFields"></div>
+<div class="row"><label for="budget">Battery budget per day</label><select id="budget"><option value=".1">0.1%</option><option selected value=".5">0.5%</option><option value="1">1%</option></select></div>
+<p id="joules"></p><details><summary>How to read this budget</summary>Watt-hours × 3,600 × daily fraction × 7 divided by weekly sessions. This is a ceiling before idle costs, not predicted power consumption. Measure actual energy on devices.</details></article>
+<article><span class="key">04 &nbsp; / &nbsp; Service workload</span><h2>Check public sources once</h2><div id="cloudFields"></div>
+<div class="result"><span>Shared public checks per day</span><strong id="checks"></strong><span id="saved"></span></div>
+<table><tr><td>Per-person design</td><td id="naive"></td></tr><tr><td>Changed revisions per day</td><td id="changed"></td></tr><tr><td>AI reviews per day</td><td id="jobs"></td></tr><tr><td>Input tokens per day</td><td id="tin"></td></tr><tr><td>Output tokens per day</td><td id="tout"></td></tr></table>
+<p class="note">Four checks per source per day. Assumes 2% yield one distinct revision and 20% of those need model review. Each job uses 2,000 input and 250 output tokens. Estimate excludes delivery, private processing, retries, storage and human review.</p></article>
+</section><footer>UnfoldIt research lab · All calculations run locally. No document access, network calls or stored settings.</footer></main>
+<script>
+const $=s=>document.getElementById(s), n=k=>Number($(k).value), num=v=>v.toLocaleString('en-US',{maximumFractionDigits:2}), put=(k,v)=>$(k).textContent=v
+const bytes=v=>v>=2**30?num(v/2**30)+' GiB':num(v/2**20)+' MiB'
+const opts=[["Hints only · no catch-up",994,0,0,346],["15-minute catch-up",576,8,1009,0],["Hourly catch-up",144,35,1062,0],["Six-hour catch-up",24,215,1322,0],["Daily catch-up",6,818.5,2265,0],["1h catch-up + urgent hints",188,29,1009,0],["6h catch-up + urgent hints",68,90,1009,0],["24h catch-up + urgent hints",50,130,1009,0]]
+opts.forEach(([label],i)=>$('mode').add(new Option(label,i,i===6,i===6)))
+const sliders=[['store','docs','Documents',1000,100000,1000,10000],['store','claims','Tracked claims per file',1,100,1,10],['store','excerpt','Extra bytes per claim',0,500,10,100],['store','pct','Claims with a vector (%)',0,100,1,5],['bat','wh','Battery capacity (Wh)',8,30,1,15],['cloud','users','Users',100,100000,100,10000],['cloud','sources','Sources per person',1,100,1,30],['cloud','reuse','People following each source',1,100,1,100]]
+for(const [id,k,l,min,max,step,val] of sliders)$(id+'Fields').insertAdjacentHTML('beforeend','<div class="row"><label for="'+k+'">'+l+'</label><output id="o'+k+'"></output></div><input type="range" id="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">')
+function recalc(){
+ for(const [,k] of sliders)put('o'+k,num(n(k)))
+ const count=n('docs')*n('claims'),a=count*91.07,b=count*n('excerpt'),c=count*n('vector')*n('pct')/100,total=a+b+c
+ put('total',bytes(total));put('db',bytes(a));put('extra',bytes(b));put('vectors',bytes(c));put('orig',bytes(n('docs')*2**21))
+ ;[a,b,c].forEach((v,i)=>$(['graph','snip','vec'][i]).style.width=(100*v/total)+'%')
+ const vault=$('account').checked&&$('backup').checked&&$('key').checked
+ put('state',vault?'Index restore possible':'Index restore blocked')
+ put('reason',!$('account').checked?'Recover account access independently first.':!$('backup').checked?'No completed checkpoint exists. Rebuild from accessible files.':!$('key').checked?'Login alone cannot decrypt the backup. Look for another trusted device or recovery key.':'Validate the checkpoint, restore watches and fetch missed changes before enabling new actions.')
+ put('files',$('provider').checked?'Reconnect the original file provider and verify file versions.':vault&&$('copy').checked?'Restore encrypted originals on demand. Verify each recovered file.':'Originals are not recoverable through the selected paths. The index cannot recreate a missing file.')
+ put('risk','Revoke the lost device and check the last backup time. An offline device may retain previously accessible data.')
+ const [,s,m,p,loss]=opts[n('mode')]
+ put('sessions',num(s));put('median',num(m)+' min');put('p95',num(p)+' min');put('missed',num(loss))
+ put('delivery',loss?'Zero-minute delivery hides '+loss+' unseen changes. A notification is not a reliable history.':'All events were retrieved in this simulation. The offline interval still delayed some updates.')
+ put('joules',num(n('wh')*36*n('budget'))+' J per day allows at most '+num(n('wh')*36*n('budget')*7/s)+' J per session on average.')
+ const naive=n('users')*n('sources')*4,checks=4*Math.ceil(naive/4/n('reuse')), jobs=checks*.004
+ put('naive',num(naive));put('checks',num(checks));put('saved',num(100*(1-checks/naive))+'% fewer scheduled source checks');put('changed',num(checks*.02));put('jobs',num(jobs));put('tin',num(jobs*2000));put('tout',num(jobs*250))
+}
+document.addEventListener('input',recalc);document.addEventListener('change',recalc)
+$('reset').onclick=()=>{for(const [,k] of sliders)$(k).value=$(k).defaultValue;$('loss').reset();$('mode').value='6';$('vector').value='384';$('budget').value='.5';recalc()}
+recalc()
+</script></body></html>

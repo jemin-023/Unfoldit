@@ -1,0 +1,41 @@
+﻿
+Two evidence routes
+32 worlds | cost, mean probes, worst cost
+read all 5 5 5
+best fixed with stopping (3.5, 3.5, 5) ['route', 'A', 'B', 'C', 'D']
+best fixed skipping irrelevant (2.5, 2.5, 3) ['route', 'A', 'B', 'C', 'D']
+adaptive (2.5, 2.5, 3) first route saving vs fixed % 28.57
+
+Expensive route
+32 worlds | cost, mean probes, worst cost
+read all 10 5 10
+best fixed with stopping (5.625, 3.75, 10) ['A', 'C', 'B', 'D', 'route']
+best fixed skipping irrelevant (5.25, 3.375, 10) ['A', 'B', 'C', 'D', 'route']
+adaptive (5.25, 3.375, 10) first A saving vs fixed % 6.67
+
+Invoice
+16 worlds | cost, mean probes, worst cost
+read all 4 4 4
+best fixed with stopping (2, 2, 4) ['total', 'paid', 'rounding', 'due']
+best fixed skipping irrelevant (2, 2, 4) ['total', 'paid', 'rounding', 'due']
+adaptive (2, 2, 4) first total saving vs fixed % 0.0
+
+Conditional cutoff
+8 worlds | cost, mean probes, worst cost
+read all 3 3 3
+best fixed with stopping (1.75, 1.75, 3) ['after old', 'extended', 'after new if late']
+best fixed skipping irrelevant (1.75, 1.75, 3) ['after old', 'extended', 'after new if late']
+adaptive (1.75, 1.75, 3) first after old saving vs fixed % 0.0
+
+quoted share 62% -> 65%
+at least 64% False -> True
+majority True -> True
+overall Figure 6 62% -> 62%
+2 changed outputs, 1 unchanged conclusion requiring refreshed support, 1 unrelated.
+4 changed approval tuples rejected by equality check.
+Shared-step, empty-set, conflict and omitted-world examples verified.
+Timeout, other-case receipt, duplicate, return and conflicting event checked.
+30 zero observed failures, one-sided 95% exact upper bound 9.5034 %
+100 zero observed failures, one-sided 95% exact upper bound 2.9513 %
+300 zero observed failures, one-sided 95% exact upper bound 0.9936 %
+600 zero observed failures, one-sided 95% exact upper bound 0.498 %

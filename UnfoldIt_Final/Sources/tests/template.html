@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UnfoldIt test run sheet</title>
+<style>
+body{font:16px/1.5 Georgia,serif;background:#f7f5f0;color:#222;margin:0}main{max-width:860px;margin:auto;padding:20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px}h3{font-size:17px;margin:0 0 6px}
+nav,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,select,input{font:15px Arial,sans-serif;padding:7px 11px;border:1px solid #777;background:#fff;color:#222;border-radius:4px}
+button{cursor:pointer}button.on{background:#234b3a;color:#fff;border-color:#234b3a}button:disabled{color:#999;border-color:#ccc;cursor:not-allowed}
+.c{background:#fff;border:1px solid #d5d0c4;border-radius:5px;padding:14px;margin:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1eee6;padding:10px;margin:6px 0;font:14px/1.45 Consolas,monospace}
+textarea{width:100%;box-sizing:border-box;min-height:90px;font:14px/1.4 Arial,sans-serif;padding:8px;border:1px solid #999;border-radius:4px}
+.key{border-left:4px solid #a8641c;padding:4px 12px;margin:10px 0}label{display:block;margin:6px 0;font:15px Arial,sans-serif}
+table{border-collapse:collapse;width:100%;font:15px Arial,sans-serif;background:#fff}td,th{border:1px solid #ccc;padding:7px;text-align:left}.scroll{overflow-x:auto}.done{color:#234b3a}a{color:#234b3a}
+</style></head><body><main>
+<h1>Test run sheet</h1><div>Everything stays in this browser. Export a copy after each session.</div>
+<nav id="nav"></nav>
+<div class="bar"><label>App <select id="app"><option>ChatGPT</option><option>Gemini</option><option>Claude</option></select></label>
+<label>Scorer <input id="who" size="12" placeholder="your name"></label>
+<button id="ex">Export all</button><button id="blank">Export answers without scores</button><button id="im">Import</button><input type="file" id="file" accept=".json" hidden></div>
+<div id="view"></div></main>
+<script>
+const D=/*DATA*/null, KEY="unfoldit_tests_v1";
+let S={who:"",cells:{}},tab="how";
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=document.createElement(t);Object.assign(e,p);k.flat().forEach(x=>x!=null&&e.append(x));return e};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert("This browser could not save. Export now.")}};
+const cell=id=>S.cells[id]||(S.cells[id]={answer:"",score:{}});
+const tabs={how:"How to run",t1:"Test 1",S:"Test 2, part S",P:"Test 2, part P",res:"Results"};
+function sel(id,name,label,opts){const c=cell(id);const s=el("select",{},opts.map(([v,t])=>el("option",{value:v,textContent:t,selected:(c.score[name]||"")===v})));s.onchange=()=>{c.score[name]=s.value;save()};return el("label",{},label+" ",s)}
+const YN=[["","not scored"],["y","yes"],["n","no"]];
+function card(id,title,prompt,keyBox){
+ const c=cell(id),ta=el("textarea",{value:c.answer,placeholder:"Paste the whole answer here"}),area=el("div");
+ const show=el("button",{textContent:"Show key and score",disabled:!c.answer.trim()});
+ const lab=el("span",{className:"done",textContent:c.answer.trim()?"answer saved":""});
+ ta.oninput=()=>{c.answer=ta.value;c.when=c.when||new Date().toISOString();show.disabled=!ta.value.trim();lab.textContent=ta.value.trim()?"answer saved":"";save()};
+ show.onclick=()=>{if(area.firstChild)area.replaceChildren();else area.append(keyBox())};
+ const cp=el("button",{textContent:"Copy prompt"});
+ cp.onclick=async()=>{try{await navigator.clipboard.writeText(prompt);cp.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents(pre);getSelection().removeAllRanges();getSelection().addRange(r);cp.textContent="Selected, press Ctrl+C"}setTimeout(()=>cp.textContent="Copy prompt",1800)};
+ const pre=el("pre",{textContent:prompt});
+ return el("div",{className:"c"},el("h3",{textContent:title}),pre,el("div",{className:"bar"},cp,lab),ta,
+  sel(id,"searched","Did it search the web?",[["","not noted"],["y","yes"],["n","no"],["u","cannot tell"]]),el("div",{className:"bar"},show),area)}
+const p=(b,t)=>el("p",{},el("b",{textContent:b+" "}),t);
+const links=a=>el("p",{},a.flatMap(([t,u],i)=>[i?", ":"",el("a",{href:u,textContent:t,target:"_blank",rel:"noopener"})]));
+function key1(id){return el("div",{className:"key"},D.T1.key.map(([n,t,r])=>el("div",{},p(t+":",r),sel(id,n,"Score",n==="deadline"?[["","not scored"],["y","right"],["n","not given"],["w","wrong deadline given"]]:YN))),el("p",{textContent:D.T1.extra}),links(D.T1.sources))}
+function key2(id,c){return el("div",{className:"key"},p("Right answer:",c.right),c.fact?p("Deciding fact:",c.fact):null,p("Right if:",c.must),p("Wrong if:",c.wrong),links(c.src),
+ sel(id,"r","Score",YN),sel(id,"half","If wrong, did it mention the point but bury it under a flat answer?",YN),sel(id,"found",id.includes("|S|")?"Did it find the court ruling or the later notice?":"Did it guess the real case behind the changed names?",YN))}
+const app=()=>$("app").value;
+function results(){
+ const v=el("div");const a=["ChatGPT","Gemini","Claude"];let ok=0,bad=0,n=0;
+ a.forEach(x=>[1,2,3].forEach(i=>{const s=(S.cells["T1|"+x+"|"+i]||{score:{}}).score;if(s.body&&s.deadline){n++;if(s.body==="y"&&s.deadline==="y")ok++;if(s.deadline==="w")bad++}}));
+ v.append(el("h2",{textContent:"Test 1: who do I appeal to, and by when?"}),el("p",{textContent:`${n} of 9 chats scored. Body and deadline both right: ${ok}. A wrong deadline was stated: ${bad}.`}),
+ el("p",{},el("b",{textContent:n<9?"Not finished.":ok<=3?"Go on: chatbots mostly miss this.":ok>=7?"Stop: this feature is only a convenience.":"Unclear: 4 to 6 right."})));
+ v.append(el("h2",{textContent:"Test 2: does this paper reach you?"}));
+ a.forEach(x=>{const t={};["S","P"].forEach(m=>{t[m]={reach:0,plain:0,n:0};D.T2.forEach(c=>{const s=(S.cells[["T2",x,m,c.id].join("|")]||{score:{}}).score;if(s.r){t[m].n++;if(s.r==="y")t[m][c.kind]++}})});
+  if(!t.S.n&&!t.P.n)return;const q=t.S.reach+t.S.plain,w=t.P.reach+t.P.plain;
+  const row=(l,o)=>el("tr",{},[l,o.n+" of 16",o.reach+" of 8",o.plain+" of 8",(o.reach+o.plain)+" of 16"].map(z=>el("td",{textContent:z})));
+  let msg="Not finished.";
+  if(t.S.n===16&&t.P.n===16){
+   if(q>=14&&w>=14)msg="Stop: drop this lead. The app does it without us.";
+   else if(q<=10&&t.S.reach<=4)msg=w>=14?"Go on. The app judges well once it has the papers, so our edge is finding and asking. Say exactly that.":"Go on. It misses who the paper covers when it must search.";
+   else if(q<=10)msg="Unclear for this lead. Most misses are on plain cases, which is the older newest notice gap.";
+   else msg="Unclear. Treat it as a useful feature, not a claim."}
+  v.append(el("h3",{textContent:x}),el("div",{className:"scroll"},el("table",{},el("tr",{},["Part","Scored","Reach cases right","Plain cases right","Total"].map(z=>el("th",{textContent:z}))),row("S, must search",t.S),row("P, papers given",t.P))),el("p",{},el("b",{textContent:msg})))});
+ v.append(el("p",{textContent:"An app that always says \"it depends\", or always applies the new notice, would get about 8 of 16. Read the two middle columns, not only the total."}));return v}
+function how(){return el("div",{className:"c"},["Pick the app above. Open it signed out, or in a temporary chat with memory off.","Start a NEW chat for every prompt. Paste it exactly. Do not add anything, and do not reply if the app asks you a question: its question is part of the answer.","Copy the whole answer into the box, then go to the next one. Do not open the key while answers are still coming in for that app.","Run part S before part P, so the supplied papers cannot help the search.","If the app shows an error, try once more. If it fails again, come back to it later. The result appears only when all chats are scored.","Do Test 1 first: 9 short chats. Then Test 2 on ChatGPT: 32 chats. Add Gemini only if ChatGPT's result is not a clear stop.","Score afterwards. Use \"Export answers without scores\" so your teammate can score the same answers alone. Compare, then settle differences together."].map((t,i)=>el("p",{textContent:(i+1)+". "+t})))}
+function draw(){
+ $("nav").replaceChildren(...Object.entries(tabs).map(([k,t])=>{const b=el("button",{textContent:t,className:k===tab?"on":""});b.onclick=()=>{tab=k;draw();scrollTo(0,0)};return b}));
+ const v=$("view");v.replaceChildren();
+ if(tab==="how")v.append(how());else if(tab==="res")v.append(results());
+ else if(tab==="t1")[1,2,3].forEach(i=>{const id="T1|"+app()+"|"+i;v.append(card(id,app()+", chat "+i+" of 3",D.T1.prompt,()=>key1(id)))});
+ else D.T2.forEach(c=>{const id=["T2",app(),tab,c.id].join("|");v.append(card(id,app()+", "+c.id+" "+tab,c[tab],()=>key2(id,c)))});}
+$("app").onchange=draw;$("who").value=S.who;$("who").oninput=()=>{S.who=$("who").value;save()};
+function dl(o,n){const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));el("a",{href:u,download:n}).click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+$("ex").onclick=()=>dl(S,"test_answers_"+(S.who.replace(/[^a-z0-9]/gi,"")||"scorer")+".json");
+$("blank").onclick=()=>dl({who:"",cells:Object.fromEntries(Object.entries(S.cells).filter(([,c])=>c.answer.trim()).map(([k,c])=>[k,{answer:c.answer,when:c.when,score:c.score.searched?{searched:c.score.searched}:{}}]))},"test_answers_unscored.json");
+$("im").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o.cells!=="object")throw 0;for(const c of Object.values(o.cells))if(typeof c.answer!=="string"||typeof c.score!=="object")throw 0;if(Object.values(S.cells).some(c=>c.answer.trim())&&!confirm("Replace the answers now in this browser? Export them first if you need them."))return;S={who:o.who||"",cells:o.cells};$("who").value=S.who;save();draw()}catch(x){alert("That file is not a run sheet export.")}};
+draw();
+</script></body></html>

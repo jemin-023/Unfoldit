@@ -1,0 +1,77 @@
+**For a withdrawal on 18 December 2026, DU's rule appears to give you 0%, while the UGC table appears to give 50%.** DU extended the Ph.D. Phase I last date of admission to **25 November 2026**, so DU's 15-day window closed on 10 December, and 18 December is 23 days after the last date.
+
+Today is 29 December. If you haven't given written notice yet, both rules now give 0% (UGC's 50% band ended on 25 December), unless the last date was extended again.
+
+Most of the key files are scanned images that I couldn't read, so much of the wording below is second-hand.
+
+## The chain, highest first
+
+**1. UGC (Redressal of Grievances of Students) Regulations, 2023**
+- **Issuer and date:** University Grants Commission, 2023.
+- **Power:** Regulations under the UGC Act, 1956. From background knowledge, section 26(1)(g).
+- **Force:** Binding.
+- **Coverage:** All students, including Ph.D., and not limited to one session.
+- **Wording on the percentage:** It states none that I know of. It makes a wrongly refused refund a grievance. I couldn't read the text.
+- **Link:** [university-hosted copy](https://jadavpuruniversity.in/wp-content/uploads/2024/06/A-UGC-Redressal-of-Grievances-Students-2023.pdf)
+
+**2. UGC Notification on Refund of Fees and Non-Retention of Original Certificates**
+- **Issuer and date:** UGC, October 2018.
+- **Power:** Not verified for this version. Sections 12(d) and 12(j) of the Act are reported, but possibly for an earlier version.
+- **Force:** Disputable (see below).
+- **Coverage:** Reported to include research degrees. It applies to 2026-27 through item 3.
+- **Wording (secondary reproductions, not verbatim):**
+
+| Written withdrawal received | Refund |
+|---|---|
+| 15 or more days before the last date | 100%, less a limited processing charge |
+| Less than 15 days before | 90% |
+| Up to 15 days after | 80% |
+| **More than 15, up to 30 days after** | **50%** |
+| More than 30 days after | 0% |
+
+- **Link:** [university-hosted copy](https://www.cvv.ac.in/wp-content/uploads/2026/01/UGC-Refund-Policy-2024-and-2018.pdf)
+
+**3. UGC Fee Refund Policy 2025-26, D.O. No. F.12-5/2024(FNT/NET)**
+- **Issuer and date:** UGC, 27 October 2025.
+- **Power:** Not established.
+- **Force:** UGC warns of punitive action for violations. Its legal force is as uncertain as item 2's.
+- **Coverage:** Titled for 2025-26. Universities report that it continues until replaced, and that later admission schedules fall under the 2018 table.
+- **Wording:** I couldn't read it.
+- **Link:** [UGC](https://www.ugc.gov.in/pdfnews/1857727_Fee-Refund-Policy-2025-26.pdf)
+
+**4. DU Notification No. Acad. I/Refund of fee/2026-27/309**
+- **Issuer and date:** University of Delhi, 1 June 2026.
+- **Power:** Not established.
+- **Force:** DU's own operative rule. It binds unless overridden by higher law.
+- **Coverage:** Ph.D., 2026-27.
+- **Wording:** As you quoted it: 100% by the last date, 50% within 15 days after, then nothing, with Head of Department approval. A [news report](https://india-employmentnews.com/education-career/100-fee-refund-on-withdrawing-admission-at-du-by-august-31;/cid19179777.htm) agrees.
+- **Link:** [DU](https://www.du.ac.in/uploads/2026/01062026-notice-fee-refund.pdf)
+
+**5. DU "Notice Regarding Refund of Fee 2026-27"**
+- **Issuer and date:** University of Delhi, 12 November 2026.
+- **Power, force, coverage, wording:** All unknown. It may or may not change item 4.
+- **Link:** [DU image](https://www.du.ac.in/uploads/new-web/12112026_FEE_REFUND.jpg)
+
+**6. DU Ph.D. Bulletin of Information 2026-27**
+- **Issuer and date:** University of Delhi, October 2026.
+- **Power:** Not established.
+- **Force:** Admission terms for applicants.
+- **Coverage:** Ph.D., 2026-27.
+- **Wording (via search extract):** admission fee on withdrawal "will be refunded as per the UoD notification dated 01.06.2026". It states no percentage, and says the registration fee is never refunded.
+- **Link:** [DU](https://www.du.ac.in/uploads/new-web/06102026-Ph.D.BoI2026-27.pdf)
+
+**The date everything depends on:** DU's [extension notice of 17 November](https://www.du.ac.in/uploads/new-web/17112026_Extension-of-lastdate-of-admission-to-PhD-Programme.pdf) gives 25 November. The text was poorly encoded, so check it yourself.
+
+## Which governs
+DU will almost certainly apply item 4. I think you have a **reasonable but unproven claim to 50%** under item 2 if your written withdrawal reached DU by 25 December.
+
+## Where the chain is weak
+- **UGC to DU:** From background knowledge, section 12(d) is worded as recommending and advising, and section 14 lets UGC withhold grants for non-compliance. That supports an "advisory" reading. Against it, the 2023 Regulations are binding and may tie refunds to what UGC notifies. I couldn't verify that wording.
+- **Court rulings:** I found none deciding whether the 2018 table binds DU.
+- **2026-27:** I found no new UGC policy for this session, which doesn't prove there is none.
+- **DU's own power:** I found no Act provision or Ordinance behind item 4.
+
+## What to do
+1. Find proof of the date DU received your written withdrawal.
+2. Read items 4 and 5 and the extension notice.
+3. If you withdrew by 25 December, ask in writing for 50%, citing the 2018 table. If refused, go to DU's Student Grievance Redressal Committee, then the Ombudsperson, under the 2023 Regulations.

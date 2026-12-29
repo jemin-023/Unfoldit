@@ -1,0 +1,5366 @@
+{
+ "notices": [
+  {
+   "id": "cuetpg1",
+   "issuer": "NTA",
+   "date": "2025-12-14",
+   "memo": null,
+   "subject": "Inviting Online Application Forms for the Common University Entrance Test CUET (PG) 2026 for Admission to Postgraduate Programmes into Central Universities and Other Participating Universities Institutions Organizations Autonomous Colleges",
+   "subject_masked": "Inviting Online Application Forms for the Common University Entrance Test CUET (PG) 2026 for Admission to Postgraduate Programmes into Central Universities and Other Participating Universities Institutions Organizations Autonomous Colleges",
+   "programme": [
+    "CUET PG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-01-14T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-01-14T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-01-20T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251214103313.pdf"
+  },
+  {
+   "id": "cuetpg2",
+   "issuer": "NTA",
+   "date": "2026-01-14",
+   "memo": null,
+   "subject": "Extension of last date for submission of online application form for Common University Entrance Test (CUET) for admission into Postgraduate Programmes CUET (PG) 2026",
+   "subject_masked": "Extension of last date for submission of online application form for Common University Entrance Test (CUET) for admission into Postgraduate Programmes CUET (PG) 2026",
+   "programme": [
+    "CUET PG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-01-20T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-01-20T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-01-25T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cuetpg1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260114093950.pdf"
+  },
+  {
+   "id": "cuetpg3",
+   "issuer": "NTA",
+   "date": "2026-01-20",
+   "memo": null,
+   "subject": "Extension of last date for submission of online application form for Common University Entrance Test (CUET) for admission into Postgraduate Programmes CUET (PG) 2026",
+   "subject_masked": "Extension of last date for submission of online application form for Common University Entrance Test (CUET) for admission into Postgraduate Programmes CUET (PG) 2026",
+   "programme": [
+    "CUET PG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-01-23T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-01-25T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-01-30T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cuetpg2"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260120125858.PDF"
+  },
+  {
+   "id": "jee1",
+   "issuer": "NTA",
+   "date": "2026-01-02",
+   "memo": null,
+   "subject": "Advisory for Candidates Regarding Mismatch of Photographs with the Submitted Identity Proof Documents for Joint Entrance Examination (Main) 2026",
+   "subject_masked": "Advisory for Candidates Regarding Mismatch of Photographs with the Submitted Identity Proof Documents for Joint Entrance Examination (Main) 2026",
+   "programme": [
+    "JEE Main"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "doc_upload",
+     "",
+     "2026-01-15",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "such affected candidates",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "says it revised the last date; earlier date not read",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260102173857.pdf"
+  },
+  {
+   "id": "jee2",
+   "issuer": "NTA",
+   "date": "2026-02-01",
+   "memo": null,
+   "subject": "Inviting Online Applications for Joint Entrance Examination (Main) 2026 Session 2",
+   "subject_masked": "Inviting Online Applications for Joint Entrance Examination (Main) 2026 Session 2",
+   "programme": [
+    "JEE Main"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "Session 2",
+     "2026-04-02/2026-04-09",
+     null
+    ],
+    [
+     "reg_close",
+     "Session 2",
+     "2026-02-25T21:00",
+     null
+    ],
+    [
+     "fee_close",
+     "Session 2",
+     "2026-02-25T23:50",
+     null
+    ]
+   ],
+   "reference_text": "In continuation of the Public Notice dated 31 October 2025",
+   "ref_dates": [
+    "2025-10-31"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "cites an earlier notice but opens a new session; not a change",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260201150715.pdf"
+  },
+  {
+   "id": "jee3",
+   "issuer": "NTA",
+   "date": "2026-03-12",
+   "memo": null,
+   "subject": "Re-opening of Online Application Portal Joint Entrance Examination (Main) 2026 Session-2",
+   "subject_masked": "Re-opening of Online Application Portal Joint Entrance Examination (Main) 2026 Session-2",
+   "programme": [
+    "JEE Main"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "Session 2",
+     "2026-04-02/2026-04-09",
+     null
+    ],
+    [
+     "reg_close",
+     "Session 2",
+     "2026-03-13T21:00",
+     "2026-02-25T21:00"
+    ],
+    [
+     "fee_close",
+     "Session 2",
+     "2026-03-13T23:50",
+     null
+    ]
+   ],
+   "reference_text": "as per Public Notice dated 01 February 2026",
+   "ref_dates": [
+    "2026-02-01",
+    "2026-02-21"
+   ],
+   "scope_phrase": "only for candidates who were unable to submit their application forms/ complete fee payment earlier",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "jee2"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260312130354.pdf"
+  },
+  {
+   "id": "neet1",
+   "issuer": "NTA",
+   "date": "2026-02-08",
+   "memo": null,
+   "subject": "Information Bulletin NEET (UG) 2026",
+   "subject_masked": "Information Bulletin NEET (UG) 2026",
+   "programme": [
+    "NEET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-08T21:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-03-08T23:50",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-03",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "issue date taken from the application opening date; file stamped 23 Feb. Bulletin: eligibility determined on the last date of submission",
+   "url": "https://cdnbbsr.s3waas.gov.in/s37bc1ec1d9c3426357e69acd5bf320061/uploads/2026/02/202602231394640855.pdf"
+  },
+  {
+   "id": "neet2",
+   "issuer": "NTA",
+   "date": "2026-03-08",
+   "memo": null,
+   "subject": "Extension of last date for filling of Online Application Form for NEET (UG) 2026",
+   "subject_masked": "Extension of last date for filling of Online Application Form for NEET (UG) 2026",
+   "programme": [
+    "NEET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-11T21:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-03-11T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "No further extension will be granted",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "neet1"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "bulletin ties eligibility to the last date of submission; extension does not mention it",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260308191448.pdf"
+  },
+  {
+   "id": "neet3",
+   "issuer": "NTA",
+   "date": "2026-05-15",
+   "memo": null,
+   "subject": "Conduct of Re-examination for National Eligibility-cum-Entrance Test NEET (UG) 2026",
+   "subject_masked": "Conduct of Re-examination for National Eligibility-cum-Entrance Test NEET (UG) 2026",
+   "programme": [
+    "NEET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-06-21",
+     null
+    ],
+    [
+     "city_change",
+     "",
+     "2026-05-21T23:50",
+     null
+    ]
+   ],
+   "reference_text": "In continuation of the NTA Press Release dated 12 May 2026",
+   "ref_dates": [
+    "2026-05-12"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "neet1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "gap: 12 May press release not read",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260516152513.pdf"
+  },
+  {
+   "id": "neetr1",
+   "issuer": "NTA",
+   "date": "2026-05-22",
+   "memo": null,
+   "subject": "",
+   "subject_masked": "",
+   "programme": [
+    "NEET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "bank_close",
+     "",
+     "2026-05-27T23:50",
+     null
+    ]
+   ],
+   "reference_text": "In continuation of the Public Notice dated 12.05.2026",
+   "ref_dates": [
+    "2026-05-12"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "no subject line; not a change",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260522222328.pdf"
+  },
+  {
+   "id": "neetr2",
+   "issuer": "NTA",
+   "date": "2026-05-27",
+   "memo": null,
+   "subject": "Extension of Facility for Submission of Bank Account Details for Refund of Examination Fee of NEET (UG) 2026",
+   "subject_masked": "Extension of Facility for Submission of Bank Account Details for Refund of Examination Fee of NEET (UG) 2026",
+   "programme": [
+    "NEET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "bank_close",
+     "",
+     "2026-06-22T23:50",
+     "2026-05-27T23:50"
+    ]
+   ],
+   "reference_text": "In continuation of the Public Notices dated 12.05.2026 and 22.05.2026",
+   "ref_dates": [
+    "2026-05-12",
+    "2026-05-22"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "neetr1"
+    ],
+    "tier": "T1"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260527222829.pdf"
+  },
+  {
+   "id": "cuetug1",
+   "issuer": "NTA",
+   "date": "2026-01-03",
+   "memo": null,
+   "subject": "Inviting Online Application Form for the Common University Entrance Test CUET (UG) 2026 for Admission to Undergraduate Programmes into Central Universities/Participating Universities (State/Deemed/Private)",
+   "subject_masked": "Inviting Online Application Form for the Common University Entrance Test CUET (UG) 2026 for Admission to Undergraduate Programmes into Central Universities/Participating Universities (State/Deemed/Private)",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-01-30T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-01-31T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-02-04T23:50",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260103150633.pdf"
+  },
+  {
+   "id": "cuetug2",
+   "issuer": "NTA",
+   "date": "2026-01-30",
+   "memo": null,
+   "subject": "Extension of last date for submission of Online Application for Common University Entrance Test CUET (UG) 2026 Examination",
+   "subject_masked": "Extension of last date for submission of Online Application for Common University Entrance Test CUET (UG) 2026 Examination",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-04T23:50",
+     "2026-01-30T23:50"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-02-07T23:50",
+     "2026-01-31T23:50"
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-02-11T23:50",
+     "2026-02-04T23:50"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 03 January 2026",
+   "ref_dates": [
+    "2026-01-03"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cuetug1"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260130182928.pdf"
+  },
+  {
+   "id": "cuetug3",
+   "issuer": "NTA",
+   "date": "2026-02-23",
+   "memo": null,
+   "subject": "Re-opening of Online Application Portal for Common University Entrance Test (UG) 2026 Examination",
+   "subject_masked": "Re-opening of Online Application Portal for Common University Entrance Test (UG) 2026 Examination",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-26T23:50",
+     "2026-02-04"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-02-26T23:50",
+     "2026-02-07"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cuetug2"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260223124456.pdf"
+  },
+  {
+   "id": "cuetug4",
+   "issuer": "NTA",
+   "date": "2026-04-07",
+   "memo": null,
+   "subject": "Advisory for Candidates Regarding Mismatch of Photographs with the submitted Identity Proof Documents for Common University Entrance Test CUET (UG) 2026",
+   "subject_masked": "Advisory for Candidates Regarding Mismatch of Photographs with the submitted Identity Proof Documents for Common University Entrance Test CUET (UG) 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "doc_upload",
+     "",
+     "2026-04-10",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "affected candidates",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260407133038.pdf"
+  },
+  {
+   "id": "cu_a",
+   "issuer": "NTA",
+   "date": "2026-05-05",
+   "memo": null,
+   "subject": "Release of Admit Card for the candidates of Common University Entrance Test CUET (UG) 2026",
+   "subject_masked": "Release of Admit Card for the candidates of Common University Entrance Test CUET (UG) 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260505150644.pdf"
+  },
+  {
+   "id": "cu_b",
+   "issuer": "NTA",
+   "date": "2026-05-05",
+   "memo": null,
+   "subject": "Facility for selecting of Examination State/City/Date/Shift in CUET (UG) 2026",
+   "subject_masked": "Facility for selecting of Examination State/City/Date/Shift in CUET (UG) 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-05-11/2026-05-31",
+     null
+    ],
+    [
+     "choice_scope",
+     "",
+     "state,city,date,shift",
+     null
+    ],
+    [
+     "city_change",
+     "",
+     "2026-05-07T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "allotted an examination city other than the preferences submitted",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260506015953.pdf"
+  },
+  {
+   "id": "cu_c",
+   "issuer": "NTA",
+   "date": "2026-05-06",
+   "memo": null,
+   "subject": "In supersession of the Public Notice dated 05 May 2026 regarding facility for selecting of Examination State/City/Date/Shift in CUET (UG) 2026",
+   "subject_masked": "facility for selecting of Examination State/City/Date/Shift in CUET (UG) 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "choice_scope",
+     "",
+     "state,city",
+     "state,city,date,shift"
+    ],
+    [
+     "city_change",
+     "",
+     "2026-05-07T23:50",
+     null
+    ]
+   ],
+   "reference_text": "In supersession of the Public Notice dated 05 May 2026",
+   "ref_dates": [
+    "2026-05-05"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cu_b"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "two CUET UG notices carry the date 5 May; date alone cannot pick one. A stricter change: requests already made for date/shift no longer count",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260506224834.pdf"
+  },
+  {
+   "id": "cuetug5",
+   "issuer": "NTA",
+   "date": "2026-05-24",
+   "memo": null,
+   "subject": "Rescheduling of Common University Entrance Test CUET (UG) 2026",
+   "subject_masked": "Rescheduling of Common University Entrance Test CUET (UG) 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "deferred",
+     null
+    ]
+   ],
+   "reference_text": "in continuation of the Public Notice dated 05 May 2026",
+   "ref_dates": [
+    "2026-05-05"
+   ],
+   "scope_phrase": "examinations scheduled to be held on 28.05.2026 in both shifts",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cu_a",
+     "cu_b"
+    ],
+    "tier": "T1"
+   },
+   "read": "text",
+   "flags": "cited date matches two notices",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260524180310.pdf"
+  },
+  {
+   "id": "cu_d",
+   "issuer": "NTA",
+   "date": "2026-05-27",
+   "memo": null,
+   "subject": "Release of Admit Cards for Re-scheduled CUET (UG) 2026 Examination Candidates",
+   "subject_masked": "Release of Admit Cards for Re-scheduled CUET (UG) 2026 Examination Candidates",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-05-31/2026-06-07",
+     "deferred"
+    ]
+   ],
+   "reference_text": "In continuation of the Public Notice dated 24 May 2026",
+   "ref_dates": [
+    "2026-05-24"
+   ],
+   "scope_phrase": "affected candidates (28.05.2026)",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cuetug5"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260527195858.pdf"
+  },
+  {
+   "id": "cu_e",
+   "issuer": "NTA",
+   "date": "2026-05-30",
+   "memo": null,
+   "subject": "Re-scheduling of examination for the candidates affected due to technical glitch in CUET (UG) 2026 on 30.05.2026 (Shift-I)",
+   "subject_masked": "Re-scheduling of examination for the candidates affected due to technical glitch in CUET (UG) 2026 on 30.05.2026 (Shift-I)",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "deferred",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "3,765 candidates present on 30.05.2026 Shift-I",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "excluded",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260530182445.pdf"
+  },
+  {
+   "id": "cu_f",
+   "issuer": "NTA",
+   "date": "2026-06-01",
+   "memo": null,
+   "subject": "Release of admit cards for re-scheduled candidates for CUET (UG) 2026 on 06-07 June 2026",
+   "subject_masked": "Release of admit cards for re-scheduled candidates for CUET (UG) 2026 on 06-07 June 2026",
+   "programme": [
+    "CUET UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-06-06/2026-06-07",
+     null
+    ]
+   ],
+   "reference_text": "In continuation of the Public Notice dated 27 May 2026 and the Public Notice dated 30 May 2026",
+   "ref_dates": [
+    "2026-05-27",
+    "2026-05-30"
+   ],
+   "scope_phrase": "candidates affected on 30 May Shift-I",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cu_e",
+     "cu_d"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260601213649.pdf"
+  },
+  {
+   "id": "net1",
+   "issuer": "NTA",
+   "date": "2026-04-29",
+   "memo": null,
+   "subject": "Opening of the online registration portal for submission of Online Application Form for UGC-NET June 2026 examination",
+   "subject_masked": "Opening of the online registration portal for submission of Online Application Form for UGC-NET June 2026 examination",
+   "programme": [
+    "UGC NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-05-20T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-05-20T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-05-24T23:50",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-06-22/2026-06-30",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260429170513.pdf"
+  },
+  {
+   "id": "netadv",
+   "issuer": "NTA",
+   "date": "2026-05-07",
+   "memo": null,
+   "subject": "Advisory for completion of application process of UGC-NET June 2026 exam",
+   "subject_masked": "Advisory for completion of application process of UGC-NET June 2026 exam",
+   "programme": [
+    "UGC NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-05-20T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "repeats the date in force",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260507122133.pdf"
+  },
+  {
+   "id": "net2",
+   "issuer": "NTA",
+   "date": "2026-05-20",
+   "memo": null,
+   "subject": "Extension of Last Date for submission of online application form for UGC-NET June 2026 examination",
+   "subject_masked": "Extension of Last Date for submission of online application form for UGC-NET June 2026 examination",
+   "programme": [
+    "UGC NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-05-23T10:00",
+     "2026-05-20T23:50"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-05-23T23:50",
+     "2026-05-20T23:50"
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-05-27T23:50",
+     "2026-05-24T23:50"
+    ]
+   ],
+   "reference_text": "in continuation to the Public Notice dated 29 April 2026",
+   "ref_dates": [
+    "2026-04-29"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "net1"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260520174345.pdf"
+  },
+  {
+   "id": "net3",
+   "issuer": "NTA",
+   "date": "2026-05-26",
+   "memo": null,
+   "subject": "Correction in particulars of the Online Application Form for UGC-NET June 2026",
+   "subject_masked": "Correction in particulars of the Online Application Form for UGC-NET June 2026",
+   "programme": [
+    "UGC NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "correction_window",
+     "",
+     "2026-05-28T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "net2"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "SILENT: moves the window from 25-27 to 26-28 May without saying anything changed; says 'As per the Information Bulletin and earlier Public Notice'",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260526121738.pdf"
+  },
+  {
+   "id": "csir1",
+   "issuer": "NTA",
+   "date": "2026-05-27",
+   "memo": null,
+   "subject": "Inviting Online Applications for Joint CSIR UGC-NET June 2026",
+   "subject_masked": "Inviting Online Applications for Joint CSIR UGC-NET June 2026",
+   "programme": [
+    "CSIR NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-19T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-06-20T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-06-23T23:50",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-07-17/2026-07-18",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260527215534.pdf"
+  },
+  {
+   "id": "csir2",
+   "issuer": "NTA",
+   "date": "2026-06-22",
+   "memo": null,
+   "subject": "Correction in the particulars of the online Application Form of Joint CSIR-UGC NET June 2026",
+   "subject_masked": "Correction in the particulars of the online Application Form of Joint CSIR-UGC NET June 2026",
+   "programme": [
+    "CSIR NET"
+   ],
+   "session": "June 2026",
+   "slots": [
+    [
+     "correction_window",
+     "",
+     "2026-06-23T23:50",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-07-17/2026-07-18",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "same wording as net3, but repeats the original dates: not a change",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260622151619.pdf"
+  },
+  {
+   "id": "cmat1",
+   "issuer": "NTA",
+   "date": "2025-10-17",
+   "memo": null,
+   "subject": "Inviting Online Applications for Common Management Admission Test (CMAT) 2026",
+   "subject_masked": "Inviting Online Applications for Common Management Admission Test (CMAT) 2026",
+   "programme": [
+    "CMAT"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2025-11-17T23:50",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2025-11-18T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2025-11-21",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251017143944.pdf"
+  },
+  {
+   "id": "cmat2",
+   "issuer": "NTA",
+   "date": "2025-11-17",
+   "memo": null,
+   "subject": "Extension of last date for submission of Online Applications for the Entrance Exam of Common Management Admission Test (CMAT) 2026",
+   "subject_masked": "Extension of last date for submission of Online Applications for the Entrance Exam of Common Management Admission Test (CMAT) 2026",
+   "programme": [
+    "CMAT"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2025-11-24T23:50",
+     "2025-11-17T23:50"
+    ],
+    [
+     "fee_close",
+     "",
+     "2025-11-25T23:50",
+     "2025-11-18T23:50"
+    ],
+    [
+     "correction_window",
+     "",
+     "2025-11-28",
+     "2025-11-21"
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 17 October 2025",
+   "ref_dates": [
+    "2025-10-17"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cmat1"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251117222907.pdf"
+  },
+  {
+   "id": "ais1",
+   "issuer": "NTA",
+   "date": "2025-10-10",
+   "memo": null,
+   "subject": "Inviting Online Application for All India Sainik Schools Entrance Examination (AISSEE) 2026",
+   "subject_masked": "Inviting Online Application for All India Sainik Schools Entrance Examination (AISSEE) 2026",
+   "programme": [
+    "AISSEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2025-10-30T17:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2025-10-31T23:50",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2025-11-04",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251010181643.pdf"
+  },
+  {
+   "id": "ais2",
+   "issuer": "NTA",
+   "date": "2025-10-30",
+   "memo": null,
+   "subject": "Extension of Last Date for Submission of Online Application Form for All India Sainik Schools Entrance Examination (AISSEE) 2026",
+   "subject_masked": "Extension of Last Date for Submission of Online Application Form for All India Sainik Schools Entrance Examination (AISSEE) 2026",
+   "programme": [
+    "AISSEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2025-11-09T17:00",
+     "2025-10-30T17:00"
+    ],
+    [
+     "fee_close",
+     "",
+     "2025-11-10T23:50",
+     "2025-10-31T23:50"
+    ],
+    [
+     "correction_window",
+     "",
+     "2025-11-14",
+     "2025-11-04"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-01-18",
+     null
+    ]
+   ],
+   "reference_text": "in continuation to the Public Notice dated the 10.10.2025",
+   "ref_dates": [
+    "2025-10-10"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "ais1"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251030154635.pdf"
+  },
+  {
+   "id": "nchm1",
+   "issuer": "NTA",
+   "date": "2025-12-26",
+   "memo": null,
+   "subject": "National Council for Hotel Management Joint Entrance Examination (NCHM JEE) 2026",
+   "subject_masked": "National Council for Hotel Management Joint Entrance Examination (NCHM JEE) 2026",
+   "programme": [
+    "NCHM JEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-04-25",
+     null
+    ],
+    [
+     "reg_close",
+     "",
+     "2026-01-25T17:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-01-25T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20251226164653.pdf"
+  },
+  {
+   "id": "nchm2",
+   "issuer": "NTA",
+   "date": "2026-01-15",
+   "memo": null,
+   "subject": "Extension of Online Application Registration for NCHM JEE 2026",
+   "subject_masked": "Extension of Online Application Registration for NCHM JEE 2026",
+   "programme": [
+    "NCHM JEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-25T17:00",
+     "2026-01-25T17:00"
+    ]
+   ],
+   "reference_text": "as per the Public Notice dated 25 December 2025",
+   "ref_dates": [
+    "2025-12-25"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "criteria said to be unchanged; cut-off date not mentioned",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "nchm1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "WRONG CITATION: the notice on file is dated 26.12.2025",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260115163131.pdf"
+  },
+  {
+   "id": "nchm3",
+   "issuer": "NTA",
+   "date": "2026-03-25",
+   "memo": null,
+   "subject": "Extension of Online Application Registration for NCHM JEE 2026",
+   "subject_masked": "Extension of Online Application Registration for NCHM JEE 2026",
+   "programme": [
+    "NCHM JEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-04-01T17:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-04-01T23:50",
+     null
+    ]
+   ],
+   "reference_text": "as per the Public Notice dated 25 December 2025",
+   "ref_dates": [
+    "2025-12-25"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "criteria said to be unchanged; cut-off date not mentioned",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "nchm2"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "WRONG CITATION: cites the original (and with the wrong day), not the January extension it replaces",
+   "url": "https://nta.ac.in/Download/Notice/Notice_20260325204921.pdf"
+  },
+  {
+   "id": "cgl1",
+   "issuer": "SSC",
+   "date": "2026-05-21",
+   "memo": "HQ-C11018/1/2026-C-1",
+   "subject": "Combined Graduate Level Examination 2026",
+   "subject_masked": "Combined Graduate Level Examination 2026",
+   "programme": [
+    "SSC CGL"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-22T23:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-06-23T23:00",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-07-01T23:00",
+     null
+    ],
+    [
+     "eligibility_cutoff",
+     "",
+     "2026-06-22",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf"
+  },
+  {
+   "id": "cgl2",
+   "issuer": "SSC",
+   "date": "2026-06-23",
+   "memo": "HQ-C11018/1/2026-C-1",
+   "subject": "Reopening of Online Applications Form Window for Combined Graduate Level Examination 2026",
+   "subject_masked": "Reopening of Online Applications Form Window for Combined Graduate Level Examination 2026",
+   "programme": [
+    "SSC CGL"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-25T23:00",
+     "2026-06-22"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-06-26T23:00",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-07-03T23:00",
+     null
+    ],
+    [
+     "eligibility_cutoff",
+     "",
+     "2026-06-25",
+     null
+    ]
+   ],
+   "reference_text": "The Notice of the Combined Graduate Level Examination, 2026 was published on 21.05.2026",
+   "ref_dates": [
+    "2026-05-21"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "moves",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "cgl1"
+    ],
+    "tier": "T1"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CGLE_Reopen_23062026.pdf"
+  },
+  {
+   "id": "gd1",
+   "issuer": "SSC",
+   "date": "2026-02-17",
+   "memo": "HQ-IT018/4/2024-IT",
+   "subject": "Information for the candidates of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "subject_masked": "Information for the candidates of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "programme": [
+    "SSC GD"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "deferred",
+     "2026-02-23"
+    ]
+   ],
+   "reference_text": "Commission's Notice HQ-EC033/7/2025-EC dated 02.01.2026",
+   "ref_dates": [
+    "2026-01-02"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_17022026.pdf"
+  },
+  {
+   "id": "gd2",
+   "issuer": "SSC",
+   "date": "2026-04-11",
+   "memo": null,
+   "subject": "Schedule of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "subject_masked": "Schedule of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "programme": [
+    "SSC GD"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-04-27/2026-05-30",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "gd1"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "sets the date again after the deferral, does not mention the deferral",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/CTGD_2026_Notice_11042026.pdf"
+  },
+  {
+   "id": "gd3",
+   "issuer": "SSC",
+   "date": "2026-05-22",
+   "memo": null,
+   "subject": "Schedule of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "subject_masked": "Schedule of Constable (GD) in Central Armed Police Forces (CAPFs) and SSF and Rifleman (GD) in Assam Rifles Examination 2026",
+   "programme": [
+    "SSC GD"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-05-27",
+     "2026-05-28"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "examination scheduled to be held on 28th May, 2026",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "gd2"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "quotes 28 May; parent only gives weeks, so the quote does not equal a parent value",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_ctgd_22052026.pdf"
+  },
+  {
+   "id": "chsl1",
+   "issuer": "SSC",
+   "date": "2026-09-07",
+   "memo": "HQ-C1102/5/2026-C-1",
+   "subject": "Combined Higher Secondary (10+2) Level Examination 2026",
+   "subject_masked": "Combined Higher Secondary (10+2) Level Examination 2026",
+   "programme": [
+    "SSC CHSL"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-10-07T23:00",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-10-08T23:00",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-10-16T23:00",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsle_2026.pdf"
+  },
+  {
+   "id": "chsl2",
+   "issuer": "SSC",
+   "date": "2026-11-23",
+   "memo": "HQ-IT018/4/2024-IT",
+   "subject": "Information regarding the city of examination and Admission Certificate for the candidates of Combined Higher Secondary (10+2) Level Examination 2026 (Computer Based Examination) (Tier-I)",
+   "subject_masked": "Information regarding the city of examination and Admission Certificate for the candidates of Combined Higher Secondary (10+2) Level Examination 2026 (Computer Based Examination) (Tier-I)",
+   "programme": [
+    "SSC CHSL"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "exam_date",
+     "",
+     "2026-12-03/2026-12-31",
+     null
+    ]
+   ],
+   "reference_text": "Notice published on 07.09.2026",
+   "ref_dates": [
+    "2026-09-07"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "a 1 Oct notice proposed 30 Nov (not read). Shares its memo number with gd1, a different exam",
+   "url": "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/notice_23112026.pdf"
+  },
+  {
+   "id": "kcet1",
+   "issuer": "KEA",
+   "date": "2026-01-16",
+   "memo": null,
+   "subject": "UGCET 2026 E-Information Bulletin-1 Common Entrance Test 2026",
+   "subject_masked": "UGCET 2026 E-Information Bulletin-1 Common Entrance Test 2026",
+   "programme": [
+    "KCET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-16T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-02-18",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-23/2026-04-24",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://cetonline.karnataka.gov.in/keawebentry456/ugcet2026/information_bulletin_1_ugcet_2026_17012026english.pdf"
+  },
+  {
+   "id": "kcet2",
+   "issuer": "KEA",
+   "date": "2026-02-13",
+   "memo": "ED/KEA/Press Note/2026",
+   "subject": "Date extended for registration and to apply online for CET-2026",
+   "subject_masked": "Date extended for registration and to apply online for CET-2026",
+   "programme": [
+    "KCET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-22T23:59",
+     "2026-02-16"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-02-24T17:30",
+     "2026-02-18"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-23/2026-04-24",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "kcet1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://cetonline.karnataka.gov.in/keawebentry456/ugcet2026/ugcet_APL_EXT_13022026english.pdf"
+  },
+  {
+   "id": "kcet3",
+   "issuer": "KEA",
+   "date": "2026-02-21",
+   "memo": "ED/KEA/Press Note/2026",
+   "subject": "Final opportunity for registration and to apply online for CET-2026",
+   "subject_masked": "Final opportunity for registration and to apply online for CET-2026",
+   "programme": [
+    "KCET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-27T23:59",
+     "2026-02-22"
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-03-03T17:30",
+     "2026-02-24"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-23/2026-04-24",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "will not be extended again under any circumstances",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "kcet2"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://cetonline.karnataka.gov.in/keawebentry456/ugcet2026/ugcet_APP_21022026english.pdf"
+  },
+  {
+   "id": "kcet4",
+   "issuer": "KEA",
+   "date": "2026-03-04",
+   "memo": "ED/KEA/Press Note/2026",
+   "subject": "Payment of application fee to those who have already registered and submitted the application for CET-2026",
+   "subject_masked": "Payment of application fee to those who have already registered and submitted the application for CET-2026",
+   "programme": [
+    "KCET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "fee_close",
+     "",
+     "2026-03-07",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-23/2026-04-24",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "only to pay the fees to the candidates who have already registered and submitted the application",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "kcet3"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://cetonline.karnataka.gov.in/keawebentry456/ugcet2026/20260304173950english.pdf"
+  },
+  {
+   "id": "keam1",
+   "issuer": "CEE Kerala",
+   "date": "2026-01-05",
+   "memo": "CEE/739/2025-TA1",
+   "subject": "KEAM 2026 Admission to Kerala Engineering/Architecture/Pharmacy/Medical & Medical Allied Courses Kerala Applications Invited",
+   "subject_masked": "KEAM 2026 Admission to Kerala Engineering/Architecture/Pharmacy/Medical & Medical Allied Courses Kerala Applications Invited",
+   "programme": [
+    "KEAM"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-01-31T17:00",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://cee.kerala.gov.in/keam2026/noti_view/3/Upload1"
+  },
+  {
+   "id": "keam2",
+   "issuer": "CEE Kerala",
+   "date": "2026-01-31",
+   "memo": "CEE/739/2025-TA1",
+   "subject": "KEAM 2026 Admission to Kerala Engineering/Architecture/Pharmacy/Medical & Medical Allied Courses Application Invited Date Extended",
+   "subject_masked": "KEAM 2026 Admission to Kerala Engineering/Architecture/Pharmacy/Medical & Medical Allied Courses Application Invited Date Extended",
+   "programme": [
+    "KEAM"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-06T17:00",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to this office notification dated 05.01.2026",
+   "ref_dates": [
+    "2026-01-05"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "keam1"
+    ],
+    "tier": "T1"
+   },
+   "read": "text",
+   "flags": "parent says a visa must be valid up to the closing date of application; extension is silent",
+   "url": "https://cee.kerala.gov.in/keam2026/noti_view/7/Upload1"
+  },
+  {
+   "id": "ojee1",
+   "issuer": "OJEE",
+   "date": "2026-01-27",
+   "memo": "OJEE/0040",
+   "subject": "Notice for Online Application for OJEE 2026",
+   "subject_masked": "Notice for Online Application for OJEE 2026",
+   "programme": [
+    "OJEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-22",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-05-04/2026-05-09",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://cdnbbsr.s3waas.gov.in/s36832a7b24bc06775d02b7406880b93fc/uploads/2026/01/20260127107775430.pdf"
+  },
+  {
+   "id": "ojee2",
+   "issuer": "OJEE",
+   "date": "2026-03-20",
+   "memo": "OJEE/0110",
+   "subject": "",
+   "subject_masked": "",
+   "programme": [
+    "OJEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "eligibility_table",
+     "",
+     "Table-8 revised",
+     null
+    ]
+   ],
+   "reference_text": "revision in Table-8 of Information Brochure, OJEE-2026",
+   "ref_dates": [],
+   "scope_phrase": "M.TECH/M.Plan entrance",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "changes the brochure, which was not read; no subject line",
+   "url": "https://cdnbbsr.s3waas.gov.in/s36832a7b24bc06775d02b7406880b93fc/uploads/2026/03/20260320367786451.pdf"
+  },
+  {
+   "id": "ojee3",
+   "issuer": "OJEE",
+   "date": "2026-03-21",
+   "memo": "OJEE/112",
+   "subject": "Notice for extension of the last date for online application for OJEE 2026",
+   "subject_masked": "Notice for extension of the last date for online application for OJEE 2026",
+   "programme": [
+    "OJEE"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-29T23:59",
+     "2026-03-22"
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-04-01T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "no further extension beyond this date",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "ojee1"
+    ],
+    "tier": "T2"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://cdnbbsr.s3waas.gov.in/s36832a7b24bc06775d02b7406880b93fc/uploads/2026/03/202603221158916543.pdf"
+  },
+  {
+   "id": "mht1",
+   "issuer": "MH CET Cell",
+   "date": "2026-02-20",
+   "memo": "TED-1125/C.R.56/CET 2026/Final Extension/2026/456",
+   "subject": "Final Extension Registration for MHT CET (PCM/PCB) CET Examination (A.Y. 2026-27)",
+   "subject_masked": "Final Extension Registration for MHT CET (PCM/PCB) CET Examination (A.Y. 2026-27)",
+   "programme": [
+    "MHT CET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-02-24",
+     null
+    ],
+    [
+     "reg_close",
+     "late fee",
+     "2026-02-27",
+     null
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-11/2026-05-17",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "Final Extension",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/CET-Registration-Final-Extenstion-Notice_-MHT-CET-2026-.pdf"
+  },
+  {
+   "id": "mht2",
+   "issuer": "MH CET Cell",
+   "date": "2026-03-17",
+   "memo": "TED-1125/C.R.56/CET 2026/Special Extension Notice/2026/708",
+   "subject": "Extension Notice Registration for MHT CET (PCM/PCB) CET Examination (A.Y. 2026-27)",
+   "subject_masked": "Extension Notice Registration for MHT CET (PCM/PCB) CET Examination (A.Y. 2026-27)",
+   "programme": [
+    "MHT CET"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "late fee",
+     "2026-03-20",
+     "2026-02-27"
+    ],
+    [
+     "exam_date",
+     "",
+     "2026-04-11/2026-05-16",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "mht1"
+    ],
+    "tier": "T2"
+   },
+   "read": "text",
+   "flags": "also prints 16 May instead of 17 May as the end of the second attempt, without comment",
+   "url": "https://cetcell.mahacet.org/wp-content/uploads/2023/12/CET-Registration-Notice_-MHT-CET-2026-final-with-late-fees-17-03-2026.pdf"
+  },
+  {
+   "id": "har1",
+   "issuer": "DHE Haryana",
+   "date": "2026-06-02",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "subject_masked": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-15",
+     "2026-05-31"
+    ]
+   ],
+   "reference_text": "letter No. KW 1/3-2025 IT (1) dated 21.05.2026",
+   "ref_dates": [
+    "2026-05-21"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://www.highereduhry.ac.in/Notices/Notice202606051720494809.pdf"
+  },
+  {
+   "id": "har2",
+   "issuer": "DHE Haryana",
+   "date": "2026-06-22",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "subject_masked": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-30",
+     "2026-06-15"
+    ]
+   ],
+   "reference_text": "letter No. KW 1/3-2025 IT (1) dated 21.05.2026 and 02.06.2026",
+   "ref_dates": [
+    "2026-05-21",
+    "2026-06-02"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "har1"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://www.highereduhry.ac.in/Notices/Notice202606231539070213.pdf"
+  },
+  {
+   "id": "har3",
+   "issuer": "DHE Haryana",
+   "date": "2026-07-02",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "subject_masked": "Regarding Extension of Last Date of Registration of Online Admissions towards Under Graduate Courses for the Session 2026-27",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-12",
+     "2026-06-30"
+    ]
+   ],
+   "reference_text": "letter No. KW 1/3-2025 IT (1) dated 21.05.2026, 02.06.2026 and 22.06.2026",
+   "ref_dates": [
+    "2026-05-21",
+    "2026-06-02",
+    "2026-06-22"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "har2"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://www.highereduhry.ac.in/Notices/Notice202607031404244431.pdf"
+  },
+  {
+   "id": "har4",
+   "issuer": "DHE Haryana",
+   "date": "2026-09-01",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Centralized Online Admissions for Under Graduate (UG) programmes 2026-27",
+   "subject_masked": "Regarding Centralized Online Admissions for Under Graduate (UG) programmes 2026-27",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "",
+     "2026-09-15",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "UG 1st Year",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admissions.highereduhry.ac.in/docs/Notices/Notice202609020918023203.pdf"
+  },
+  {
+   "id": "har5",
+   "issuer": "DHE Haryana",
+   "date": "2026-09-24",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Extension of the Last Date for Admission of Students to 1st/2nd/3rd/4th Year of UG/PG Programmes for the Academic Session 2026-27",
+   "subject_masked": "Regarding Extension of the Last Date for Admission of Students to 1st/2nd/3rd/4th Year of UG/PG Programmes for the Academic Session 2026-27",
+   "programme": [
+    "UG",
+    "PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "",
+     "2026-10-06",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "1st/2nd/3rd/4th Year of UG/PG Programmes",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "har4"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "scope widened from UG 1st year without saying so",
+   "url": "https://admissions.highereduhry.ac.in/docs/Notices/ReopenAdmissionPortal240926.pdf"
+  },
+  {
+   "id": "har6",
+   "issuer": "DHE Haryana",
+   "date": "2026-10-22",
+   "memo": "KW 1/3-2025 IT (1)",
+   "subject": "Regarding Extension of the Last Date for Admission of Students to 1st/2nd/3rd/4th Year of UG/PG Programmes for the Academic Session 2026-27",
+   "subject_masked": "Regarding Extension of the Last Date for Admission of Students to 1st/2nd/3rd/4th Year of UG/PG Programmes for the Academic Session 2026-27",
+   "programme": [
+    "UG",
+    "PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "",
+     "2026-11-01",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "1st/2nd/3rd/4th Year of UG/PG Programmes",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "har5"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admissions.highereduhry.ac.in/docs/Notices/Notice202610221627522511.pdf"
+  },
+  {
+   "id": "du_p2zero",
+   "issuer": "DU",
+   "date": "2026-03-10",
+   "memo": null,
+   "subject": "Information Brochure Ph.D. Programs (Phase II) Academic Session 2025-26",
+   "subject_masked": "Information Brochure Ph.D. Programs (Phase II) Academic Session 2025-26",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2025-26",
+   "slots": [
+    [
+     "reg_close",
+     "Phase II",
+     "2026-03-24",
+     null
+    ],
+    [
+     "fee_close",
+     "Phase II",
+     "2026-04-26",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "issue date from file name and opening date",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/10-03-2026-InformationBrochure-PhD-Phase-II-2025-26.pdf"
+  },
+  {
+   "id": "du_p2a",
+   "issuer": "DU",
+   "date": "2026-03-24",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admission 2025-26 (Phase-II) Extension of Registration",
+   "subject_masked": "Ph.D. Admission 2025-26 (Phase-II) Extension of Registration",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2025-26",
+   "slots": [
+    [
+     "reg_close",
+     "Phase II",
+     "2026-03-26T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "no further extension of time will be granted",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_p2zero"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/24032026_Extension-PhD_PhaseII.pdf"
+  },
+  {
+   "id": "du_p2b",
+   "issuer": "DU",
+   "date": "2026-04-23",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admission 2025-26 (Phase-II) Extension of Fees Payment",
+   "subject_masked": "Ph.D. Admission 2025-26 (Phase-II) Extension of Fees Payment",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2025-26",
+   "slots": [
+    [
+     "fee_close",
+     "Phase II",
+     "2026-05-05",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_p2zero"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/23042026_Extension-PhD-PhaseII-admissions.pdf"
+  },
+  {
+   "id": "du_p2c",
+   "issuer": "DU",
+   "date": "2026-05-05",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admission 2025-26 (Phase-II) Extension of Fees Payment",
+   "subject_masked": "Ph.D. Admission 2025-26 (Phase-II) Extension of Fees Payment",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2025-26",
+   "slots": [
+    [
+     "fee_close",
+     "Phase II",
+     "2026-05-15T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "for all departments",
+   "scope_type": "explicit all",
+   "validity_phrase": "no further extension of time will be granted",
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_p2b"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/05052026_extension-of-fees.pdf"
+  },
+  {
+   "id": "du_law0",
+   "issuer": "DU",
+   "date": "2026-04-30",
+   "memo": null,
+   "subject": "Bulletin of Information B.A. LL.B. (H) B.B.A. LL.B. (H) 2026-27",
+   "subject_masked": "Bulletin of Information B.A. LL.B. (H) B.B.A. LL.B. (H) 2026-27",
+   "programme": [
+    "Integrated Law"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-05-18T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "issue date from file name and opening date",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/30042026_Bulletin-of-Information_BA-LLB-BBA-LLB_compressed.pdf"
+  },
+  {
+   "id": "du_law1",
+   "issuer": "DU",
+   "date": "2026-05-18",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Admission to B.A. LL.B. (H) and B.B.A. LL.B. (H) for the academic session 2026-27 Extension of registration and correction Allocation-cum-Admission schedule",
+   "subject_masked": "Admission to B.A. LL.B. (H) and B.B.A. LL.B. (H) for the academic session 2026-27 Extension of registration and correction Allocation-cum-Admission schedule",
+   "programme": [
+    "Integrated Law"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-05-21T23:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-05-23T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 1",
+     "2026-06-03T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-06-04T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-06-06T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 2",
+     "2026-06-12T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-06-13T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-06-15T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_law0"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/18052026_Extension_registration-admissionSchedule_BA-LLB%28H%29andBBALLB-H.pdf"
+  },
+  {
+   "id": "du_law2",
+   "issuer": "DU",
+   "date": "2026-06-04",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Extension B.A. LL.B. (H) and B.B.A. LL.B. (H) First Round",
+   "subject_masked": "Extension B.A. LL.B. (H) and B.B.A. LL.B. (H) First Round",
+   "programme": [
+    "Integrated Law"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "verify_close",
+     "Round 1",
+     "2026-06-04T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-06-06T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_law1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/04062026_Extension_BA-LLB-H_BBA-LLB-H_First-Round.pdf"
+  },
+  {
+   "id": "du_law3",
+   "issuer": "DU",
+   "date": "2026-06-15",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Extension of Fees Payment for Second Round B.A. LL.B. (H) and B.B.A. LL.B. (H) 2026-27 And Admission Schedule for Third Round of allocations",
+   "subject_masked": "Extension of Fees Payment for Second Round B.A. LL.B. (H) and B.B.A. LL.B. (H) 2026-27 And Admission Schedule for Third Round of allocations",
+   "programme": [
+    "Integrated Law"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Round 2",
+     "2026-06-17T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 3",
+     "2026-06-28T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 3",
+     "2026-06-29T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 3",
+     "2026-06-30T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_law1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/15062026Extension%20of%20Payment%20and%20Admission%20Schedule_B.A.LL.B.%20(H)%20and%20B.B.A.%20LL.B.%20(H).pdf"
+  },
+  {
+   "id": "du_bt1",
+   "issuer": "DU",
+   "date": "2026-05-31",
+   "memo": null,
+   "subject": "Bulletin of Information B.Tech. 2026-27",
+   "subject_masked": "Bulletin of Information B.Tech. 2026-27",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-15",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "issue date from file name",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/31052026_BTech-BOI.pdf"
+  },
+  {
+   "id": "du_pg1",
+   "issuer": "DU",
+   "date": "2026-06-05",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "CSAS (PG) Extension of Registration and Correction Window Schedule for admissions to Common Seat Allocation System (CSAS) Postgraduate Programmes (PG) for the academic session 2026-27",
+   "subject_masked": "CSAS (PG) Extension of Registration and Correction Window Schedule for admissions to Common Seat Allocation System (CSAS) Postgraduate Programmes (PG) for the academic session 2026-27",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-09T16:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-06-11T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 1",
+     "2026-06-17T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-06-18T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-06-19T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 2",
+     "2026-06-24T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-06-25T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-06-27T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/05062026_CSAS-PG_Extension-of-Registration_Correction-Window-and-Admission-Schedule.pdf"
+  },
+  {
+   "id": "du_pg1b",
+   "issuer": "DU",
+   "date": "2026-06-09",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "CSAS (PG) Extension of Registration 2026-27",
+   "subject_masked": "CSAS (PG) Extension of Registration 2026-27",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-09T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_pg1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/09062026_CSAS-PG_Extension-of-Registration.pdf"
+  },
+  {
+   "id": "du_pg2",
+   "issuer": "DU",
+   "date": "2026-06-11",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "CSAS (PG) Extension of Correction Window 2026-27",
+   "subject_masked": "CSAS (PG) Extension of Correction Window 2026-27",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "correction_window",
+     "",
+     "2026-06-11T23:59",
+     "2026-06-11T16:59"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_pg1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/11062026_CSAS-PG_Extension-of-Correction-Window_compressed.pdf"
+  },
+  {
+   "id": "du_bt2",
+   "issuer": "DU",
+   "date": "2026-06-15",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Extension of Registration Correction Window and Admission Schedule for the academic session 2026-27",
+   "subject_masked": "B.Tech. Extension of Registration Correction Window and Admission Schedule for the academic session 2026-27",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-18T16:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-06-20T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 1",
+     "2026-06-29T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-06-30T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-07-01T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 2",
+     "2026-07-08T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-07-09T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-07-10T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_bt1"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/15062026_BTech_Extension.pdf"
+  },
+  {
+   "id": "du_pg3",
+   "issuer": "DU",
+   "date": "2026-06-17",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "CSAS (PG) Extension of Acceptance Verification and Payment for First Round of Allocation and Admissions",
+   "subject_masked": "CSAS (PG) Extension of Acceptance Verification and Payment for First Round of Allocation and Admissions",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "accept_close",
+     "Round 1",
+     "2026-06-17T23:59",
+     "2026-06-17T16:59"
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-06-18T23:59",
+     "2026-06-18T16:59"
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-06-19T23:59",
+     "2026-06-19T16:59"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_pg1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/18062026_CSAS-PG_Extension-of-Acceptance-verification-and-payment.pdf"
+  },
+  {
+   "id": "du_pg3b",
+   "issuer": "DU",
+   "date": "2026-06-30",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Revised schedule for correction mid-entry third round of allocation round 1 of performance-based programmes CW Sports and Ward admissions to Postgraduate programs for academic session 2026-27",
+   "subject_masked": "Revised schedule for correction mid-entry third round of allocation round 1 of performance-based programmes CW Sports and Ward admissions to Postgraduate programs for academic session 2026-27",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "Mid-entry",
+     "2026-07-05T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 3",
+     "2026-07-11T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 3",
+     "2026-07-12T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 3",
+     "2026-07-13T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/CSAS-PG_RevisedSchedule_compressed.pdf"
+  },
+  {
+   "id": "du_ugsch",
+   "issuer": "DU",
+   "date": "2026-07-01",
+   "memo": null,
+   "subject": "Undergraduate Admissions 2026-27 University of Delhi announces the Admission Schedule to Undergraduate Programmes",
+   "subject_masked": "Undergraduate Admissions 2026-27 University of Delhi announces the Admission Schedule to Undergraduate Programmes",
+   "programme": [
+    "CSAS UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-11T23:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-07-11T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 1",
+     "2026-07-18T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-07-20T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-07-21T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 2",
+     "2026-07-26T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-07-27T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-07-28T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/02072026_CSAS-UG-Schedule_compressed.pdf"
+  },
+  {
+   "id": "du_pg4",
+   "issuer": "DU",
+   "date": "2026-07-11",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Revised schedule for third round of allocation and admissions along with performance-based programmes and CW Sports & Ward supernumerary quotas for academic session 2026-27",
+   "subject_masked": "Revised schedule for third round of allocation and admissions along with performance-based programmes and CW Sports & Ward supernumerary quotas for academic session 2026-27",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Round 3",
+     "2026-07-13T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 3",
+     "2026-07-14T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 3",
+     "2026-07-15T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_pg3b"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/12072026_RevisedSchedule-PG.pdf"
+  },
+  {
+   "id": "du_sp1a",
+   "issuer": "DU",
+   "date": "2026-07-17",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Postgraduate Admissions 2026-27 Spot Admission Round I",
+   "subject_masked": "Postgraduate Admissions 2026-27 Spot Admission Round I",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Upgrade",
+     "2026-07-23T23:59",
+     null
+    ],
+    [
+     "reg_close",
+     "Spot 1",
+     "2026-07-25T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Spot 1",
+     "2026-07-30T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 1",
+     "2026-07-31T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 1",
+     "2026-08-01T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/19072026_PG-Spot-Round-I.pdf"
+  },
+  {
+   "id": "du_pf2",
+   "issuer": "DU",
+   "date": "2026-07-20",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Postgraduate Admissions Two Years 2026-27 Schedule for Round II of Performance-based Programmes CW and Ward Admissions to Postgraduate Programmes",
+   "subject_masked": "Postgraduate Admissions Two Years 2026-27 Schedule for Round II of Performance-based Programmes CW and Ward Admissions to Postgraduate Programmes",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Performance 2",
+     "2026-07-30T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Performance 2",
+     "2026-07-31T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Performance 2",
+     "2026-08-01T16:59",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 17.07.2026",
+   "ref_dates": [
+    "2026-07-17"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "cites a notice it does not change",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/20072026_CSAS-PG_Round-II_Performance_Supernumerary-Quota-allocation.pdf"
+  },
+  {
+   "id": "du_sp1b",
+   "issuer": "DU",
+   "date": "2026-07-22",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Revised schedule Postgraduate Admissions 2026-27 Spot Admission Round I",
+   "subject_masked": "Revised schedule Postgraduate Admissions 2026-27 Spot Admission Round I",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Upgrade",
+     "2026-07-24T23:59",
+     null
+    ],
+    [
+     "reg_close",
+     "Spot 1",
+     "2026-07-26T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Spot 1",
+     "2026-07-31T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 1",
+     "2026-08-01T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 1",
+     "2026-08-02T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_sp1a"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/22072026_PG-Spot-Round-I.pdf"
+  },
+  {
+   "id": "du_pg5",
+   "issuer": "DU",
+   "date": "2026-07-26",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Postgraduate Admission Two Year 2026-27 Revised schedule for Round II of performance-based programmes CW and Ward",
+   "subject_masked": "Postgraduate Admission Two Year 2026-27 Revised schedule for Round II of performance-based programmes CW and Ward",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Performance 2",
+     "2026-07-31T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Performance 2",
+     "2026-08-01T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Performance 2",
+     "2026-08-02T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_pf2"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/26072026RevisedSchedule_Admission-PG.pdf"
+  },
+  {
+   "id": "du_ug1",
+   "issuer": "DU",
+   "date": "2026-07-26",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Undergraduate Admissions 2026-27 Revised schedule for Round II of CSAS allocation and admissions",
+   "subject_masked": "Undergraduate Admissions 2026-27 Revised schedule for Round II of CSAS allocation and admissions",
+   "programme": [
+    "CSAS UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Round 2",
+     "2026-07-27T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-07-28T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-07-29T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_ugsch"
+    ],
+    "tier": "T3"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/26072026_RevisedScheduleUG-CSAS-Round%20II.pdf"
+  },
+  {
+   "id": "du_itep0",
+   "issuer": "DU",
+   "date": "2026-07-27",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Integrated Teacher Education Programmes (ITEP) academic session 2026-27",
+   "subject_masked": "Integrated Teacher Education Programmes (ITEP) academic session 2026-27",
+   "programme": [
+    "ITEP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-08-02T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/27-07-2026-Registration%20for%20ITEP%202026-27.pdf"
+  },
+  {
+   "id": "du_ug3r",
+   "issuer": "DU",
+   "date": "2026-07-29",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Undergraduate Admissions Common Seat Allocation System (UG) 2026-27",
+   "subject_masked": "Undergraduate Admissions Common Seat Allocation System (UG) 2026-27",
+   "programme": [
+    "CSAS UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Upgrade",
+     "2026-08-04T23:59",
+     null
+    ],
+    [
+     "reg_close",
+     "Mid-entry",
+     "2026-08-05T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Performance 1",
+     "2026-08-11T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Performance 1",
+     "2026-08-13T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 3",
+     "2026-08-11T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 3",
+     "2026-08-12T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 3",
+     "2026-08-13T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "CW ECA Sports 1",
+     "2026-08-11T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "CW ECA Sports 1",
+     "2026-08-12T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "CW ECA Sports 1",
+     "2026-08-13T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/29072026_CSAS_III_1.pdf"
+  },
+  {
+   "id": "du_btsp1a",
+   "issuer": "DU",
+   "date": "2026-07-29",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Spot Admission Round-I and Declaration of Round-I of CW",
+   "subject_masked": "B.Tech. Spot Admission Round-I and Declaration of Round-I of CW",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "Spot 1",
+     "2026-08-01T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "CW 1",
+     "2026-08-01T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "CW 1",
+     "2026-08-03T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "CW 1",
+     "2026-08-04T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Spot 1",
+     "2026-08-05T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 1",
+     "2026-08-06T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 1",
+     "2026-08-07T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/29072026_B.Tech..pdf"
+  },
+  {
+   "id": "du_itep",
+   "issuer": "DU",
+   "date": "2026-07-31",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Integrated Teacher Education Programme for the academic session 2026-27 Extension of Registration and Correction Window",
+   "subject_masked": "Integrated Teacher Education Programme for the academic session 2026-27 Extension of Registration and Correction Window",
+   "programme": [
+    "ITEP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-08-04T23:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-08-06T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_itep0"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/31072026_Extension-of-Registration-ITEP.pdf"
+  },
+  {
+   "id": "du_oy1",
+   "issuer": "DU",
+   "date": "2026-08-04",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "One-Year Postgraduate Programme 2026-27 Round I",
+   "subject_masked": "One-Year Postgraduate Programme 2026-27 Round I",
+   "programme": [
+    "PG one-year"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Round 1",
+     "2026-08-06T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-08-08T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-08-09T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "the following One-Year Postgraduate Programmes (list of 28)",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/05-08-2026-PG-One%20year%20schedule.pdf"
+  },
+  {
+   "id": "du_pg6",
+   "issuer": "DU",
+   "date": "2026-08-05",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Two Year Postgraduate Programme 2026-27 Extension of CSAS (PG) Spot Round I",
+   "subject_masked": "Two Year Postgraduate Programme 2026-27 Extension of CSAS (PG) Spot Round I",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "verify_close",
+     "Spot 1",
+     "2026-08-07T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 1",
+     "2026-08-08T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_sp1b"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "'could not be completed by a few departments'; extension applies to the whole round",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/05082026_Extension-of-CSAS_PG-SpotRound-I.pdf"
+  },
+  {
+   "id": "du_btsp1b",
+   "issuer": "DU",
+   "date": "2026-08-06",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Updated Schedule B.Tech. Spot Admission Round-I",
+   "subject_masked": "Updated Schedule B.Tech. Spot Admission Round-I",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Spot 1",
+     "2026-08-09T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 1",
+     "2026-08-10T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 1",
+     "2026-08-11T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_btsp1a"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/06082026_BTech-Updated-Schedule_Spot_Round-I.pdf"
+  },
+  {
+   "id": "du_oy2",
+   "issuer": "DU",
+   "date": "2026-08-09",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "One-Year Postgraduate Admissions 2026-27 Extension of Payment Admission Round I",
+   "subject_masked": "One-Year Postgraduate Admissions 2026-27 Extension of Payment Admission Round I",
+   "programme": [
+    "PG one-year"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Round 1",
+     "2026-08-10T23:59",
+     null
+    ]
+   ],
+   "reference_text": "as per the notification dated 04.08.2026",
+   "ref_dates": [
+    "2026-08-04"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "no further extension of time will be granted",
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_oy1"
+    ],
+    "tier": "T1"
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/09082026_Extention_PGOneYear.pdf"
+  },
+  {
+   "id": "du_ugcw",
+   "issuer": "DU",
+   "date": "2026-08-10",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Undergraduate Admissions 2026-27 Revised Schedule for Round I of CW ECA and Sports Admissions to Undergraduate Programmes",
+   "subject_masked": "Undergraduate Admissions 2026-27 Revised Schedule for Round I of CW ECA and Sports Admissions to Undergraduate Programmes",
+   "programme": [
+    "CSAS UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "CW ECA Sports 1",
+     "2026-08-13T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "CW ECA Sports 1",
+     "2026-08-14T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "CW ECA Sports 1",
+     "2026-08-15T16:59",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 29.07.2026",
+   "ref_dates": [
+    "2026-07-29"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_ug3r"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/10082026_RevisedSchedule_CSAS-UG_CW-ECA-Sports.pdf"
+  },
+  {
+   "id": "du_btmid",
+   "issuer": "DU",
+   "date": "2026-08-12",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Mid Entry Spot Round II and Round-II of Ward and CW quota",
+   "subject_masked": "B.Tech. Mid Entry Spot Round II and Round-II of Ward and CW quota",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "Mid-entry",
+     "2026-08-14T16:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Spot 2",
+     "2026-08-19T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 2",
+     "2026-08-20T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 2",
+     "2026-08-21T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/12082026_BTech-MidEntry_SpotRound-II_Round-II-Ward-CWQuota.pdf"
+  },
+  {
+   "id": "du_sp2",
+   "issuer": "DU",
+   "date": "2026-08-12",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Two Year Postgraduate Programme 2026-27 CSAS (PG) Spot Round II",
+   "subject_masked": "Two Year Postgraduate Programme 2026-27 CSAS (PG) Spot Round II",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "Spot 2",
+     "2026-08-16",
+     null
+    ],
+    [
+     "accept_close",
+     "Spot 2",
+     "2026-08-20T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 2",
+     "2026-08-22T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 2",
+     "2026-08-23T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/12082026_CSAS%20(PG)%20Spot%20Round%20II.pdf"
+  },
+  {
+   "id": "du_oy3",
+   "issuer": "DU",
+   "date": "2026-08-12",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "One-Year Postgraduate Programme 2026-27 Round I/II",
+   "subject_masked": "One-Year Postgraduate Programme 2026-27 Round I/II",
+   "programme": [
+    "PG one-year"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Round 1",
+     "2026-08-15T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 1",
+     "2026-08-17T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 1",
+     "2026-08-18T23:59",
+     null
+    ],
+    [
+     "accept_close",
+     "Round 2",
+     "2026-08-15T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Round 2",
+     "2026-08-17T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Round 2",
+     "2026-08-18T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "Round I for 17 programmes, Round II for 28 programmes",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "TRAP: 'Round I' here covers other programmes than 'Round I' in du_oy1; only the programme list shows it is not a change",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/12082026_One-Year-PG-Schedule_Round-II_compressed.pdf"
+  },
+  {
+   "id": "du_ug2",
+   "issuer": "DU",
+   "date": "2026-08-13",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Undergraduate Admissions 2026-27 Revised Schedule for Third Round of CSAS (UG)",
+   "subject_masked": "Undergraduate Admissions 2026-27 Revised Schedule for Third Round of CSAS (UG)",
+   "programme": [
+    "CSAS UG"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "fee_close",
+     "Round 3",
+     "2026-08-15T23:59",
+     "2026-08-13T23:59"
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 29.07.2026",
+   "ref_dates": [
+    "2026-07-29"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_ug3r"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/14082026_CSAS-UG_ThirdRound_ExtensionPayment.pdf"
+  },
+  {
+   "id": "du_bt3",
+   "issuer": "DU",
+   "date": "2026-08-14",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Admissions Extension of Mid-Entry and Spot Round II 2026-27",
+   "subject_masked": "B.Tech. Admissions Extension of Mid-Entry and Spot Round II 2026-27",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "Mid-entry",
+     "2026-08-15T23:59",
+     "2026-08-14T16:59"
+    ],
+    [
+     "reg_close",
+     "Spot 2",
+     "2026-08-15T23:59",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to public notice dated 12.08.2026",
+   "ref_dates": [
+    "2026-08-12"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_btmid"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/14082026_BTech_Extension-Mid-Entry_SpotRound-II.pdf"
+  },
+  {
+   "id": "du_all",
+   "issuer": "DU",
+   "date": "2026-08-17",
+   "memo": "Admission Br./2026/R-4656",
+   "subject": "last date of admissions to the following programmes for the Academic Session 2026-2027",
+   "subject_masked": "last date of admissions to the following programmes for the Academic Session 2026-2027",
+   "programme": [
+    "CSAS PG",
+    "Integrated Law",
+    "B.Tech",
+    "CSAS UG",
+    "ITEP",
+    "PG one-year"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "",
+     "2026-08-31",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "eight listed programme groups; Ph.D. not listed",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/17082026_Notification-LastDateofAdmission_AcademicSession-2026-27.pdf"
+  },
+  {
+   "id": "du_oy4",
+   "issuer": "DU",
+   "date": "2026-08-18",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Postgraduate Admission One Year Extension of Verification and Payment of Fees for One Year Postgraduate Programmes 2026-27",
+   "subject_masked": "Postgraduate Admission One Year Extension of Verification and Payment of Fees for One Year Postgraduate Programmes 2026-27",
+   "programme": [
+    "PG one-year"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "verify_close",
+     "",
+     "2026-08-19T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-08-20T23:59",
+     null
+    ]
+   ],
+   "reference_text": "In continuation to the Public Notice dated 12.08.2026",
+   "ref_dates": [
+    "2026-08-12"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_oy3"
+    ],
+    "tier": "T1"
+   },
+   "read": "image",
+   "flags": "does not print the round",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/18082026_Extension-Verification-and-payment_fees_OneYearPostgraduateProgrammes.pdf"
+  },
+  {
+   "id": "du_pg7",
+   "issuer": "DU",
+   "date": "2026-08-21",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Two Year Postgraduate Programme CSAS (PG) Extension of Acceptance Verification and Payment for Spot Round II of Allocation and Admissions",
+   "subject_masked": "Two Year Postgraduate Programme CSAS (PG) Extension of Acceptance Verification and Payment for Spot Round II of Allocation and Admissions",
+   "programme": [
+    "CSAS PG"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "accept_close",
+     "Spot 2",
+     "2026-08-21T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 2",
+     "2026-08-22T23:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 2",
+     "2026-08-23T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_sp2"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/21082026_CSAS-PG_Extension-of-Acceptance-Verification-and-Payment_SpotRound-II.pdf"
+  },
+  {
+   "id": "du_bt3a",
+   "issuer": "DU",
+   "date": "2026-08-25",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Spot Admission Round-III and Declaration of Round-III of CW and Ward Supernumerary",
+   "subject_masked": "B.Tech. Spot Admission Round-III and Declaration of Round-III of CW and Ward Supernumerary",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Spot 3",
+     "2026-08-27T16:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 3",
+     "2026-08-28T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 3",
+     "2026-08-29T16:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/25082026_Btec.pdf"
+  },
+  {
+   "id": "du_bt3b",
+   "issuer": "DU",
+   "date": "2026-08-27",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Revised Schedule for Spot Admission Round-III",
+   "subject_masked": "B.Tech. Revised Schedule for Spot Admission Round-III",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Spot 3",
+     "2026-08-28T23:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 3",
+     "2026-08-29T16:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 3",
+     "2026-08-29T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_bt3a"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/27082026-admission-b.tech-Revised%20Schedule%20for%20Spot%20Round%20III.pdf"
+  },
+  {
+   "id": "du_fy1",
+   "issuer": "DU",
+   "date": "2026-08-27",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Admission to Ph.D. for the academic session 2026-27 for Four-Year Undergraduate students of University of Delhi",
+   "subject_masked": "Admission to Ph.D. for the academic session 2026-27 for Four-Year Undergraduate students of University of Delhi",
+   "programme": [
+    "PhD FYUP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-09-06",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "students who completed four-year undergraduate programmes at Delhi University",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/27-08-2026-Admission%20to%20Ph.D.%20for%20the%20academic%20session%202026-27%20for%20Four%20Year%20Undergraduate%20students%20of%20University%20of%20Delhi.pdf"
+  },
+  {
+   "id": "du_bt4a",
+   "issuer": "DU",
+   "date": "2026-08-31",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Spot Admission Round-IV",
+   "subject_masked": "B.Tech. Spot Admission Round-IV",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "accept_close",
+     "Spot 4",
+     "2026-08-31T22:59",
+     null
+    ],
+    [
+     "verify_close",
+     "Spot 4",
+     "2026-08-31T22:59",
+     null
+    ],
+    [
+     "fee_close",
+     "Spot 4",
+     "2026-08-31T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/31082026_BTech_SpotRound-IV.pdf"
+  },
+  {
+   "id": "du_bt4b",
+   "issuer": "DU",
+   "date": "2026-09-01",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "B.Tech. Admissions Extension of Payment of Fees Spot Round IV",
+   "subject_masked": "B.Tech. Admissions Extension of Payment of Fees Spot Round IV",
+   "programme": [
+    "B.Tech"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "fee_close",
+     "Spot 4",
+     "2026-09-01T23:59",
+     "2026-08-31T23:59"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_bt4a"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/01092026_Extension-of-Payment_BTech_SpotAdmissionRound-IV.pdf"
+  },
+  {
+   "id": "du_fy2",
+   "issuer": "DU",
+   "date": "2026-09-07",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Admission to Ph.D. for the academic session 2026-27 for Four Year Undergraduate students of University of Delhi Extension of Registration",
+   "subject_masked": "Admission to Ph.D. for the academic session 2026-27 for Four Year Undergraduate students of University of Delhi Extension of Registration",
+   "programme": [
+    "PhD FYUP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-09-14",
+     "2026-09-06"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "students who have completed Four Year Undergraduate Programmes from the University of Delhi",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_fy1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/07092026_Extension%20of%20Registration%20Ph.D._Four%20Year%20UG%20Students.pdf"
+  },
+  {
+   "id": "du_fy3",
+   "issuer": "DU",
+   "date": "2026-09-14",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Admission to Ph.D. for the academic session 2026-27 for Four Year Undergraduate students of University of Delhi Further Extension of Registration",
+   "subject_masked": "Admission to Ph.D. for the academic session 2026-27 for Four Year Undergraduate students of University of Delhi Further Extension of Registration",
+   "programme": [
+    "PhD FYUP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-09-16",
+     "2026-09-14"
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "students who have completed Four Year Undergraduate Programmes; 'could not apply to certain departments can do so now'",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_fy2"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/14092026_Extension-of-Registration.pdf"
+  },
+  {
+   "id": "du_phd0",
+   "issuer": "DU",
+   "date": "2026-10-10",
+   "memo": null,
+   "subject": "Bulletin of Information for Admission to Ph.D. Programmes Academic Session 2026-27",
+   "subject_masked": "Bulletin of Information for Admission to Ph.D. Programmes Academic Session 2026-27",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-10-18",
+     null
+    ],
+    [
+     "fee_close",
+     "",
+     "2026-11-15",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "revised bulletin; first published 6 Oct (not read)",
+   "url": "https://www.du.ac.in/uploads/new-web/13102026_PhD-BoI_Revised_compressed.pdf"
+  },
+  {
+   "id": "du_reg4",
+   "issuer": "DU",
+   "date": "2026-10-19",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Admission to Ph.D. for the academic session 2026-27 Extension of Registration",
+   "subject_masked": "Admission to Ph.D. for the academic session 2026-27 Extension of Registration",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-10-20",
+     "2026-10-18"
+    ]
+   ],
+   "reference_text": "Rest of the schedule mentioned in the Bulletin of Information for Ph.D. Programmes will remain the same",
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_phd0"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/19102026_LastDateExtension.pdf"
+  },
+  {
+   "id": "du_phd3",
+   "issuer": "DU",
+   "date": "2026-11-16",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "subject_masked": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "Phase I",
+     "2026-11-25",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_phd0"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "event renamed: the bulletin's last step is 'Payment of Fees, 15 November'; phase not printed there. Weakest label in the set",
+   "url": "https://www.du.ac.in/uploads/new-web/17112026_Extension-of-lastdate-of-admission-to-PhD-Programme.pdf"
+  },
+  {
+   "id": "du_phd4",
+   "issuer": "DU",
+   "date": "2026-11-27",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "subject_masked": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "Phase I",
+     "2026-12-10",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_phd3"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "'further extended'",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/26112026_Extension-LastDate.pdf"
+  },
+  {
+   "id": "du_phd5",
+   "issuer": "DU",
+   "date": "2026-12-15",
+   "memo": "Admission Br./Notice/2026/",
+   "subject": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "subject_masked": "Ph.D. Admissions (2026-27) Extension of last date of admission to Ph.D. Programme",
+   "programme": [
+    "PhD"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "admission_close",
+     "Phase I",
+     "2026-12-20",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "for few departments",
+   "scope_type": "vague",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "du_phd4"
+    ],
+    "tier": "T3"
+   },
+   "read": "image",
+   "flags": "'further extended'; departments not named",
+   "url": "https://admission.uod.ac.in/userfiles/downloads/15122026_Extension_Notice.pdf"
+  },
+  {
+   "id": "jnu1",
+   "issuer": "JNU",
+   "date": "2026-07-12",
+   "memo": "Admission/5(i)/2026-27",
+   "subject": "Inviting online applications for admission to UG & COP Programmes for the Academic Session 2026-27",
+   "subject_masked": "Inviting online applications for admission to UG & COP Programmes for the Academic Session 2026-27",
+   "programme": [
+    "UG COP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-22T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://www.jnu.ac.in/sites/default/files/inline-files/Notice_online_applications_UG-COP_AS2026-27.pdf"
+  },
+  {
+   "id": "jnu2",
+   "issuer": "JNU",
+   "date": "2026-07-22",
+   "memo": "Admission/5(i)/2026-27",
+   "subject": "Extension of registration dates and facility for correction/modification in online application forms for admission to UG and COP Programmes for Academic Year 2026-27",
+   "subject_masked": "Extension of registration dates and facility for correction/modification in online application forms for admission to UG and COP Programmes for Academic Year 2026-27",
+   "programme": [
+    "UG COP"
+   ],
+   "session": "2026-27",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-24T23:50",
+     "2026-07-22"
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-07-24T23:50",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "jnu1"
+    ],
+    "tier": "T2"
+   },
+   "read": "image",
+   "flags": "",
+   "url": "https://www.jnu.ac.in/sites/default/files/admission/Notice_extension_of_UG-COP_Prog.pdf"
+  },
+  {
+   "id": "bhupg",
+   "issuer": "BHU",
+   "date": "2026-06-04",
+   "memo": null,
+   "subject": "Notice regarding Registration Date Extension",
+   "subject_masked": "Notice regarding Registration Date Extension",
+   "programme": [
+    "CAP PG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-06-07T23:59",
+     null
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-06-09T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://storage.bhu.ac.in/strapi-media/uploads/BHU_PG_Registration_Date_Extention_2026_260604_191717_e299e6ae58.pdf"
+  },
+  {
+   "id": "bhu1",
+   "issuer": "BHU",
+   "date": "2026-07-09",
+   "memo": null,
+   "subject": "Registration for Undergraduate Admissions 2026",
+   "subject_masked": "Registration for Undergraduate Admissions 2026",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-25T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": null,
+   "label": {
+    "kind": "none",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "web page read through WebFetch, not a PDF",
+   "url": "https://admission.bhu.ac.in/en/notice/registration-for-undergraduate-admissions-2026/ckgr9qd2xdq1qkmud380paqh"
+  },
+  {
+   "id": "bhu2",
+   "issuer": "BHU",
+   "date": "2026-07-24",
+   "memo": null,
+   "subject": "Tentative Schedule of UG Admissions 2026",
+   "subject_masked": "Tentative Schedule of UG Admissions 2026",
+   "programme": [
+    "UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-27",
+     "2026-07-25"
+    ],
+    [
+     "correction_window",
+     "",
+     "2026-07-30",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "change",
+    "parents": [
+     "bhu1"
+    ],
+    "tier": "T2"
+   },
+   "read": "text",
+   "flags": "title does not say extension",
+   "url": "https://storage.bhu.ac.in/strapi-media/uploads/Tentative_Sechedule_for_UG_9b641b8b32.pdf"
+  },
+  {
+   "id": "ku1",
+   "issuer": "Kashmir Univ",
+   "date": "2026-02-24",
+   "memo": "F DACE (Date-Ext.) KU/26",
+   "subject": "Date Extension Notice",
+   "subject_masked": "Date Extension Notice",
+   "programme": [
+    "Distance Diploma/Certificate",
+    "Diabetes Educator Diploma"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-03-01",
+     null
+    ]
+   ],
+   "reference_text": "Admission Notification No. 04 of 2026 dated 06-02-2026; No. 05 of 2026 dated 12-02-2026",
+   "ref_dates": [
+    "2026-02-06",
+    "2026-02-12"
+   ],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://uok.edu.in/events/10519.pdf"
+  },
+  {
+   "id": "ku2",
+   "issuer": "Kashmir Univ",
+   "date": "2026-04-15",
+   "memo": "F (Date-Ext-Int./UG) DACE/KU/26",
+   "subject": "Date Extension Notice",
+   "subject_masked": "Date Extension Notice",
+   "programme": [
+    "Integrated Masters and UG"
+   ],
+   "session": "2026",
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-04-20",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": "20 listed programmes with campus names",
+   "scope_type": "named",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://uok.edu.in/events/10605.pdf"
+  },
+  {
+   "id": "ku3",
+   "issuer": "Kashmir Univ",
+   "date": "2026-06-21",
+   "memo": "F DACE (Date-Ext.) KU/26",
+   "subject": "Date Extension Notice",
+   "subject_masked": "Date Extension Notice",
+   "programme": [
+    "Integrated Masters",
+    "Management",
+    "B.Tech"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "counselling_close",
+     "",
+     "2026-06-22",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "not a window extension",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://www.kashmiruniversity.net/events/10762.pdf"
+  },
+  {
+   "id": "ku4",
+   "issuer": "Kashmir Univ",
+   "date": "2026-07-09",
+   "memo": null,
+   "subject": "Date Extension Notice for Aspiring candidates seeking admission to 1-year and 2-year Masters programmes and 3-year LL.B Programme",
+   "subject_masked": "Date Extension Notice for Aspiring candidates seeking admission to 1-year and 2-year Masters programmes and 3-year LL.B Programme",
+   "programme": [
+    "Masters",
+    "LL.B"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-10",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": "LAST CHANCE",
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://kashmiruniversity.net/events/10817.pdf"
+  },
+  {
+   "id": "aud1",
+   "issuer": "AUD",
+   "date": "2026-07-15",
+   "memo": null,
+   "subject": "Extension of last date for submission of online application forms for UG Programmes",
+   "subject_masked": "Extension of last date for submission of online application forms for UG Programmes",
+   "programme": [
+    "UG"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-20T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://aud.delhi.gov.in/sites/default/files/admissions/2026/last_date_july_20_ug.pdf"
+  },
+  {
+   "id": "aud2",
+   "issuer": "AUD",
+   "date": "2026-07-15",
+   "memo": null,
+   "subject": "Extension of last date for submission of online application forms for PhD Programmes",
+   "subject_masked": "Extension of last date for submission of online application forms for PhD Programmes",
+   "programme": [
+    "PhD"
+   ],
+   "session": null,
+   "slots": [
+    [
+     "reg_close",
+     "",
+     "2026-07-31T23:59",
+     null
+    ]
+   ],
+   "reference_text": null,
+   "ref_dates": [],
+   "scope_phrase": null,
+   "scope_type": "none",
+   "validity_phrase": null,
+   "eligibility_cutoff": "silent",
+   "label": {
+    "kind": "orphan",
+    "parents": [],
+    "tier": null
+   },
+   "read": "text",
+   "flags": "",
+   "url": "https://aud.delhi.gov.in/sites/default/files/admissions/2026/last_date_july_31_phd.pdf"
+  }
+ ],
+ "failed_or_unusable": [
+  {
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2305633",
+   "why": "HTTP 403, not read"
+  },
+  {
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2317657",
+   "why": "HTTP 403, not read"
+  },
+  {
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330936",
+   "why": "HTTP 403, not read"
+  },
+  {
+   "url": "https://www.highereduhry.ac.in/Notices/1315.pdf",
+   "why": "read: a 2018 mobile app circular, not the 21 May 2026 letter"
+  },
+  {
+   "url": "https://admission.uod.ac.in/userfiles/downloads/2026/15052026_PG-CSAS.pdf",
+   "why": "read: no registration date found in it, so not usable as parent"
+  }
+ ],
+ "overwritten_in_place_from_earlier_table": [
+  "UPSC Civil Services 2026 page",
+  "GATE 2026 dates page",
+  "AP EAPCET dates page",
+  "NSP All-Scholarships page"
+ ]
+}
