@@ -2,12 +2,13 @@
 //   node scripts/marks-by-ai.ts export <round or folder> <file to hand over>
 //   node scripts/marks-by-ai.ts import <round or folder> <answer file> "<which AI>"
 //   node scripts/marks-by-ai.ts import <round or folder> <answer file> "<which AI>" <second answer file> "<second AI>"
+// A third answer file and name settle it by vote: two of three decide, and a piece with three different answers is "unclear".
 // With two markers, a piece keeps its answer only when both agree. The rest are left open for the user, on the marking page.
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openMarks, readSet, readText, repo, setFolder, type Choice, type Marks } from './unseen.ts';
 
-const [mode, which = '', file = '', who = '', file2 = '', who2 = ''] = process.argv.slice(2);
+const [mode, which = '', file = '', who = '', file2 = '', who2 = '', file3 = '', who3 = ''] = process.argv.slice(2);
 const folder = /^\d+$/.test(which) ? setFolder(which) : which;
 const records = ['ons-claims', 'source-pool'].map((f) => JSON.parse(readFileSync(join(repo, `packages/fixtures/records/${f}.json`), 'utf8')));
 const { drafts, problems } = readSet(folder, records[1].pairs);
@@ -73,10 +74,25 @@ ${parts.join('\n\n')}`);
     return marks;
   };
   const marks = load(file);
-  let open = 0, both = 0;
-  if (file2) {
+  let open = 0, both = 0, voted = 0, split = 0, dropped = 0;
+  const same = (x: Choice, y: Choice) => !!x && !!y && x.label === y.label && JSON.stringify(x.supportSets.map((s) => [...s].sort()).sort()) === JSON.stringify(y.supportSets.map((s) => [...s].sort()).sort());
+  if (file3) {
+    if (!who2.trim() || !who3.trim()) stop(['say which AI each marker was']);
+    const all = [marks, load(file2), load(file3)].map((x) => structuredClone(x));
+    for (const d of drafts) {
+      const places = new Map(all.flatMap((x) => x.drafts[d.name]!).map((m) => [`${m.start}-${m.end}`, m]));
+      marks.drafts[d.name] = [...places.values()].sort((x, y) => x.start - y.start).flatMap((m) => {
+        const votes = all.flatMap((x) => x.drafts[d.name]!.find((y) => y.start === m.start && y.end === m.end)?.choice ?? []);
+        // Added by one marker only: the other two did not see a use there.
+        if (votes.length < 2) { dropped += 1; return []; }
+        const choice = votes.find((v) => votes.filter((w) => same(v, w)).length >= 2) ?? null;
+        if (votes.length === 3 && votes.every((v) => same(v, votes[0]!))) both += 1; else if (choice) voted += 1; else split += 1;
+        return [{ ...m, choice: choice ?? { label: 'unclear' as const, supportSets: [] } }];
+      });
+    }
+  } else if (file2) {
     if (!who2.trim()) stop(['say which AI was the second marker']);
-    const second = load(file2), same = (x: Choice, y: Choice) => !!x && !!y && x.label === y.label && JSON.stringify(x.supportSets.map((s) => [...s].sort()).sort()) === JSON.stringify(y.supportSets.map((s) => [...s].sort()).sort());
+    const second = load(file2);
     for (const d of drafts) {
       const one = marks.drafts[d.name]!, two = second.drafts[d.name]!;
       for (const m of one) { const other = two.find((x) => x.start === m.start && x.end === m.end); if (other && same(m.choice, other.choice)) both += 1; else { m.choice = null; open += 1; } }
@@ -91,6 +107,6 @@ ${parts.join('\n\n')}`);
   const out = join(folder, 'marks.json');
   if (existsSync(out)) copyFileSync(out, join(folder, `marks-before-ai-${Date.now()}.json`)); // earlier answers are kept
   writeFileSync(out, `${JSON.stringify(marks, null, 2)}\n`);
-  writeFileSync(join(folder, 'MARKED_BY.md'), `${file2 ? `Two AIs marked this set separately (${who.trim()}; ${who2.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. They agreed on ${both} pieces. The other ${open} were left for the user to decide, before the linker ran.` : `The answers in marks.json were given by an AI (${who.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. No person marked them.`}\n`);
-  console.log(`Saved ${Object.values(marks.drafts).flat().length} pieces for ${drafts.length} drafts.${file2 ? ` Both AIs agreed on ${both}; ${open} are open for the user.` : ''}`);
+  writeFileSync(join(folder, 'MARKED_BY.md'), `${file3 ? `Three AIs marked this set separately (${who.trim()}; ${who2.trim()}; ${who3.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. All three agreed on ${both} pieces and two of three on ${voted}. ${split} had no majority and count as unclear. ${dropped} added by one marker only were left out. No person marked them.` : file2 ? `Two AIs marked this set separately (${who.trim()}; ${who2.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. They agreed on ${both} pieces. The other ${open} were left for the user to decide, before the linker ran.` : `The answers in marks.json were given by an AI (${who.trim()}), chosen by the user, on ${new Date().toISOString().slice(0, 10)}. No person marked them.`}\n`);
+  console.log(`Saved ${Object.values(marks.drafts).flat().length} pieces for ${drafts.length} drafts.${file3 ? ` All three agreed on ${both}, two of three on ${voted}, ${split} had no majority, ${dropped} left out.` : file2 ? ` Both AIs agreed on ${both}; ${open} are open for the user.` : ''}`);
 } else stop(['use export or import']);

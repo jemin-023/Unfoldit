@@ -23,7 +23,7 @@
         "multitasking": { "label": "Share of work time spent multi-tasking", "words": [["multi-tasking", "multitasking", "multi-task", "multitask", "more than one activity", "juggling tasks", "overlapping tasks", "two things at once"]], "unit": "percent", "denominator": "time" }
       },
       "groups": {
-        "overall": { "label": "all public sector workers", "whole": true, "plainNames": [], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "public service workers", "public service workforce", "public sector workforce", "workforce as a whole", "across the board", "in total"] },
+        "overall": { "label": "all public sector workers", "whole": true, "plainNames": [], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "across the public sector", "public sector staff", "public service workers", "public service workforce", "public sector workforce", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
         "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "no supervisory duties", "do not supervise", "without supervisory duties", "non-supervisory workers", "non-supervisory staff"] },
         "frontline": { "label": "frontline workers", "names": ["frontline workers", "frontline staff", "frontline"] },

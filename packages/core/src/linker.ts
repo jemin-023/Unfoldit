@@ -259,7 +259,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         const sameYear = () => (/\b(?:that|the same) year\b/.test(text) ? draft.statements.slice(paragraphStart, index).reverse().map((x) => yearsNear(x)).find((y) => y.length > 0) ?? [] : []);
         // A sentence without a year is read in the year of the sentence before it. That only picks the edition; the figure must still agree.
         const yearBefore = () => { const y = index > paragraphStart ? yearsNear(draft.statements[index - 1]!) : []; return y.length === 1 ? y : []; };
-        const own1 = yearsFor(s, seg, segments, refs, items), that = own1.length ? own1 : sameYear(), close = that.length ? that : yearBefore(), change = close.length === 1 ? [] : changeYear(use, s, draft.statements.slice(paragraphStart, index).reverse()), stated = change.length ? change : close;
+        const fromTo = /\bfrom $/.test(p.slice(s.start, use.start)) || /\bfrom [₹£]?\d[\d.,]*(?:%| per ?cent| minutes)? to $/.test(p.slice(s.start, use.start));
+        const own1 = yearsFor(s, seg, segments, refs, items), that = own1.length ? own1 : sameYear(), close = that.length ? that : fromTo ? [] : yearBefore(), change = close.length === 1 ? [] : changeYear(use, s, draft.statements.slice(paragraphStart, index).reverse()), stated = change.length ? change : close;
         if (carried) chosen = [{ start: s.start, end: s.start, ids: last.length === 1 && (!stated.length || sources.find((x) => x.id === last[0])!.years.includes(stated[0]!)) ? last : allIds.filter((x) => family(x, last[0]!)), citation: false, exact: false }];
         chosen = chosen.map((r) => { if (r.ids.length < 2 || stated.length !== 1) return r; const ids = sources.filter((x) => r.ids.includes(x.id) && x.years.includes(stated[0]!)).map((x) => x.id); return ids.length === 1 ? { ...r, ids } : r; });
         // This part of the sentence names no source: every source named in this draft is tried, and one must fit completely while no other does.
@@ -410,7 +411,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   function assess(src: Source, use: Use, s: Span, seg: Part, list: Token[], whole: Token[], k: number, items: Use[], segments: Part[], context: Token[][], refs: Ref[], older: Token[][]): Judged[] {
     const lead = whole.filter((t) => t.start < prefixEnd(items, s));
     const scope = k === 0 || use.operation === 'majority' ? list : [...lead.filter((t) => t.start < seg.start), ...list];
-    const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null);
+    const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupAfterChange(src, use, segments, items) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null);
     const years = yearsFor(s, seg, segments, refs, items);
     const fit = measureFit(src, seg.cut === 'change' && k > 0 ? [...tokens(p, segments[k - 1]!.start, segments[k - 1]!.end), ...list] : list, shared(whole, seg, items, segments), context, older, list.filter((t) => t.start >= clauseStart(p, s, use)), use.start);
     const denominator = shareOf(use, src, seg);
@@ -525,6 +526,14 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     if (!first || first.from !== 0 && !(m[0].includes('all ') && first.from === 0)) return null;
     // "62% of tenants in private homes": an everyday word leaves room for a closer one.
     return first.key.plain && hits.length > 1 ? null : { kind: 'one', group: /\ball $/.test(m[0]) ? (groupsAt(src, tokens(p, use.end + m[0].length - 4, seg.end))[0] ?? first).key.group : first.key.group };
+  }
+  /** "from 14% to 18% of residents": both figures are about residents. */
+  function groupAfterChange(src: Source, use: Use, segments: Part[], items: Use[]): Groups | null {
+    const i = items.indexOf(use), next = items[i + 1], part = segments[i + 1];
+    if (!next || !part || !/\bfrom $/.test(p.slice(0, use.start).slice(-6)) || !/^ to [₹£]?$/.test(p.slice(use.end, next.numberAt ?? next.start))) return null;
+    if (groupsAt(src, tokens(p, segments[i]!.start, segments[i]!.end)).length > 0) return null;
+    const names = [...new Set(groupsAt(src, tokens(p, next.end, part.end)).slice(0, 1).map((h) => h.key.group))];
+    return names.length === 1 ? { kind: 'one', group: names[0]! } : null;
   }
   function strangeTopic(list: Token[], src: Source): boolean {
     return list.some((t) => /\p{L}/u.test(t.t) && !ordinary(t.t) && !COMMON.has(t.stem) && !src.known.has(t.stem));
