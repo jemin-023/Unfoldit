@@ -11,6 +11,7 @@
   "dependencies": {
     "@unfoldit/core": "workspace:*",
     "@unfoldit/fixtures": "workspace:*",
+    "@unfoldit/store": "workspace:*",
     "expo": "58.1.5",
     "expo-build-properties": "58.0.12",
     "expo-crypto": "58.0.9",

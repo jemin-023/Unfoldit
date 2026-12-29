@@ -23,6 +23,9 @@ importers:
       '@unfoldit/fixtures':
         specifier: workspace:*
         version: link:../../packages/fixtures
+      '@unfoldit/store':
+        specifier: workspace:*
+        version: link:../../packages/store
       expo:
         specifier: 58.1.5
         version: 58.1.5(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(react-native@0.88.2(@babel/core@7.29.21)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -58,6 +61,12 @@ importers:
   packages/core: {}
 
   packages/fixtures: {}
+
+  packages/store:
+    dependencies:
+      '@unfoldit/core':
+        specifier: workspace:*
+        version: link:../core
 
   services/review: {}
 

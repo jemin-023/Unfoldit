@@ -12,3 +12,4 @@ export * from './linker.ts';
 export * from './score.ts';
 export * from './propagate.ts';
 export * from './controller.ts';
+export * from './link-choices.ts';
