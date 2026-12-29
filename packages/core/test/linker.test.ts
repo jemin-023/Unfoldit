@@ -144,3 +144,137 @@ test('odd text never breaks the reader or the linker', () => {
     for (const u of draft.uses) assert.equal(text.slice(u.start, u.end), u.expectedText);
   }
 });
+test('practice: a new measure after with needs its own group', () => {
+  const r = link('Northfield University found 44% of renters cut back on heating, with average energy bills at £128.');
+  assert.equal(r.rows[1]![1], 'not-sure');
+});
+test('practice: a trailing scope after a range may describe the change rather than both endpoints', () => {
+  const r = link('Marlow Bay Travel Survey 2021 and 2023. Average commutes went from 28 minutes to 31 minutes across all residents.');
+  assert.deepEqual(r.rows.map(x => x[1]), ['not-sure', 'not-sure']);
+});
+test('practice: an intervening subject breaks the attachment to a limit', () => {
+  const r = link('The Civic Work Panel found 41% of supervisors attend too many meetings, demand is above our 20% target.');
+  assert.notEqual(r.rows.at(-1)![1], 'automatic');
+});
+test('practice: the last named edition survives neutral intervening sentences', () => {
+  const value = evidence.find(e => e.claimId === 'marlow-2023/commute-time/men')!.value;
+  const both = evidence.map(e => e.claimId === 'marlow-2021/commute-time/men' ? { ...e, value } : e);
+  const start = 'The Marlow Bay Travel Survey 2021 covered commuting. The Marlow Bay Travel Survey 2023 followed. The results follow. ';
+  const figure = 'The average commute for men was 28 minutes.';
+  assert.equal(link(start + figure, { evidence: both }).rows[0]![2], 'marlow-2023/commute-time/men');
+  notAutomatic(start + 'Another poll reported 12%. ' + figure);
+  notAutomatic(start + 'Average commutes were 28 minutes.', 'not-sure');
+});
+test('practice: population nouns identify the whole group without guessing from a value', () => {
+  for (const [text, id] of [
+    ['The Civic Work Panel found 54% of workers called staff management very important.', 'fenwick-cwp-2024/staff-management/overall'],
+    ['The India Digital Access Survey found 62% of adults used the internet.', 'idas-2024/internet-use/overall'],
+    ['HomeLink reported monthly bills of ₹620 across connected homes.', 'homelink-2024/monthly-cost/overall'],
+  ] as const) assert.equal(link(text).rows[0]![2], id, text);
+  for (const group of ['younger adults', 'adults aged 30', 'adults with children']) {
+    notAutomatic(`The India Digital Access Survey found 62% of ${group} used the internet.`);
+  }
+  notAutomatic('The Civic Work Panel found 54% called staff management very important.', 'not-sure');
+  notAutomatic('Northfield University found average bills were £142. That is above our £120 target.', 'not-sure');
+});
+test('practice: a majority followed by its own figure cannot borrow the preceding one', () => {
+  const r = link('The Civic Work Panel found 54% of all workers called staff management very important, and a majority (62% of supervisors) agreed.');
+  assert.notEqual(r.rows[1]![2], r.rows[0]![2]);
+});
+test('practice: contrasting methods do not uniquely attribute the next figure', () => {
+  notAutomatic('ONS and the Civic Work Panel reported. In the polling rather than in the diaries: 36% of all workers reported too many meetings.');
+});
+test('practice: a source can report a bound without printing the measured value', () => {
+  const start = 'The Marlow Bay Travel Survey 2023 found the average commute';
+  assert.equal(link(start + ' for women was over our 32-minute target.').rows[0]![2], 'marlow-2023/commute-time/women');
+  notAutomatic(start + ' was over our 32-minute target.', 'not-sure');
+  notAutomatic(start + ' for women was below our 32-minute target.', 'not-sure');
+  notAutomatic('The Marlow Bay Travel Survey 2023 set a 32-minute target.');
+});
+test('practice: changes in words are visible without inventing a base figure', () => {
+  for (const verb of ['went up', 'went down', 'has gone up', 'moved down', 'edged up', 'decreased', 'slipped', 'jumped']) {
+    const text = 'Attendance ' + verb + ' last year';
+    assert.deepEqual(link(text + '.').rows, [[text, 'not-sure', null]]);
+    assert.equal(read('Attendance ' + verb + ' to 37%.').uses.length, 1);
+  }
+});
+test('practice: ownership of a target does not make the measured commute personal', () => {
+  const r = link('The average commute for residents was over the 24-minute target in our plan.');
+  assert.equal(r.rows[0]![1], 'not-sure');
+});
+test('practice: comparisons can precede their linked base and respect a rejection', () => {
+  const text = 'Above our 35% target, 41% of supervisors attend too many meetings according to the Civic Work Panel.';
+  const r = link(text);
+  assert.equal(r.links[1]!.status, 'automatic');
+  assert.equal(r.links[0]!.status, 'automatic');
+  assert.deepEqual(r.links[0]!.supportSets, r.links[1]!.supportSets);
+  const support = r.links[1]!.supportSets[0]![0]!;
+  const choice: LinkDecision = { ...support, choice: 'reject', occurrence: 0, statementText: text, useText: '41%' };
+  assert.equal(link(text, { decisions: [choice] }).links[0]!.status, 'not-sure');
+});
+test('practice: a comma can attach the comparison after the measured predicate', () => {
+  const r = link('The Civic Work Panel found 41% of supervisors attend too many meetings, which is above our 35% threshold.');
+  assert.deepEqual(r.rows.map(x => x[1]), ['automatic', 'automatic']);
+});
+test('practice: a majority with its own group is independent of a later contrasting clause', () => {
+  assert.equal(link('The Civic Work Panel found a majority of workers can choose flexible hours, though supervisors recorded 51%.').rows[0]![1], 'automatic');
+});
+test('practice: a contraction ends its sentence before a new reported figure', () => {
+  const text = "The Civic Work Panel asked about meetings. We expected a decline, but there wasn't. 41% of supervisors attend too many meetings.";
+  assert.equal(read(text).statements.length, 3);
+  assert.equal(link(text).rows[0]![1], 'automatic');
+});
+test('practice: group phrases stay with their figure across comparison verbs', () => {
+  const text = 'The India Digital Access Survey reported internet use at 54% in rural areas lagged behind 78% in urban areas.';
+  assert.deepEqual(link(text).rows.map(r => r[2]), ['idas-2024/internet-use/rural', 'idas-2024/internet-use/urban']);
+});
+test('practice: a distinctive method establishes context before a later explicit group', () => {
+  const text = 'Our team discussed budgets. The 2023 postal survey measured average commute times. The results follow. For women it was 34 minutes.';
+  assert.equal(link(text).rows[0]![2], 'marlow-2023/commute-time/women');
+});
+test('practice: editorial expectations and personal targets are not new data sources', () => {
+  const start = 'The Marlow Bay Travel Survey covered cycling. ';
+  const aside = 'I expected a fall because my own route is slow. ';
+  assert.equal(link(start + aside + 'In 2023, 14% of women cycled to work.').rows[0]![1], 'automatic');
+  const r = link(start + 'The average commute for all residents in 2023 was over the 27-minute target in our plan. For women it was 34 minutes.');
+  assert.equal(r.rows[1]![2], 'marlow-2023/commute-time/women');
+});
+test('practice: an explicit majority can refer forward to a parenthesised figure', () => {
+  const r = link('The Civic Work Panel found 54% of workers called staff management very important, and a majority (62% of supervisors) agreed.');
+  assert.equal(r.rows[1]![2], 'fenwick-cwp-2024/staff-management/supervisors');
+});
+test('practice: the head noun distinguishes a share of time from a share of people', () => {
+  assert.equal(link('ONS reported 65% of supervisor management time was very important.').rows[0]![2], sup);
+  notAutomatic('ONS reported 65% of supervisors called management very important.');
+});
+test('practice: no carry across a new survey or a rival finding', () => {
+  const start = 'The Civic Work Panel measured meetings. ';
+  for (const other of ['I thought my survey would differ.', 'We counted attendance.', 'Another survey reported different results.']) {
+    notAutomatic(start + other + ' 41% of supervisors attend too many meetings.');
+  }
+});
+test('practice: reporting verbs after an explicit denominator keep the group', () => {
+  for (const text of [
+    'The Civic Work Panel found 54% of workers said staff management was very important.',
+    'The India Digital Access Survey found 62% of adults said they used the internet.',
+  ]) assert.equal(link(text).rows[0]![1], 'automatic', text);
+  notAutomatic('The Civic Work Panel found 54% of workers at our company said staff management was very important.');
+});
+test('practice: a method in a later clause does not override an earlier panel', () => {
+  const text = 'The Civic Work Panel and ONS both reported. 36% of respondents in the panel say they attend too many meetings, while supervisors in the diary study rated 65% of management time very important.';
+  assert.equal(link(text).rows[0]![2], 'fenwick-cwp-2024/meetings/overall');
+});
+test('practice: relative movement without a numeric base remains a question', () => {
+  for (const text of ['Interest shows gains in participation', 'The trip feels faster than before', 'Demand shifts towards alternatives']) {
+    assert.deepEqual(link(text + '.').rows, [[text, 'not-sure', null]]);
+  }
+});
+test('practice: a negated or conditional comparison cannot simply inherit a link', () => {
+  const base = 'The Civic Work Panel found 41% of supervisors attend too many meetings. ';
+  for (const words of ['This is not above', "That isn't above", 'This might be above']) {
+    assert.equal(link(base + words + ' our 35% target.').rows[1]![1], 'not-sure');
+  }
+});
+test('practice: a newly named source replaces an older attribution', () => {
+  notAutomatic('The Civic Work Panel measured meetings. Northfield University reported heating costs. 41% of supervisors attend too many meetings.');
+});

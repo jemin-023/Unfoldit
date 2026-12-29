@@ -32,6 +32,8 @@ Give each piece one answer:
 - A code such as A3, if a careful reader would be sure that the text relies on exactly that figure: same source, same measure, same group, same period, same value. The draft itself must name that source somewhere (by title, publisher or how it was done), and must say which group the number is about.
 - N, no link: it comes from somewhere else, or is the writer's own number.
 - G, unclear: the text does not say which group (who) the number is about. This also holds when you could guess the group from the value.
+  "Average bills were £142" gives no group, even if only one figure matches. Mark it G. In "Average bills were £142, above our £130 limit", mark the comparison G as well. It depends on the same unnamed group.
+  "Average bills for renters were £128" names a group. Check the source, measure, period and value before choosing a code.
 - U, unclear for any other reason, for example the source, the measure or the edition cannot be told from the draft.
 
 More rules:
