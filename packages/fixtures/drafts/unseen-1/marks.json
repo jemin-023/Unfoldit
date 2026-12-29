@@ -1,0 +1,630 @@
+{
+  "finished": false,
+  "drafts": {
+    "draft-1": [
+      {
+        "start": 211,
+        "end": 214,
+        "text": "65%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 293,
+        "end": 296,
+        "text": "51%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/non-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 363,
+        "end": 366,
+        "text": "55%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/general-administration/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 467,
+        "end": 470,
+        "text": "65%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 533,
+        "end": 536,
+        "text": "38%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 653,
+        "end": 656,
+        "text": "41%",
+        "choice": null
+      },
+      {
+        "start": 707,
+        "end": 710,
+        "text": "33%",
+        "choice": null
+      },
+      {
+        "start": 777,
+        "end": 780,
+        "text": "27%",
+        "choice": null
+      },
+      {
+        "start": 898,
+        "end": 901,
+        "text": "10%",
+        "choice": null
+      },
+      {
+        "start": 1013,
+        "end": 1016,
+        "text": "51%",
+        "choice": null
+      },
+      {
+        "start": 1065,
+        "end": 1068,
+        "text": "74%",
+        "choice": null
+      }
+    ],
+    "draft-2": [
+      {
+        "start": 210,
+        "end": 213,
+        "text": "62%",
+        "choice": null
+      },
+      {
+        "start": 377,
+        "end": 380,
+        "text": "54%",
+        "choice": null
+      },
+      {
+        "start": 610,
+        "end": 613,
+        "text": "71%",
+        "choice": null
+      },
+      {
+        "start": 668,
+        "end": 671,
+        "text": "58%",
+        "choice": null
+      },
+      {
+        "start": 736,
+        "end": 739,
+        "text": "47%",
+        "choice": null
+      },
+      {
+        "start": 782,
+        "end": 785,
+        "text": "30%",
+        "choice": null
+      },
+      {
+        "start": 840,
+        "end": 843,
+        "text": "49%",
+        "choice": null
+      },
+      {
+        "start": 926,
+        "end": 929,
+        "text": "20%",
+        "choice": null
+      },
+      {
+        "start": 1050,
+        "end": 1053,
+        "text": "16%",
+        "choice": null
+      },
+      {
+        "start": 1111,
+        "end": 1114,
+        "text": "47%",
+        "choice": null
+      },
+      {
+        "start": 1206,
+        "end": 1220,
+        "text": "more than half",
+        "choice": null
+      }
+    ],
+    "draft-3": [
+      {
+        "start": 278,
+        "end": 281,
+        "text": "78%",
+        "choice": null
+      },
+      {
+        "start": 380,
+        "end": 383,
+        "text": "54%",
+        "choice": null
+      },
+      {
+        "start": 419,
+        "end": 422,
+        "text": "55%",
+        "choice": null
+      },
+      {
+        "start": 426,
+        "end": 429,
+        "text": "69%",
+        "choice": null
+      },
+      {
+        "start": 501,
+        "end": 504,
+        "text": "84%",
+        "choice": null
+      },
+      {
+        "start": 569,
+        "end": 572,
+        "text": "62%",
+        "choice": null
+      },
+      {
+        "start": 754,
+        "end": 757,
+        "text": "59%",
+        "choice": null
+      },
+      {
+        "start": 844,
+        "end": 848,
+        "text": "₹620",
+        "choice": null
+      },
+      {
+        "start": 874,
+        "end": 878,
+        "text": "₹710",
+        "choice": null
+      },
+      {
+        "start": 1011,
+        "end": 1014,
+        "text": "62%",
+        "choice": null
+      },
+      {
+        "start": 1104,
+        "end": 1107,
+        "text": "90%",
+        "choice": null
+      }
+    ],
+    "draft-4": [
+      {
+        "start": 141,
+        "end": 155,
+        "text": "1,140 learners",
+        "choice": null
+      },
+      {
+        "start": 161,
+        "end": 164,
+        "text": "69%",
+        "choice": null
+      },
+      {
+        "start": 232,
+        "end": 235,
+        "text": "62%",
+        "choice": null
+      },
+      {
+        "start": 290,
+        "end": 293,
+        "text": "79%",
+        "choice": null
+      },
+      {
+        "start": 374,
+        "end": 377,
+        "text": "65%",
+        "choice": null
+      },
+      {
+        "start": 438,
+        "end": 452,
+        "text": "fewer than 60%",
+        "choice": null
+      },
+      {
+        "start": 638,
+        "end": 642,
+        "text": "₹480",
+        "choice": null
+      },
+      {
+        "start": 731,
+        "end": 735,
+        "text": "₹200",
+        "choice": null
+      },
+      {
+        "start": 756,
+        "end": 760,
+        "text": "₹710",
+        "choice": null
+      },
+      {
+        "start": 873,
+        "end": 876,
+        "text": "54%",
+        "choice": null
+      },
+      {
+        "start": 947,
+        "end": 950,
+        "text": "31%",
+        "choice": null
+      },
+      {
+        "start": 961,
+        "end": 964,
+        "text": "71%",
+        "choice": null
+      },
+      {
+        "start": 1040,
+        "end": 1049,
+        "text": "₹8,50,000",
+        "choice": null
+      },
+      {
+        "start": 1093,
+        "end": 1096,
+        "text": "80%",
+        "choice": null
+      }
+    ],
+    "draft-5": [
+      {
+        "start": 178,
+        "end": 181,
+        "text": "18%",
+        "choice": null
+      },
+      {
+        "start": 244,
+        "end": 247,
+        "text": "14%",
+        "choice": null
+      },
+      {
+        "start": 291,
+        "end": 294,
+        "text": "10%",
+        "choice": null
+      },
+      {
+        "start": 298,
+        "end": 301,
+        "text": "14%",
+        "choice": null
+      },
+      {
+        "start": 356,
+        "end": 359,
+        "text": "27%",
+        "choice": null
+      },
+      {
+        "start": 433,
+        "end": 436,
+        "text": "44%",
+        "choice": null
+      },
+      {
+        "start": 521,
+        "end": 531,
+        "text": "31 minutes",
+        "choice": null
+      },
+      {
+        "start": 547,
+        "end": 575,
+        "text": "exceeds our 30-minute target",
+        "choice": null
+      },
+      {
+        "start": 602,
+        "end": 627,
+        "text": "remains within the target",
+        "choice": null
+      },
+      {
+        "start": 702,
+        "end": 705,
+        "text": "22%",
+        "choice": null
+      },
+      {
+        "start": 783,
+        "end": 793,
+        "text": "26 minutes",
+        "choice": null
+      },
+      {
+        "start": 833,
+        "end": 836,
+        "text": "23%",
+        "choice": null
+      },
+      {
+        "start": 862,
+        "end": 865,
+        "text": "35%",
+        "choice": null
+      },
+      {
+        "start": 924,
+        "end": 927,
+        "text": "22%",
+        "choice": null
+      },
+      {
+        "start": 952,
+        "end": 955,
+        "text": "25%",
+        "choice": null
+      }
+    ],
+    "draft-6": [
+      {
+        "start": 147,
+        "end": 150,
+        "text": "22%",
+        "choice": null
+      },
+      {
+        "start": 162,
+        "end": 165,
+        "text": "31%",
+        "choice": null
+      },
+      {
+        "start": 241,
+        "end": 244,
+        "text": "18%",
+        "choice": null
+      },
+      {
+        "start": 370,
+        "end": 373,
+        "text": "14%",
+        "choice": null
+      },
+      {
+        "start": 545,
+        "end": 548,
+        "text": "27%",
+        "choice": null
+      },
+      {
+        "start": 618,
+        "end": 628,
+        "text": "45 minutes",
+        "choice": null
+      },
+      {
+        "start": 683,
+        "end": 693,
+        "text": "34 minutes",
+        "choice": null
+      },
+      {
+        "start": 727,
+        "end": 737,
+        "text": "31 minutes",
+        "choice": null
+      },
+      {
+        "start": 801,
+        "end": 819,
+        "text": "Fewer than a third",
+        "choice": null
+      },
+      {
+        "start": 938,
+        "end": 941,
+        "text": "40%",
+        "choice": null
+      }
+    ],
+    "draft-7": [
+      {
+        "start": 19,
+        "end": 33,
+        "text": "More than half",
+        "choice": null
+      },
+      {
+        "start": 156,
+        "end": 159,
+        "text": "57%",
+        "choice": null
+      },
+      {
+        "start": 227,
+        "end": 230,
+        "text": "44%",
+        "choice": null
+      },
+      {
+        "start": 338,
+        "end": 341,
+        "text": "19%",
+        "choice": null
+      },
+      {
+        "start": 391,
+        "end": 394,
+        "text": "14%",
+        "choice": null
+      },
+      {
+        "start": 481,
+        "end": 484,
+        "text": "23%",
+        "choice": null
+      },
+      {
+        "start": 594,
+        "end": 597,
+        "text": "44%",
+        "choice": null
+      },
+      {
+        "start": 676,
+        "end": 679,
+        "text": "23%",
+        "choice": null
+      },
+      {
+        "start": 731,
+        "end": 734,
+        "text": "44%",
+        "choice": null
+      },
+      {
+        "start": 842,
+        "end": 846,
+        "text": "£128",
+        "choice": null
+      },
+      {
+        "start": 928,
+        "end": 932,
+        "text": "£190",
+        "choice": null
+      },
+      {
+        "start": 1015,
+        "end": 1019,
+        "text": "£150",
+        "choice": null
+      }
+    ],
+    "draft-8": [
+      {
+        "start": 289,
+        "end": 292,
+        "text": "31%",
+        "choice": null
+      },
+      {
+        "start": 340,
+        "end": 343,
+        "text": "52%",
+        "choice": null
+      },
+      {
+        "start": 373,
+        "end": 376,
+        "text": "44%",
+        "choice": null
+      },
+      {
+        "start": 448,
+        "end": 452,
+        "text": "£151",
+        "choice": null
+      },
+      {
+        "start": 487,
+        "end": 491,
+        "text": "£128",
+        "choice": null
+      },
+      {
+        "start": 515,
+        "end": 519,
+        "text": "£142",
+        "choice": null
+      },
+      {
+        "start": 572,
+        "end": 576,
+        "text": "£160",
+        "choice": null
+      },
+      {
+        "start": 629,
+        "end": 656,
+        "text": "comfortably below that line",
+        "choice": null
+      },
+      {
+        "start": 688,
+        "end": 691,
+        "text": "23%",
+        "choice": null
+      },
+      {
+        "start": 782,
+        "end": 785,
+        "text": "19%",
+        "choice": null
+      },
+      {
+        "start": 832,
+        "end": 835,
+        "text": "11%",
+        "choice": null
+      },
+      {
+        "start": 890,
+        "end": 893,
+        "text": "23%",
+        "choice": null
+      },
+      {
+        "start": 975,
+        "end": 978,
+        "text": "44%",
+        "choice": null
+      }
+    ]
+  }
+}
