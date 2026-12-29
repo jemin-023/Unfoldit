@@ -148,7 +148,7 @@ const BELOW = /\b(?:below|under|beneath|short of|shy of|less than|lower than|few
 const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past|beats|beat|tops|topped|passes|passed|surpasses|surpassed)\b/g;
 const CURRENT = /\b(?:currently|at present|right now|as of today|today|now|these days|at the moment|presently|the latest|this year)\b/;
 
-const TREND = /\b(?:has|have|had) (?:also |slowly |steadily |sharply )?(?:grown|risen|fallen|increased|dropped|declined|spread|climbed)\b|\b(?:also )?(?:rose|fell|grew|increased|dropped|declined|climbed)\b|\b(?:trail(?:s|ed)?|lag(?:s|ged)?|outpaced?|outnumber(?:s|ed)?) (?:behind )?[a-z]|\b(?:is|are|was|were|getting|shows?|looks?|sits?) (?:\w+ ){0,3}(?:lower|higher|longer|shorter|sharper|nearer|wider|narrower|low|high|in between|heaviest|keenest|most likely|least likely)\b|\b(?:more|less|fewer) than any other\b|\b(?:falls?|fell) (?:well |far |just )?short of\b|\bnot far (?:from|off|behind)\b/g;
+const TREND = /\b(?:has|have|had) (?:also |slowly |steadily |sharply )?(?:grown|risen|fallen|increased|dropped|declined|spread|climbed)\b|\b(?:also )?(?:rose|fell|grew|increased|dropped|declined|climbed)\b|\b(?:trail(?:s|ed)?|lag(?:s|ged)?|outpaced?|outnumber(?:s|ed)?) (?:behind )?[a-z]|\b(?:is|are|was|were|getting|shows?|looks?|sits?) (?:\w+ ){0,3}(?:lower|higher|longer|shorter|sharper|nearer|wider|narrower|low|high|in between|heaviest|keenest|most likely|least likely)\b|\b(?:more|less|fewer) than any other\b|\b(?:falls?|fell) (?:well |far |just )?short of\b|\bnot far (?:from|off|behind)\b|\bshort of (?:that|this|it)\b|\bwithin reach\b/g;
 
 /** The nearest phrase before the limit that says which side of it the figure is on. */
 function sideBefore(p: string, from: number, to: number): Use['comparator'] {
@@ -254,7 +254,7 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       let start = s.start + m.index, end = start + m[0].length;
       // With a figure in the same part, the figure already says it.
       const from = Math.max(s.start, ...[...p.slice(s.start, start).matchAll(/[,;:()"]/g)].map((c) => s.start + c.index + 1)), stop = /[,;:()"]/.exec(p.slice(end, s.end)), to = stop ? end + stop.index : s.end;
-      if (!/short of|not far/.test(m[0]) && here.some((u) => u.numberAt !== null && u.start >= from && u.end <= to)) continue;
+      if (!/short of|not far|within reach/.test(m[0]) && here.some((u) => u.numberAt !== null && u.start >= from && u.end <= to)) continue;
       while (start > s.start && !/[,;:.()"]/.test(p[start - 1]!) && !here.some((u) => u.end === start)) start--;
       while (end < s.end && !/[,;:.()"]/.test(p[end]!) && !here.some((u) => u.start === end)) end++;
       while (start < end && /\s/.test(p[start]!)) start++;

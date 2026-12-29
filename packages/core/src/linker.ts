@@ -265,7 +265,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
           const after = tokens(p, use.end, seg.end), tied = /^ (?:of|for|among|amongst) /.test(p.slice(use.end, seg.end)), people = (t: Token) => PEOPLE.has(t.t) || (/[^sui]s$/.test(t.t) && !COMMON.has(t.t) && !COMMON.has(t.stem));
           const related = [whole, ...context].some((x) => sources.some((y) => y.claims.some((c) => find(p, x, c.aliases.metric[0]!.map((w) => phrase(w, w))).length > 0)));
           const elsewhere = whole.filter((t) => t.t.length > 3 && !isCapital(t) && /\p{L}/u.test(t.t) && !COMMON.has(t.t) && !COMMON.has(t.stem) && !sources.some((x) => x.known.has(t.stem)));
-          const someone = (tied && after.slice(1, 5).some(people)) || (!related && elsewhere.length > 0 && !/\b(?:said|says|told|mentioned|mentions|quoted|quotes|heard|reckons|claims|claimed)\b/.test(text));
+          const someone = (tied && after.slice(1, 5).some(people) && !mentioned.some((id) => groupsAt(sources.find((x) => x.id === id)!, after.slice(0, 6)).length > 0)) || (!related && elsewhere.length > 0 && !byValue().some((c) => mentioned.includes(claimById.get(c)!.sourceId)) && !/\b(?:said|says|told|mentioned|mentions|quoted|quotes|heard|reckons|claims|claimed)\b/.test(text));
           return someone || byValue().length === 0 ? done('no-link', pass, [reason]) : done('not-sure', 3, ['The number is in these sources, but the text does not say which group it is about.'], [], byValue());
         };
         if (foreign && !named.length) return chosen.some((r) => r.citation) ? done('no-link', 1, ['It points to a source that is not one of these.']) : dismiss('It points to a source that is not one of these.', 1);
@@ -379,9 +379,9 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   function assess(src: Source, use: Use, s: Span, seg: Part, list: Token[], whole: Token[], k: number, items: Use[], segments: Part[], context: Token[][], refs: Ref[], older: Token[][]): Judged[] {
     const lead = whole.filter((t) => t.start < prefixEnd(items, s));
     const scope = k === 0 || use.operation === 'majority' ? list : [...lead.filter((t) => t.start < seg.start), ...list];
-    const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null);
+    const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null);
     const years = yearsFor(s, seg, segments, refs, items);
-    const fit = measureFit(src, list, whole, context, older);
+    const fit = measureFit(src, list, whole, context, older, list.filter((t) => t.start >= clauseStart(p, s, use)));
     const denominator = shareOf(use, src, seg);
     const foreignMethod = find(p, whole, allMethods).some((h) => h.key !== src.id && !src.methods.some((m) => m.stems.join(' ') === sources.find((x) => x.id === h.key)!.methods.find((y) => y.stems.length === h.to - h.from)?.stems.join(' ')));
 
@@ -433,8 +433,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
    * Which measure the text is about. First its own part of the sentence, then the whole sentence, then what the paragraph said before:
    * "Heating. Northfield has 31% of all households cutting back." Words from before count only when nothing in this part is strange.
    */
-  function measureFit(src: Source, list: Token[], whole: Token[], context: Token[][], older: Token[][]): (c: Claim) => 'yes' | 'other' | 'partly' | 'no' {
-    const metrics = [...new Map(src.claims.map((c) => [c.metric, c])).values()], strange = strangeTopic(list, src);
+  function measureFit(src: Source, list: Token[], whole: Token[], context: Token[][], older: Token[][], clause: Token[]): (c: Claim) => 'yes' | 'other' | 'partly' | 'no' {
+    const metrics = [...new Map(src.claims.map((c) => [c.metric, c])).values()], strange = strangeTopic(clause, src);
     const parts = (c: Claim, where: Token[]) => c.aliases.metric.map((words) => find(p, where, words.map((w) => phrase(w, w))).length > 0);
     // Money and minutes are measured only once in a source, so one word about it is enough. Percentages are not.
     const alone = (c: Claim) => c.unit !== 'percent' && metrics.filter((x) => x.unit === c.unit).length === 1;
@@ -483,7 +483,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   function strangeTopic(list: Token[], src: Source): boolean {
     return list.some((t) => /\p{L}/u.test(t.t) && !COMMON.has(t.t) && !COMMON.has(t.stem) && !src.known.has(t.stem));
   }
-  function groupIn(src: Source, list: Token[], lead: Token[], k: number, clause: Token[] | null, last: Token[] | null): Groups {
+  function groupIn(src: Source, list: Token[], lead: Token[], k: number, clause: Token[] | null, last: Token[] | null, said: Token[] | null): Groups {
     const pick = (hits: Hit<GroupKey>[]): Groups => {
       const firm = hits.filter((h) => !h.key.plain), names = [...new Set((firm.length ? firm : hits).map((h) => h.key.group))];
       if (names.length === 1) return { kind: 'one', group: names[0]! };
@@ -494,6 +494,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       return { kind: 'several' };
     };
     const here = pick(groupsAt(src, list));
+    // "Students, mostly. 31% of them cycled to work."
+    if (here.kind === 'none' && said && /\bof (?:them|these|those)\b/.test(p.slice(list[0]?.start ?? 0, list.at(-1)?.end ?? 0))) { const earlier = pick(groupsAt(src, said)); if (earlier.kind === 'one') return earlier; }
     if (here.kind !== 'none' || k === 0) return here;
     // "Two in five supervisors, 41% to be exact": the second number says the first again.
     if (last && list[0]) { const hits = groupsAt(src, last), end = hits.at(-1)?.end; if (hits.length === 1 && end !== undefined && /^,? ?(?:\(|or )?[₹£]?$/.test(p.slice(end, list[0].start))) return { kind: 'one', group: hits[0]!.key.group }; }
@@ -610,7 +612,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 }
 
 /** Words before a colon, a semicolon or "but" belong to another thought. */
-const clauseStart = (p: string, s: Span, use: Use) => Math.max(s.start, ...[...p.slice(s.start, use.start).matchAll(/[:;]|,? but\b/g)].map((m) => s.start + m.index));
+const clauseStart = (p: string, s: Span, use: Use) => Math.max(s.start, ...[...p.slice(s.start, use.start).matchAll(/[:;]|,? but\b|, (?:since|because|as|so|which means)\b/g)].map((m) => s.start + m.index));
 /** "..., and we're supposed to clap" says nothing about the figure before it. */
 const clauseOf = (p: string, s: Span, use: Use) => { const tail = /[:;]|, (?:and|but|so|yet) /.exec(p.slice(use.end, s.end)); return p.slice(clauseStart(p, s, use), tail ? use.end + tail.index : s.end); };
 

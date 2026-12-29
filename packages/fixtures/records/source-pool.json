@@ -48,7 +48,7 @@
       "geography": "India", "geographyNames": ["India", "Indian"],
       "method": "face-to-face interviews", "methodNames": ["face-to-face interviews", "in-person interviews", "face-to-face survey"],
       "metrics": {
-        "internet-use": { "label": "Share of people aged 15 and over who used the internet in the last three months", "words": [["internet", "online"], ["use", "used", "uses", "using", "users", "user", "went", "go", "going", "were", "are"]], "unit": "percent", "denominator": "people" },
+        "internet-use": { "label": "Share of people aged 15 and over who used the internet in the last three months", "words": [["internet", "online"], ["use", "used", "uses", "using", "users", "user", "went", "go", "going", "were", "are", "been"]], "unit": "percent", "denominator": "people" },
         "smartphone": { "label": "Share of people aged 15 and over who own a smartphone", "words": [["smartphone", "smartphones"], ["own", "owns", "owned", "owning", "ownership", "owners", "have", "has", "had"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
@@ -111,14 +111,14 @@
       "id": "marlow-2023", "synthetic": true,
       "title": "Marlow Bay Travel Survey 2023", "publisher": "Marlow Bay City Council",
       "published": "2024-02-12", "observed": "2026-12-30",
-      "names": ["Marlow Bay Travel Survey", "Marlow Bay Travel Surveys", "council's travel survey", "city's travel survey", "travel survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
+      "names": ["Marlow Bay Travel Survey", "Marlow Bay Travel Surveys", "council's travel survey", "city's travel survey", "travel survey", "council's survey", "council survey", "council's postal survey", "city's survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
       "identifiers": ["MBTS-2023"],
       "period": { "label": "2023", "year": 2023, "month": null },
       "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
       "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
       "metrics": {
-        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["to work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
-        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["to work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commutes", "commuting", "journey", "journeys", "trip"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
@@ -150,14 +150,14 @@
       "id": "marlow-2021", "synthetic": true,
       "title": "Marlow Bay Travel Survey 2021", "publisher": "Marlow Bay City Council",
       "published": "2022-02-14", "observed": "2026-12-30",
-      "names": ["Marlow Bay Travel Survey", "Marlow Bay Travel Surveys", "council's travel survey", "city's travel survey", "travel survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
+      "names": ["Marlow Bay Travel Survey", "Marlow Bay Travel Surveys", "council's travel survey", "city's travel survey", "travel survey", "council's survey", "council survey", "council's postal survey", "city's survey", "Marlow Bay City Council", "Marlow Bay Council", "Marlow Travel Survey", "MBTS"],
       "identifiers": ["MBTS-2021"],
       "period": { "label": "2021", "year": 2021, "month": null },
       "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
       "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
       "metrics": {
-        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["to work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
-        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["to work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commutes", "commuting", "journey", "journeys", "trip"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
