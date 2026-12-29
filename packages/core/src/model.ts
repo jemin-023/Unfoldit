@@ -8,7 +8,8 @@ export type Unit = 'percent' | 'minutes' | 'pounds' | 'rupees';
 export interface Period { label: string; year: number; month: number | null }
 
 /** Words a document may use for each part of a claim. For the metric, every inner list needs at least one hit. */
-export interface Aliases { source: string[]; identifiers: string[]; metric: string[][]; group: string[]; geography: string[]; method: string[] }
+/** `plainGroup` holds everyday words such as "households". They mean the whole group only when nothing narrows them. */
+export interface Aliases { source: string[]; identifiers: string[]; metric: string[][]; group: string[]; plainGroup: string[]; geography: string[]; method: string[] }
 
 export interface Claim {
   id: string; sourceId: string; seriesId: string;
@@ -61,7 +62,7 @@ export interface SourceEntry {
   id: string; synthetic: boolean; title: string; publisher: string; published: string; observed: string;
   names: string[]; identifiers: string[]; period: Period; geography: string; geographyNames: string[]; method: string; methodNames: string[];
   metrics: Record<string, { label: string; words: string[][]; unit: Unit; denominator: string }>;
-  groups: Record<string, { label: string; names: string[]; whole?: boolean }>;
+  groups: Record<string, { label: string; names: string[]; plainNames?: string[]; whole?: boolean }>;
   excerpt: string[];
   claims: { metric: string; group: string; value: string; anchor: string; published?: string; earlier?: { value: string; published: string; anchor: string } }[];
 }
@@ -79,7 +80,7 @@ export function readSources(entries: readonly SourceEntry[]): { claims: Claim[];
       claims.push({
         id, sourceId: s.id, seriesId: `${s.id}/${c.metric}`, metric: metric.label, group: group.label, wholeGroup: !!group.whole,
         geography: s.geography, period: s.period, denominator: metric.denominator, method: s.method, unit: metric.unit,
-        aliases: { source: s.names, identifiers: s.identifiers, metric: metric.words, group: group.names, geography: s.geographyNames, method: s.methodNames },
+        aliases: { source: s.names, identifiers: s.identifiers, metric: metric.words, group: group.names, plainGroup: group.plainNames ?? [], geography: s.geographyNames, method: s.methodNames },
       });
       const version = (value: string, published: string, anchor: string, origin: EvidenceOrigin): EvidenceVersion => ({
         id: `${id}@${published}`, claimId: id, value: dec(value), anchor, origin,
@@ -99,3 +100,6 @@ export function currentEvidence(evidence: readonly EvidenceVersion[], claimId: s
   const list = evidence.filter((e) => e.claimId === claimId && (!asOf || publishedOn(e) <= asOf));
   return list.reduce<EvidenceVersion | null>((best, e) => (!best || publishedOn(e) >= publishedOn(best) ? e : best), null);
 }
+
+/** The evidence as it stood on one day. */
+export const evidenceAsOf = (evidence: readonly EvidenceVersion[], day: CivilDate): EvidenceVersion[] => evidence.filter((e) => publishedOn(e) <= day);

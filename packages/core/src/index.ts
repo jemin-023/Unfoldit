@@ -7,3 +7,4 @@ export * from './rules.ts';
 export * from './outcomes.ts';
 export * from './notices.ts';
 export * from './scenario.ts';
+export * from './draft.ts';

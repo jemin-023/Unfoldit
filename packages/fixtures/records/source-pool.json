@@ -17,7 +17,7 @@
         "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all public sector workers", "whole": true, "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "workforce as a whole", "across the board", "in total"] },
+        "overall": { "label": "all public sector workers", "whole": true, "plainNames": ["workers", "staff"], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
         "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "non-supervisory workers", "non-supervisory staff"] }
       },
@@ -52,7 +52,7 @@
         "smartphone": { "label": "Share of people aged 15 and over who own a smartphone", "words": [["own a smartphone", "owned a smartphone", "owning a smartphone", "smartphone ownership", "have a smartphone", "had a smartphone", "smartphone owners"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all people aged 15 and over", "whole": true, "names": ["overall", "all people", "people aged 15 and over", "all people aged 15 and over", "people in India", "all Indians", "Indians aged 15 and over", "nationally", "national figure", "across India", "in total"] },
+        "overall": { "label": "all people aged 15 and over", "whole": true, "plainNames": ["people", "Indians", "adults"], "names": ["overall", "all people", "people aged 15 and over", "all people aged 15 and over", "people in India", "all Indians", "Indians aged 15 and over", "nationally", "national figure", "across India", "in total"] },
         "rural": { "label": "rural people", "names": ["rural people", "rural residents", "rural areas", "rural India", "rural Indians", "villages"] },
         "urban": { "label": "urban people", "names": ["urban people", "urban residents", "urban areas", "urban India", "urban Indians", "cities", "towns and cities"] },
         "women": { "label": "women", "names": ["women"] },
@@ -90,7 +90,7 @@
         "monthly-cost": { "label": "Average monthly spending on home internet, connected households", "words": [["spend", "spent", "spending", "pay", "paid", "paying", "cost", "bill"], ["internet", "connection", "broadband"]], "unit": "rupees", "denominator": "households" }
       },
       "groups": {
-        "overall": { "label": "all households", "whole": true, "names": ["overall", "all households", "households in India", "Indian households", "households nationally", "households across India", "nationally", "national figure", "across India", "in total"] },
+        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes"], "names": ["overall", "all households", "households in India", "Indian households", "households nationally", "households across India", "nationally", "national figure", "across India", "in total"] },
         "rural": { "label": "rural households", "names": ["rural households", "rural homes", "rural areas", "rural India", "villages"] },
         "urban": { "label": "urban households", "names": ["urban households", "urban homes", "urban areas", "urban India", "cities", "towns and cities"] }
       },
@@ -122,7 +122,7 @@
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commuting", "journey to work", "trip to work", "commutes"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
-        "overall": { "label": "all residents", "whole": true, "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
         "women": { "label": "women", "names": ["women"] },
         "men": { "label": "men", "names": ["men"] },
         "students": { "label": "students", "names": ["students"] }
@@ -161,7 +161,7 @@
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commuting", "journey to work", "trip to work", "commutes"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
-        "overall": { "label": "all residents", "whole": true, "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
         "women": { "label": "women", "names": ["women"] },
         "men": { "label": "men", "names": ["men"] }
       },
@@ -196,7 +196,7 @@
         "energy-bill": { "label": "Average monthly energy bill", "words": [["energy bill", "energy bills", "energy costs", "spent on energy", "paid for energy", "energy spending"]], "unit": "pounds", "denominator": "households" }
       },
       "groups": {
-        "overall": { "label": "all households", "whole": true, "names": ["overall", "all households", "households in England", "English households", "households overall", "across all homes", "in total"] },
+        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes"], "names": ["overall", "all households", "households in England", "English households", "households overall", "across all homes", "in total"] },
         "renters": { "label": "renting households", "names": ["renters", "renting households", "rented homes", "households that rent", "tenants"] },
         "owners": { "label": "owner households", "names": ["owners", "homeowners", "home owners", "owner households", "owner-occupiers", "households that own their home"] }
       },
@@ -227,7 +227,7 @@
         "behind-bills": { "label": "Share of tenants behind on energy bills", "words": [["behind on energy bills", "behind on their energy bills", "behind with energy bills", "behind with their energy bills", "energy arrears", "energy debt"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all tenants", "whole": true, "names": ["overall", "all tenants", "tenants overall", "tenants as a whole", "tenants in England", "in total"] },
+        "overall": { "label": "all tenants", "whole": true, "plainNames": ["tenants", "renters"], "names": ["overall", "all tenants", "tenants overall", "tenants as a whole", "tenants in England", "in total"] },
         "private": { "label": "private tenants", "names": ["private tenants", "private renters", "tenants of private landlords"] },
         "social": { "label": "social housing tenants", "names": ["social tenants", "social housing tenants", "social renters", "council tenants"] }
       },
