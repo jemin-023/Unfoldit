@@ -4,26 +4,30 @@ import { readFileSync } from 'node:fs';
 import { APP, adb, find, home, launch, nodes, pid, sh, sleep, tap } from './phone.mjs';
 
 const step = process.argv[2];
-const NOTICE = '/sdcard/Download/UnfoldIt-public-test-notice.pdf';
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const openProof = async () => { launch(); await sleep(1500); await tap('tab-Settings', { scroll: false }); await tap('open-proof'); };
 const card = async (title) => (await find(new RegExp(`^${title}: `))).text;
 const elapsed = () => Math.round(Number(sh('cat /proc/uptime').split(' ')[0]) * 1000);
 
-/** Shares the notice through Android's own media address, as the Files app does. */
-function shareNotice() {
-  const row = sh(`content query --uri content://media/external/downloads --projection _id --where "_display_name='UnfoldIt-public-test-notice.pdf'"`);
-  const id = row.match(/_id=(\d+)/g)?.at(-1)?.slice(4);
-  if (!id) throw new Error('The test notice is not in Downloads');
-  return sh(`am start -n ${APP}/com.unfoldit.app.MainActivity -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/downloads/${id} --grant-read-uri-permission`);
+/** Shares the notice as a person does: Android's Files screen, long press, Share, UnfoldIt Test. */
+async function shareNotice() {
+  sh('am start -n com.google.android.documentsui/com.android.documentsui.ViewDownloadsActivity');
+  await sleep(2000);
+  const file = await find(/^UnfoldIt-public-test-notice\.pdf$/);
+  sh(`input swipe ${Math.round(file.x)} ${Math.round(file.y)} ${Math.round(file.x)} ${Math.round(file.y)} 900`);
+  await sleep(800);
+  await tap(/^Share$/, { scroll: false });
+  await sleep(1500);
+  await tap(/^UnfoldIt Test$/);
+  return 'shared from Files';
 }
 /** Watches Android's own job list from outside, without opening the app. */
 async function waitForJob(limitMs) {
   const start = Date.now();
-  let seen = false;
   while (Date.now() - start < limitMs) {
     const jobs = sh(`dumpsys jobscheduler ${APP} | grep -c "JOB #.*${APP}" || true`);
-    if (Number(jobs) > 0) seen = true; else if (seen) return Math.round((Date.now() - start) / 1000);
+    // A quick job can be gone before the first look, so also give it time to have been due.
+    if (Number(jobs) === 0 && Date.now() - start > 60_000) return Math.round((Date.now() - start) / 1000);
     await sleep(5000);
   }
   return null;
@@ -38,7 +42,7 @@ async function trial(kind, afterLeaving) {
   await afterLeaving?.();
   say('left the app, process', before, '->', pid() || 'none');
   const took = await waitForJob(15 * 60_000 + 10_000);
-  say(took === null ? 'job still listed at the limit' : `job left Android's list after ${took} s`, 'process', pid() || 'none');
+  say(took === null ? 'job still listed at the limit' : `no job waiting in Android's list, ${took} s after leaving`, 'process', pid() || 'none');
   await sleep(3000);
   await openProof();
   say(await card('Background job'));
@@ -59,9 +63,9 @@ const steps = {
     for (const [title, id] of [['Encrypted database', 'database-lines'], ['PDF page', 'pdf-lines']]) { say(await card(title)); say((await find(id)).text); }
   },
   voice: async () => { await openProof(); await tap('play'); await sleep(9000); say(await card('Offline voice')); say((await find('voice-lines')).text); },
-  'cold-share': async () => { home(); sh(`am force-stop ${APP}`); await sleep(1500); if (pid()) throw new Error('still running'); say(shareNotice()); await sleep(4000); await tap('share-accept'); say(await card('Share')); say((await find('share-lines')).text); },
-  'warm-share': async () => { await openProof(); home(); await sleep(1500); if (!pid()) throw new Error('app is not open'); say(shareNotice()); await sleep(3000); await tap('share-accept'); say((await find('share-lines')).text); },
-  'cancel-share': async () => { await openProof(); home(); await sleep(1500); say(shareNotice()); await sleep(3000); await tap('share-cancel'); await sleep(800); home(); await sleep(1500); await openProof(); say(await card('Share')); say((await find('share-lines')).text); },
+  'cold-share': async () => { home(); sh(`am force-stop ${APP}`); await sleep(1500); if (pid()) throw new Error('still running'); say(await shareNotice()); await sleep(4000); await tap('share-accept'); say(await card('Share')); say((await find('share-lines')).text); },
+  'warm-share': async () => { await openProof(); home(); await sleep(1500); if (!pid()) throw new Error('app is not open'); say(await shareNotice()); await sleep(3000); await tap('share-accept'); say((await find('share-lines')).text); },
+  'cancel-share': async () => { await openProof(); home(); await sleep(1500); say(await shareNotice()); await sleep(3000); await tap('share-cancel'); await sleep(800); home(); await sleep(1500); await openProof(); say(await card('Share')); say((await find('share-lines')).text); },
   background: () => trial('background'),
   'process-death': () => trial('process-death', async () => { for (let i = 0; i < 5 && pid(); i++) { sh(`am kill ${APP}`); await sleep(1200); } if (pid()) throw new Error('process was not killed'); }),
   'force-stop': () => trial('force-stop', async () => { sh(`am force-stop ${APP}`); await sleep(800); }),
