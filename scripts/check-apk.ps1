@@ -26,7 +26,7 @@ try {
   if ('assets/index.android.bundle' -notin $names) { $bad += 'no JavaScript bundle' }
   foreach ($n in 'assets/2026-12-15_extension.pdf', 'assets/2026-11-27_extension.pdf') { if ($n -notin $names) { $bad += "missing $n" } }
   $abis = @($names | Where-Object { $_ -match '^lib/([^/]+)/' } | ForEach-Object { $_.Split('/')[1] } | Sort-Object -Unique)
-  if (($abis -join) -ne 'arm64-v8a') { $bad += "ABIs: $($abis -join ', ')" }
+  if (($abis -join ',') -ne 'arm64-v8a') { $bad += "ABIs: $($abis -join ', ')" }
   $lib = $zip.Entries | Where-Object FullName -eq 'lib/arm64-v8a/libexpo-sqlite.so'
   if (-not $lib) { $bad += 'no SQLite library' } else {
     $ms = New-Object IO.MemoryStream; $st = $lib.Open(); $st.CopyTo($ms); $st.Dispose()

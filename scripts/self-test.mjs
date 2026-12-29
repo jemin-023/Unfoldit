@@ -49,7 +49,9 @@ const steps = {
   'first-open': async () => {
     if (sh('settings get global airplane_mode_on') !== '1') throw new Error('Airplane mode is off');
     say(launch()); await sleep(2500);
-    say('text on screen:', nodes().filter((n) => n.pkg === APP && n.text).map((n) => n.text).join(' | '));
+    const text = nodes().filter((n) => n.pkg === APP && n.text).map((n) => n.text);
+    if (!text.includes('Home') || !pid()) throw new Error('The app did not open. See: adb logcat -b crash');
+    say('text on screen:', text.join(' | '));
   },
   tabs: async () => { for (const t of ['Home', 'Cases', 'Updates', 'Settings']) { await tap(`tab-${t}`, { scroll: false }); say(t, '->', nodes().find((n) => n.pkg === APP && n.text === t && n.y < 600)?.text ?? 'NOT SHOWN'); } },
   run: async () => {
