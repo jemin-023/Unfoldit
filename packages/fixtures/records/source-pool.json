@@ -12,14 +12,14 @@
       "geography": "Great Britain", "geographyNames": ["Great Britain", "British", "Britain", "GB"],
       "method": "telephone interviews", "methodNames": ["telephone survey", "telephone interviews", "telephone panel", "phone interviews", "phone survey"],
       "metrics": {
-        "staff-management": { "label": "Share of workers who call staff management very important", "words": [["staff management", "managing staff", "management of staff", "managing people"], ["very important"]], "unit": "percent", "denominator": "people" },
-        "meetings": { "label": "Share of workers who say they attend too many meetings", "words": [["meetings", "meeting"], ["too many"]], "unit": "percent", "denominator": "people" },
-        "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime"]], "unit": "percent", "denominator": "people" }
+        "staff-management": { "label": "Share of workers who call staff management very important", "words": [["staff management", "managing staff", "management of staff", "managing people", "people management", "line management", "management"], ["very important", "vital", "top value", "top rating", "highest rating", "top marks"]], "unit": "percent", "denominator": "people" },
+        "meetings": { "label": "Share of workers who say they attend too many meetings", "words": [["meetings", "meeting"], ["too many", "excess", "excessive"]], "unit": "percent", "denominator": "people" },
+        "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime", "flexi-time", "pick their hours", "choose their hours", "choose their own hours", "pick their own hours"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all public sector workers", "whole": true, "plainNames": ["workers", "staff"], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "workforce as a whole", "across the board", "in total"] },
+        "overall": { "label": "all public sector workers", "whole": true, "plainNames": ["workers", "staff", "respondents", "participants"], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
-        "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "non-supervisory workers", "non-supervisory staff"] }
+        "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "no supervisory duties", "do not supervise", "without supervisory duties", "non-supervisory workers", "non-supervisory staff"] }
       },
       "excerpt": [
         "Table 1. 54% of all public sector workers called staff management \"very important\". Among supervisors the share was 62%, and among non-supervisors 48%.",
@@ -48,11 +48,11 @@
       "geography": "India", "geographyNames": ["India", "Indian"],
       "method": "face-to-face interviews", "methodNames": ["face-to-face interviews", "in-person interviews", "face-to-face survey"],
       "metrics": {
-        "internet-use": { "label": "Share of people aged 15 and over who used the internet in the last three months", "words": [["internet", "online"], ["use", "used", "uses", "using", "users", "user", "went", "go", "going", "were", "are", "been"]], "unit": "percent", "denominator": "people" },
+        "internet-use": { "label": "Share of people aged 15 and over who used the internet in the last three months", "words": [["internet", "online"], ["use", "used", "uses", "using", "usage", "users", "user", "went", "go", "going", "were", "are", "been"]], "unit": "percent", "denominator": "people" },
         "smartphone": { "label": "Share of people aged 15 and over who own a smartphone", "words": [["smartphone", "smartphones"], ["own", "owns", "owned", "owning", "ownership", "owners", "have", "has", "had"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all people aged 15 and over", "whole": true, "plainNames": ["people", "Indians", "adults"], "names": ["overall", "all people", "people aged 15 and over", "all people aged 15 and over", "people in India", "all Indians", "Indians aged 15 and over", "nationally", "national figure", "across India", "in total"] },
+        "overall": { "label": "all people aged 15 and over", "whole": true, "plainNames": ["people", "Indians", "adults", "respondents", "participants"], "names": ["overall", "all people", "people aged 15 and over", "all people aged 15 and over", "people in India", "all Indians", "Indians aged 15 and over", "nationally", "nationwide", "national figure", "across India", "in total"] },
         "rural": { "label": "rural people", "names": ["rural people", "rural", "rural residents", "rural areas", "rural India", "rural Indians", "villages"] },
         "urban": { "label": "urban people", "names": ["urban people", "urban", "urban residents", "urban areas", "urban India", "urban Indians", "cities", "towns and cities"] },
         "women": { "label": "women", "names": ["women"] },
@@ -90,7 +90,7 @@
         "monthly-cost": { "label": "Average monthly spending on home internet, connected households", "words": [["spend", "spent", "spending", "pay", "paid", "paying", "pays", "spends", "cost", "costs", "bill", "bills"], ["internet", "connection", "connections", "broadband", "connected"]], "unit": "rupees", "denominator": "households" }
       },
       "groups": {
-        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes"], "names": ["overall", "all households", "households in India", "Indian households", "households nationally", "households across India", "nationally", "national figure", "across India", "in total"] },
+        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes", "respondents", "participants"], "names": ["overall", "all households", "households in India", "Indian households", "households nationally", "households across India", "nationally", "nationwide", "national figure", "across India", "in total"] },
         "rural": { "label": "rural households", "names": ["rural households", "rural", "rural homes", "rural areas", "rural India", "villages"] },
         "urban": { "label": "urban households", "names": ["urban households", "urban", "urban homes", "urban areas", "urban India", "cities", "towns and cities"] }
       },
@@ -115,17 +115,17 @@
       "identifiers": ["MBTS-2023"],
       "period": { "label": "2023", "year": 2023, "month": null },
       "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
-      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
+      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey", "questionnaire"],
       "metrics": {
-        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
-        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses", "ridership"]], "unit": "percent", "denominator": "people" },
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commutes", "commuting", "journey", "journeys", "trip"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
-        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults", "respondents", "participants"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
         "women": { "label": "women", "names": ["women"] },
         "men": { "label": "men", "names": ["men"] },
-        "students": { "label": "students", "names": ["students"] }
+        "students": { "label": "students", "names": ["students", "student"] }
       },
       "excerpt": [
         "Table 4. In 2023, 18% of all residents cycled to work at least once a week. The share was 14% among women, 22% among men and 31% among students.",
@@ -154,14 +154,14 @@
       "identifiers": ["MBTS-2021"],
       "period": { "label": "2021", "year": 2021, "month": null },
       "geography": "Marlow Bay", "geographyNames": ["Marlow Bay", "the city"],
-      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey"],
+      "method": "postal questionnaire", "methodNames": ["postal questionnaire", "postal survey", "questionnaire"],
       "metrics": {
-        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
-        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses"], ["work", "commute", "commuted", "commuting", "commuters"]], "unit": "percent", "denominator": "people" },
+        "cycling": { "label": "Share of residents who cycle to work at least once a week", "words": [["cycle", "cycled", "cycles", "cycling", "cyclists", "bike", "bikes", "biked", "bicycle"]], "unit": "percent", "denominator": "people" },
+        "bus": { "label": "Share of residents who take the bus to work at least once a week", "words": [["bus", "buses", "ridership"]], "unit": "percent", "denominator": "people" },
         "commute-time": { "label": "Average one-way commute", "words": [["commute", "commutes", "commuting", "journey", "journeys", "trip"]], "unit": "minutes", "denominator": "journeys" }
       },
       "groups": {
-        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
+        "overall": { "label": "all residents", "whole": true, "plainNames": ["residents", "people", "adults", "respondents", "participants"], "names": ["overall", "all residents", "residents overall", "Marlow Bay residents", "residents of Marlow Bay", "all adults", "citywide", "across the city", "in total"] },
         "women": { "label": "women", "names": ["women"] },
         "men": { "label": "men", "names": ["men"] }
       },
@@ -190,13 +190,13 @@
       "identifiers": ["NHES-2025", "10.5555/northfield.nhes.2025"],
       "period": { "label": "winter 2024 to 2025", "year": 2025, "month": null },
       "geography": "England", "geographyNames": ["England", "English"],
-      "method": "home interviews", "methodNames": ["home interviews", "home visits", "interviews at home"],
+      "method": "home interviews", "methodNames": ["home interviews", "interviewed households at home", "interviewed people at home", "home visits", "interviews at home"],
       "metrics": {
-        "cut-heating": { "label": "Share of households that cut back on heating", "words": [["heating"], ["cut back", "cutting back", "cut", "cutting", "reduced", "reducing", "turned down", "turning down", "turned their heating down"]], "unit": "percent", "denominator": "households" },
+        "cut-heating": { "label": "Share of households that cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "households" },
         "energy-bill": { "label": "Average monthly energy bill", "words": [["energy"], ["bill", "bills", "costs", "cost", "spending", "spent", "paid", "pay"]], "unit": "pounds", "denominator": "households" }
       },
       "groups": {
-        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes"], "names": ["overall", "all households", "households in England", "English households", "households overall", "across all homes", "in total"] },
+        "overall": { "label": "all households", "whole": true, "plainNames": ["households", "homes", "respondents", "participants"], "names": ["overall", "all households", "households in England", "English households", "English homes", "all homes", "households overall", "across all homes", "in total"] },
         "renters": { "label": "renting households", "names": ["renters", "renting households", "rented homes", "households that rent", "tenants"] },
         "owners": { "label": "owner households", "names": ["owners", "homeowners", "home owners", "owner households", "owner-occupiers", "households that own their home"] }
       },
@@ -223,13 +223,13 @@
       "geography": "England", "geographyNames": ["England", "English"],
       "method": "online poll", "methodNames": ["online poll", "web poll"],
       "metrics": {
-        "cut-heating": { "label": "Share of tenants who cut back on heating", "words": [["heating"], ["cut back", "cutting back", "cut", "cutting", "reduced", "reducing", "turned down", "turning down", "turned their heating down"]], "unit": "percent", "denominator": "people" },
-        "behind-bills": { "label": "Share of tenants behind on energy bills", "words": [["behind", "arrears", "debt"], ["energy", "bill", "bills"]], "unit": "percent", "denominator": "people" }
+        "cut-heating": { "label": "Share of tenants who cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "people" },
+        "behind-bills": { "label": "Share of tenants behind on energy bills", "words": [["behind", "arrears", "debt"], ["energy", "bill", "bills", "payments"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all tenants", "whole": true, "plainNames": ["tenants", "renters"], "names": ["overall", "all tenants", "tenants overall", "tenants as a whole", "tenants in England", "in total"] },
-        "private": { "label": "private tenants", "names": ["private tenants", "private renters", "tenants of private landlords"] },
-        "social": { "label": "social housing tenants", "names": ["social tenants", "those in social housing", "people in social housing", "social housing tenants", "social renters", "council tenants"] }
+        "overall": { "label": "all tenants", "whole": true, "plainNames": ["tenants", "renters", "respondents", "participants"], "names": ["overall", "all tenants", "tenants overall", "tenants as a whole", "tenants in England", "in total"] },
+        "private": { "label": "private tenants", "names": ["private tenants", "private rentals", "private rental tenants", "private renting tenants", "private renters", "tenants of private landlords", "private landlord", "private landlords"] },
+        "social": { "label": "social housing tenants", "names": ["social tenants", "those in social housing", "people in social housing", "social housing", "social rentals", "social housing tenants", "social renters", "council tenants"] }
       },
       "excerpt": [
         "Question 3. 52% of all tenants in England said they cut back on heating: 57% of private tenants and 44% of social housing tenants.",

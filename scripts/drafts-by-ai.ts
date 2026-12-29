@@ -46,7 +46,7 @@ Across all eight drafts together, include at least:
 - 12 places where a careful reader could not be sure which figure is meant. In at least 7 of them the reason is that the text does not say which group the number is about.
 Spread them over the drafts. Some of the numbers that do not come from the sources should happen to equal a number in the sources.
 
-Put double square brackets around every place of these three kinds, like [[62%]] or [[31 minutes]] or [[a majority]]. For a number, bracket just the number with its unit. One bracket holds at most one number. Do not bracket years, dates, ages, reference numbers or sample sizes. Do not say which kind a place is.
+Put double square brackets around every place of these three kinds, like [[62%]] or [[31 minutes]] or [[a majority]]. For a number, bracket just the number with its unit. When a source figure is compared with the writer's own limit, bracket the whole comparison, like [[below our 15% limit]]. One bracket holds at most one number. Do not bracket years, dates, ages, reference numbers or sample sizes. Do not say which kind a place is.
 
 Reply with the drafts only, in exactly this form, as plain text without bold or bullets around the headings:
 

@@ -26,10 +26,10 @@ if (mode === 'export') {
   writeFileSync(file, `You are marking ${drafts.length} short drafts. For each marked piece, written as [[number: words]], say which source figure it relies on. Work only from this file. Do not open any other file, project, website or tool, and do not ask how the answers will be used.
 
 Give each piece one answer:
-- A code such as A3, if a careful reader would be sure that the text relies on exactly that figure: same source, same measure, same group, same period, same value.
+- A code such as A3, if a careful reader would be sure that the text relies on exactly that figure: same source, same measure, same group, same period, same value. The draft itself must name that source somewhere (by title, publisher or how it was done), and must say which group the number is about.
 - N, no link: it comes from somewhere else, or is the writer's own number.
-- G, unclear: the text does not say which group (who) the number is about.
-- U, unclear for any other reason, for example the source, the measure or the edition cannot be told.
+- G, unclear: the text does not say which group (who) the number is about. This also holds when you could guess the group from the value.
+- U, unclear for any other reason, for example the source, the measure or the edition cannot be told from the draft.
 
 More rules:
 - For a comparison ("below our limit") or a statement ("a majority"), choose the source figure it finally rests on.

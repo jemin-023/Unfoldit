@@ -1,0 +1,16 @@
+Briefing: household energy, winter 2024 to 2025
+
+Key points
+- The Northfield Household Energy Study puts the average monthly energy bill in England at £142.
+- Owner households pay more, averaging £151 a month.
+- Heating cutbacks were reported by 31% of all households in that study.
+
+Discussion
+Bills alone do not explain who goes cold. Renting households had an average bill of £128, and yet they were the group more likely to ration heat. Smaller homes are one likely reason. A client asked us about the often repeated claim that 44% cut back on heating. It appears in the recent evidence, but the wording varies.
+
+The Winter Tenants Poll looked at arrears separately. Among private tenants, 23% were behind on energy bills in February 2025. For social housing tenants the share was 14%. It was an online poll run by a campaigning body, so some caution is sensible.
+
+Elsewhere, a Scottish housing association told us that 19% of its tenants owe money to a supplier, and that the typical debt is £310. We have not checked either number.
+
+Assumption for the model
+We use a monthly bill of £142 for Wales too, taken from our own client accounts, and allow 4% for price rises.

@@ -16,7 +16,9 @@ export function plain(text: string): string {
     const c = text[i]!;
     const d = c.charCodeAt(0) - 0x966;
     if (d >= 0 && d <= 9) { out += String(d); continue; }
-    if (/[\u2010-\u2015\u2212]/.test(c)) { out += '-'; continue; }
+    // A long dash, or a dash with spaces around it, is a break in the sentence. Between digits it is a range.
+    if (c === '\u2014' || c === '\u2015' || (c === '\u2013' && /\s/.test(text[i - 1] ?? '') && /\s/.test(text[i + 1] ?? ''))) { out += ';'; continue; }
+    if (/[\u2010-\u2013\u2212]/.test(c)) { out += '-'; continue; }
     if (c === '\u2018' || c === '\u2019') { out += "'"; continue; }
     if (c === '\u201C' || c === '\u201D') { out += '"'; continue; }
     if (/\s/.test(c)) { out += c === '\n' ? '\n' : ' '; continue; }
@@ -165,7 +167,7 @@ function doubtsAbout(p: string, s: Statement, n: Found): string[] {
   const out: string[] = [];
   if (n.points) out.push('a difference, not a share');
   if (n.value === null) out.push('the number could not be read exactly');
-  if (/\b(?:nearly|almost|just under|just over|over|under|more than|less than|at least|at most|up to|above|below|fewer than|close to|no more than|no less than|well over|well under|approaching)(?: the)? ?$/.test(before)) out.push('it says more or less than this number');
+  if (/\b(?:nearly|almost|just under|just over|over|under|more than|less than|at least|at most|up to|above|below|fewer than|close to|no more than|no less than|well over|well under|approaching) ?$/.test(before.replace(/\b\w+(?:ed|t|e|s) up to $/, ''))) out.push('it says more or less than this number');
   if (/^ (?:or (?:more|less|so|fewer|higher|lower)|more|less|higher|lower|fewer)\b/.test(after)) out.push('it says more or less than this number');
   if (/\b(?:rose|risen|rise|fell|fallen|fall|grew|grown|growth|increased?|decreased?|dropped?|drop|jumped|climbed|declined?|up|down|gained?|lost|improved|slipped|cut|reduced|gap|difference)(?: of| by)? ?(?:of |by )$/.test(before) || /\b(?:up|down) $/.test(before)) out.push('a change, not a level');
   if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom \S+ ?%? to $/.test(before))) out.push('part of a range');
@@ -218,7 +220,7 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       const words = p.slice(s.start, s.end).replace(/\[\d+\]/g, ' ').match(/[a-z\u0900-\u097f][a-z\u0900-\u097f'-]*/g) ?? [];
       const alone = words.filter((w) => !/^(?:per|cent|percent|pct|figure|fig|chart|label|value|total|share|the|a|an|is|was|of|at|note|caption|minutes?|mins?|rupees?|pounds?)$/.test(w)).length === 0;
       // "Fewer than 60% of women" gives a bound, not the figure. It is checked against the source like "a majority".
-      const bound = n.points || quoted || n.value === null ? null : /\b(?:(more|greater|higher|over|above|at least)(?: than)?|(less|fewer|lower|under|below)(?: than)?) (?:the )?$/.exec(left);
+      const bound = n.points || quoted || n.value === null ? null : /\b(?:(more|greater|higher|over|above|at least)(?: than)?|(less|fewer|lower|under|below)(?: than)?) $/.exec(left);
       if (bound && !alone) {
         const start = n.start - bound[0].length;
         make(start, n.end, 'majority', { threshold: n.value, unit: n.unit, numberAt: n.at, comparator: { side: bound[1] ? 'above' : 'below', start, end: n.start } }, { doubts: bound[1] === 'at least' ? ['a lower limit'] : [], quoted });
@@ -266,7 +268,9 @@ export function readDraft(text: unknown, revision: string): DraftResult {
     for (const u of here) {
       if (u.operation !== 'compares' && u.operation !== 'majority') continue;
       const earlier = base.filter((b) => b.end <= u.start), later = base.filter((b) => b.start >= u.end);
-      const list = earlier.length ? earlier : later.length ? later : previous;
+      // "54%, still a majority" speaks of the figure right before it.
+      const last = earlier.at(-1), direct = last && /^,? ?(?:(?:still|just|only|remaining|representing|making|which is|well|comfortably|far|that is|or) ?){0,3}$/.test(p.slice(last.end, u.start));
+      const list = direct ? [last] : earlier.length ? earlier : later.length ? later : previous;
       u.upstream = list.map((x) => `@${x.start}`);
     }
     uses.push(...here);
