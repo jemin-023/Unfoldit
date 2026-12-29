@@ -1,5 +1,5 @@
 // Checks the Phase 1 screen on the self-test app: the three cards, and that pasted text leaves nothing behind.
-//   node scripts/engine-test.mjs [cards|paste]   (airplane mode on)
+//   node scripts/engine-test.mjs [cards|suggest|paste]   (airplane mode on)
 import { randomBytes } from 'node:crypto';
 import { APP, adb, find, home, launch, nodes, pid, sh, sleep, tap } from './phone.mjs';
 
@@ -41,6 +41,16 @@ async function cards() {
   check((await text('ons-summary')) === '2 changes, 1 with new evidence, 2 kept, 1 question, 1 untouched', 'ONS correction counts');
 }
 
+async function suggest() {
+  await open(); await tap('paste-text'); await sleep(600);
+  sh("input text '62%%sof%ssupervisors%scalled%sstaff%smanagement%svery%simportant.'"); await sleep(1200);
+  sh('input keyevent KEYCODE_BACK'); await sleep(600);
+  await tap('paste-check'); await sleep(800);
+  check(/^Is it this figure\? 62%: supervisors/.test(await text('paste-rows-ask-0')), 'an unsure figure is offered');
+  await tap('paste-rows-yes-0');
+  check((await find(/^Linked, confirmed by you$/)).text.length > 0, '"Yes" links it');
+}
+
 async function paste() {
   const marker = `UNFOLDIT${randomBytes(6).toString('hex').toUpperCase()}`, reversed = [...marker].reverse().join('');
   adb('logcat', '-c');
@@ -66,7 +76,8 @@ async function paste() {
   check(lines.length === typed.length, `nothing else in the phone log holds the marker (${lines.length - typed.length} other lines)`);
   say('Not checked, because a script cannot see them: the keyboard\'s own memory, the clipboard history and the recent-apps picture.');
 }
-if (which !== 'paste') await cards();
-if (which !== 'cards') await paste();
+if (which === 'cards' || which === 'all') await cards();
+if (which === 'suggest' || which === 'all') await suggest();
+if (which === 'paste' || which === 'all') await paste();
 say(bad.length ? `${bad.length} failed` : 'All passed');
 process.exitCode = bad.length ? 1 : 0;

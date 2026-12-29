@@ -1,7 +1,7 @@
 /** Turns results from the core into short lines for the check screen. Nothing is worked out here. */
 import {
   currentEvidence, evidenceAsOf, linkDraft, parseDate, propagate, readDraft, readSources, runScenario,
-  type Asked, type Claim, type EvidenceVersion, type Facts, type Link, type Notice, type RulePack, type SourceEntry, type SourceEvent,
+  type Asked, type Claim, type EvidenceVersion, type Facts, type Link, type LinkDecision, type Notice, type RulePack, type SourceEntry, type SourceEvent,
 } from '@unfoldit/core';
 
 export interface NoticeFile { event: string; phase: string; notices: Notice[] }
@@ -41,7 +41,9 @@ export function duView(file: NoticeFile, rules: RulePack, input: DuInput): DuVie
 export interface Sources { claims: Claim[]; evidence: EvidenceVersion[]; entries: SourceEntry[] }
 export const loadSources = (...files: { sources: unknown }[]): Sources => { const entries = files.flatMap((f) => f.sources as SourceEntry[]); return { ...readSources(entries), entries }; };
 
-export interface Row { text: string; before: string; after: string; state: string; claim: string | null; reason: string }
+/** A likely figure the user can accept or refuse. The two decisions are ready to use. */
+export interface Suggestion { words: string; yes: LinkDecision; no: LinkDecision }
+export interface Row { text: string; before: string; after: string; state: string; claim: string | null; reason: string; suggestion?: Suggestion | null }
 const STATES: Record<Link['status'], string> = { automatic: 'Linked', confirmed: 'Linked, confirmed by you', rejected: 'Rejected by you', 'not-sure': 'Not sure', 'no-link': 'No link. Not in these sources' };
 const around = (text: string, start: number, end: number) => ({ before: `${start > 38 ? '…' : ''}${text.slice(Math.max(0, start - 38), start)}`.replace(/\s+/g, ' '), after: `${text.slice(end, end + 38)}${end + 38 < text.length ? '…' : ''}`.replace(/\s+/g, ' ') });
 function describe(s: Sources, link: Link): string | null {
@@ -49,13 +51,23 @@ function describe(s: Sources, link: Link): string | null {
   return claim && entry ? `${entry.title}: ${claim.metric}, ${claim.group}` : null;
 }
 
-export function pasteView(s: Sources, text: string): { message: string | null; rows: Row[] } {
+const SIGN: Record<Claim['unit'], (v: string) => string> = { percent: (v) => `${v}%`, minutes: (v) => `${v} minutes`, pounds: (v) => `£${v}`, rupees: (v) => `₹${v}` };
+
+export function pasteView(s: Sources, text: string, decisions: readonly LinkDecision[] = []): { message: string | null; rows: Row[] } {
   const draft = readDraft(text, 'pasted');
   if (draft.kind === 'refused') return { message: draft.reason === 'too-long' ? 'This text is too long. The limit is 20,000 characters. Nothing was cut or checked.' : 'This does not look like plain text.', rows: [] };
   if (!text.trim()) return { message: 'Paste or write a paragraph first.', rows: [] };
   if (!draft.uses.length) return { message: 'No figure or comparison was found in this text.', rows: [] };
-  const links = linkDraft(draft, s.claims, s.evidence, []);
-  return { message: null, rows: draft.uses.map((u, i) => ({ text: u.expectedText, ...around(text, u.start, u.end), state: STATES[links[i]!.status], claim: describe(s, links[i]!), reason: links[i]!.reasons.join(' ') })) };
+  const links = linkDraft(draft, s.claims, s.evidence, decisions);
+  const suggest = (i: number): Suggestion | null => {
+    const link = links[i]!, use = draft.uses[i]!, claim = link.status === 'not-sure' ? s.claims.find((c) => c.id === link.candidates[0]) : undefined;
+    const evidence = claim && currentEvidence(s.evidence, claim.id), st = draft.statements.find((x) => x.id === use.statementId)!;
+    // A comparison follows its figure, so the figure is what gets asked about.
+    if (!claim || !evidence || use.operation === 'compares' || use.operation === 'majority') return null;
+    const base = { statementText: text.slice(st.start, st.end), useText: use.expectedText, occurrence: draft.uses.filter((x) => x.statementId === use.statementId && x.expectedText === use.expectedText && x.start < use.start).length, claimId: claim.id, evidenceVersionId: evidence.id };
+    return { words: `${SIGN[claim.unit](evidence.value)}: ${claim.group}. ${claim.metric}. ${s.entries.find((e) => e.id === claim.sourceId)!.title}`, yes: { ...base, choice: 'confirm' }, no: { ...base, choice: 'reject' } };
+  };
+  return { message: null, rows: draft.uses.map((u, i) => ({ text: u.expectedText, ...around(text, u.start, u.end), state: STATES[links[i]!.status], claim: describe(s, links[i]!), reason: links[i]!.reasons.join(' '), suggestion: suggest(i) })) };
 }
 
 export const ONS_CLAIM = 'ons-tus-2024/staff-management/supervisors';

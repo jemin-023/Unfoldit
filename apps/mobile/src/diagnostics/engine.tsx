@@ -1,4 +1,4 @@
-import type { Asked, RulePack } from '@unfoldit/core';
+import type { Asked, LinkDecision, RulePack } from '@unfoldit/core';
 import notices from '@unfoldit/fixtures/records/du-notices.json';
 import rules from '@unfoldit/fixtures/records/du-rules.json';
 import ons from '@unfoldit/fixtures/records/ons-claims.json';
@@ -15,15 +15,24 @@ const du = notices as unknown as NoticeFile, pack = rules as unknown as RulePack
 const sources = loadSources(ons, pool);
 const SCRIPT_BUILD = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
 
-function Rows({ rows, id }: { rows: Row[]; id: string }) {
+function Rows({ rows, id, decide }: { rows: Row[]; id: string; decide?: (d: LinkDecision) => void }) {
   return (
     <View testID={id} style={s.rows}>
       {rows.map((r, i) => (
-        <View key={i} style={s.item} accessible>
+        <View key={i} style={s.item}>
           <Text style={s.passage}>{r.before}<Text style={s.words}>{r.text}</Text>{r.after}</Text>
           <Text style={s.state}>{r.state}</Text>
           {r.claim && <Text style={s.claim}>{r.claim}</Text>}
           <Text style={s.reason}>{r.reason}</Text>
+          {decide && r.suggestion && (
+            <View style={s.ask}>
+              <Text testID={`${id}-ask-${i}`} style={s.claim}>{`Is it this figure? ${r.suggestion.words}`}</Text>
+              <View style={s.wrap}>
+                <Button id={`${id}-yes-${i}`} label="Yes" onPress={() => decide(r.suggestion!.yes)} />
+                <Button id={`${id}-no-${i}`} quiet label="No" onPress={() => decide(r.suggestion!.no)} />
+              </View>
+            </View>
+          )}
         </View>
       ))}
     </View>
@@ -84,16 +93,17 @@ function OnsCard() {
 
 function PasteCard() {
   const [text, setText] = useState('');
-  const [view, setView] = useState<ReturnType<typeof pasteView> | null>(null);
+  const [decisions, setDecisions] = useState<LinkDecision[] | null>(null); // null until "Check" is pressed
+  const view = useMemo(() => (decisions ? pasteView(sources, text, decisions) : null), [decisions, text]);
   return (
     <Card title="Paste a paragraph">
       <Body>Your text stays in memory and is gone when the app closes. It is compared only with these sources, and all but the first are made up:</Body>
       <Body>{sources.entries.map((e) => `• ${e.title}`).join('\n')}</Body>
-      <TextInput testID="paste-text" accessibilityLabel="Your paragraph" multiline value={text} onChangeText={(t) => { setText(t); setView(null); }} style={[s.input, s.area]} autoCorrect={false} autoComplete="off" importantForAutofill="no" placeholder="Paste or write here" placeholderTextColor={colour.soft} />
-      <Button id="paste-check" label="Check" onPress={() => setView(pasteView(sources, text))} />
-      <Button id="paste-clear" quiet label="Clear" onPress={() => { setText(''); setView(null); }} />
+      <TextInput testID="paste-text" accessibilityLabel="Your paragraph" multiline value={text} onChangeText={(t) => { setText(t); setDecisions(null); }} style={[s.input, s.area]} autoCorrect={false} autoComplete="off" importantForAutofill="no" placeholder="Paste or write here" placeholderTextColor={colour.soft} />
+      <Button id="paste-check" label="Check" onPress={() => setDecisions([])} />
+      <Button id="paste-clear" quiet label="Clear" onPress={() => { setText(''); setDecisions(null); }} />
       {view?.message && <Body id="paste-message">{view.message}</Body>}
-      {view && <Rows id="paste-rows" rows={view.rows} />}
+      {view && <Rows id="paste-rows" rows={view.rows} decide={(d) => setDecisions([...(decisions ?? []), d])} />}
     </Card>
   );
 }
@@ -140,6 +150,7 @@ const s = StyleSheet.create({
   result: { backgroundColor: colour.good, borderRadius: 12, padding: 14, gap: 4 },
   big: { fontSize: 30, fontWeight: '700', color: colour.text },
   rows: { gap: 12 },
+  ask: { backgroundColor: colour.page, borderRadius: 12, padding: 12, gap: 8, marginTop: 4 },
   item: { borderLeftWidth: 3, borderLeftColor: colour.line, paddingLeft: 12, gap: 3 },
   passage: { fontSize: 16, lineHeight: 23, color: colour.soft },
   words: { fontWeight: '700', color: colour.text, backgroundColor: colour.attention },

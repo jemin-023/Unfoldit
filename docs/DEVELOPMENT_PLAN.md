@@ -235,6 +235,7 @@ Keep the GitHub repo private. The spec treats the source archive as internal.
 | PDF | Page geometry | Annotated copy |
 
 - Macros never run and external links are never opened.
+- **Moved here from Phase 1 (decided by the user, 30 December 2026):** the bar of at least 70% of clear uses linked automatically with no wrong link, on unseen drafts. Rules alone reached 40% over eight rounds, and 81% counting the first suggestion. Until the bar is met, the app suggests and the user confirms.
 - **Benchmark:** exact rules, then context, then local similarity, on unseen drafts. Similarity ships only if it helps. **If unrelated claims get edited, we stop and fix.**
 - **You provide:** real drafts, with true and false links confirmed by a person.
 - **Your phone check:** 1) Import a Word draft: links appear without help. 2) An unrelated 62% is not linked. 3) Invoice with 10.00 prepaid: due 90.04 shows a 0.02 difference, 90.02 clears it. 4) The exported file opens in Word with formatting intact. This **blocks** the phase, because DOCX export is part of the pilot. Other formats may ship with patch lists, recorded as "native export missing".

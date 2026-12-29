@@ -23,6 +23,14 @@ Phase 0 is signed off and on GitHub (`81349e5`, tag `phase-00`). The app opens o
 
 I checked your two figures here: all 47 dates agree, and moving the extended cutoff to 21 December changes only 21 December and 5 January.
 
+## Change decided by the user, 30 December 2026
+
+Eight unseen rounds were run and all failed the bar below, mostly on "at least 70% linked automatically". The bar was never changed and stays recorded as **failed** for Phase 1. The user chose: **the app suggests, the user confirms.**
+
+- The app links by itself only when everything fits. Otherwise it shows the figure it finds most likely and asks "Is it this figure?".
+- The bar for automatic links moves to Phase 6, where meaning can be compared by local similarity.
+- Two or three AIs marked the drafts instead of a person, at the user's choice. See `docs/signoff/phase-01-unseen-notes.md`.
+
 ## What you will be asked to do
 
 1. **Mark the answers for 8 short drafts** on a page I open in your browser, before the linker sees them. You see the raw text and source excerpts. For each highlight you pick the exact claim, "no link" or "unclear", and say if a group is missing. You can add a missing highlight or split one.
