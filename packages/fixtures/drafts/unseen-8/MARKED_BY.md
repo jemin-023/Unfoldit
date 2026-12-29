@@ -1,0 +1,2 @@
+Three AIs marked this set separately (ChatGPT; DeepSeek; Claude), chosen by the user, on 2026-12-29. All three agreed on 81 pieces and two of three on 6. 0 had no majority and count as unclear. 3 added by one marker only were left out. No person marked them.
+ChatGPT added "well above our ... benchmark" and "exceeds our ... benchmark", which cover text that was already marked. Claude added the same two comparisons, with the same answers, as "well above" and "exceeds". Two of three saw them, so they were counted at that place, before the linker ran.
