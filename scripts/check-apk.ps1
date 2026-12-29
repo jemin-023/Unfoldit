@@ -2,6 +2,7 @@
 param([Parameter(Mandatory)][string]$Apk, [Parameter(Mandatory)][string]$AppId)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\env.ps1"
+. "$PSScriptRoot\apk-permissions.ps1"
 $bt = "$env:ANDROID_HOME\build-tools\37.0.0"
 $bad = @()
 $badging = & "$bt\aapt2.exe" dump badging $Apk
@@ -17,8 +18,7 @@ if (-not $rulesFile) { $rulesFile = [regex]::Match($rules, 'xml/unfoldit_data_ex
 $tree = if ($rulesFile) { (& "$bt\aapt2.exe" dump xmltree $Apk --file $rulesFile) -join "`n" } else { '' }
 if (([regex]::Matches($tree, 'E: exclude')).Count -ne 18 -or $tree -notmatch 'E: cloud-backup' -or $tree -notmatch 'E: device-transfer') { $bad += 'phone transfer rules incomplete' }
 $permissions = @($badging | Where-Object { $_ -match "^uses-permission: name='([^']+)'" } | ForEach-Object { $Matches[1] })
-$allowed = 'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.FOREGROUND_SERVICE', "$AppId.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-foreach ($p in $permissions) { if ($p -notin $allowed) { $bad += "unexpected permission $p" } }
+$bad += @(Find-PermissionProblems -Permissions $permissions -AppId $AppId)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Apk).Path)
 try {
