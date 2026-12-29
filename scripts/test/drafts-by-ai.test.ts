@@ -16,3 +16,9 @@ test('a broken reply is refused, without repeating its text', () => {
   assert.equal(problems.length, 3);
   assert.doesNotMatch(problems.join(), /secret|62/);
 });
+test('a comparison with the writer\'s own limit is highlighted whole, as the brief says', () => {
+  const texts = (text: string) => parseReply(one(1, text)).drafts[0]!.highlights.map((h) => h.text);
+  assert.deepEqual(texts('It is [[₹710]], well above our [[₹500]] affordability benchmark, and [[62%]] agree.'), ['₹710', 'well above our ₹500 affordability benchmark', '62%']);
+  assert.deepEqual(texts('It exceeds our [[30-minute benchmark]] and our [[20%]] is fine.'), ['exceeds our 30-minute benchmark', '20%']);
+  assert.deepEqual(texts('It is [[below our 15% limit]].'), ['below our 15% limit']);
+});

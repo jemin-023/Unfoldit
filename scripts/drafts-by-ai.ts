@@ -10,11 +10,18 @@ const records = ['ons-claims', 'source-pool'].map((f) => JSON.parse(readFileSync
 const pairs: string[][] = records[1].pairs, sources = records.flatMap((r) => r.sources);
 const stop = (list: string[]): never => { console.error(list.join('\n')); process.exit(1); };
 
+/**
+ * The brief says that a comparison with the writer's own limit is highlighted whole. Where only its number is, the highlight is widened:
+ * "above our [[₹500]] benchmark" becomes "[[above our ₹500 benchmark]]". It looks at these words only, before anyone marks the draft.
+ */
+const COMPARED = /((?:(?:well|just|far|comfortably) )?\b(?:above|below|over|under|within|beyond|past|exceed(?:s|ed|ing)?|beats?|misses|missed|short of|ahead of) (?:our|my)(?: own)?(?: [a-z'’-]+){0,2} )\[\[([^\[\]]*\d[^\[\]]*)\]\]((?: (?!and |but |or |for |in |on |to |as |at |a |the |by |with |set |of |when |if |while )[a-z-]+){0,2})/gi;
+const wholeComparisons = (text: string) => text.replace(COMPARED, (_, before: string, number: string, after: string) => `[[${before}${number}${after}]]`);
+
 /** Splits one reply into drafts. The highlights are written in the text as [[62%]]. */
 export function parseReply(reply: string): { drafts: { pair: string[]; text: string; highlights: { text: string; occurrence: number }[] }[]; problems: string[] } {
   const problems: string[] = [], parts = [...reply.replaceAll('\r\n', '\n').matchAll(/^[ \t*#]*=== ?draft (\d+) ?[|,] ?pair (\d) ?===[ \t*]*$/gim)];
   const drafts = parts.map((m, i) => {
-    const raw = reply.replaceAll('\r\n', '\n').slice(m.index + m[0].length, parts[i + 1]?.index).replace(/^[ \t]*=== ?end ?===[\s\S]*$/im, '').replace(/^\s*```\w*\s*$/gm, '').trim(), name = `draft ${m[1]}`;
+    const raw = wholeComparisons(reply.replaceAll('\r\n', '\n').slice(m.index + m[0].length, parts[i + 1]?.index).replace(/^[ \t]*=== ?end ?===[\s\S]*$/im, '').replace(/^\s*```\w*\s*$/gm, '').trim()), name = `draft ${m[1]}`;
     let text = '', last = 0;
     const highlights: { text: string; occurrence: number }[] = [], starts: number[] = [];
     for (const h of raw.matchAll(/\[\[([^\[\]]+)\]\]/g)) { text += raw.slice(last, h.index); starts.push(text.length); highlights.push({ text: h[1]!, occurrence: 0 }); text += h[1]; last = h.index + h[0].length; }

@@ -17,7 +17,7 @@
         "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime", "flexi-time", "pick their hours", "choose their hours", "choose their own hours", "pick their own hours"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all public sector workers", "whole": true, "plainNames": [], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "across the public sector", "across the sector", "public sector staff", "workforce as a whole", "across the board", "in total"] },
+        "overall": { "label": "all public sector workers", "whole": true, "plainNames": ["respondents"], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "across the public sector", "across the sector", "public sector staff", "public sector employees", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
         "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "no supervisory duties", "do not supervise", "without supervisory duties", "non-supervisory workers", "non-supervisory staff"] }
       },

@@ -146,7 +146,7 @@ function referencesIn(text: string, p: string): { list: Reference[]; cut: { star
 }
 
 const LIMIT = /\b(?:cut-?offs?|cut off|thresholds?|targets?|goals?|benchmarks?|limits?|minimum|maximum|floor|ceiling|pass marks?|bars?|triggers?)\b/;
-const BELOW = /\b(?:below|under|beneath|short of|shy of|less than|lower than|fewer than|misses|missed|fails to reach|failed to reach|fell short of|falls short of)\b/g;
+const BELOW = /\b(?:within|below|under|beneath|short of|shy of|less than|lower than|fewer than|misses|missed|fails to reach|failed to reach|fell short of|falls short of)\b/g;
 const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past|beats|beat|tops|topped|passes|passed|surpasses|surpassed)\b/g;
 const CURRENT = /\b(?:currently|at present|right now|as of today|today|now|these days|at the moment|presently|the latest|this year)\b/;
 
@@ -170,7 +170,7 @@ function doubtsAbout(p: string, s: Statement, n: Found): string[] {
   if (/\b(?:nearly|almost|just under|just over|over|under|more than|less than|at least|at most|up to|above|below|fewer than|close to|no more than|no less than|well over|well under|approaching) ?$/.test(before.replace(/\b\w+(?:ed|t|e|s) up to $/, ''))) out.push('it says more or less than this number');
   if (/^ (?:or (?:more|less|so|fewer|higher|lower)|more|less|higher|lower|fewer)\b/.test(after)) out.push('it says more or less than this number');
   if (/\b(?:rose|risen|rise|fell|fallen|fall|grew|grown|growth|increased?|decreased?|dropped?|drop|jumped|climbed|declined?|up|down|gained?|lost|improved|slipped|cut|reduced|gap|difference)(?: of| by)? ?(?:of |by )$/.test(before) || /\b(?:up|down) $/.test(before)) out.push('a change, not a level');
-  if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom \S+ ?%? to $/.test(before))) out.push('part of a range');
+  if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom [^.;]{1,32} to $/.test(before))) out.push('part of a range');
   return out;
 }
 

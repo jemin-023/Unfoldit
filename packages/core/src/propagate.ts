@@ -34,7 +34,7 @@ function alreadyApplied(evidence: readonly EvidenceVersion[], event: SourceEvent
 }
 
 const OPPOSITE: Record<string, string> = {
-  below: 'above', under: 'over', beneath: 'above', 'short of': 'above', 'shy of': 'above', 'less than': 'more than', 'lower than': 'higher than', 'fewer than': 'more than',
+  below: 'above', within: 'above', under: 'over', beneath: 'above', 'short of': 'above', 'shy of': 'above', 'less than': 'more than', 'lower than': 'higher than', 'fewer than': 'more than',
   misses: 'clears', missed: 'cleared', 'fails to reach': 'exceeds', 'failed to reach': 'exceeded', 'fell short of': 'exceeded', 'falls short of': 'exceeds',
   above: 'below', over: 'under', beyond: 'below', 'more than': 'less than', 'higher than': 'lower than', 'greater than': 'less than', exceeds: 'falls short of', exceeded: 'fell short of',
   clears: 'misses', cleared: 'missed', 'clear of': 'short of', 'ahead of': 'short of', beats: 'misses', beat: 'missed', tops: 'misses', topped: 'missed', passes: 'misses', passed: 'missed', surpasses: 'misses', surpassed: 'missed',
