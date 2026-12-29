@@ -1,0 +1,17 @@
+{
+  "round": 6,
+  "commit": "6fd6fa8e70c0df9b1734fb12f8b347313b61a258",
+  "frozenAt": "2026-12-29T21:24:48.126Z",
+  "files": {
+    "packages/core/src/values.ts": "1fc982a164236452b0362c2da2bbdd287805e0db1d59b9cac24685a7f332fc9d",
+    "packages/core/src/model.ts": "ff73427706d8e7f5c01f12875813eaaa0924855f5784b784b487d43e5c135de9",
+    "packages/core/src/draft.ts": "129ce0d365935505af4887f341d8ead92d65b4427d054084b39f88ec6265a98b",
+    "packages/core/src/words.ts": "9db58156bf23f4e7f86395727a7a226a011e65d34dc0351b01fedcffb434dcee",
+    "packages/core/src/linker.ts": "6dab665a0375da4a8e9027c2d87e43b94d35864a76fad27b82bf25fae3dc2f9f",
+    "packages/core/src/score.ts": "e3ea505155139aa18924658fb364c0db625a67b7fed1ad3e1ab3509a94d2acc7",
+    "packages/fixtures/records/ons-claims.json": "a1552c970192a40fe5b964415c882028b5cfaff4a3ba4733423f9e35b86075f5",
+    "packages/fixtures/records/source-pool.json": "f97be0694364e80f1e5d1ea2308b984b28234d291aa69295e029ef94767d3710",
+    "scripts/unseen.ts": "35d23d6eedaaf66579b9dcfecbbdfda1c98764fca15aad89c7f2b1d32f2b8586",
+    "scripts/score-linker.ts": "5b4e3b3bec8ddecb801585a976347ce09c40363774eadf880b4ae8796cb74f2a"
+  }
+}
