@@ -7,12 +7,15 @@
 | Item | Self-test app | Pilot app |
 |---|---|---|
 | App ID | `com.unfoldit.app.selftest` | `com.unfoldit.app.pilot` |
-| Source commit | `8333787dc9` | not run |
-| Build ID | `8333787dc9-202612292201` | not run |
-| APK SHA-256 | `40d0361a44055b192c3eaa114b8ec39a86839d1c3d59ee7345ca71949c27e100` | not run |
-| Certificate SHA-256 | `61e87509db3af57cada1e6488c51f0be18758652b566f521b31e5bbc8546bd89` | not run |
+| Source commit | `8333787dc9` | `78f39db770` |
+| Build ID | `8333787dc9-202612292201` | `78f39db770-202612292240` |
+| APK SHA-256 | `40d0361a44055b192c3eaa114b8ec39a86839d1c3d59ee7345ca71949c27e100` | `744af3ad55eba20ff379736c0e0f0b110970ef273284cda0cc752aab2c13b498` |
+| Certificate SHA-256 | `61e87509db3af57cada1e6488c51f0be18758652b566f521b31e5bbc8546bd89` | `61e87509db3af57cada1e6488c51f0be18758652b566f521b31e5bbc8546bd89` |
 
 Started from commit `05c1b09`. Phone and settings are listed under the background trials.
+
+The pilot app was built after removing all installed packages and installing again from the lock files.
+On that source, typecheck, 55 JavaScript tests, 2 API tests, the 336 file source check, the Git check, the public build check and the APK check all passed.
 
 ## Proofs
 

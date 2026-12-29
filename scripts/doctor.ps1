@@ -2,7 +2,7 @@
 param([int]$Hours = 2)
 . "$PSScriptRoot\env.ps1"
 $sdk = $env:ANDROID_HOME
-"Node      $(node -v)"; "pnpm      $(pnpm -v)"; "uv        $((uv --version) -replace ' \(.*')"
+"Node      $(node -v)"; "pnpm      $(pnpm -v)"; "uv        $((uv --version).Split(' ')[1])"
 "JDK       $((Get-Content "$env:JAVA_HOME\release" | Where-Object { $_ -like 'JAVA_VERSION=*' }) -replace '.*=')"
 $ninja = & "$sdk\cmake\3.22.1\bin\ninja.exe" --version
 "ninja     $ninja$(if ([version]$ninja -lt [version]'1.12') { '  TOO OLD: cannot handle long Windows paths, use 1.13.2' })"
