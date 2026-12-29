@@ -1,6 +1,6 @@
 // Checks Phase 2 on the self-test app, through the screen like a user.
 //   node scripts/vault-test.mjs [part ...]      parts: data, kill, cases, covered, links, search, draft, marker, all (airplane mode on)
-//   node scripts/vault-test.mjs traffic         network on: does the app send or receive anything by itself?
+//   node scripts/vault-test.mjs traffic         Wi-Fi or mobile network on: does the app send or receive anything by itself?
 // It never types a PIN and never photographs a recovery code. The lock itself is tried by a person.
 import { randomBytes } from 'node:crypto';
 import { APP, adb, find, home, launch, nodes, pid, sh, sleep, tap } from './phone.mjs';
@@ -120,6 +120,16 @@ const PARTS = {
   },
 };
 
+/** After a person turned the lock on in the self-test app and has it open. Locks it, and looks for anything private that is left. */
+async function locked() {
+  await tab('home'); await find('case-du'); check(true, 'open, with the example on the screen');
+  await tab('settings'); await tap('lock-now'); await sleep(1500);
+  const quiet = (when) => { const l = nodes().filter((n) => n.pkg === APP); check(l.some((n) => /UnfoldIt is locked|UnfoldIt लॉक है/.test(n.text)) || !l.some((n) => n.text), `${when}: only the locked screen`); check(!l.some((n) => /DU |ONS|50%|December|Search|case-/.test(`${n.text} ${n.desc} ${n.id}`)), `${when}: no case text`); };
+  sh('input keyevent KEYCODE_BACK'); await sleep(1200); // closes Android's unlock window, which counts as a cancel
+  launch(); await sleep(1500); sh('input keyevent KEYCODE_BACK'); await sleep(1000); launch(); await sleep(1200); quiet('after Lock now');
+  await stop(); await start(); sh('input keyevent KEYCODE_BACK'); await sleep(1000); launch(); await sleep(1200); quiet('after a restart');
+}
+
 const net = () => {
   // Android's own counters for this app, since the phone was started. Received and sent are kept apart.
   const uid = sh(`cmd package list packages -U ${APP}`).split('\n').find((l) => l.startsWith(`package:${APP} `))?.match(/uid:(\d+)/)?.[1];
@@ -133,7 +143,7 @@ async function counters() {
 }
 /** Exit code 2 means inconclusive: the counters could not be trusted, so the run proves nothing. */
 async function traffic() {
-  if (sh('settings get global airplane_mode_on') === '1') throw new Error('Turn airplane mode off first');
+  // Airplane mode with Wi-Fi on also counts as connected. The control request at the end shows whether it really is.
   const unsure = (why) => { say('INCONCLUSIVE', why); process.exit(2); };
   const usable = (a, b) => a && b && a.rx >= 0 && a.tx >= 0 && a.uid === b.uid && a.boot === b.boot && b.rx >= a.rx && b.tx >= a.tx;
   await start();
@@ -151,6 +161,7 @@ async function traffic() {
 }
 
 if (parts[0] === 'traffic') await traffic();
+else if (parts[0] === 'locked') await locked();
 else {
   if (sh('settings get global airplane_mode_on') !== '1') throw new Error('Turn airplane mode on first');
   for (const p of !parts.length || parts[0] === 'all' ? Object.keys(PARTS) : parts) { say(`-- ${p}`); try { await PARTS[p](); } catch (e) { check(false, `${p} stopped: ${e.message}`); } }

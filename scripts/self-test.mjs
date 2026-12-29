@@ -65,7 +65,7 @@ const steps = {
     if (!text.includes('Home') || !pid()) throw new Error('The app did not open. See: adb logcat -b crash');
     say('text on screen:', text.join(' | '));
   },
-  tabs: async () => { for (const t of ['Home', 'Cases', 'Updates', 'Settings']) { await tap(`tab-${t}`, { scroll: false }); say(t, '->', nodes().find((n) => n.pkg === APP && n.text === t && n.y < 600)?.text ?? 'NOT SHOWN'); } },
+  tabs: async () => { for (const t of ['Home', 'Cases', 'Updates', 'Settings']) { await tap(`tab-${t.toLowerCase()}`, { scroll: false }); say(t, '->', nodes().find((n) => n.pkg === APP && n.text === t && n.y < 600)?.text ?? 'NOT SHOWN'); } },
   run: async () => {
     await openProof(); await tap('run'); await sleep(6000);
     for (const [title, id] of [['Encrypted database', 'database-lines'], ['PDF page', 'pdf-lines']]) { say(await card(title)); say((await find(id)).text); }
