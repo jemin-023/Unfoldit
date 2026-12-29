@@ -25,7 +25,7 @@ async function shareNotice() {
 async function waitForJob(limitMs) {
   const start = Date.now();
   while (Date.now() - start < limitMs) {
-    const jobs = sh(`dumpsys jobscheduler ${APP} | grep -c "JOB #.*${APP}" || true`);
+    const jobs = sh(`dumpsys jobscheduler | grep "JOB #" | grep -c "${APP}/" || true`);
     // A quick job can be gone before the first look, so also give it time to have been due.
     if (Number(jobs) === 0 && Date.now() - start > 60_000) return Math.round((Date.now() - start) / 1000);
     await sleep(5000);

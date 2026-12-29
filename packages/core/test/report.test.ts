@@ -9,7 +9,7 @@ const manifest: InstallManifest = {
 const trial = (workId: string, kind: Trial['kind'], workerProcess: string): Trial => ({
   workId, kind, appId: manifest.appId, settings: 'default', queuedProcess: 'p1', workerProcess,
   queued: { at: 1_000, boot: 5 }, left: { at: 2_000, boot: 5 }, started: { at: 32_000, boot: 5 },
-  finished: { at: 33_000, boot: 5 }, firstReturn: { at: 300_000, boot: 5 },
+  finished: { at: 33_000, boot: 5 }, firstReturn: { at: 300_000, boot: 5 }, returnProcessStart: { at: 500, boot: 5 },
 });
 const ok = (names: readonly string[]) => Object.fromEntries(names.map((n) => [n, { ok: true, reason: 'ok' }]));
 const report = (over: Partial<ProofReport> = {}): ProofReport => ({

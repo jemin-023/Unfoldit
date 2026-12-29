@@ -9,7 +9,7 @@ const good = (over: Partial<Trial> = {}): Trial => ({
   workId: 'w1', kind: 'background', appId: APP, settings: 'default',
   queued: { at: 1_000, boot: 5 }, left: { at: 2_000, boot: 5 }, started: { at: 32_000, boot: 5 },
   finished: { at: 33_000, boot: 5 }, firstReturn: { at: 300_000, boot: 5 },
-  queuedProcess: 'p1', workerProcess: 'p1', ...over,
+  queuedProcess: 'p1', workerProcess: 'p1', returnProcessStart: { at: 500, boot: 5 }, ...over,
 });
 const without = (key: 'left' | 'started' | 'finished' | 'firstReturn', over: Partial<Trial> = {}): Trial => {
   const t = good(over); delete t[key]; return t;
@@ -68,6 +68,25 @@ test('a restart makes timing invalid', () => {
 test('process death needs a new process', () => {
   assert.equal(evaluateTrial(killed()).outcome, 'passed');
   assert.equal(evaluateTrial(killed({ workerProcess: 'p1' })).reason, 'process-survived');
+});
+
+// Real times from the Redmi Note 14 5G on 29 December 2026: opening the app started the job, 0.05 s before the screen.
+test('a job set off by opening the app itself never passes', () => {
+  const t = killed({ left: { at: 3_280, boot: 5 }, started: { at: 72_630, boot: 5 }, finished: { at: 72_640, boot: 5 }, firstReturn: { at: 72_680, boot: 5 }, returnProcessStart: { at: 72_100, boot: 5 } });
+  assert.deepEqual(evaluateTrial(t), { outcome: 'interrupted', reason: 'started-by-opening' });
+});
+test('a job that ran in its own process long before the opening still passes', () => {
+  assert.equal(evaluateTrial(killed({ returnProcessStart: { at: 31_800, boot: 5 } })).outcome, 'passed');
+  assert.equal(evaluateTrial(killed({ returnProcessStart: { at: 299_500, boot: 5 } })).outcome, 'passed');
+});
+test('a return without its process start is not accepted', () => {
+  const t = good(); delete t.returnProcessStart;
+  assert.equal(evaluateTrial(t).outcome, 'blocked');
+});
+test('opening at the limit without a finish is still blocked', () => {
+  const back = 2_000 + OBSERVATION_LIMIT_MS + 5_000;
+  const t = killed({ started: { at: back - 50, boot: 5 }, finished: { at: back - 40, boot: 5 }, firstReturn: { at: back, boot: 5 }, returnProcessStart: { at: back - 600, boot: 5 } });
+  assert.deepEqual(evaluateTrial(t), { outcome: 'blocked', reason: 'limit-expired' });
 });
 
 test('a worker error is blocked', () => assert.equal(evaluateTrial(good({ error: 'io' })).outcome, 'blocked'));

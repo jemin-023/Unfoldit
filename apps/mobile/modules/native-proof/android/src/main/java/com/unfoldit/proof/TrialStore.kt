@@ -1,6 +1,7 @@
 package com.unfoldit.proof
 
 import android.content.Context
+import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
 import org.json.JSONArray
@@ -10,8 +11,8 @@ import java.util.UUID
 /** Changes whenever Android starts a new process for the app. */
 internal val processId: String = UUID.randomUUID().toString()
 
-internal fun moment(context: Context): JSONObject = JSONObject()
-  .put("at", SystemClock.elapsedRealtime())
+internal fun moment(context: Context, at: Long = SystemClock.elapsedRealtime()): JSONObject = JSONObject()
+  .put("at", at)
   .put("boot", Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0))
 
 /** Public test data only. It is never stored in, or read from, the encrypted database. */
@@ -39,7 +40,7 @@ internal object TrialStore {
 
   /** Only the first return counts. It is never replaced. */
   fun markReturned(c: Context) = change(c) {
-    if (it.has("left") && !it.has("firstReturn")) it.put("firstReturn", moment(c))
+    if (it.has("left") && !it.has("firstReturn")) it.put("firstReturn", moment(c)).put("returnProcessStart", moment(c, Process.getStartElapsedRealtime()))
   }
 
   fun markWork(c: Context, workId: String, edit: (JSONObject) -> Unit) = change(c) {

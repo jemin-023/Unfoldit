@@ -18,6 +18,8 @@ export interface Trial {
   finished?: Moment;
   /** First time the app was opened again after leaving. Written once, never replaced. */
   firstReturn?: Moment;
+  /** When the process that showed the screen again was started. */
+  returnProcessStart?: Moment;
   queuedProcess: string;
   workerProcess?: string;
   error?: string;
@@ -29,11 +31,18 @@ export const MIN_DELAY_MS = 30_000;
 /** Our own test limit. Android does not promise any delivery time. */
 export const OBSERVATION_LIMIT_MS = 15 * 60_000;
 
+/** A process shown on screen this soon after it started was started by the opening. */
+const OPENING_MS = 10_000;
+
 export function evaluateTrial(t: Trial, now?: Moment): TrialResult {
   const result = (outcome: TrialOutcome, reason: string): TrialResult => ({ outcome, reason });
-  const { queued, left, started, finished, firstReturn } = t;
+  const { queued, left, started, finished, returnProcessStart } = t;
+  // Opening the app can also set off a waiting job, moments before the screen appears.
+  // So when the opening started the process, the return counts from there.
+  const byOpening = t.firstReturn && returnProcessStart && t.firstReturn.at - returnProcessStart.at < OPENING_MS;
+  const firstReturn = byOpening ? returnProcessStart : t.firstReturn;
 
-  const moments = [left, started, finished, firstReturn].filter((m) => m !== undefined);
+  const moments = [left, started, finished, t.firstReturn, returnProcessStart].filter((m) => m !== undefined);
   if (moments.some((m) => m.boot !== queued.boot)) return result('interrupted', 'restarted');
   if (!firstReturn && now && now.boot !== queued.boot) return result('interrupted', 'restarted');
   if (t.error) return result('blocked', 'worker-error');
@@ -41,9 +50,11 @@ export function evaluateTrial(t: Trial, now?: Moment): TrialResult {
   if (left.at < queued.at) return result('interrupted', 'left-before-queueing');
   if (started && started.at <= left.at) return result('interrupted', 'started-before-leaving');
 
+  if (firstReturn && !returnProcessStart) return result('blocked', 'return-process-unknown');
+
   const limit = left.at + OBSERVATION_LIMIT_MS;
   if (firstReturn && (!finished || finished.at >= firstReturn.at)) {
-    return firstReturn.at >= limit ? result('blocked', 'limit-expired') : result('interrupted', 'returned-early');
+    return firstReturn.at >= limit ? result('blocked', 'limit-expired') : result('interrupted', finished && t.firstReturn && finished.at < t.firstReturn.at ? 'started-by-opening' : 'returned-early');
   }
   if (finished && finished.at > limit) return result('blocked', 'limit-expired');
   if (!finished) return now && now.at >= limit ? result('blocked', 'limit-expired') : result('pending', 'waiting-for-job');
