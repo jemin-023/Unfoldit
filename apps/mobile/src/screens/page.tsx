@@ -36,6 +36,9 @@ export function PageCards({ page, selected, select }: { page: PageRecord; select
   const at = page.lines.filter((l) => selected.includes(l.line)), meaning = page.meanings.find((m) => selected.some((n) => m.lines.includes(n))), unread = at.some((l) => l.text === null);
   return (
     <>
+      {page.covered && <Notice id="made-up-cover">{t('add.madeUp')}</Notice>}
+      <PagePicture page={page} lines={selected} wide={wide} />
+      <Choices id="zoom" chosen={wide ? 'bigger' : 'smaller'} onChoose={(k) => setWide(k === 'bigger')} items={[{ key: 'smaller', label: t('page.smaller') }, { key: 'bigger', label: t('page.bigger') }]} />
       {at.length > 0 && (
         <Card id="selected-line" tone={unread ? 'attention' : 'good'} eyebrow={t('page.selected', { number: at.map((l) => l.line).join(', ') })}>
           <Strong>{t('page.quote')}</Strong>
@@ -46,9 +49,6 @@ export function PageCards({ page, selected, select }: { page: PageRecord; select
           <Body>{t('page.original')}</Body>
         </Card>
       )}
-      {page.covered && <Notice id="made-up-cover">{t('add.madeUp')}</Notice>}
-      <PagePicture page={page} lines={selected} wide={wide} />
-      <Choices id="zoom" chosen={wide ? 'bigger' : 'smaller'} onChoose={(k) => setWide(k === 'bigger')} items={[{ key: 'smaller', label: t('page.smaller') }, { key: 'bigger', label: t('page.bigger') }]} />
       <Strong>{t('page.lines')}</Strong>
       {page.lines.map((l) => {
         const m = page.meanings.find((x) => x.lines.includes(l.line)), words = l.text ?? t('page.unread');

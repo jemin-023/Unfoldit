@@ -39,7 +39,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
 
   if (line) {
     const p = pageOf(line.notice, isCovered(shown.documents));
-    return <Page key={line.notice} title={t('page.title', { date: date(p.issued) })}><BackButton back={() => setLine(null)} /><PageCards page={p} selected={line.lines} select={(lines) => setLine({ notice: line.notice, lines })} /></Page>;
+    return <Page key={`${line.notice}-${line.lines.join()}`} title={t('page.title', { date: date(p.issued) })}><BackButton back={() => setLine(null)} /><PageCards page={p} selected={line.lines} select={(lines) => setLine({ notice: line.notice, lines })} /></Page>;
   }
   const { view } = shown;
   return (

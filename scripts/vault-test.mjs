@@ -13,6 +13,8 @@ const text = async (id, o) => (await find(id, o)).text;
 const shown = (re) => nodes().some((n) => re.test(n.text) || re.test(n.desc));
 const top = async () => { for (let i = 0; i < 6; i++) sh('input swipe 540 700 540 2100 120'); await sleep(400); };
 const tab = async (name) => { await tap(`tab-${name}`, { scroll: false }); };
+/** Leaves and comes back, so the page starts at its top. */
+const settings = async () => { await tab('home'); await tab('settings'); };
 const stop = async () => { home(); await sleep(800); sh(`am force-stop ${APP}`); await sleep(800); if (pid()) throw new Error('still running'); };
 const start = async () => { launch(); await sleep(2500); };
 const type = async (id, words) => { await tap(id); await sleep(400); sh(`input text '${words.replaceAll('%', '%%').replaceAll(' ', '%s')}'`); await sleep(900); sh('input keyevent KEYCODE_BACK'); await sleep(500); };
@@ -20,23 +22,23 @@ const wait = async (id, busy, seconds = 40) => { for (let i = 0; i < seconds; i+
 const clear = async (id, n) => { await tap(id); sh('input keyevent KEYCODE_MOVE_END'); sh(`input keyevent ${'KEYCODE_DEL '.repeat(n)}`); await sleep(300); };
 /** Starts from an empty app, using the app's own button. The self-test app holds nothing real. */
 async function wipe() {
-  await start(); await tab('settings'); await tap('delete-all'); await tap('delete-all-yes'); await sleep(2500);
+  await start(); await settings(); await tap('delete-all'); await tap('delete-all-yes'); await sleep(2500);
   await tab('home');
 }
 async function setDate(iso) { await clear('try-date', 10); sh(`input text ${iso}`); await sleep(500); sh('input keyevent KEYCODE_BACK'); await sleep(400); await tap('try-run'); }
 
 const PARTS = {
   async data() {
-    await start(); await tab('settings'); await tap('store-run');
+    await start(); await settings(); await tap('store-run');
     const r = await wait('store-result', /^Running|^Not run/); check(/^Passed/.test(r), `database on the phone: ${r}`);
     await tap('keys-run'); const k = await wait('keys-result', /^Running|^Not run/); check(/^Passed/.test(k), `keys on the phone: ${k}`);
     await tap('sample-open'); const s = await wait('sample-result', /^Running|^Not run/); check(s === 'Opened: 4 cases', `committed sample vault: ${s}`);
   },
   async kill() {
     for (const ms of [2500, 4100]) {
-      await start(); await tab('settings'); await tap('kill-start'); await sleep(ms);
+      await start(); await settings(); await tap('kill-start'); await sleep(ms);
       sh(`am force-stop ${APP}`); await sleep(700); check(!pid(), `killed ${ms} ms into saving`);
-      await start(); await tab('settings'); await tap('kill-check');
+      await start(); await settings(); await tap('kill-check');
       const r = await wait('kill-result', /^Running|^Not run/); check(/^Whole: \d+ cases/.test(r), `after the kill: ${r}`);
     }
   },
@@ -105,7 +107,7 @@ const PARTS = {
     adb('logcat', '-c');
     await tap('add'); await tap('source-paste'); await tap('offer-not-now'); await tap('keep-yes'); await type('text', `${marker} 62% of supervisors`); await sleep(900);
     const scan = async (when) => {
-      await tab('settings'); await tap('open-engine'); await tap('scan-text'); await sleep(400); sh(`input text ${reversed}`); await sleep(500); sh('input keyevent KEYCODE_BACK'); await sleep(400); await tap('scan-run');
+      await settings(); await tap('open-engine'); await tap('scan-text'); await sleep(400); sh(`input text ${reversed}`); await sleep(500); sh('input keyevent KEYCODE_BACK'); await sleep(400); await tap('scan-run');
       const r = await wait('scan-result', /^Searching|^Not run/); check(/^Not found\..*Planted control found\./.test(r), `${when}: ${r}`); await tab('home');
     };
     await stop(); await start(); await scan('unfinished text, all files of the app');
@@ -124,7 +126,7 @@ const net = () => {
   return { uid, boot };
 };
 async function counters() {
-  await tab('settings'); await tap('traffic-read'); await sleep(600);
+  await settings(); await tap('traffic-read'); await sleep(600);
   const m = /^received (-?\d+) sent (-?\d+)$/.exec(await text('traffic-result')); return m ? { rx: Number(m[1]), tx: Number(m[2]), ...net() } : null;
 }
 /** Exit code 2 means inconclusive: the counters could not be trusted, so the run proves nothing. */

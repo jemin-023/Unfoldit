@@ -4,7 +4,7 @@ import { useState } from 'react';
 import native from '../../modules/vault/src';
 import type { Route } from '../App';
 import type { Key } from '../i18n';
-import { session, useApp, useSession, useWork } from '../session';
+import { deleteAll, session, useApp, useSession, useWork } from '../session';
 import { VAULT_FILE } from '../store/expo-db';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
 import { CodeSetup } from './unlock';
@@ -43,7 +43,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
       <Card title={t('set.storage')}><Body id="storage">{t('set.storageText', { used: mb(native.databaseBytes(VAULT_FILE)), free: Math.floor(native.freeBytes() / 1024 / 1024).toLocaleString('en-IN') })}</Body></Card>
       <Card title={t('set.privacy')}><Body>{t('set.privacyText')}</Body><Body>{t('set.privacyLimits')}</Body></Card>
       <Card title={t('set.deleteAll')}>
-        {sure ? <><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="delete-all-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(() => session.deleteEverything())} /><Button id="delete-all-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></>
+        {sure ? <><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="delete-all-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="delete-all-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></>
           : <Button id="delete-all" quiet label={t('set.deleteAll')} onPress={() => setSure(true)} />}
       </Card>
       <SelfTestCard />

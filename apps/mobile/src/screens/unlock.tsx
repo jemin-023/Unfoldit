@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import native, { type KeyFailure } from '../../modules/vault/src';
 import type { Key } from '../i18n';
-import { session, useApp, useSession, useWork } from '../session';
+import { deleteAll, session, useApp, useSession, useWork } from '../session';
 import type { Broken } from '../session-core';
 import { colour } from '../theme';
 import { Body, Button, Card, Field, Notice, Page, Row, Strong } from '../ui';
@@ -15,13 +15,14 @@ export function LockedScreen({ problem }: { problem: KeyFailure | null }) {
   const { t, covered } = useApp(), [code, setCode] = useState(''), [byCode, setByCode] = useState(false), [busy, setBusy] = useState(false), asked = useRef(false);
   // Asks once by itself. After a cancel it waits for the button.
   useEffect(() => { if (!covered && !asked.current && problem === null) { asked.current = true; void session.unlock(); } }, [covered, problem]);
-  useEffect(() => { native.secureScreen(byCode); return () => native.secureScreen(false); }, [byCode]);
+  const typing = byCode || problem === 'key-destroyed' || problem === 'wrong-code';
+  useEffect(() => { native.secureScreen(typing); return () => native.secureScreen(false); }, [typing]);
   const words: Partial<Record<KeyFailure, Key>> = { cancelled: 'lock.cancelled', 'key-destroyed': 'lock.lostKey', unavailable: 'lock.unavailable', 'wrong-code': 'lock.wrongCode', 'invalid-state': 'broken.damaged' };
   return (
     <Page title={t('lock.title')}>
       {problem && <Notice id="lock-problem">{t(words[problem]!)}</Notice>}
       {problem !== 'key-destroyed' && <Card><Body>{t('lock.text')}</Body><Button id="unlock" label={t('lock.open')} onPress={() => { void session.unlock(); }} /></Card>}
-      {byCode || problem === 'key-destroyed' || problem === 'wrong-code'
+      {typing
         ? <Card title={t('lock.useCode')}><CodeField value={code} onChange={setCode} /><Button id="open-with-code" label={t('lock.openWithCode')} disabled={!code.trim() || busy} onPress={() => { setBusy(true); void session.recover(code).finally(() => setBusy(false)); }} /></Card>
         : <Button id="use-code" quiet label={t('lock.useCode')} onPress={() => setByCode(true)} />}
     </Page>
@@ -37,7 +38,7 @@ export function BrokenScreen({ why }: { why: Broken }) {
       <Button id="retry" label={t('broken.retry')} disabled={busy} onPress={() => work(() => session.start())} />
       {/* Never offered where updating the app would help instead. */}
       {why !== 'newer' && why !== 'cipher' && (sure
-        ? <Card tone="errorCard"><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="restart-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(() => session.deleteEverything())} /><Button id="restart-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
+        ? <Card tone="errorCard"><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="restart-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="restart-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
         : <Button id="restart" quiet label={t('broken.restart')} onPress={() => setSure(true)} />)}
     </Page>
   );
