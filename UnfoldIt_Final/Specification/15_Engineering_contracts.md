@@ -96,3 +96,15 @@ Encode an opaque public record identifier and verified service location. Resolve
 For offline use show the last verified copy with expiry and a reconnect option. If the printed version is unknown or the history incomplete, say so. Reject unsupported deep-link actions. Opening a link cannot approve an operation.
 
 > A group report starts a review. Strip identifying details with user confirmation before sharing a lead. A public answer is reusable only after independent confirmation of its intended scope.
+
+
+## Voice contracts
+
+> Added after edition 1.0. This section is not in the PDF.
+
+| Operation | Input and return |
+| --- | --- |
+| GET /v1/releases/{id}/speech/{line} | Language and voice settings from a fixed list. Return audio for an approved, current, impersonal line. Refuse free text, unknown lines and withdrawn releases. |
+| POST /v1/private-speech | **Proposed, disabled.** Always refused until the gate in [chapter 13](13_Security_and_privacy.md) is met. |
+
+Each paid request has one operation ID. For public clips retry only 429, 500, 502 and 503, within a limit. Before any live call, require an installation identity, per-device limits and a total spending ceiling. Key the public cache by script version, language, model, speaker, speed, pronunciation settings and format.

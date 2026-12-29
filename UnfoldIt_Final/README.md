@@ -1,6 +1,8 @@
 # UnfoldIt · Application specification
 
-**Edition 1.0 · 29 December 2026**
+**Edition 1.0 · 29 December 2026 · Markdown chapters amended after this edition**
+
+> The PDF is edition 1.0 and does not contain the later changes. Chapters 02, 03, 05, 07, 13, 15, 17 and 18 now add voice explanation (F21), three levels of explanation and the voice routes. Where they differ, the Markdown chapters are current. Private Sarvam voice is proposed and disabled.
 
 [Open the 60-page PDF](UnfoldIt_Application.pdf) · [Earlier work and contributions](Reading_guide.md) · [132 reference entries](References.md) · [File inventory](Source_inventory.md)
 

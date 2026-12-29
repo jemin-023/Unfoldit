@@ -43,3 +43,18 @@ Re-fetch a canonical, approved public original. A user’s annotated copy never 
 Check retention configuration on the actual workspace and product. Sarvam documents indefinite retention until configured and product-specific overrides. Treat even a zero-day setting as one control to verify. Log model and schema versions plus non-content metrics. Re-run frozen tests before changing routing or accepting a new model. [V2](<https://docs.sarvam.ai/api/platform/data-retention>)
 
 > Training credits, model accuracy, GPU pricing and provider approval remain unverified. The demo can run from hand-verified public fixtures and local templates.
+
+
+## Explanation levels and voice adapters
+
+> Added after edition 1.0. This section is not in the PDF.
+
+Levels 1 and 2 run on the phone for private documents. Remote processing is never required for an explanation. Level 2 starts with checked local logic. An on-device model is optional, works only on some phones and ships only if it keeps every exception and invents nothing on unseen papers. Depth varies by phone, and the app says so.
+
+| Voice adapter | Permitted input | State |
+| --- | --- | --- |
+| Offline phone voice | Any script, once the network behavior of that voice engine has been tested. | Planned. Default for private content. |
+| Sarvam, public | An approved, current, impersonal script identified by release and line. | Planned for Phase 4. |
+| Sarvam, private | One previewed clip with one consent. | **Proposed, disabled.** |
+
+Android's network flag on a voice says only whether a connection is required. It does not prove that nothing is sent. Provider retention must be confirmed on the actual workspace.

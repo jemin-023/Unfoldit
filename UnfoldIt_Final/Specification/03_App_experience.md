@@ -67,3 +67,17 @@ These are visual references supplied by the team. The final screens use original
 | Wise 309 and 3091 | Same search and filter history screen. | Search by date, source and outcome. Preserve both originals, count as one design observation. |
 
 > The visual references do not establish feature demand, product performance or permission to redistribute third-party branding. Keep the evidence archive internal.
+
+
+## Listening and levels on the case screen
+
+> Added after edition 1.0. This section is not in the PDF.
+
+| Element | Behavior |
+| --- | --- |
+| Listen | Offered on Answer, Evidence and Updates. Speaks the result, reason, what is unsettled and the next step. Play, pause, previous, next, speed and language. |
+| Highlight | The line being spoken is highlighted. The full text is always visible, so nothing is available only as sound. |
+| Voice label | Shows whether the phone voice or an approved public recording is speaking. |
+| No usable offline voice | Show "Voice unavailable", keep the text readable and offer to install a voice. Never switch to a network voice silently. |
+| Stop | Speech stops on phone lock, withdrawn permission or newer evidence. |
+| Level label | Each explanation is marked Found, Explained or Decided. Unsupported parts are named. |

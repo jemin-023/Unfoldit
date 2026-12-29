@@ -76,3 +76,15 @@ Require the correct target, support, scope, as-of date, affected uses, untouched
 | Privacy | Inspect storage, logs, backups and network captures with seeded test markers. No private text on a public path. Demonstrate deletion across restore, account separation and a locked-device denial. |
 
 > These are proposed pilot gates, not results. Establish sample definitions, instrumented ground truth and acceptable measurement uncertainty before running them. Any critical safety failure triggers review regardless of the aggregate score.
+
+
+## Voice and explanation checks
+
+> Added after edition 1.0. This section is not in the PDF.
+
+| Test | Minimum evidence or stop rule |
+| --- | --- |
+| Listening | After hearing an explanation, people repeat the answer, affected group, open condition and next step. Score each language separately. A bilingual listener checks the actual recordings. |
+| Voice privacy | Without consent, zero private requests. The public route rejects free text, and direct calls to the disabled private route are refused. |
+| Offline voice | A person confirms hearing the sentence in airplane mode. A completed playback event alone is not enough. |
+| Explanation level | Mark answerable sections before testing. Score correctness and coverage by document type and language. A reader that declines everything fails. |

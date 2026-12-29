@@ -34,5 +34,23 @@
 | F18 · Expansion | Share a public status link, QR label or proposed correction for review. | Keep private copies, personal results and unverified submissions out of the public feed. |
 | F19 · Pilot | Manage offline files, encrypted recovery, trusted devices, exports, storage and deletion. | Distinguish recoverable index from recoverable original. Rehearse recovery without the old phone. |
 | F20 · Pilot | See deferred checks, privacy route, source freshness and resource settings. | A privacy refusal cannot silently change the processing route. |
+| F21 · Demo | Listen to the result, reason, what is unsettled and the next step in English or Hindi, with the spoken line highlighted and the full text visible. | Numbers, negations, conditions and names match across screen, script and speech. Private content uses the phone's offline voice or stays as text. |
 
 > The stage of a feature does not authorize an external action. Production integrations require separate capability and permission checks.
+
+
+## Voice and levels of explanation
+
+> Added after edition 1.0. This section is not in the PDF.
+
+F21 extends the listening part of F10. It adds playback controls, a choice of voice, accessibility and separate voice routes. The routes are set out in [chapter 13](13_Security_and_privacy.md).
+
+F04 explains at one of three levels and always says which one the user is seeing.
+
+| Level | What the user gets | Available for |
+| --- | --- | --- |
+| 1 · Find | Text, tables, values, groups, conditions and exceptions, each tied to its place on the page. | Every readable document. |
+| 2 · Explain | Plain meaning of a section, how its statements relate, its exceptions and any missing condition. | Supported sections, using checked local logic or a local model that passed testing. |
+| 3 · Decide | A computed answer, such as a refund percentage. | Only with a reviewed domain pack. |
+
+An unsupported section says "I could not explain this part" and offers the original text.

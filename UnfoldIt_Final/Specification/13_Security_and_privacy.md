@@ -9,6 +9,8 @@
 | Private original, draft, facts, links | Nothing by default. Optional user-selected encrypted backup. | Choose original, selected evidence, or temporary read. Show what will be unavailable after clearing. |
 | Public source | The official copy is independently retrieved and versioned. No personal overlay. | Follow source rights and withdrawal policy. Preserve permitted versions, anchors and hashes. State when historical text cannot be retained. |
 | Device and sync | Minimal account, device key reference, token, broad subscription and cursor as needed. | Separate operational identifiers from case content. Allow device removal, manual refresh, pause and account deletion. |
+| Public speech | A release ID and a line ID. The server speaks only an approved impersonal script. | Cached by script version and voice settings. Cleared when a release is withdrawn. |
+| Private speech | Nothing. The offline phone voice or visible text is used. | The Sarvam route for private content is proposed and disabled. |
 | Private inference | Disabled initially. A future explicit request may send selected, previewed, minimized fragments. | Disclose who can see plaintext, why, destination and lifetime. No background upload, training or reuse. |
 | External action | Only the recipient, content and attachments the user approved. | Warn before leaving the app. Keep local stage evidence. The recipient can retain a separate copy. |
 
@@ -59,3 +61,20 @@ Push tokens, IP addresses, timing, file sizes and even feed names can expose int
 | Backup | Propose a 30-day maximum for expired snapshots after deletion. Block restore of deleted items immediately online. Show pending purges and exceptions. |
 
 > Retention windows are product proposals requiring operational and jurisdiction review. Self-hosted inference can read the fragments it processes. Research on split execution or attested environments does not make this path end-to-end encrypted.
+
+
+## Private Sarvam voice · proposed, disabled
+
+> Added after edition 1.0. This section is not in the PDF.
+
+This is a proposed exception to the private route above. It is not part of the launch configuration, and the server itself refuses the route while it is disabled.
+
+It can be enabled only when all of these are true:
+
+1. The product owner accepts this change to chapters 7 and 13.
+2. Sarvam workspace retention for Model APIs is confirmed as no retention.
+3. An independent privacy check passes.
+
+If enabled later, each clip needs its own consent. The server creates the consent record and ties it to installation, destination, language, exact text, revision and expiry. It is used once and holds no raw private text. When it is unclear whether the provider processed a clip, there is no retry. The app uses the phone voice or text.
+
+Privacy is inherited. Anything built from a private source is private, even with no personal facts in it. Unknown counts as private. Refusing this route never blocks another feature.

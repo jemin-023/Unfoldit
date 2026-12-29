@@ -66,3 +66,16 @@
 | Jemin’s architecture | Adopt the four constrained AI tasks, deterministic calculations, local-first routing and import-time linking. Require privacy confirmation per remote job. Defer speculative optimization. |
 
 > The next pages account for every item in the earlier scored list. Full briefs, earlier rejected ideas, pilot methods, model notes, the supplied architecture text, diagrams and source captures remain in the companion archive.
+
+
+## Voice delivery
+
+> Added after edition 1.0. This section is not in the PDF.
+
+| Step | Release decision |
+| --- | --- |
+| Phase 0 | Prove that one public sentence can be spoken offline on the test phone, or that the text fallback works. No Sarvam work. |
+| Phase 4, public | Offline phone voice and approved public Sarvam speech. |
+| Phase 4, private | Built and tested with made-up data only. **Proposed, disabled** until the separate privacy gate passes. |
+
+The phase order is kept in the [development plan](../../docs/DEVELOPMENT_PLAN.md).
