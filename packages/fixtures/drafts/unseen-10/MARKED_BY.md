@@ -1,0 +1,1 @@
+Three AIs marked this set separately (Claude Opus in Claude Duet, blind session 1; Claude Opus in Claude Duet, blind session 2; Claude Opus in Claude Duet, blind session 3), chosen by the user, on 2026-12-29. All three agreed on 84 pieces and two of three on 1. 0 had no majority and count as unclear. 0 added by one marker only were left out. No person marked them.
