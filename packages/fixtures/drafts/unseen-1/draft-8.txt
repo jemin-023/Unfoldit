@@ -1,0 +1,13 @@
+Note for the housing desk: two winter surveys side by side
+
+Both cover England, but they talk to different people. Northfield University interviewed households at home over winter 2024 to 2025. The Tenants League ran an online poll in February 2025, tenants only.
+
+Heating. Northfield has 31% of all households cutting back. The League has 52% of all tenants doing so, and 44% of social housing tenants.
+
+Bills. Northfield puts owner households at £151 a month and renting households at £128. Our own model assumes £142 for a two-bed flat in Leeds and flags anything over £160 as high. Northfield's average for all households is comfortably below that line.
+
+Arrears. In the League poll, 23% of private tenants were behind on energy bills. A Scottish poll from the same month shows 19%, and the client's own portfolio is running at 11%.
+
+Presentation. The energy slide currently leads with 23% in large type; I would move it lower down. The client's chair also mentioned the 44% on heating during Monday's call and wants it in the introduction.
+
+My view: use Northfield for the overall picture and keep the League poll for colour. It comes from a campaigning body, and we should say so.
