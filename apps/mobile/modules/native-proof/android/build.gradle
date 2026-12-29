@@ -13,8 +13,7 @@ android {
     versionName '0.0.0'
     consumerProguardFiles 'consumer-rules.pro'
   }
-  // The public DU notices, straight from the checked fixtures. No second copy to drift.
-  sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
+  // The notices used here come with the vault module.
 }
 
 dependencies {

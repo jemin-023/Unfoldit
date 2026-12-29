@@ -1,6 +1,7 @@
-// Bundles the app twice, as pilot and as public. The proof screen must be in the first and absent from the second.
+// Bundles the app three ways and looks at the JavaScript and at every asset. What belongs to one build only must be in that one, and in no other.
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,20 +10,27 @@ import { promisify } from 'node:util';
 const app = join(import.meta.dirname, '../apps/mobile');
 const cli = createRequire(createRequire(join(app, 'package.json')).resolve('expo/package.json')).resolve('@expo/cli');
 const folder = mkdtempSync(join(tmpdir(), 'unfoldit-public-'));
-async function bundle(name, flag) {
-  const out = join(folder, `${name}.js`);
-  await promisify(execFile)(process.execPath, [cli, 'export:embed', '--platform', 'android', '--dev', 'false', '--minify', 'false', '--entry-file', 'index.ts', '--bundle-output', out, '--assets-dest', join(folder, name)],
-    { cwd: app, env: { ...process.env, UNFOLDIT_PUBLIC: flag, NODE_ENV: 'production' }, maxBuffer: 1 << 26 });
-  return readFileSync(out, 'utf8');
+const digest = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+async function bundle(name, env) {
+  const out = join(folder, `${name}.js`), assets = join(folder, name);
+  await promisify(execFile)(process.execPath, [cli, 'export:embed', '--platform', 'android', '--dev', 'false', '--minify', 'false', '--entry-file', 'index.ts', '--bundle-output', out, '--assets-dest', assets],
+    { cwd: app, env: { ...process.env, UNFOLDIT_PUBLIC: '0', UNFOLDIT_SELFTEST: '0', ...env, NODE_ENV: 'production' }, maxBuffer: 1 << 26 });
+  let files = []; try { files = readdirSync(assets, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)); } catch { /* no assets at all */ }
+  return { js: readFileSync(out, 'utf8'), names: files.join('\n'), digests: files.map(digest) };
 }
+const PROOF = ['Export proof report', 'NativeProof', 'phase0-proof', 'Move extended date to 21 December'];
+const TEST = ["'7e57'", 'phase-02-sample', 'Start the lock trial', 'saveUntilKilled'];
+const sample = digest(join(import.meta.dirname, '../packages/fixtures/vaults/phase-02-sample.db'));
 const errors = [];
 try {
-  const [pilot, open] = await Promise.all([bundle('pilot', '0'), bundle('public', '1')]);
-  for (const words of ['Proof screen', 'Export proof report', 'NativeProof', 'phase0-proof', 'DU withdrawal', 'du-2026-12-15', 'ons-tus-2024']) {
-    if (!pilot.includes(words)) errors.push(`control failed: pilot bundle has no "${words}"`);
-    if (open.includes(words)) errors.push(`public bundle contains "${words}"`);
-  }
-  if (!open.includes('No cases yet')) errors.push('public bundle is not the app');
+  const [selftest, pilot, open] = await Promise.all([bundle('selftest', { UNFOLDIT_SELFTEST: '1' }), bundle('pilot', {}), bundle('public', { UNFOLDIT_PUBLIC: '1' })]);
+  const expect = (name, b, words, there) => { for (const w of words) if ((b.js.includes(w) || b.names.includes(w)) !== there) errors.push(there ? `control failed: the ${name} build has no "${w}"` : `the ${name} build contains "${w}"`); };
+  expect('self-test', selftest, [...PROOF, ...TEST], true);
+  expect('pilot', pilot, PROOF, true); expect('pilot', pilot, TEST, false);
+  expect('public', open, [...PROOF, ...TEST], false);
+  if (!selftest.digests.includes(sample)) errors.push('control failed: the self-test build has no sample vault');
+  for (const [name, b] of [['pilot', pilot], ['public', open]]) if (b.digests.includes(sample)) errors.push(`the ${name} build has the sample vault`);
+  if (!open.js.includes('Start with an example')) errors.push('the public build is not the app');
 } finally { rmSync(folder, { recursive: true, force: true }); }
-console.log(errors.length ? errors.join('\n') : 'Public bundle passed: no proof or export screen.');
+console.log(errors.length ? errors.join('\n') : 'Bundles passed: test key and sample vault only in the self-test build, proof and check screens not in the public one.');
 process.exitCode = errors.length ? 1 : 0;

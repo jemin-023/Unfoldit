@@ -8,12 +8,18 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
+import javax.crypto.Cipher
+import javax.crypto.CipherOutputStream
+import javax.crypto.KeyGenerator
 
 private const val MAX_BYTES = 25L * 1024 * 1024
 
 /** Remembers how each share arrived and what happened to its copy. Never stores a file name. */
 internal object ShareStore {
   private val io = Executors.newSingleThreadExecutor()
+  /** Only in memory. A copy that outlives the process can never be read again, and is deleted at the next start. */
+  private val key by lazy { KeyGenerator.getInstance("AES").apply { init(256) }.generateKey() }
+  private fun sealed(file: File) = CipherOutputStream(file.outputStream(), Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key) })
   @Volatile var onChange: (() -> Unit)? = null
 
   private fun prefs(c: Context) = c.getSharedPreferences("phase0_shares", Context.MODE_PRIVATE)
@@ -44,8 +50,9 @@ internal object ShareStore {
       val record = JSONObject().put("id", id).put("cold", cold).put("process", processId)
       try {
         val file = copy(c, id)
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
         c.contentResolver.openInputStream(uri)!!.use { input ->
-          file.outputStream().use { out ->
+          sealed(file).use { out ->
             val buffer = ByteArray(64 * 1024)
             var total = 0L
             while (true) {
@@ -53,11 +60,12 @@ internal object ShareStore {
               if (n < 0) break
               total += n
               require(total <= MAX_BYTES) { "too large" }
+              digest.update(buffer, 0, n)
               out.write(buffer, 0, n)
             }
           }
         }
-        record.put("sha256", file.inputStream().use { sha256(it) }).put("state", "received")
+        record.put("sha256", digest.digest().joinToString("") { "%02x".format(it) }).put("state", "received")
       } catch (e: Exception) {
         copy(c, id).delete()
         record.put("sha256", "").put("state", "failed")

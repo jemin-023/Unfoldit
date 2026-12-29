@@ -12,4 +12,6 @@ android {
     versionCode 1
     versionName '0.0.0'
   }
+  // The public DU notices, straight from the checked fixtures. No second copy to drift.
+  sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
 }

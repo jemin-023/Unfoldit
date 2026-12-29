@@ -74,7 +74,20 @@ class VaultModule : Module() {
     Function("elapsed") { SystemClock.elapsedRealtime().toDouble() }
     Function("freeBytes") { context.filesDir.usableSpace.toDouble() }
 
+    /** One public page as a picture, held in memory only. Covered parts are painted over before it leaves here. */
+    AsyncFunction("renderPage") { asset: String, page: Int, width: Int, covers: List<List<Double>> -> PageView.render(context, asset, page, width, covers) }
+    /** The size of a database with its journal, or -1 when there is none. */
+    Function("databaseBytes") { name: String ->
+      val files = File(context.filesDir, "SQLite").listFiles { f -> f.name == name || f.name.startsWith("$name-") }.orEmpty()
+      if (files.none { it.name == name }) -1.0 else files.sumOf { it.length() }.toDouble()
+    }
+
     AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
+    AsyncFunction("exportDatabase") { name: String ->
+      selfTestOnly()
+      require(Regex("phase-\\d\\d-sample\\.db").matches(name))
+      File(File(context.filesDir, "SQLite"), name).copyTo(File(context.getExternalFilesDir(null), name), overwrite = true).path
+    }
     /** The lock trial on the self-test app uses its own vault, so a saved one is never touched. */
     Function("useTrial") { on: Boolean -> selfTestOnly(); trial = on }
     Function("lastUnlock") { lastUnlock }

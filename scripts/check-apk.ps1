@@ -24,7 +24,7 @@ $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Apk).Path)
 try {
   $names = $zip.Entries.FullName
   if ('assets/index.android.bundle' -notin $names) { $bad += 'no JavaScript bundle' }
-  foreach ($n in 'assets/2026-12-15_extension.pdf', 'assets/2026-11-27_extension.pdf') { if ($n -notin $names) { $bad += "missing $n" } }
+  foreach ($n in 'assets/2026-12-15_extension.pdf', 'assets/2026-11-16_extension.pdf', 'assets/2026-11-27_extension.pdf') { if ($n -notin $names) { $bad += "missing $n" } }
   $abis = @($names | Where-Object { $_ -match '^lib/([^/]+)/' } | ForEach-Object { $_.Split('/')[1] } | Sort-Object -Unique)
   if (($abis -join ',') -ne 'arm64-v8a') { $bad += "ABIs: $($abis -join ', ')" }
   $entry = $zip.GetEntry('assets/index.android.bundle')
@@ -37,6 +37,8 @@ try {
 } finally { $zip.Dispose() }
 $buildId = [regex]::Match($manifest, 'com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*android:value\([^)]*\)="([^"]+)"').Groups[1].Value
 if ($js -and -not $js.Contains($buildId)) { $bad += 'the JavaScript is from another build' }
+$isTest = $AppId.EndsWith('.selftest')
+if ($js) { foreach ($w in 'phase-02-sample', 'Start the lock trial') { if ($js.Contains($w) -ne $isTest) { $bad += if ($isTest) { "the self-test app has no '$w'" } else { "self-test content in this app: '$w'" } } } }
 $cert = (& "$bt\apksigner.bat" verify --print-certs $Apk) -join "`n"
 if ($LASTEXITCODE) { $bad += 'signature not valid' }
 if ($cert -match 'Android Debug') { $bad += 'signed with the debug key' }

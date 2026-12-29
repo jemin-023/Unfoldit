@@ -17,6 +17,8 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
   newCode(): Promise<Answer<string>>;
   confirmCode(fullCode: string): Promise<Answer<null>>;
   turnLockOff(): Promise<Answer<null>>;
+  /** Self-test app only. Copies a made-up database to where the PC can fetch it. */
+  exportDatabase(name: string): Promise<string>;
   /** Drops an unfinished set-up, and the key kept after a recovery. */
   forget(): Promise<Answer<null>>;
   /** Only for "Delete everything". */
@@ -25,6 +27,8 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
   secureScreen(on: boolean): void;
   elapsed(): number;
   freeBytes(): number;
+  renderPage(asset: string, page: number, width: number, covers: number[][]): Promise<{ data: string; width: number; height: number }>;
+  databaseBytes(name: string): number;
   selfTest(): Promise<Record<string, string>>;
   useTrial(on: boolean): void;
   lastUnlock(): 'none' | 'biometric' | 'credential';

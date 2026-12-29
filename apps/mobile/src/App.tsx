@@ -1,67 +1,101 @@
 import { EngineScreen, ProofScreen, hasWaitingShare } from '#diagnostics';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { AppState, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Cases, Home, Settings, Updates } from './screens/tabs';
+import type { Key } from './i18n';
+import { CaseScreen } from './screens/case';
+import { Cases } from './screens/cases';
+import { Home, Updates } from './screens/home';
+import { Intake } from './screens/intake';
+import { Settings } from './screens/settings';
+import { BrokenScreen, LockedScreen, ProtectAgain } from './screens/unlock';
+import { AppProvider, useApp, useSession } from './session';
 import { colour } from './theme';
+import { Roomy } from './ui';
 
-const TABS = ['Home', 'Cases', 'Updates', 'Settings'] as const;
+const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
+export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
 
-export function App() {
-  const [tab, setTab] = useState<Tab>('Home');
-  const [check, setCheck] = useState<'proof' | 'engine' | null>(null);
+export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
-  // A shared file opens the proof screen, where the user accepts or cancels it.
-  useEffect(() => {
-    const look = () => { if (hasWaitingShare()) { setTab('Settings'); setCheck('proof'); } };
-    look();
-    const timer = setTimeout(look, 1500);
-    const active = AppState.addEventListener('change', (state) => { if (state === 'active') setTimeout(look, 500); });
-    return () => { clearTimeout(timer); active.remove(); };
-  }, []);
-
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (check) { setCheck(null); return true; }
-      if (tab !== 'Home') { setTab('Home'); return true; }
-      return false;
-    });
-    return () => back.remove();
-  }, [check, tab]);
-
+function Frame() {
+  const { covered, t } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions();
   return (
-    <SafeAreaProvider>
+    <Roomy.Provider value={fontScale >= 1.4}>
       <StatusBar style="dark" />
       <SafeAreaView style={s.screen}>
-        <View style={s.fill}>
-          {tab === 'Home' && <Home />}
-          {tab === 'Cases' && <Cases />}
-          {tab === 'Updates' && <Updates />}
-          {tab === 'Settings' && (check === 'proof' ? <ProofScreen /> : check === 'engine' ? <EngineScreen /> : <Settings openProof={() => setCheck('proof')} openEngine={() => setCheck('engine')} />)}
+        {/* While the app is not in front, nothing private is drawn at all, and a screen reader finds nothing either. */}
+        <View style={[s.fill, covered && s.hidden]} importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
+          {phase.at === 'locked' && <LockedScreen problem={phase.problem} />}
+          {phase.at === 'broken' && <BrokenScreen why={phase.why} />}
+          {/* A new session gets new screens. Nothing typed, opened or found before the lock is left on them. */}
+          {phase.at === 'open' && (phase.mustProtect ? <ProtectAgain key={generation} /> : <Open key={generation} />)}
         </View>
-        <View style={s.tabs} accessibilityRole="tablist">
-          {TABS.map((name) => (
-            <Pressable
-              key={name} testID={`tab-${name}`} accessibilityRole="tab" accessibilityState={{ selected: tab === name }}
-              onPress={() => { setTab(name); setCheck(null); }} style={[s.tab, tab === name && s.chosen]}
-            >
-              <Text style={[s.tabText, tab === name && s.chosenText]}>{name}</Text>
-            </Pressable>
-          ))}
-        </View>
+        {(covered || phase.at === 'starting') && <View style={s.cover}><Text accessibilityRole="header" style={s.name}>UnfoldIt</Text>{phase.at === 'starting' && <Text style={s.soft}>{t('common.working')}</Text>}</View>}
       </SafeAreaView>
-    </SafeAreaProvider>
+    </Roomy.Provider>
+  );
+}
+
+function Open() {
+  const { t } = useApp(), { fontScale } = useWindowDimensions();
+  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(null);
+  const back = useCallback(() => setRoute(null), []);
+
+  // A shared file opens the proof screen, where the user accepts or cancels it. While locked, this screen does not exist.
+  useEffect(() => {
+    const look = () => { if (hasWaitingShare()) { setTab('settings'); setRoute({ at: 'proof' }); } };
+    look();
+    const timer = setTimeout(look, 1500), active = AppState.addEventListener('change', (state) => { if (state === 'active') setTimeout(look, 500); });
+    return () => { clearTimeout(timer); active.remove(); };
+  }, []);
+  useEffect(() => {
+    // Screens inside add their own steps later, and Android asks the newest one first.
+    const press = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (route) { setRoute(null); return true; }
+      if (tab !== 'home') { setTab('home'); return true; }
+      return false;
+    });
+    return () => press.remove();
+  }, [route, tab]);
+
+  const large = fontScale >= 1.4;
+  return (
+    <>
+      <View style={s.fill}>
+        {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
+          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
+            : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
+              : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <Updates /> : <Settings go={setRoute} />}
+      </View>
+      <View style={[s.tabs, large && s.tabsLarge]} accessibilityRole="tablist">
+        {TABS.map((name) => (
+          <Pressable
+            key={name} testID={`tab-${name}`} accessibilityRole="tab" accessibilityLabel={t(`tab.${name}` as Key)} accessibilityState={{ selected: tab === name }}
+            onPress={() => { setTab(name); setRoute(null); }} style={[s.tab, large && s.tabLarge, tab === name && s.chosen]}
+          >
+            <Text style={[s.tabText, tab === name && s.chosenText]}>{t(`tab.${name}` as Key)}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
   );
 }
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colour.page },
   fill: { flex: 1 },
+  hidden: { display: 'none' },
+  cover: { ...StyleSheet.absoluteFill, backgroundColor: colour.page, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  name: { fontSize: 30, lineHeight: 42, fontWeight: '700', color: colour.action },
+  soft: { fontSize: 16, lineHeight: 25, color: colour.soft },
   tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colour.line, backgroundColor: colour.card },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', borderTopWidth: 3, borderTopColor: 'transparent' },
+  tabsLarge: { flexWrap: 'wrap' },
+  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', borderTopWidth: 3, borderTopColor: 'transparent', paddingHorizontal: 4 },
+  tabLarge: { flexGrow: 1, flexShrink: 0, flexBasis: '50%', minHeight: 48 },
   chosen: { borderTopColor: colour.action },
-  tabText: { fontSize: 15, color: colour.soft },
+  tabText: { fontSize: 15, lineHeight: 24, color: colour.soft },
   chosenText: { color: colour.action, fontWeight: '700' },
 });

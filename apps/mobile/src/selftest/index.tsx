@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import vault, { type Answer } from '../../modules/vault/src';
 import { Body, Button, Card } from '../ui';
+import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks } from './store-check';
+
+const sample = require('../../../../packages/fixtures/vaults/phase-02-sample.db') as number;
 
 const got = <T,>(a: Answer<T>): T => { if (!a.ok) throw new Error(a.failure); return a.value; };
 
@@ -48,6 +51,9 @@ export function SelfTestCard() {
   const [keys, setKeys] = useState('Not run');
   const [trial, setTrial] = useState('Not run');
   const [step, setStep] = useState<{ what: string; go: () => void } | null>(null);
+  const [store, setStore] = useState('Not run'), [kill, setKill] = useState('Not run'), [made, setMade] = useState('Not run');
+  const run = (set: (s: string) => void, work: () => Promise<string>) => () => { set('Running'); work().then(set, (e: unknown) => set(`FAILED: ${e instanceof Error ? e.message : String(e)}`)); };
+  const summary = (r: Record<string, string>) => { const all = Object.entries(r), bad = all.filter(([, v]) => v !== 'ok'); return `${bad.length ? 'FAILED' : 'Passed'}: ${all.length - bad.length} of ${all.length}${bad.map(([k, v]) => `\n✕ ${k}: ${v}`).join('')}`; };
   const runKeys = async () => {
     setKeys('Running');
     try {
@@ -64,6 +70,16 @@ export function SelfTestCard() {
       <Card title="Self-test: vault keys" tone="attention">
         <Button id="keys-run" label="Test the keys" onPress={() => { void runKeys(); }} />
         <Body id="keys-result">{keys}</Body>
+      </Card>
+      <Card title="Self-test: saved data" tone="attention">
+        <Button id="store-run" label="Test the database" onPress={run(setStore, async () => summary(await storeChecks()))} />
+        <Body id="store-result">{store}</Body>
+        <Button id="kill-start" quiet label="Save until stopped" onPress={() => { setKill('Starting'); saveUntilKilled((n) => setKill(`Saved ${n}`)).catch((e: unknown) => setKill(`FAILED: ${String(e)}`)); }} />
+        <Button id="kill-check" quiet label="Check after the stop" onPress={run(setKill, afterKill)} />
+        <Body id="kill-result">{kill}</Body>
+        <Button id="sample-open" quiet label="Open the committed sample vault" onPress={run(setMade, () => openSample(sample))} />
+        <Button id="sample-make" quiet label="Make the sample vault" onPress={run(setMade, async () => { await makeSample(); return `Made: ${await vault.exportDatabase(SAMPLE)}`; })} />
+        <Body id="sample-result">{made}</Body>
       </Card>
       <Card title="Self-test: lock trial" tone="attention">
         <Body>Uses this phone’s own unlock window on a throwaway vault. Your fingerprint and PIN go to Android, never to this app.</Body>

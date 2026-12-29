@@ -90,6 +90,11 @@ it('Android’s unlock window does not count as leaving', locked, async ({ s, w 
   await s.start(); let go = () => undefined as void; w.hold = new Promise<void>((r) => { go = r; });
   const u = s.unlock(); s.leave(); s.comeBack(); go(); await u; assert.equal(at(s), 'open');
 });
+it('leaving for good while Android was asking still locks', locked, async ({ s, w }) => {
+  await s.start(); let go = () => undefined as void; w.hold = new Promise<void>((r) => { go = r; });
+  const u = s.unlock(); s.leave(); go(); await u; assert.equal(at(s), 'open');
+  await wait(1600); assert.equal(at(s), 'locked');
+});
 it('unfinished text is saved on the way out if the user agreed, and never after a cancel', locked, async ({ s }) => {
   await s.start(); await s.unlock();
   const kept = new Draft('d1', true), not = new Draft('d2', false), dropped = new Draft('d3', true);

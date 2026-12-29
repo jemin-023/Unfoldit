@@ -1,48 +1,119 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { createContext, useContext, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { colour } from './theme';
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export type Tone = 'card' | 'good' | 'attention' | 'errorCard';
+/** Set when the phone's text is very large, so rows become columns. */
+export const Roomy = createContext(false);
+
+export function Page({ title, eyebrow, children }: { title: string; eyebrow?: string; children: ReactNode }) {
   return (
     <ScrollView style={s.fill} contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+      {eyebrow && <Text style={s.eyebrow}>{eyebrow}</Text>}
       <Text accessibilityRole="header" style={s.title}>{title}</Text>
       {children}
     </ScrollView>
   );
 }
 
-export function Card({ title, children, tone = 'card' }: { title: string; children?: ReactNode; tone?: 'card' | 'good' | 'attention' | 'errorCard' }) {
+export function Card({ title, eyebrow, children, tone = 'card', id }: { title?: string; eyebrow?: string; children?: ReactNode; tone?: Tone; id?: string }) {
   return (
-    <View style={[s.card, { backgroundColor: colour[tone] }]}>
-      <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text>
+    <View testID={id} style={[s.card, { backgroundColor: colour[tone] }]}>
+      {eyebrow && <Text style={[s.eyebrow, tone === 'attention' && s.amber]}>{eyebrow}</Text>}
+      {title && <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text>}
       {children}
     </View>
   );
 }
 
 export const Body = ({ children, id }: { children: ReactNode; id?: string }) => <Text testID={id} style={s.body}>{children}</Text>;
+export const Strong = ({ children, id }: { children: ReactNode; id?: string }) => <Text testID={id} style={s.strong}>{children}</Text>;
+export const Big = ({ children, id }: { children: ReactNode; id?: string }) => <Text testID={id} accessibilityRole="header" style={s.big}>{children}</Text>;
+/** The exact words of a paper, always in their own language. */
+export const Quote = ({ children, id }: { children: ReactNode; id?: string }) => <Text testID={id} style={s.quote}>{children}</Text>;
+/** A state is a sign and a word, never a colour alone. */
+export const Status = ({ sign, words, id }: { sign: string; words: string; id?: string }) => (
+  <View accessible accessibilityLabel={words} style={s.status}><Text style={s.sign}>{sign}</Text><Text testID={id} style={s.statusText}>{words}</Text></View>
+);
+/** Something that has just happened, read out by a screen reader. */
+export const Notice = ({ children, id = 'notice' }: { children: ReactNode; id?: string }) => <Text testID={id} accessibilityLiveRegion="polite" style={s.notice}>{children}</Text>;
 
-export function Button({ label, onPress, id, quiet, disabled }: { label: string; onPress: () => void; id?: string; quiet?: boolean; disabled?: boolean }) {
+export function Button({ label, onPress, id, quiet, danger, disabled, hint }: { label: string; onPress: () => void; id?: string; quiet?: boolean; danger?: boolean; disabled?: boolean; hint?: string }) {
   return (
     <Pressable
-      testID={id} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [s.button, quiet && s.quiet, (pressed || disabled) && s.dim]}
+      testID={id} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => [s.button, quiet && s.quiet, danger && s.danger, (pressed || disabled) && s.dim]}
     >
       <Text style={[s.buttonText, quiet && s.quietText]}>{label}</Text>
     </Pressable>
   );
 }
+/** A card that is one big button. Everything on it is read as one item. */
+export function Tap({ label, onPress, id, tone = 'card', children }: { label: string; onPress: () => void; id?: string; tone?: Tone; children: ReactNode }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [s.card, { backgroundColor: colour[tone] }, pressed && s.dim]}>
+      {children}
+    </Pressable>
+  );
+}
+/** One of a few. The chosen one has a tick as well as a colour. */
+export function Choices<T extends string>({ items, chosen, onChoose, role = 'radio', id }: { items: readonly { key: T; label: string; disabled?: string }[]; chosen: T | null; onChoose: (key: T) => void; role?: 'radio' | 'tab'; id: string }) {
+  return (
+    <View accessibilityRole={role === 'tab' ? 'tablist' : 'radiogroup'} style={s.wrap}>
+      {items.map((x) => (
+        <Pressable
+          key={x.key} testID={`${id}-${x.key}`} accessibilityRole={role} accessibilityLabel={x.disabled ? `${x.label}. ${x.disabled}` : x.label} disabled={!!x.disabled}
+          accessibilityState={{ selected: chosen === x.key, checked: role === 'radio' ? chosen === x.key : undefined, disabled: !!x.disabled }} onPress={() => onChoose(x.key)}
+          style={[s.chip, chosen === x.key && s.chipOn, !!x.disabled && s.chipOff]}
+        >
+          <Text style={[s.chipText, chosen === x.key && s.chipTextOn]}>{`${chosen === x.key ? '✓ ' : ''}${x.label}`}</Text>
+          {x.disabled && <Text style={s.small}>{x.disabled}</Text>}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+export function Field({ label, id, area, ...more }: { label: string; id: string; area?: boolean } & TextInputProps) {
+  return (
+    <View style={s.field}>
+      <Text style={s.strong}>{label}</Text>
+      <TextInput testID={id} accessibilityLabel={label} multiline={!!area} autoCorrect={false} autoComplete="off" importantForAutofill="no" placeholderTextColor={colour.soft} style={[s.input, area && s.area]} {...more} />
+    </View>
+  );
+}
+export function Row({ children }: { children: ReactNode }) { return <View style={useContext(Roomy) ? s.column : s.wrap}>{children}</View>; }
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  page: { padding: 20, gap: 14, paddingBottom: 32 },
-  title: { fontSize: 30, fontWeight: '700', color: colour.text },
+  page: { padding: 20, gap: 14, paddingBottom: 40 },
+  eyebrow: { fontSize: 14, lineHeight: 22, fontWeight: '700', color: colour.action },
+  amber: { color: colour.attentionText },
+  title: { fontSize: 29, lineHeight: 42, fontWeight: '700', color: colour.text },
   card: { borderRadius: 14, padding: 16, gap: 8 },
-  cardTitle: { fontSize: 19, fontWeight: '700', color: colour.text },
-  body: { fontSize: 16, lineHeight: 23, color: colour.soft },
-  button: { minHeight: 48, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: colour.action, justifyContent: 'center' },
-  buttonText: { fontSize: 17, fontWeight: '700', color: colour.actionText },
+  cardTitle: { fontSize: 19, lineHeight: 29, fontWeight: '700', color: colour.text },
+  body: { fontSize: 16, lineHeight: 25, color: colour.soft },
+  strong: { fontSize: 16, lineHeight: 25, fontWeight: '700', color: colour.text },
+  big: { fontSize: 29, lineHeight: 42, fontWeight: '700', color: colour.text },
+  quote: { fontSize: 16, lineHeight: 26, color: colour.text, borderLeftWidth: 3, borderLeftColor: colour.action, paddingLeft: 12 },
+  small: { fontSize: 13, lineHeight: 20, color: colour.soft },
+  status: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
+  sign: { fontSize: 16, lineHeight: 25, fontWeight: '700', color: colour.action },
+  statusText: { fontSize: 16, lineHeight: 25, fontWeight: '700', color: colour.action, flexShrink: 1 },
+  notice: { fontSize: 16, lineHeight: 25, color: colour.attentionText, backgroundColor: colour.attention, borderRadius: 12, padding: 12 },
+  button: { minHeight: 48, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 11, backgroundColor: colour.action, justifyContent: 'center' },
+  buttonText: { fontSize: 17, lineHeight: 26, fontWeight: '700', color: colour.actionText },
   quiet: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colour.action },
   quietText: { color: colour.action },
+  danger: { backgroundColor: colour.error },
   dim: { opacity: 0.6 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  column: { gap: 8 },
+  chip: { minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: colour.line, backgroundColor: colour.card, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
+  chipOn: { borderColor: colour.action, backgroundColor: colour.good },
+  chipOff: { backgroundColor: colour.page },
+  chipText: { fontSize: 16, lineHeight: 25, color: colour.text },
+  chipTextOn: { fontWeight: '700', color: colour.action },
+  field: { gap: 6 },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: colour.line, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 17, color: colour.text, backgroundColor: colour.card },
+  area: { minHeight: 170, textAlignVertical: 'top' },
 });

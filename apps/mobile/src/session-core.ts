@@ -17,10 +17,13 @@ export class Session {
   phase: Phase = { at: 'starting' };
   /** Goes up on every lock, unlock and reset. */
   generation = 0;
+  /** Goes up on every change that a screen may want to draw. */
+  version = 0;
   status: VaultStatus = { exists: false, slots: [], screenLock: false, lockSupported: false };
   graceSeconds = 0;
   #left: number | null = null;
   #asking = false;
+  #away = false;
   #closing: Promise<unknown> = Promise.resolve();
   readonly #listeners = new Set<() => void>();
   readonly #beforeLeaving = new Set<(vault: Vault) => Promise<unknown>>();
@@ -31,7 +34,8 @@ export class Session {
   subscribe(f: () => void) { this.#listeners.add(f); return () => { this.#listeners.delete(f); }; }
   /** Unfinished text gets one chance to be saved before the vault closes. */
   beforeLeaving(f: (vault: Vault) => Promise<unknown>) { this.#beforeLeaving.add(f); return () => { this.#beforeLeaving.delete(f); }; }
-  #show(phase: Phase) { this.generation++; this.phase = phase; for (const f of [...this.#listeners]) f(); }
+  #tell() { this.version++; for (const f of [...this.#listeners]) f(); }
+  #show(phase: Phase) { this.generation++; this.phase = phase; this.#tell(); }
   async #refresh() { const s = await this.#keys.status(); if (s.ok) this.status = s.value; return s; }
 
   async start(): Promise<void> {
@@ -93,18 +97,27 @@ export class Session {
   }
   /** The app went to the background. */
   leave(): void {
-    if (this.#asking) return; // Android's own unlock window is in front
+    this.#away = true;
+    if (this.#asking) return; // Android's own unlock window may be what is in front
     this.#left ??= this.#elapsed();
     if (this.lockOn && this.graceSeconds === 0) this.lock();
     else if (this.phase.at === 'open') for (const f of [...this.#beforeLeaving]) void f(this.phase.vault).catch(() => undefined);
   }
   /** The app is in front again. Called before anything private is drawn. */
   comeBack(): void {
+    this.#away = false;
     const left = this.#left; this.#left = null;
     if (left !== null && this.lockOn && this.#elapsed() - left >= this.graceSeconds * 1000) this.lock();
   }
 
-  async #ask<T>(work: () => Promise<Answer<T>>): Promise<Answer<T>> { this.#asking = true; try { return await work(); } finally { this.#asking = false; } }
+  async #ask<T>(work: () => Promise<Answer<T>>): Promise<Answer<T>> {
+    this.#asking = true;
+    try { return await work(); } finally {
+      this.#asking = false;
+      // The phone may still be closing its window. If the app stays away after that, the user really left.
+      if (this.#away) setTimeout(() => { if (this.#away) this.leave(); }, 1500);
+    }
+  }
 
   // Changing the lock
 
@@ -114,18 +127,20 @@ export class Session {
   async confirmCode(code: string): Promise<Answer<null>> {
     const { generation } = this, r = await this.#ask(() => this.#keys.confirmCode(code));
     await this.#refresh();
-    if (r.ok && generation === this.generation && this.phase.at === 'open') this.#show({ ...this.phase, mustProtect: false });
+    if (r.ok && generation === this.generation && this.phase.at === 'open') this.phase = { ...this.phase, mustProtect: false };
+    this.#tell();
     return r;
   }
   async turnLockOff(): Promise<Answer<null>> {
     const { generation } = this, r = await this.#ask(() => this.#keys.turnLockOff());
     await this.#refresh();
-    if (r.ok && generation === this.generation && this.phase.at === 'open') this.#show({ ...this.phase, mustProtect: false });
+    if (r.ok && generation === this.generation && this.phase.at === 'open') this.phase = { ...this.phase, mustProtect: false };
+    this.#tell();
     return r;
   }
   /** Leaves an unfinished set-up. After a recovery the key is still needed to protect the vault again. */
   dropCode() { return this.phase.at === 'open' && this.phase.mustProtect ? Promise.resolve() : this.#keys.forget(); }
-  async setGrace(seconds: number): Promise<void> { await this.run((v) => v.set('grace', String(seconds))); this.graceSeconds = seconds; }
+  async setGrace(seconds: number): Promise<void> { await this.run((v) => v.set('grace', String(seconds))); this.graceSeconds = seconds; this.#tell(); }
 
   /** Only after the user asked for it twice. */
   async deleteEverything(): Promise<void> {
