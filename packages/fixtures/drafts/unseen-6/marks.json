@@ -1,5 +1,5 @@
 {
-  "finished": false,
+  "finished": true,
   "drafts": {
     "draft-1": [
       {
@@ -71,7 +71,10 @@
         "start": 588,
         "end": 598,
         "text": "a majority",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 632,
@@ -210,7 +213,14 @@
         "start": 520,
         "end": 539,
         "text": "below our 20% limit",
-        "choice": null
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/multitasking/frontline-supervisors"
+            ]
+          ]
+        }
       },
       {
         "start": 585,
@@ -552,7 +562,10 @@
         "start": 84,
         "end": 130,
         "text": "gradual shifts toward active and shared travel",
-        "choice": null,
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        },
         "added": true
       },
       {
@@ -806,7 +819,10 @@
         "start": 368,
         "end": 378,
         "text": "a majority",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 473,
@@ -850,7 +866,10 @@
         "start": 51,
         "end": 153,
         "text": "energy stress looks sharper in the Tenants League poll than in Northfield University's home interviews",
-        "choice": null,
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        },
         "added": true
       },
       {
@@ -1042,7 +1061,10 @@
         "start": 280,
         "end": 290,
         "text": "a minority",
-        "choice": null
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
       },
       {
         "start": 392,
@@ -1057,7 +1079,10 @@
         "start": 443,
         "end": 479,
         "text": "Northfield's headline heating figure",
-        "choice": null,
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        },
         "added": true
       },
       {
