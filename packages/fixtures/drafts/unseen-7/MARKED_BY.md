@@ -1,0 +1,1 @@
+Three AIs marked this set separately (ChatGPT; DeepSeek; Claude), chosen by the user, on 2026-12-29. All three agreed on 70 pieces and two of three on 16. 1 had no majority and count as unclear. 6 added by one marker only were left out. No person marked them.
