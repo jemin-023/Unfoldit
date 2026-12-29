@@ -31,6 +31,24 @@ test('another group, place, year, method or wording is never automatic', () => {
     'The Civic Work Panel and the ONS agree that 62% of supervisors called staff management very important.',
   ]) notAutomatic(t + CWP);
 });
+test('a figure about something else is never automatic, even with the same group and number', () => {
+  const E = '\n\n[1] Northfield Household Energy Study 2025.\n[2] Winter Tenants Poll 2025.', I = '\n\n[1] India Digital Access Survey 2024.\n[2] HomeLink Connectivity Monitor 2024.', M = '\n\n[1] Marlow Bay Travel Survey 2023.';
+  for (const [refs, list] of [
+    [CWP, ['62% of supervisors enjoyed staff management [1].', '62% of supervisors found staff management easy but pay very important [1].', '41% of supervisors like meetings [1].', '58% of workers want flexible hours [1].', 'Over 10% of supervisors called staff management very important [1].']],
+    [E, ['44% of renters have electric heating [1].', '44% of renters cut back on food to pay for heating [1].', '23% of owners are behind on energy bills [1].', '23% of private tenants fell behind on rent [2].', 'The energy bill for renters fell by £128 [1].', 'Renters pay £128 a week in energy costs [1].', '44% of renters will cut back on heating [1].']],
+    [I, ['62% of people in India were online every day [1].', '62% of women in India have a feature phone; few own a smartphone [1].', '59% of all households had a television connection at home [2].', 'Urban households spend ₹710 a month on television and internet [2].', '54% of rural households used the internet at work [2].']],
+    [M, ['31% of students think cycling to work is dangerous [1].', '14% of women walked to work in 2023; few cycle [1].', 'Among all residents the longest commute was 31 minutes [1].', 'The average commute for all residents was 31 minutes on Mondays [1].']],
+  ] as const) for (const t of list) notAutomatic(t + refs);
+});
+test('a paragraph that moved to another place, time or source does not fall back on a source named elsewhere', () => {
+  const start = 'The Marlow Bay Travel Survey 2023, Northfield University and the Civic Work Panel are used here.\n\n';
+  for (const t of ['Easthaven is smaller. There, 22% of men cycled to work in 2023.', 'In Dunmere 14% of women cycled to work in 2023.', 'A county estimate for 2023 has 31% of students cycling to work.', 'In 2019, 14% of women cycled to work.', 'Scotland did its own work. 44% of renters cut back on heating.', 'Next winter 44% of renters will cut back on heating.', 'Perhaps 31% of all households cut back on heating.',
+    'In hospitals, meetings are worse. 41% of supervisors attend too many meetings.', 'An older panel, from 2018, had 62% of supervisors calling staff management very important.', 'A union leaflet repeats the claim that 41% of supervisors attend too many meetings.', 'My team did a survey. 62% of supervisors called staff management very important.']) notAutomatic(start + t);
+});
+test('a number without a group is never dismissed when a source has that number', () => {
+  const start = 'The India Digital Access Survey asked about smartphones.\n\n';
+  for (const t of ['Is 71% right?', 'Priya said the figure was 62%.', 'We put the share at 62%.', '"When the figure is still 62%, nobody can call this universal," said Arun Pillai, who runs a rights group in Kochi.', 'The chair mentioned the 62% on Monday and wants it in the introduction.']) assert.ok(link(start + t).rows.filter((r) => /%/.test(r[0])).every((r) => r[1] === 'not-sure'), t);
+});
 test('a missing group is "not sure", with the figures it could be', () => {
   const r = link(`62% called staff management very important [1].${CWP}`);
   assert.equal(r.links[0]!.status, 'not-sure');
@@ -38,7 +56,7 @@ test('a missing group is "not sure", with the figures it could be', () => {
   assert.match(r.links[0]!.reasons.join(' '), /which group/);
 });
 test('a group word inside the name of a source is not a group', () => {
-  for (const x of ['44% of renters cut back on heating, Northfield University says; the Tenants League says 52%.', 'The Winter Tenants Poll says 52% cut back on heating.', 'The Northfield Household Energy Study says 31% cut back on heating.', 'Tenants League: 52% cut back on heating.', 'Staff at the ONS found that 62% of staff management time was very important.']) assert.equal(link(x).rows.at(-1)![1], 'not-sure', x);
+  for (const x of ['44% of renters cut back on heating, Northfield University says; the Tenants League says 52%.', 'The Winter Tenants Poll says 52% cut back on heating.', 'The Northfield Household Energy Study says 31% cut back on heating.', 'Tenants League: 52% cut back on heating.', 'A home connection costs ₹620 a month on average, according to HomeLink.', 'HomeLink says 59% have home internet in India.', 'Staff at the ONS found that 62% of staff management time was very important.']) assert.equal(link(x).rows.at(-1)![1], 'not-sure', x);
 });
 test('a citation that disagrees says what the source says', () => {
   const r = link(`Supervisors rated 62% of staff management time as very important [1].${ONS}`);
@@ -53,7 +71,9 @@ test('no source named is at most "not sure"', () => {
 });
 test('a sentence may carry on from the source named just before, unless another source fits too', () => {
   assert.equal(link('The Civic Work Panel asked about meetings. 41% of supervisors attend too many meetings.').rows[0]![1], 'automatic');
-  notAutomatic('The Civic Work Panel asked about meetings.\n\n41% of supervisors attend too many meetings.');
+  assert.equal(link('The Civic Work Panel asked about meetings.\n\n41% of supervisors attend too many meetings.').links[0]!.reasons[0], 'It fits one source this draft names elsewhere, and no other.');
+  notAutomatic('Northfield University and the Tenants League both asked about heating.\n\n44% cut back on heating.');
+  notAutomatic('The Civic Work Panel asked about meetings.\n\nOur own survey asked the same. 41% of supervisors attend too many meetings.');
   notAutomatic('The Civic Work Panel asked about meetings. So did Zenith Polling. 41% of supervisors attend too many meetings.');
   const both = evidence.map((e) => (e.claimId === 'tenants-poll-2025/cut-heating/overall' ? { ...e, value: evidence.find((x) => x.claimId === 'northfield-2025/cut-heating/renters')!.value } : e));
   assert.equal(link('Northfield University asked about heating. 44% of renters cut back on heating.').rows[0]![1], 'automatic');

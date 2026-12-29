@@ -148,6 +148,8 @@ const BELOW = /\b(?:below|under|beneath|short of|shy of|less than|lower than|few
 const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past|beats|beat|tops|topped|passes|passed|surpasses|surpassed)\b/g;
 const CURRENT = /\b(?:currently|at present|right now|as of today|today|now|these days|at the moment|presently|the latest|this year)\b/;
 
+const TREND = /\b(?:has|have|had) (?:also |slowly |steadily |sharply )?(?:grown|risen|fallen|increased|dropped|declined|spread|climbed)\b|\b(?:also )?(?:rose|fell|grew|increased|dropped|declined|climbed)\b|\b(?:trail(?:s|ed)?|lag(?:s|ged)?|outpaced?|outnumber(?:s|ed)?) (?:behind )?[a-z]|\b(?:is|are|was|were|getting|shows?|looks?|sits?) (?:\w+ ){0,3}(?:lower|higher|longer|shorter|sharper|nearer|wider|narrower|low|high|in between|heaviest|keenest|most likely|least likely)\b|\b(?:more|less|fewer) than any other\b|\b(?:falls?|fell) (?:well |far |just )?short of\b|\bnot far (?:from|off|behind)\b/g;
+
 /** The nearest phrase before the limit that says which side of it the figure is on. */
 function sideBefore(p: string, from: number, to: number): Use['comparator'] {
   let best: Use['comparator'] = null;
@@ -165,7 +167,7 @@ function doubtsAbout(p: string, s: Statement, n: Found): string[] {
   if (n.value === null) out.push('the number could not be read exactly');
   if (/\b(?:nearly|almost|just under|just over|over|under|more than|less than|at least|at most|up to|above|below|fewer than|close to|no more than|no less than|well over|well under|approaching)(?: the)? ?$/.test(before)) out.push('it says more or less than this number');
   if (/^ (?:or (?:more|less|so|fewer|higher|lower)|more|less|higher|lower|fewer)\b/.test(after)) out.push('it says more or less than this number');
-  if (/\b(?:rose|risen|rise|fell|fallen|fall|grew|grown|growth|increased?|decreased?|dropped?|drop|jumped|climbed|declined?|up|down|gained?|lost|improved|slipped|gap|difference)(?: of| by)? ?(?:of |by )$/.test(before) || /\b(?:up|down) $/.test(before)) out.push('a change, not a level');
+  if (/\b(?:rose|risen|rise|fell|fallen|fall|grew|grown|growth|increased?|decreased?|dropped?|drop|jumped|climbed|declined?|up|down|gained?|lost|improved|slipped|cut|reduced|gap|difference)(?: of| by)? ?(?:of |by )$/.test(before) || /\b(?:up|down) $/.test(before)) out.push('a change, not a level');
   if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom \S+ ?%? to $/.test(before))) out.push('part of a range');
   return out;
 }
@@ -215,6 +217,13 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       }
       const words = p.slice(s.start, s.end).replace(/\[\d+\]/g, ' ').match(/[a-z\u0900-\u097f][a-z\u0900-\u097f'-]*/g) ?? [];
       const alone = words.filter((w) => !/^(?:per|cent|percent|pct|figure|fig|chart|label|value|total|share|the|a|an|is|was|of|at|note|caption|minutes?|mins?|rupees?|pounds?)$/.test(w)).length === 0;
+      // "Fewer than 60% of women" gives a bound, not the figure. It is checked against the source like "a majority".
+      const bound = n.points || quoted || n.value === null ? null : /\b(?:(more|greater|higher|over|above|at least)(?: than)?|(less|fewer|lower|under|below)(?: than)?) (?:the )?$/.exec(left);
+      if (bound && !alone) {
+        const start = n.start - bound[0].length;
+        make(start, n.end, 'majority', { threshold: n.value, unit: n.unit, numberAt: n.at, comparator: { side: bound[1] ? 'above' : 'below', start, end: n.start } }, { doubts: bound[1] === 'at least' ? ['a lower limit'] : [], quoted });
+        return;
+      }
       const operation: Operation = alone ? 'fragment' : quoted ? 'quotes-edition' : CURRENT.test(p.slice(s.start, s.end)) ? 'says-current' : 'states';
       base.push(make(n.start, n.end, operation, { value: n.value, unit: n.unit, numberAt: n.at }, { doubts: doubtsAbout(p, s, n), quoted }));
     });
@@ -224,6 +233,33 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       if (quotes.some((q) => q.start < start && end < q.end)) continue;
       const negated = !!(m[1] ?? m[3]), below = (m[2] === 'minority' || /^(?:well |just )?(?:less|fewer|under)/.test(m[4] ?? '')) !== negated;
       make(start, end, 'majority', { threshold: dec('50'), unit: 'percent', comparator: { side: below ? 'below' : 'above', start, end } }, { doubts: m[5] ? ['"most" can be loose wording'] : [], quoted: false });
+    }
+
+    const free = (start: number, end: number) => !here.some((u) => u.start < end && u.end > start) && !quotes.some((q) => q.start < start && end < q.end);
+    const text1 = p.slice(s.start, s.end);
+    // "Fewer than a third of residents", "a quarter of tenants"
+    for (const m of text1.matchAll(/\b(?:(more than|over|above)|(less than|fewer than|under|below))?( ?)((?:nearly|almost|about|around|roughly|some|just over|just under) )?(?:(?:a|one) (third|quarter|fifth|tenth)|(two thirds|two-thirds|three quarters|three-quarters))\b/g)) {
+      const lead = m[3] === ' ' && !m[1] && !m[2] ? 1 : 0, start = s.start + m.index + lead, end = s.start + m.index + m[0].length, value = dec(({ third: '33.3333333333', quarter: '25', fifth: '20', tenth: '10', 'two thirds': '66.6666666666', 'two-thirds': '66.6666666666', 'three quarters': '75', 'three-quarters': '75' } as Record<string, string>)[m[5] ?? m[6]!]!);
+      if (!free(start, end)) continue;
+      if (m[1] || m[2]) make(start, end, 'majority', { threshold: value, unit: 'percent', comparator: { side: m[1] ? 'above' : 'below', start, end } }, { doubts: m[4] ? ['a rough share'] : [], quoted: false });
+      else make(start, end, 'states', {}, { doubts: ['a rough share'], quoted: false });
+    }
+    // A limit without its number: "remains within the target", "comfortably below that line".
+    for (const m of text1.matchAll(/\b(?:remains? |stays? |is |are |was |were |sits? |falls? |fell )?(?:comfortably |just |well |still |far )?(?:within|inside|below|under|above|over|beyond|past|short of|on) (?:the|that|this|our|its|their) (?:[a-z-]+ )?(?:target|limit|line|threshold|cut-?off|goal|ceiling|bar|benchmark)\b/g)) {
+      const start = s.start + m.index, end = start + m[0].length;
+      if (free(start, end)) make(start, end, 'compares', {}, { doubts: ['a comparison with a limit that is not repeated here'], quoted: false });
+    }
+    // Figures compared in words only. They rest on more than one figure, so they are shown and never linked by themselves.
+    for (const m of text1.matchAll(TREND)) {
+      let start = s.start + m.index, end = start + m[0].length;
+      // With a figure in the same part, the figure already says it.
+      const from = Math.max(s.start, ...[...p.slice(s.start, start).matchAll(/[,;:()"]/g)].map((c) => s.start + c.index + 1)), stop = /[,;:()"]/.exec(p.slice(end, s.end)), to = stop ? end + stop.index : s.end;
+      if (!/short of|not far/.test(m[0]) && here.some((u) => u.numberAt !== null && u.start >= from && u.end <= to)) continue;
+      while (start > s.start && !/[,;:.()"]/.test(p[start - 1]!) && !here.some((u) => u.end === start)) start--;
+      while (end < s.end && !/[,;:.()"]/.test(p[end]!) && !here.some((u) => u.start === end)) end++;
+      while (start < end && /\s/.test(p[start]!)) start++;
+      while (end > start && /\s/.test(p[end - 1]!)) end--;
+      if (free(start, end)) make(start, end, 'compares', {}, { doubts: ['a comparison in words, without a figure'], quoted: false });
     }
 
     // What a comparison or a majority rests on: figures before it in this sentence, or else those of the sentence before.

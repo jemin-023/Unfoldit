@@ -16,18 +16,18 @@
       "method": "online time use diary",
       "methodNames": ["time use study", "time use survey", "time use diary", "online diary", "diary study"],
       "metrics": {
-        "staff-management": { "label": "Share of staff management time rated very important", "words": [["staff management", "managing staff", "management of staff"], ["very important"]], "unit": "percent", "denominator": "time" },
-        "general-administration": { "label": "Share of general administration time rated very important", "words": [["general administration", "general admin"], ["very important"]], "unit": "percent", "denominator": "time" },
-        "communication": { "label": "Share of communication time rated very important", "words": [["communication activities", "communication", "communicating"], ["very important"]], "unit": "percent", "denominator": "time" },
-        "meetings": { "label": "Share of time planning and attending meetings that took too much time", "words": [["meetings", "planning and attending meetings"], ["too much time", "too long"]], "unit": "percent", "denominator": "time" },
-        "multitasking": { "label": "Share of work time spent multi-tasking", "words": [["multi-tasking", "multitasking", "more than one activity"]], "unit": "percent", "denominator": "time" }
+        "staff-management": { "label": "Share of staff management time rated very important", "words": [["staff management", "managing staff", "management of staff", "managing people"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "general-administration": { "label": "Share of general administration time rated very important", "words": [["general administration", "general admin", "administration"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "communication": { "label": "Share of communication time rated very important", "words": [["communication activities", "communication", "communications", "communicating"], ["very important"]], "unit": "percent", "denominator": "time" },
+        "meetings": { "label": "Share of time planning and attending meetings that took too much time", "words": [["meetings", "meeting"], ["too much time", "too much", "too long"]], "unit": "percent", "denominator": "time" },
+        "multitasking": { "label": "Share of work time spent multi-tasking", "words": [["multi-tasking", "multitasking", "multi-task", "multitask", "more than one activity"]], "unit": "percent", "denominator": "time" }
       },
       "groups": {
         "overall": { "label": "all public sector workers", "whole": true, "plainNames": ["workers", "staff"], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "public service workers", "public service workforce", "public sector workforce", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
         "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "non-supervisory workers", "non-supervisory staff"] },
-        "frontline": { "label": "frontline workers", "names": ["frontline workers", "frontline staff"] },
-        "non-frontline": { "label": "non-frontline workers", "names": ["non-frontline workers", "non-frontline staff"] },
+        "frontline": { "label": "frontline workers", "names": ["frontline workers", "frontline staff", "frontline"] },
+        "non-frontline": { "label": "non-frontline workers", "names": ["non-frontline workers", "non-frontline staff", "non-frontline"] },
         "frontline-supervisors": { "label": "frontline supervisors", "names": ["frontline supervisors"] }
       },
       "excerpt": [
