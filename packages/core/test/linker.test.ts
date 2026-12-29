@@ -65,7 +65,8 @@ test('a citation that disagrees says what the source says', () => {
 });
 test('no source named is at most "not sure"', () => {
   notAutomatic('62% of supervisors called staff management very important.', 'not-sure');
-  notAutomatic('The canteen raised its prices by 62%, to the dismay of regulars.', 'no-link');
+  notAutomatic('The canteen raised its prices by 62%, to the dismay of regulars.');
+  notAutomatic('Bread prices rose 9% in bakeries.', 'no-link');
   notAutomatic('Our own canteen poll of regulars gave 62%.', 'no-link');
   notAutomatic('62% of supervisors called staff management very important [4].\n\n[4] Zenith Polling, Bosses, 2023', 'no-link');
 });

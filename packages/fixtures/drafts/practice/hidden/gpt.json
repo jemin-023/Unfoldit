@@ -1,0 +1,570 @@
+[
+ {
+  "name": "gpt-2",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Getting online in India\n\nThe India Digital Access Survey 2024 shows that 78% of urban residents aged 15 and over had used the internet in the previous three months. Among rural residents of the same age group, the figure was 54%.\n\nHomeLink's 2024 monitor also found that 59% of Indian households had an internet connection at home.\n\nOur community project aims to provide digital training to 200 people. We have set aside ₹620 for printed learning materials per participant.\n\nAlthough 71% already own smartphones, regular access remains an important concern. Digital confidence reportedly increased by 18%.\n\nTraining should therefore focus on everyday tasks rather than complicated technical skills.\n",
+  "marks": [
+   {
+    "start": 73,
+    "end": 76,
+    "text": "78%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/urban"
+     ]
+    ]
+   },
+   {
+    "start": 225,
+    "end": 228,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/rural"
+     ]
+    ]
+   },
+   {
+    "start": 271,
+    "end": 274,
+    "text": "59%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/overall"
+     ]
+    ]
+   },
+   {
+    "start": 391,
+    "end": 401,
+    "text": "200 people",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 421,
+    "end": 425,
+    "text": "₹620",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 484,
+    "end": 487,
+    "text": "71%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 601,
+    "end": 604,
+    "text": "18%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-4",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Keeping homes warm should be a priority for housing organisations across England.\n\nThe Northfield Household Energy Study 2025 found that 44% of renting households reduced their heating during winter 2024 to 2025. Among owner households, the proportion was 23%.\n\nThe February 2025 Winter Tenants Poll also found that 19% of tenants were behind on their energy bills.\n\nOur charity proposes an emergency assistance payment of £150 per eligible household, alongside a fundraising target of £12,000.\n\nCurrently, 57% report cutting back on heating. Energy-related difficulties have reportedly increased by 11%.\n\nWe should make the application process straightforward and ensure that residents know where to obtain independent support.\n",
+  "marks": [
+   {
+    "start": 137,
+    "end": 140,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 256,
+    "end": 259,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/owners"
+     ]
+    ]
+   },
+   {
+    "start": 316,
+    "end": 319,
+    "text": "19%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/overall"
+     ]
+    ]
+   },
+   {
+    "start": 423,
+    "end": 427,
+    "text": "£150",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 486,
+    "end": 493,
+    "text": "£12,000",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 507,
+    "end": 510,
+    "text": "57%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 600,
+    "end": 603,
+    "text": "11%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-6",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "A smartphone is useful, but owning one does not necessarily mean having reliable internet access.\n\nThe India Digital Access Survey 2024 found that 62% of women aged 15 and over owned smartphones. Among men, ownership stood at 79%. Recent internet use among women in the same age range was 55%.\n\nFor our digital inclusion campaign, I suggest offering 6 workshops with a maximum attendance of 25 participants per workshop.\n\nThere is already home internet access among 54%, which could make remote learning practical in some circumstances. Digital readiness currently stands at 68%.\n\nHowever, face-to-face sessions should remain available for anyone who prefers personal guidance.\n",
+  "marks": [
+   {
+    "start": 147,
+    "end": 150,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/women"
+     ]
+    ]
+   },
+   {
+    "start": 226,
+    "end": 229,
+    "text": "79%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/men"
+     ]
+    ]
+   },
+   {
+    "start": 289,
+    "end": 292,
+    "text": "55%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/women"
+     ]
+    ]
+   },
+   {
+    "start": 350,
+    "end": 361,
+    "text": "6 workshops",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 391,
+    "end": 406,
+    "text": "25 participants",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 466,
+    "end": 469,
+    "text": "54%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 575,
+    "end": 578,
+    "text": "68%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-8",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "I have been reading about household energy costs, and the differences between renting and owning a home caught my attention.\n\nNorthfield University's study covering winter 2024 to 2025 put the average monthly energy bill for renting households in England at £128. Owner households paid an average of £151.\n\nMeanwhile, the February 2025 Winter Tenants Poll found that 23% of private tenants were behind on energy bills.\n\nMy proposed monthly household energy budget would be £142, with an emergency reserve of £300.\n\nApparently, 31% cut back on heating. Affordability has fallen by 8%.\n\nLower bills do not automatically mean that a household is comfortably managing its energy needs.\n",
+  "marks": [
+   {
+    "start": 258,
+    "end": 262,
+    "text": "£128",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/renters"
+     ]
+    ]
+   },
+   {
+    "start": 300,
+    "end": 304,
+    "text": "£151",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/owners"
+     ]
+    ]
+   },
+   {
+    "start": 367,
+    "end": 370,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/private"
+     ]
+    ]
+   },
+   {
+    "start": 473,
+    "end": 477,
+    "text": "£142",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 508,
+    "end": 512,
+    "text": "£300",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 527,
+    "end": 530,
+    "text": "31%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 580,
+    "end": 582,
+    "text": "8%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-10",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Home internet costs deserve more attention in discussions about digital access.\n\nAccording to the HomeLink Connectivity Monitor 2024, connected rural households in India spent an average of ₹480 per month on home internet. Connected urban households spent ₹710.\n\nThe same monitor found that 71% of urban households had a home internet connection.\n\nFor our proposed affordability scheme, we recommend a monthly contribution of ₹200 towards eligible households' internet expenses. Administrative spending should remain below 10% of the programme budget.\n\nCurrently, 65% own smartphones, and connection quality has improved by 15%.\n\nThe scheme should recognise that purchasing a device and maintaining a connection are different financial commitments.\n",
+  "marks": [
+   {
+    "start": 190,
+    "end": 194,
+    "text": "₹480",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/rural"
+     ]
+    ]
+   },
+   {
+    "start": 256,
+    "end": 260,
+    "text": "₹710",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/urban"
+     ]
+    ]
+   },
+   {
+    "start": 291,
+    "end": 294,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/urban"
+     ]
+    ]
+   },
+   {
+    "start": 426,
+    "end": 430,
+    "text": "₹200",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 523,
+    "end": 526,
+    "text": "10%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 564,
+    "end": 567,
+    "text": "65%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 624,
+    "end": 627,
+    "text": "15%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-12",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Winter support programme\n\nThe Winter Tenants Poll, published by the Tenants League, found that in February 2025 57% of private tenants in England had cut back on heating. The equivalent proportion among social housing tenants was 44%.\n\nEnergy bill arrears among social housing tenants were below our 15% intervention threshold.\n\nNevertheless, we recommend allocating £5,000 to an initial advice programme and providing 4 weekly sessions at accessible community venues.\n\nAcross the available findings, 52% reduced their heating. Financial resilience is currently rated at 61%.\n\nHousing officers should work with community organisations to publicise available assistance and identify residents who might otherwise miss out on support.\n",
+  "marks": [
+   {
+    "start": 112,
+    "end": 115,
+    "text": "57%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/private"
+     ]
+    ]
+   },
+   {
+    "start": 230,
+    "end": 233,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/social"
+     ]
+    ]
+   },
+   {
+    "start": 290,
+    "end": 326,
+    "text": "below our 15% intervention threshold",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/social"
+     ]
+    ]
+   },
+   {
+    "start": 367,
+    "end": 373,
+    "text": "£5,000",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 419,
+    "end": 436,
+    "text": "4 weekly sessions",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 501,
+    "end": 504,
+    "text": "52%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 571,
+    "end": 574,
+    "text": "61%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-14",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Digital inclusion: proposed community priorities\n\nThe India Digital Access Survey 2024 found that 62% of people aged 15 and over in India had used the internet during the previous three months. Smartphone ownership across that age group stood at 71%.\n\nHowever, the HomeLink Connectivity Monitor 2024 reported home internet connections among only 54% of rural households.\n\nOur organisation should establish 3 digital learning centres and provide a monthly operating allowance of ₹10,000 for each centre.\n\nRecent internet use stands at 69%, while digital participation has increased by 12%.\n\nThe proposed centres would provide opportunities for residents to practise essential online tasks in a supportive environment.\n",
+  "marks": [
+   {
+    "start": 98,
+    "end": 101,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/overall"
+     ]
+    ]
+   },
+   {
+    "start": 246,
+    "end": 249,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/overall"
+     ]
+    ]
+   },
+   {
+    "start": 346,
+    "end": 349,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/rural"
+     ]
+    ]
+   },
+   {
+    "start": 406,
+    "end": 432,
+    "text": "3 digital learning centres",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 478,
+    "end": 485,
+    "text": "₹10,000",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 534,
+    "end": 537,
+    "text": "69%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 584,
+    "end": 587,
+    "text": "12%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-16",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Household energy pressures in England\n\nThe Northfield Household Energy Study 2025 found that 31% of households cut back on heating during winter 2024 to 2025. Average monthly energy expenditure across households was £142.\n\nThe February 2025 Winter Tenants Poll recorded heating reductions among a majority of tenants.\n\nFor the forthcoming community support initiative, we propose a maximum assistance payment of £128 per household and an initial outreach budget of £2,500.\n\nMeanwhile, 19% are behind on energy bills. Household financial security has declined by 7%.\n\nThe findings highlight the importance of considering household circumstances alongside energy expenditure. Support should be accessible to residents experiencing difficulties, regardless of their housing arrangements.\n",
+  "marks": [
+   {
+    "start": 93,
+    "end": 96,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 216,
+    "end": 220,
+    "text": "£142",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/overall"
+     ]
+    ]
+   },
+   {
+    "start": 295,
+    "end": 305,
+    "text": "a majority",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 412,
+    "end": 416,
+    "text": "£128",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 465,
+    "end": 471,
+    "text": "£2,500",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 485,
+    "end": 488,
+    "text": "19%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 562,
+    "end": 564,
+    "text": "7%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ }
+]

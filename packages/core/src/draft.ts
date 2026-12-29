@@ -210,7 +210,7 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       const quoted = quotes.some((q) => q.start < n.start && n.end < q.end);
       const near = `${left.slice(-28)}\u0000${right.slice(0, 32)}`;
       // "below our ₹500 cap", "above our 15% warning line": "our" right before the number makes it the author's limit, whatever it is called.
-      const ours = !quoted && /\b(?:above|below|over|under|beyond|within|against|past|exceeds?|exceeded|beats?|misses|missed|clears?|of) our (?:own )?$/.test(left) && /^ (?!of )[a-z]/.test(right);
+      const ours = !quoted && /\b(?:above|below|over|under|beyond|within|against|past|exceeds?|exceeded|beats?|misses|missed|clears?|of) (?:our|my) (?:own )?$/.test(left) && /^ (?!of )[a-z]/.test(right);
       const limit = ours || !quoted && LIMIT.test(near.replace('\u0000', ' ')) && (LIMIT.test(right.slice(0, 32).split(/[,;]| and /)[0]!) || /(?:cut-?off|cut off|threshold|target|goal|benchmark|limit|minimum|maximum|floor|ceiling|pass mark|bar|trigger)s? (?:of|at|is|was|to|set at|sits at|stands at)(?: just)? ?$/.test(left));
       if (limit) {
         const side = sideBefore(p, last ? last.end : s.start, n.start);
@@ -272,7 +272,8 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       const earlier = base.filter((b) => b.end <= u.start), later = base.filter((b) => b.start >= u.end);
       // "54%, still a majority" speaks of the figure right before it.
       const last = earlier.at(-1), direct = last && /^,? ?(?:(?:still|just|only|remaining|representing|making|which is|well|comfortably|far|that is|or) ?){0,3}$/.test(p.slice(last.end, u.start));
-      const list = direct ? [last] : earlier.length ? earlier : later.length ? later : previous;
+      const nearest = last && u.operation === 'compares' && !/\b(?:both|all|each|either|neither)\b/.test(p.slice(last.end, u.end));
+      const list = direct || nearest ? [last] : earlier.length ? earlier : later.length ? later : previous;
       u.upstream = list.map((x) => `@${x.start}`);
     }
     uses.push(...here);

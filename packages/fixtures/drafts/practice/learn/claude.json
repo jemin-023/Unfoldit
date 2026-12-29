@@ -1,0 +1,672 @@
+[
+ {
+  "name": "claude-1",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "For my public administration module I looked at how staff rate their own tasks. The Office for National Statistics ran an online diary in February 2024, and the management results stood out to me.\n\nSupervisors rated 65% of their staff management time as very important. Non-supervisors gave the same label to 51%. I had guessed the second number would be nearer 40%, so I was wrong.\n\nGeneral administration scored lower for supervisors, at 55%. For communication the drop is much steeper, to 30%.\n\nMy seminar group did its own quick show of hands, and 65% of us said admin felt pointless.\n\nOne more thing I noted down: 27% of meeting time was judged to take too much time. Multi-tasking also came up, at 20%. I want to return to both in the longer essay, probably alongside some interviews with people who actually sit in these meetings every week.\n",
+  "marks": [
+   {
+    "start": 216,
+    "end": 219,
+    "text": "65%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 309,
+    "end": 312,
+    "text": "51%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 362,
+    "end": 365,
+    "text": "40%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 440,
+    "end": 443,
+    "text": "55%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/general-administration/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 492,
+    "end": 495,
+    "text": "30%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/communication/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 552,
+    "end": 555,
+    "text": "65%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 619,
+    "end": 622,
+    "text": "27%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 704,
+    "end": 707,
+    "text": "20%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-3",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "Can we talk about meetings? I've sat through so many this month that I went looking for company in my misery.\n\nFound some. According to the Fenwick Institute, 33% of non-supervisors in the public sector reckon they go to too many. That is below my own 50% panic line, which frankly surprised me.\n\nThe managers? 41% of supervisors say the same.\n\nIn my office I'd put it at 90%, based on nothing but the sighing.\n\nHere's the bit I keep chewing on. Staff management gets called very important by 62% of supervisors, yet half the one-to-ones I hear about get moved twice and then quietly die. My guess is that 62% of them in my building never happen on the planned day.\n\nAnd somebody on a podcast said 25% of meeting time is simply too much. No idea who they asked, but I nodded so hard I spilled my tea.\n",
+  "marks": [
+   {
+    "start": 159,
+    "end": 162,
+    "text": "33%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 239,
+    "end": 266,
+    "text": "below my own 50% panic line",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 311,
+    "end": 314,
+    "text": "41%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 372,
+    "end": 375,
+    "text": "90%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 493,
+    "end": 496,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/staff-management/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 606,
+    "end": 609,
+    "text": "62%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 698,
+    "end": 701,
+    "text": "25%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-5",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Phones are everywhere at the weekly market, but ownership is far from even.\n\nFigures from the Institute for Digital Measurement's 2024 face-to-face survey show that 65% of rural residents aged 15 and over own a smartphone. In towns and cities it is 84%.\n\nThe split between the sexes is just as stark. Among women the figure is 62%, and among men 79%.\n\nAt the stall where Meena sells bangles, she estimates that half of her customers now pay by scanning a code. Two years ago, she says, it was perhaps one in ten.\n\nHer neighbour is less impressed. He has heard that internet use stands at 62% and doubts it, since the signal behind his shop drops most afternoons. Another trader quoted ₹620 as the monthly cost of getting online at home, and said that was a day's takings in a slow week.\n",
+  "marks": [
+   {
+    "start": 165,
+    "end": 168,
+    "text": "65%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/rural"
+     ]
+    ]
+   },
+   {
+    "start": 249,
+    "end": 252,
+    "text": "84%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/urban"
+     ]
+    ]
+   },
+   {
+    "start": 327,
+    "end": 330,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/women"
+     ]
+    ]
+   },
+   {
+    "start": 346,
+    "end": 349,
+    "text": "79%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/men"
+     ]
+    ]
+   },
+   {
+    "start": 411,
+    "end": 415,
+    "text": "half",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 501,
+    "end": 511,
+    "text": "one in ten",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 588,
+    "end": 591,
+    "text": "62%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 685,
+    "end": 689,
+    "text": "₹620",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-7",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "When we set up our reading room, we assumed the women who came would mostly have phones of their own. Many did not.\n\nThe wider picture helps explain it. The India Digital Access Survey 2024 found that 55% of women aged 15 and over had used the internet in the last three months. For men it was 69%. Rural people, the group we serve, stood at 54%.\n\nAt our first session, 7 women shared 2 handsets between them.\n\nVolunteers often mention that 71% own a smartphone, as if the problem were nearly solved. It does not feel that way from our doorstep, where a phone usually belongs to a husband or son.\n\nSo we lend tablets. Our hope is that 55% of regular visitors will be sending their own messages by summer. Some already manage it, and one has started helping her sister, who lives where connections cost around ₹480.\n",
+  "marks": [
+   {
+    "start": 201,
+    "end": 204,
+    "text": "55%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/women"
+     ]
+    ]
+   },
+   {
+    "start": 294,
+    "end": 297,
+    "text": "69%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/men"
+     ]
+    ]
+   },
+   {
+    "start": 342,
+    "end": 345,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/rural"
+     ]
+    ]
+   },
+   {
+    "start": 370,
+    "end": 371,
+    "text": "7",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 385,
+    "end": 386,
+    "text": "2",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 441,
+    "end": 444,
+    "text": "71%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 635,
+    "end": 638,
+    "text": "55%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 809,
+    "end": 813,
+    "text": "₹480",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-9",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "Transport scrutiny: summary for councillors\n\nCycling\nThe council's Marlow Bay Travel Survey 2023 shows that 18% of all residents cycled to work at least once a week. In the 2021 survey the figure for all residents was 14%. That is a rise of 4 points.\n\nBuses\nIn 2023, 27% of all residents took the bus to work at least weekly, against 22% in 2021.\n\nTargets\nThe draft strategy proposes 25% of residents cycling weekly by the end of the plan. Officers also suggest a ceiling of 30 minutes for the typical journey.\n\nFor discussion\nA consultation leaflet quotes a commute of 34 minutes and bus use of 31%. Members may wish to have both traced before the leaflet is reprinted. Officers can bring a fuller note to the next meeting, including route-level information on the two busiest corridors into the town centre.\n",
+  "marks": [
+   {
+    "start": 108,
+    "end": 111,
+    "text": "18%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 218,
+    "end": 221,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 241,
+    "end": 249,
+    "text": "4 points",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 267,
+    "end": 270,
+    "text": "27%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/bus/overall"
+     ]
+    ]
+   },
+   {
+    "start": 334,
+    "end": 337,
+    "text": "22%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/bus/overall"
+     ]
+    ]
+   },
+   {
+    "start": 384,
+    "end": 387,
+    "text": "25%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 475,
+    "end": 485,
+    "text": "30 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 570,
+    "end": 580,
+    "text": "34 minutes",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 596,
+    "end": 599,
+    "text": "31%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-11",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "Bus passengers in Marlow Bay have grown in number, and women remain the keener users.\n\nThe council's 2023 postal survey found 31% of women taking the bus to work at least once a week, up from 27% in its 2021 edition. Among men the latest figure is 23%.\n\nJourneys have stretched too. For women, the average one-way commute reached 34 minutes in 2023.\n\nAt the Quay Street stop, regulars tell a rougher story. One cleaner said she waits 20 minutes on most mornings. A shop worker reckons one bus in three fails to show.\n\nThe operator, for its part, says 92% of services ran on time last month.\n\nCampaigners have been handing out cards reading 44% ride the bus, alongside a commute time of 31 minutes. The cards are bright, the queue is long, and the next timetable review is due in spring.\n",
+  "marks": [
+   {
+    "start": 126,
+    "end": 129,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/bus/women"
+     ]
+    ]
+   },
+   {
+    "start": 192,
+    "end": 195,
+    "text": "27%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/bus/women"
+     ]
+    ]
+   },
+   {
+    "start": 248,
+    "end": 251,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/bus/men"
+     ]
+    ]
+   },
+   {
+    "start": 330,
+    "end": 340,
+    "text": "34 minutes",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/commute-time/women"
+     ]
+    ]
+   },
+   {
+    "start": 434,
+    "end": 444,
+    "text": "20 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 485,
+    "end": 501,
+    "text": "one bus in three",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 551,
+    "end": 554,
+    "text": "92%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 640,
+    "end": 643,
+    "text": "44%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 686,
+    "end": 696,
+    "text": "31 minutes",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-13",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "As a volunteer on a housing advice line, I hear about cold rooms daily from November onwards.\n\nThe numbers back up what callers say. Northfield University's home interviews covering winter 2024 to 2025 found that 44% of renting households in England cut back on heating. For owner households it was 23%.\n\nThe Tenants League poll from February 2025 goes further into renting: 57% of private tenants said they had cut back, and 23% were behind on energy bills.\n\nOn our own line, about 40 callers a week raise fuel costs. I would guess three quarters of them have already turned the heating down before they ring.\n\nPeople sometimes tell me they have read that 52% are cutting back, or that the usual bill is £142 a month. My advice is the same either way: ask your supplier about a payment plan early, and keep a note of every call.\n",
+  "marks": [
+   {
+    "start": 213,
+    "end": 216,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 299,
+    "end": 302,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/owners"
+     ]
+    ]
+   },
+   {
+    "start": 375,
+    "end": 378,
+    "text": "57%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/private"
+     ]
+    ]
+   },
+   {
+    "start": 426,
+    "end": 429,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/private"
+     ]
+    ]
+   },
+   {
+    "start": 483,
+    "end": 485,
+    "text": "40",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 533,
+    "end": 547,
+    "text": "three quarters",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 657,
+    "end": 660,
+    "text": "52%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 705,
+    "end": 709,
+    "text": "£142",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-15",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "My dissertation asks whether social renters are coping better than private ones.\n\nOn the Tenants League's February 2025 poll, they appear to be. Heating cutbacks were reported by 44% of social housing tenants and 57% of private tenants. Arrears follow the same pattern: 14% against 23%.\n\nThat still leaves a majority of all tenants cutting back.\n\nI interviewed 12 residents on one estate, and 9 of them described wearing coats indoors.\n\nMy supervisor mentioned that owners cut back at a rate of 23%, which would be a useful comparison. She also recalled an average bill of £128 for people who rent. I need to find where both come from before chapter three. For now my argument rests on the tenant poll, with the interviews adding colour and a few awkward exceptions that I rather like.\n",
+  "marks": [
+   {
+    "start": 179,
+    "end": 182,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/social"
+     ]
+    ]
+   },
+   {
+    "start": 213,
+    "end": 216,
+    "text": "57%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/private"
+     ]
+    ]
+   },
+   {
+    "start": 270,
+    "end": 273,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/social"
+     ]
+    ]
+   },
+   {
+    "start": 282,
+    "end": 285,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/private"
+     ]
+    ]
+   },
+   {
+    "start": 306,
+    "end": 316,
+    "text": "a majority",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 361,
+    "end": 363,
+    "text": "12",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 393,
+    "end": 394,
+    "text": "9",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 495,
+    "end": 498,
+    "text": "23%",
+    "label": "unclear",
+    "supportSets": []
+   },
+   {
+    "start": 573,
+    "end": 577,
+    "text": "£128",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ }
+]

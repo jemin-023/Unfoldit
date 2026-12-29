@@ -1,0 +1,570 @@
+[
+ {
+  "name": "gpt-1",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "The Office for National Statistics looked at how public sector workers in Great Britain spent their working time in February 2024. Supervisors rated 65% of their staff management time as very important, compared with 51% for non-supervisors.\n\nThe Civic Work Panel, conducted in April 2024, found that 36% of public sector workers said they attended too many meetings.\n\nI would suggest reducing our department's scheduled meetings by 20% and introducing a weekly planning session lasting 30 minutes. Apparently, 42% considered communication very important, while productivity improved by 12%.\n\nThe main challenge is protecting useful management time without making employees feel that their working day is controlled entirely by meetings.\n",
+  "marks": [
+   {
+    "start": 149,
+    "end": 152,
+    "text": "65%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 217,
+    "end": 220,
+    "text": "51%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 301,
+    "end": 304,
+    "text": "36%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/overall"
+     ]
+    ]
+   },
+   {
+    "start": 433,
+    "end": 436,
+    "text": "20%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 487,
+    "end": 497,
+    "text": "30 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 511,
+    "end": 514,
+    "text": "42%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 587,
+    "end": 590,
+    "text": "12%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-3",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "Cycling appears to be becoming more popular in Marlow Bay. According to the council's 2023 travel survey, 18% of residents cycled to work at least weekly. The equivalent figure in its 2021 survey was 14%.\n\nStudents seem particularly interested in cycling, with 31% cycling to work at least weekly in 2023. I would love to see the council install 50 additional bicycle stands near workplaces and shopping areas.\n\nMy own journey takes 28 minutes on a bicycle. Meanwhile, 27% regularly take the bus to work, and travel satisfaction has increased by 9%.\n\nCycling deserves greater attention when the council discusses future transport improvements.\n",
+  "marks": [
+   {
+    "start": 106,
+    "end": 109,
+    "text": "18%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 200,
+    "end": 203,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 261,
+    "end": 264,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/students"
+     ]
+    ]
+   },
+   {
+    "start": 346,
+    "end": 374,
+    "text": "50 additional bicycle stands",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 433,
+    "end": 443,
+    "text": "28 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 469,
+    "end": 472,
+    "text": "27%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 546,
+    "end": 548,
+    "text": "9%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-5",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "Public sector working arrangements\n\nThe Fenwick Institute's April 2024 Civic Work Panel provides useful information about flexible working in Great Britain.\n\nKey findings:\n\n\\- 51% of supervisors could choose flexible hours.\n\\- 62% of non-supervisors could choose flexible hours.\n\\- 41% of supervisors believed they attended too many meetings.\n\nOur proposed departmental target is to make flexible scheduling available to 80% of employees. Managers should also reserve 45 minutes each week for reviewing workloads.\n\nAcross the workplace, 58% can apparently choose flexible hours. Staff engagement stands at 73%.\n\nThese findings should inform discussions with managers, particularly where operational requirements make flexible working arrangements difficult to introduce.\n",
+  "marks": [
+   {
+    "start": 176,
+    "end": 179,
+    "text": "51%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/flexible-hours/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 227,
+    "end": 230,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/flexible-hours/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 282,
+    "end": 285,
+    "text": "41%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 421,
+    "end": 424,
+    "text": "80%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 468,
+    "end": 478,
+    "text": "45 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 537,
+    "end": 540,
+    "text": "58%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 606,
+    "end": 609,
+    "text": "73%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-7",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "Transport briefing for councillors\n\nThe Marlow Bay Travel Survey 2023 recorded an average one-way commute of 31 minutes for residents. Women reported an average of 34 minutes.\n\nThe council's 2021 survey recorded an average one-way commute of 28 minutes across all residents.\n\nOur transport strategy should aim for an average journey time of 25 minutes across the town. An initial consultation budget of £8,000 would allow officers to gather residents' views.\n\nAt present, 44% travel to work by bus at least weekly. Overall network efficiency is estimated at 76%.\n\nFurther consultation should examine whether existing services adequately connect residential neighbourhoods with major employment areas.\n",
+  "marks": [
+   {
+    "start": 109,
+    "end": 119,
+    "text": "31 minutes",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/commute-time/overall"
+     ]
+    ]
+   },
+   {
+    "start": 164,
+    "end": 174,
+    "text": "34 minutes",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/commute-time/women"
+     ]
+    ]
+   },
+   {
+    "start": 242,
+    "end": 252,
+    "text": "28 minutes",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/commute-time/overall"
+     ]
+    ]
+   },
+   {
+    "start": 341,
+    "end": 351,
+    "text": "25 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 403,
+    "end": 409,
+    "text": "£8,000",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 472,
+    "end": 475,
+    "text": "44%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 558,
+    "end": 561,
+    "text": "76%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-9",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "Are meetings getting in the way of meaningful work?\n\nIn February 2024, the Office for National Statistics found that supervisors in Great Britain's public sector considered 25% of their meeting planning and attendance time excessive. For non-supervisors, the share was 27%.\n\nThe Fenwick Institute's April 2024 panel found that 33% of non-supervisors said they attended too many meetings.\n\nAt our office, I would introduce a 20-minute limit for routine progress meetings and keep 2 afternoons each week free from scheduled discussions.\n\nApparently, 30% of communication time was considered very important. Meeting effectiveness has reached 64%.\n\nA shorter meeting is not necessarily better, but every meeting should have a clear purpose.\n",
+  "marks": [
+   {
+    "start": 173,
+    "end": 176,
+    "text": "25%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/meetings/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 269,
+    "end": 272,
+    "text": "27%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/meetings/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 327,
+    "end": 330,
+    "text": "33%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/non-supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 424,
+    "end": 433,
+    "text": "20-minute",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 479,
+    "end": 491,
+    "text": "2 afternoons",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 548,
+    "end": 551,
+    "text": "30%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 639,
+    "end": 642,
+    "text": "64%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-11",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "More people are taking the bus to work in Marlow Bay, according to the city council's travel surveys.\n\nIn 2021, 22% of residents took the bus to work at least weekly. By 2023, the proportion was 27%. The 2023 survey also recorded weekly bus commuting among 44% of students.\n\nA local transport campaign could begin with a proposed fare of £2 for short journeys. I would also suggest running buses every 15 minutes on busy routes.\n\nMeanwhile, 31% take the bus to work at least weekly. Passenger satisfaction has reached 82%.\n\nReliable public transport should be convenient enough to fit naturally into people's working lives.\n",
+  "marks": [
+   {
+    "start": 112,
+    "end": 115,
+    "text": "22%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/bus/overall"
+     ]
+    ]
+   },
+   {
+    "start": 195,
+    "end": 198,
+    "text": "27%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/bus/overall"
+     ]
+    ]
+   },
+   {
+    "start": 257,
+    "end": 260,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/bus/students"
+     ]
+    ]
+   },
+   {
+    "start": 338,
+    "end": 340,
+    "text": "£2",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 402,
+    "end": 412,
+    "text": "15 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 441,
+    "end": 444,
+    "text": "31%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 518,
+    "end": 521,
+    "text": "82%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-13",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "What counts as important work?\n\nThe February 2024 Office for National Statistics analysis offers an interesting answer. Across public sector workers in Great Britain, a majority of staff management time was rated very important. Frontline workers rated 71% of their staff management time very important.\n\nFor general administration, non-frontline workers gave this rating to 49% of their time.\n\nI would personally reserve 60 minutes each morning for administrative duties and dedicate 30% of my working day to supporting colleagues.\n\nCommunication was considered very important during 47% of the time spent on it. Overall working effectiveness stands at 79%.\n\nThe value of an activity depends partly on the responsibilities of the person performing it.\n",
+  "marks": [
+   {
+    "start": 167,
+    "end": 177,
+    "text": "a majority",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/overall"
+     ]
+    ]
+   },
+   {
+    "start": 253,
+    "end": 256,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/frontline"
+     ]
+    ]
+   },
+   {
+    "start": 375,
+    "end": 378,
+    "text": "49%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/general-administration/non-frontline"
+     ]
+    ]
+   },
+   {
+    "start": 422,
+    "end": 432,
+    "text": "60 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 485,
+    "end": 488,
+    "text": "30%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 585,
+    "end": 588,
+    "text": "47%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 654,
+    "end": 657,
+    "text": "79%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gpt-15",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "I think Marlow Bay should make cycling to work easier, especially for people who currently depend on other forms of transport.\n\nThe council's 2021 travel survey found that 10% of women cycled to work at least weekly. Its 2023 survey put the equivalent figure at 14%. Among men, the 2023 proportion was 22%.\n\nMy suggested target is to encourage 30% of local residents to cycle to work at least weekly. The council could initially introduce 5 new cycle routes.\n\nCurrently, the average one-way commute is 28 minutes. Transport accessibility has improved by 16%.\n\nBetter cycling facilities could give residents more freedom when choosing how to travel.\n",
+  "marks": [
+   {
+    "start": 172,
+    "end": 175,
+    "text": "10%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/cycling/women"
+     ]
+    ]
+   },
+   {
+    "start": 262,
+    "end": 265,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/women"
+     ]
+    ]
+   },
+   {
+    "start": 302,
+    "end": 305,
+    "text": "22%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/men"
+     ]
+    ]
+   },
+   {
+    "start": 344,
+    "end": 347,
+    "text": "30%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 439,
+    "end": 457,
+    "text": "5 new cycle routes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 502,
+    "end": 512,
+    "text": "28 minutes",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 554,
+    "end": 557,
+    "text": "16%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ }
+]

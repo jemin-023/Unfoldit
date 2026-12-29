@@ -1,0 +1,790 @@
+[
+ {
+  "name": "gemini-2",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Reading the India Digital Access Survey 2024 alongside the HomeLink Connectivity Monitor 2024 shows real gaps in reach. Overall internet use hit 62%, with 54% in rural areas and 78% in urban areas. Women recorded 55% and men 69%.\n\nHousehold broadband reached 59%, and average monthly spend came to ₹620.\n\nAs a student writer, I compared those figures against our campus cap of under 50% non-users and noted a 71% survey response rate in my draft. Unlabelled tables cited 84% on one handout, while 35% stood beside a mismatched month label.\n",
+  "marks": [
+   {
+    "start": 145,
+    "end": 148,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/overall"
+     ]
+    ]
+   },
+   {
+    "start": 155,
+    "end": 158,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/rural"
+     ]
+    ]
+   },
+   {
+    "start": 178,
+    "end": 181,
+    "text": "78%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/urban"
+     ]
+    ]
+   },
+   {
+    "start": 213,
+    "end": 216,
+    "text": "55%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/women"
+     ]
+    ]
+   },
+   {
+    "start": 225,
+    "end": 228,
+    "text": "69%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/men"
+     ]
+    ]
+   },
+   {
+    "start": 259,
+    "end": 262,
+    "text": "59%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/overall"
+     ]
+    ]
+   },
+   {
+    "start": 298,
+    "end": 302,
+    "text": "₹620",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/overall"
+     ]
+    ]
+   },
+   {
+    "start": 377,
+    "end": 396,
+    "text": "under 50% non-users",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 409,
+    "end": 412,
+    "text": "71%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 471,
+    "end": 474,
+    "text": "84%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 497,
+    "end": 500,
+    "text": "35%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-4",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Winter bills are squeezing households, as shown by the Northfield Household Energy Study 2025 and the Winter Tenants Poll 2025. Cutting back on heating hit 31% of English households overall, 44% of renters, and 52% of tenants in the poll. Average monthly energy bills reached £142, with renters at £128.\n\nOur charity sets a crisis threshold of above our 20% arrears cap, and a local pantry logged 31% in referrals last month. Campaign posters printed 23% with no tenure label, while 9% appeared beside an unverified tariff note.\n",
+  "marks": [
+   {
+    "start": 156,
+    "end": 159,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 191,
+    "end": 194,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 211,
+    "end": 214,
+    "text": "52%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 276,
+    "end": 280,
+    "text": "£142",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/overall"
+     ]
+    ]
+   },
+   {
+    "start": 298,
+    "end": 302,
+    "text": "£128",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/renters"
+     ]
+    ]
+   },
+   {
+    "start": 344,
+    "end": 369,
+    "text": "above our 20% arrears cap",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 397,
+    "end": 400,
+    "text": "31%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 451,
+    "end": 454,
+    "text": "23%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 483,
+    "end": 485,
+    "text": "9%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-6",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Smartphone ownership is pulling ahead of fixed lines, based on the India Digital Access Survey 2024. Across adults, 71% owned a smartphone, including 65% in rural areas, 84% in urban areas, 62% of women, and 79% of men.\n\n- HomeLink urban monthly spend: ₹710? No, HomeLink Chart 4 lists ₹710 for urban households and ₹480 for rural ones.\n- Analyst note: below our 80% saturation mark for rural handsets.\n- Side estimate: 59% for projected renewals.\n\nA summary box showed 55% with no demographic, while 14% sat beside a conflicting unit.\n",
+  "marks": [
+   {
+    "start": 116,
+    "end": 119,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/overall"
+     ]
+    ]
+   },
+   {
+    "start": 150,
+    "end": 153,
+    "text": "65%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/rural"
+     ]
+    ]
+   },
+   {
+    "start": 170,
+    "end": 173,
+    "text": "84%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/urban"
+     ]
+    ]
+   },
+   {
+    "start": 190,
+    "end": 193,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/women"
+     ]
+    ]
+   },
+   {
+    "start": 208,
+    "end": 211,
+    "text": "79%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/men"
+     ]
+    ]
+   },
+   {
+    "start": 253,
+    "end": 257,
+    "text": "₹710",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/urban"
+     ]
+    ]
+   },
+   {
+    "start": 286,
+    "end": 290,
+    "text": "₹710",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/urban"
+     ]
+    ]
+   },
+   {
+    "start": 316,
+    "end": 320,
+    "text": "₹480",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/rural"
+     ]
+    ]
+   },
+   {
+    "start": 353,
+    "end": 382,
+    "text": "below our 80% saturation mark",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 420,
+    "end": 423,
+    "text": "59%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 470,
+    "end": 473,
+    "text": "55%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 501,
+    "end": 504,
+    "text": "14%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-8",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Fuel poverty looks sharper when you read the Winter Tenants Poll 2025 alongside the Northfield Household Energy Study 2025. Behind on energy bills were 19% of tenants overall, 23% of private tenants, and 14% of social housing tenants. Owner households averaged £151 a month on energy.\n\n- Heating cutbacks in owner homes: 23%.\n- Charity ceiling: below our 15% hardship limit.\n- Volunteer allocation: 44% of outreach hours.\n\nA briefing sheet flagged 57% without a tenant group, while 11% was printed next to an ambiguous period.\n",
+  "marks": [
+   {
+    "start": 152,
+    "end": 155,
+    "text": "19%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/overall"
+     ]
+    ]
+   },
+   {
+    "start": 176,
+    "end": 179,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/private"
+     ]
+    ]
+   },
+   {
+    "start": 204,
+    "end": 207,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/social"
+     ]
+    ]
+   },
+   {
+    "start": 261,
+    "end": 265,
+    "text": "£151",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/owners"
+     ]
+    ]
+   },
+   {
+    "start": 321,
+    "end": 324,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/owners"
+     ]
+    ]
+   },
+   {
+    "start": 345,
+    "end": 373,
+    "text": "below our 15% hardship limit",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 399,
+    "end": 402,
+    "text": "44%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 448,
+    "end": 451,
+    "text": "57%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 482,
+    "end": 485,
+    "text": "11%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-10",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Connectivity gaps are still a story in 2024, according to the India Digital Access Survey 2024 and the HomeLink Connectivity Monitor 2024. Rural internet use stood at 54% and urban at 78%, while rural home broadband reached 54% and urban 71%.\n\n- National smartphone share: 71%.\n- Editorial benchmark: under our 60% shortfall alert.\n- Reader estimate: 62% for repeat sign-ups.\n\nA chart caption gave 79% without naming the group, while 4% was paired with an unexplained revision tag.\n",
+  "marks": [
+   {
+    "start": 167,
+    "end": 170,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/rural"
+     ]
+    ]
+   },
+   {
+    "start": 184,
+    "end": 187,
+    "text": "78%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/urban"
+     ]
+    ]
+   },
+   {
+    "start": 224,
+    "end": 227,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/rural"
+     ]
+    ]
+   },
+   {
+    "start": 238,
+    "end": 241,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/urban"
+     ]
+    ]
+   },
+   {
+    "start": 273,
+    "end": 276,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/overall"
+     ]
+    ]
+   },
+   {
+    "start": 301,
+    "end": 330,
+    "text": "under our 60% shortfall alert",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 351,
+    "end": 354,
+    "text": "62%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 398,
+    "end": 401,
+    "text": "79%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 434,
+    "end": 436,
+    "text": "4%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-12",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Winter heating choices are anything but uniform, per the Northfield Household Energy Study 2025 and the Winter Tenants Poll 2025. Social housing tenants cut back on heating at 44%, matching the 44% share for renting households in the university study. Private tenants reached 57%, and a majority reported cutting back.\n\nOur housing team flags above our 30% stress threshold for winter grants and logged 19% in follow-up calls. A handout listed £128 with no household type, while 7% was tied to an unstated billing basis.\n",
+  "marks": [
+   {
+    "start": 176,
+    "end": 179,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/social"
+     ]
+    ]
+   },
+   {
+    "start": 194,
+    "end": 197,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 276,
+    "end": 279,
+    "text": "57%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/private"
+     ]
+    ]
+   },
+   {
+    "start": 285,
+    "end": 295,
+    "text": "a majority",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/private"
+     ]
+    ]
+   },
+   {
+    "start": 343,
+    "end": 373,
+    "text": "above our 30% stress threshold",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 403,
+    "end": 406,
+    "text": "19%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 444,
+    "end": 448,
+    "text": "£128",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 479,
+    "end": 481,
+    "text": "7%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-14",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Digital inclusion looks uneven on the ground, judging by the India Digital Access Survey 2024 and the HomeLink Connectivity Monitor 2024. Men's internet use hit 69% against 55% for women, and smartphone ownership stood at 79% for men and 62% for women. Connected households spent ₹620 on average each month.\n\nAnalysts track below our 10% gender-gap cap for parity reviews and use 78% as a quick stress-test figure. A slide showed 480 without currency or group, while 21% sat beside a truncated table header.\n",
+  "marks": [
+   {
+    "start": 161,
+    "end": 164,
+    "text": "69%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/men"
+     ]
+    ]
+   },
+   {
+    "start": 173,
+    "end": 176,
+    "text": "55%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/women"
+     ]
+    ]
+   },
+   {
+    "start": 222,
+    "end": 225,
+    "text": "79%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/men"
+     ]
+    ]
+   },
+   {
+    "start": 238,
+    "end": 241,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/smartphone/women"
+     ]
+    ]
+   },
+   {
+    "start": 280,
+    "end": 284,
+    "text": "₹620",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/overall"
+     ]
+    ]
+   },
+   {
+    "start": 324,
+    "end": 352,
+    "text": "below our 10% gender-gap cap",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 380,
+    "end": 383,
+    "text": "78%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 430,
+    "end": 433,
+    "text": "480",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 467,
+    "end": 470,
+    "text": "21%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "gemini-16",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Household energy strain remains visible across England, according to the Northfield Household Energy Study 2025 and the Winter Tenants Poll 2025. Cutting back on heating reached 31% overall, 23% for owners, and 52% for tenants in the poll. Renters averaged £128 per month, and 19% of tenants were behind on bills.\n\nCharity caseworkers monitor within our 25% arrears band for grant triage and applied 57% as an internal scenario weight. A bulletin printed 14% with no group label, while 18% sat beside an unclear date span.\n",
+  "marks": [
+   {
+    "start": 178,
+    "end": 181,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 191,
+    "end": 194,
+    "text": "23%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/owners"
+     ]
+    ]
+   },
+   {
+    "start": 211,
+    "end": 214,
+    "text": "52%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 257,
+    "end": 261,
+    "text": "£128",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/renters"
+     ]
+    ]
+   },
+   {
+    "start": 277,
+    "end": 280,
+    "text": "19%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "tenants-poll-2025/behind-bills/overall"
+     ]
+    ]
+   },
+   {
+    "start": 343,
+    "end": 370,
+    "text": "within our 25% arrears band",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 400,
+    "end": 403,
+    "text": "57%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 455,
+    "end": 458,
+    "text": "14%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 486,
+    "end": 489,
+    "text": "18%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ }
+]

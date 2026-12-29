@@ -1,0 +1,668 @@
+[
+ {
+  "name": "claude-2",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "Briefing note for the workforce committee\n\nMeetings\nThe Fenwick Institute's telephone panel from April 2024 found that 36% of all public sector workers say they attend too many meetings. For supervisors the share is 41%. Our own directorate pulse check put it at 47% among our officers.\n\nFlexible hours\nAcross all public sector workers, Fenwick reports that 58% can choose flexible hours, so a majority have that option. Our internal aim is 70% of council staff.\n\nAlso circulating\nA slide shared at last week's briefing showed 62% for flexible hours and 48% for staff management being very important.\n\nRecommendation\nMembers should ask services to trial one meeting-free afternoon each week, review the effect after a quarter, and report back with attendance records and comments from both managers and front-line teams.\n",
+  "marks": [
+   {
+    "start": 119,
+    "end": 122,
+    "text": "36%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/overall"
+     ]
+    ]
+   },
+   {
+    "start": 216,
+    "end": 219,
+    "text": "41%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/meetings/supervisors"
+     ]
+    ]
+   },
+   {
+    "start": 263,
+    "end": 266,
+    "text": "47%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 358,
+    "end": 361,
+    "text": "58%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/flexible-hours/overall"
+     ]
+    ]
+   },
+   {
+    "start": 392,
+    "end": 402,
+    "text": "a majority",
+    "label": "clear",
+    "supportSets": [
+     [
+      "fenwick-cwp-2024/flexible-hours/overall"
+     ]
+    ]
+   },
+   {
+    "start": 441,
+    "end": 444,
+    "text": "70%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 527,
+    "end": 530,
+    "text": "62%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 554,
+    "end": 557,
+    "text": "48%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-4",
+  "pair": [
+   "ons-tus-2024",
+   "fenwick-cwp-2024"
+  ],
+  "text": "Our charity trains new team leaders in local services, so we pay close attention to how frontline staff see management time.\n\nThe ONS time use analysis of February 2024 is encouraging. Frontline workers rated 71% of their staff management time as very important, compared with 58% for non-frontline workers. That is a gap of 13 points.\n\nGeneral administration tells a flatter story: 58% for frontline workers and 49% for non-frontline workers.\n\nAmong the leaders on our spring course, only 58% said they had ever been shown how to run a supervision meeting.\n\nWe also hear it said that 54% of public sector workers call managing staff very important. Whatever the share, our trainees tell us the same thing in plainer words: they want time set aside for it, and they want someone senior to protect that time when the inbox fills up. Multi-tasking, at 16%, gets in the way.\n",
+  "marks": [
+   {
+    "start": 209,
+    "end": 212,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/frontline"
+     ]
+    ]
+   },
+   {
+    "start": 277,
+    "end": 280,
+    "text": "58%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/staff-management/non-frontline"
+     ]
+    ]
+   },
+   {
+    "start": 325,
+    "end": 334,
+    "text": "13 points",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 383,
+    "end": 386,
+    "text": "58%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/general-administration/frontline"
+     ]
+    ]
+   },
+   {
+    "start": 413,
+    "end": 416,
+    "text": "49%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "ons-tus-2024/general-administration/non-frontline"
+     ]
+    ]
+   },
+   {
+    "start": 490,
+    "end": 493,
+    "text": "58%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 585,
+    "end": 588,
+    "text": "54%",
+    "label": "unclear",
+    "supportSets": []
+   },
+   {
+    "start": 850,
+    "end": 853,
+    "text": "16%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-6",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Home connectivity: notes for the product team\n\nThe HomeLink Foundation's 2024 online panel gives us three anchors.\n\n- Households with a home internet connection, all India: 59%\n- Rural households with a connection: 54%\n- Average monthly spend, connected urban households: ₹710\n\nOur entry plan is priced at ₹480 a month. That sits under our ₹500 ceiling for rural households, since connected rural households already spend that ceiling or less on average, according to HomeLink.\n\nFor the launch year we are assuming a take-up of 12% in the villages we serve.\n\nSales colleagues have been repeating two other numbers, 71% for urban homes and 78% for urban internet use. Please hold these back from the investor deck until someone attaches a publication to each.\n\nNext step: field visits in two districts before we fix the tariff.\n",
+  "marks": [
+   {
+    "start": 173,
+    "end": 176,
+    "text": "59%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/overall"
+     ]
+    ]
+   },
+   {
+    "start": 215,
+    "end": 218,
+    "text": "54%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/rural"
+     ]
+    ]
+   },
+   {
+    "start": 272,
+    "end": 276,
+    "text": "₹710",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/urban"
+     ]
+    ]
+   },
+   {
+    "start": 306,
+    "end": 310,
+    "text": "₹480",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 330,
+    "end": 373,
+    "text": "under our ₹500 ceiling for rural households",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/rural"
+     ]
+    ]
+   },
+   {
+    "start": 528,
+    "end": 531,
+    "text": "12%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 615,
+    "end": 618,
+    "text": "71%",
+    "label": "unclear",
+    "supportSets": []
+   },
+   {
+    "start": 639,
+    "end": 642,
+    "text": "78%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-8",
+  "pair": [
+   "idas-2024",
+   "homelink-2024"
+  ],
+  "text": "Is India online? My answer for this assignment is \"partly\", and where you live matters a lot.\n\nStart with people. In the Institute for Digital Measurement survey for 2024, 62% of everyone aged 15 and over had used the internet in the previous three months. For urban people it was 78%.\n\nThen look at homes, using the HomeLink Foundation's monitor for the same year. There, 71% of urban households had a connection, and connected rural households paid ₹480 a month on average.\n\nMy own hostel is a poor advert for city life. I get a usable signal maybe 60% of the time, and I pay ₹299 for a data pack that runs out early.\n\nA classmate insists the real access figure is 54%. Another says bills average ₹620. Both may have a point, but I would want to know who was counted before putting either in my conclusion.\n",
+  "marks": [
+   {
+    "start": 172,
+    "end": 175,
+    "text": "62%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/overall"
+     ]
+    ]
+   },
+   {
+    "start": 281,
+    "end": 284,
+    "text": "78%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "idas-2024/internet-use/urban"
+     ]
+    ]
+   },
+   {
+    "start": 373,
+    "end": 376,
+    "text": "71%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/home-internet/urban"
+     ]
+    ]
+   },
+   {
+    "start": 451,
+    "end": 455,
+    "text": "₹480",
+    "label": "clear",
+    "supportSets": [
+     [
+      "homelink-2024/monthly-cost/rural"
+     ]
+    ]
+   },
+   {
+    "start": 551,
+    "end": 554,
+    "text": "60%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 578,
+    "end": 582,
+    "text": "₹299",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 667,
+    "end": 670,
+    "text": "54%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 699,
+    "end": 703,
+    "text": "₹620",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-10",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "I ride to work along the harbour road, and lately I've had company.\n\nIt isn't just me noticing. The city council's travel survey for 2023 says 22% of men cycle to work at least once a week. For women it's 14%. Students are way out in front at 31%.\n\nMy unscientific tally from the café window: 31 bikes in half an hour last Tuesday. Before the new lane I'd have been lucky to see 10.\n\nThe same survey has the average one-way commute for men at 28 minutes. Mine takes 28 minutes on a good day and far longer when the swing bridge opens.\n\nSomeone in the comments last week claimed 44% of students get the bus. Someone else swore cycling was stuck at 10% a couple of years back. Bring me your links, friends. In the meantime I'll be the one in the yellow jacket, muttering at parked vans.\n",
+  "marks": [
+   {
+    "start": 143,
+    "end": 146,
+    "text": "22%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/men"
+     ]
+    ]
+   },
+   {
+    "start": 205,
+    "end": 208,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/women"
+     ]
+    ]
+   },
+   {
+    "start": 243,
+    "end": 246,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/students"
+     ]
+    ]
+   },
+   {
+    "start": 293,
+    "end": 295,
+    "text": "31",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 379,
+    "end": 381,
+    "text": "10",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 443,
+    "end": 453,
+    "text": "28 minutes",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/commute-time/men"
+     ]
+    ]
+   },
+   {
+    "start": 466,
+    "end": 476,
+    "text": "28 minutes",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 578,
+    "end": 581,
+    "text": "44%",
+    "label": "unclear",
+    "supportSets": []
+   },
+   {
+    "start": 647,
+    "end": 650,
+    "text": "10%",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-12",
+  "pair": [
+   "marlow-2023",
+   "marlow-2021"
+  ],
+  "text": "Why our cycling group wants secure parking at the college\n\nStudents already lead the way. In the Marlow Bay Travel Survey 2023, published by the city council, 31% of students cycled to work at least once a week, above the 25% we treat as proof of real demand.\n\nAcross all residents the figure was 18%. Two years earlier, the 2021 survey put it at 14% for all residents.\n\nWhat we counted ourselves:\n- bike stands at the main entrance: 18\n- bikes chained to railings on a wet Monday: 40\n\nWe have also seen it written that 18% cycle, in a flyer arguing that demand is small, and that the typical trip lasts 25 minutes.\n\nOur ask is modest: a covered, lockable shelter near the library, with lighting. We will help with the design, and we will happily count again once it opens.\n",
+  "marks": [
+   {
+    "start": 159,
+    "end": 162,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/students"
+     ]
+    ]
+   },
+   {
+    "start": 212,
+    "end": 258,
+    "text": "above the 25% we treat as proof of real demand",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/students"
+     ]
+    ]
+   },
+   {
+    "start": 297,
+    "end": 300,
+    "text": "18%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2023/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 347,
+    "end": 350,
+    "text": "14%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "marlow-2021/cycling/overall"
+     ]
+    ]
+   },
+   {
+    "start": 434,
+    "end": 436,
+    "text": "18",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 482,
+    "end": 484,
+    "text": "40",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 520,
+    "end": 523,
+    "text": "18%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 604,
+    "end": 614,
+    "text": "25 minutes",
+    "label": "unclear",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-14",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Energy costs by tenure: a short read\n\nBills first. Northfield University puts the average monthly energy bill over winter 2024 to 2025 at £128 for renting households and £151 for owner households in England. The difference, £23, favours renters on paper.\n\nBehaviour tells another story. The same study shows 31% of all households cutting back on heating, but 44% among renting households.\n\nFor planning purposes I treat any group where more than 31% are rationing heat as a priority. I also assume bills will rise by 5% next winter.\n\nA caution for colleagues drafting the bid: the spreadsheet on the shared drive lists arrears of 19% and a cutback rate of 44% with no column headings. Please do not paste those cells into the text until we have rebuilt the sheet from the original publications.\n",
+  "marks": [
+   {
+    "start": 138,
+    "end": 142,
+    "text": "£128",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/renters"
+     ]
+    ]
+   },
+   {
+    "start": 170,
+    "end": 174,
+    "text": "£151",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/owners"
+     ]
+    ]
+   },
+   {
+    "start": 224,
+    "end": 227,
+    "text": "£23",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 308,
+    "end": 311,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 359,
+    "end": 362,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 446,
+    "end": 449,
+    "text": "31%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 517,
+    "end": 519,
+    "text": "5%",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 630,
+    "end": 633,
+    "text": "19%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 656,
+    "end": 659,
+    "text": "44%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ },
+ {
+  "name": "claude-16",
+  "pair": [
+   "northfield-2025",
+   "tenants-poll-2025"
+  ],
+  "text": "Cold house, warm jumper, grumpy blogger.\n\nI turned my thermostat down to 16 degrees this week and wondered who else was at it. Turns out plenty. A Northfield University study of last winter, 2024 to 2025, says 31% of all households in England cut back on heating.\n\nIt also says the average household paid £142 a month for energy. Mine was £151 in January, thank you very much, and I live alone in a flat with one radiator that works.\n\nRenters had it worse, with 44% of renting households cutting back.\n\nThen my cousin piped up at dinner with \"it's more like 57%\", and my aunt countered with 14% being behind on bills. Neither would say who they meant, and both wanted more potatoes.\n\nAnyway, I've bought a draught excluder shaped like a sausage dog, and I expect great things.\n",
+  "marks": [
+   {
+    "start": 73,
+    "end": 83,
+    "text": "16 degrees",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 210,
+    "end": 213,
+    "text": "31%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/overall"
+     ]
+    ]
+   },
+   {
+    "start": 305,
+    "end": 309,
+    "text": "£142",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/energy-bill/overall"
+     ]
+    ]
+   },
+   {
+    "start": 339,
+    "end": 343,
+    "text": "£151",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 409,
+    "end": 412,
+    "text": "one",
+    "label": "no-link",
+    "supportSets": []
+   },
+   {
+    "start": 462,
+    "end": 465,
+    "text": "44%",
+    "label": "clear",
+    "supportSets": [
+     [
+      "northfield-2025/cut-heating/renters"
+     ]
+    ]
+   },
+   {
+    "start": 558,
+    "end": 561,
+    "text": "57%",
+    "label": "group-missing",
+    "supportSets": []
+   },
+   {
+    "start": 591,
+    "end": 594,
+    "text": "14%",
+    "label": "group-missing",
+    "supportSets": []
+   }
+  ]
+ }
+]

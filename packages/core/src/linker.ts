@@ -111,7 +111,7 @@ const OWN = /\b(?:our|we|my|i|us|in-house|ours|mine)\b/;
 const OWN_FINDING = /\b(?:our|my) (?!(?:sources?|notes?|reading|table|chart|summary|review|evidence|view|question|point)\b)|\b(?:ours|mine|in-house)\b|\b(?:we|i) (?:also )?(?:found|counted|count|measured|asked|surveyed|recorded|tested|polled|interviewed|spend|spent|pay|paid|had|got|estimate|estimated)\b/;
 const OWN_BUT_CITING = /\b(?:we|i) (?:also |then |now )?(?:cite|note|use|take|quote|draw|rely|refer|compare|start|begin|see|read|follow|know)\b/g;
 /** "our 30-minute target" does not make the sentence about our own figures. */
-const LIMIT_OF_OURS = /\bour (?:[\w%₹£.,-]+ ){0,3}(?:target|limit|threshold|cut-?off|goal|benchmark|ceiling|bar|cap|line|level|mark|maximum|minimum|budget|allowance)\b|\b(?:above|below|over|under|beyond|within|against|exceeds?|beats?|misses|past) our [₹£]?\d[\d.,]*%?(?: [\w-]+){0,3}|\bwe (?:set|chose|agreed)\b/g;
+const LIMIT_OF_OURS = /\b(?:our|my) (?:[\w%₹£.,-]+ ){0,3}(?:target|limit|threshold|cut-?off|goal|benchmark|ceiling|bar|cap|line|level|mark|maximum|minimum|budget|allowance)\b|\b(?:above|below|over|under|beyond|within|against|exceeds?|beats?|misses|past) (?:our|my) (?:own )?[₹£]?\d[\d.,]*%?(?: [\w-]+){0,3}|\bwe (?:set|chose|agreed)\b/g;
 const THAT_FIGURE = /^(?:and |but |so |clearly,? |still,? |even so,? |in short,? |in other words,? )?(?:that|this|it|which|the (?:figure|share|result|number|rate|level|proportion|percentage|estimate))\b/;
 
 const show = (value: string, unit: Claim['unit']) => (unit === 'percent' ? `${value}%` : unit === 'minutes' ? `${value} minutes` : unit === 'pounds' ? `£${value}` : `₹${value}`);
@@ -220,7 +220,9 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const text = p.slice(s.start, s.end), refs = refsIn(s);
     // A sentence that only sets a limit ("the Local Plan aims for 22%") does not change the subject.
     const onlyLimit = items.length > 0 && items.every((u) => u.operation === 'compares');
-    history.push({ statement: index, ids: new Set([...(refs.length === 0 && movesAway(s) && !onlyLimit ? ['?'] : []), ...refs.flatMap((r) => (r.ids.length ? r.ids : onlyLimit ? [] : ['?'])), ...(own.test(text.replace(LIMIT_OF_OURS, ' ')) && !refs.length ? ['?'] : [])]) });
+    const elsewhere = (refs.length === 0 && movesAway(s) && !onlyLimit) || (!onlyLimit && refs.some((r) => r.ids.length === 0)) || (own.test(text.replace(LIMIT_OF_OURS, ' ')) && !refs.length);
+    // "?": another source's figure stands here. "??": the text turned to another place or to the author's own work, and what follows may still be about that.
+    history.push({ statement: index, ids: new Set([...(elsewhere || (!refs.length && ANOTHER.test(text)) ? [items.some((u) => u.value !== null) && !(!refs.length && ANOTHER.test(text)) ? '?' : '??'] : []), ...refs.filter((r) => r.ids.length).flatMap((r) => r.ids)]) });
     const wordy = (u: Use) => u.operation === 'majority' || (u.operation === 'compares' && u.threshold === null);
     const figures = items.filter((u) => !wordy(u)), parts = split(p, s, figures), every = split(p, s, items);
     const letters = text.match(/\p{L}/gu) ?? [];
@@ -251,7 +253,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         const having = (words: (x: Source) => { stems: string[] }[]) => (kind ? mentioned.filter((id) => words(sources.find((x) => x.id === id)!).some((n) => n.stems.includes(stem(kind)))) : []);
         const byName = having((x) => x.names), ofKind = byName.length ? byName : having((x) => x.methods);
         const last = ofKind.length && ofKind.every((x) => family(x, ofKind[0]!)) ? ofKind : [...(POINTS_BACK.test(text) ? (earlier.at(-1)?.ids ?? []) : new Set(earlier.flatMap((h) => [...h.ids])))];
-        const carried = !chosen.length && !unclear && !OWN.test(p.slice(seg.start, seg.end).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' ')) && last.length > 0 && !last.includes('?') && last.every((x) => family(x, last[0]!));
+        const carried = !chosen.length && !unclear && !OWN.test(p.slice(seg.start, seg.end).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' ')) && last.length > 0 && !last.includes('?') && !last.includes('??') && last.every((x) => family(x, last[0]!));
         
         // Which edition: the year of the figure decides, never the figure itself.
         const sameYear = () => (/\b(?:that|the same) year\b/.test(text) ? draft.statements.slice(paragraphStart, index).reverse().map((x) => yearsNear(x)).find((y) => y.length > 0) ?? [] : []);
@@ -262,8 +264,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         chosen = chosen.map((r) => { if (r.ids.length < 2 || stated.length !== 1) return r; const ids = sources.filter((x) => r.ids.includes(x.id) && x.years.includes(stated[0]!)).map((x) => x.id); return ids.length === 1 ? { ...r, ids } : r; });
         // This part of the sentence names no source: every source named in this draft is tried, and one must fit completely while no other does.
         const settled = chosen.some((r) => r.ids.length === 1 && look(sources.find((x) => x.id === r.ids[0])!).some((j) => !j.conflicts.length && !j.missing.length));
-        const lead: Span = { start: s.start, end: Math.max(seg.end, use.end) };
-        const quiet = !found.here && !settled && !chosen.some((r) => r.citation || r.ids.length === 0) && !movesAway(lead) && !ANOTHER.test(p.slice(lead.start, use.start)) && !/\b(?:there|then|elsewhere|last time|next (?:time|year|winter|month))\b/.test(text) && !earlier.at(-1)?.ids.has('?') && !OWN.test(clauseOf(p, s, use).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' '));
+        const lead: Span = { start: clauseStart(p, s, use), end: Math.max(seg.end, use.end) };
+        const quiet = !found.here && !settled && !chosen.some((r) => r.citation || r.ids.length === 0) && !movesAway(lead) && !ANOTHER.test(p.slice(lead.start, use.start)) && !/\b(?:there|then|elsewhere|last time|next (?:time|year|winter|month))\b/.test(clauseOf(p, s, use)) && !earlier.at(-1)?.ids.has('??') && !(earlier.at(-1)?.ids.has('?') && !namesMeasure(whole)) && !OWN.test(clauseOf(p, s, use).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' '));
         let whole1 = false;
         if (quiet) {
           const fits = mentioned.filter((id) => { const x = sources.find((y) => y.id === id)!; const editionsOf = mentioned.filter((y) => family(y, id)); return (editionsOf.length === 1 || (stated.length === 1 && x.years.includes(stated[0]!))) && look(x).some((j) => !j.conflicts.length && !j.missing.length); });
@@ -305,7 +307,10 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
           if (finding) return dismiss('It is described as your own figure.', 2);
           const topic = namesMeasure(whole);
           const strange = list.filter((t) => /\p{L}{4}/u.test(t.t) && !ordinary(t.t) && !COMMON.has(t.stem) && !sources.some((x) => x.known.has(t.stem)));
-          if (!topic && strange.length >= 2) return dismiss('Its subject is not in these sources.', 2);
+          // "12% was listed with no label" says itself that something is missing.
+          const unlabelled = /\b(?:without|no|not|un\w+|listed|lists|printed|noted|carried|appears?|appeared|attached|label|labels|quoted|stray|loose|bare)\b/.test(text);
+          const others = /^ (?:of|for|among|amongst|in) /.test(p.slice(use.end, seg.end)) && tokens(p, use.end, seg.end).slice(1, 5).some((t) => PEOPLE.has(t.t) || (/[^sui]s$/.test(t.t) && !ordinary(t.t) && !sources.some((x) => x.known.has(t.stem))));
+          if (!topic && strange.length >= 2 && !unlabelled && others) return dismiss('Its subject is not in these sources.', 2);
           // What kept it from the sources this draft does name, for the figure that came closest.
           const nearest = sources.filter((x) => mentioned.includes(x.id)).flatMap(look).filter((j) => j.positives > 1).sort((a, b) => a.conflicts.length + a.missing.length - (b.conflicts.length + b.missing.length) || b.positives - a.positives)[0];
           const why = nearest ? [...nearest.conflicts, ...nearest.missing].slice(0, 1) : [];
@@ -384,7 +389,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       const claim = link.supportSets[0]?.[0] && (link.status === 'automatic' || link.status === 'confirmed') ? claimById.get(link.supportSets[0][0].claimId) : undefined;
       if (claim) effective.set(use.id, claim);
       // Once a sentence is tied to a source, the next one can carry on from it.
-      if (claim && history.at(-1)!.ids.size === 0) history.at(-1)!.ids.add(claim.sourceId);
+      if (claim && [...history.at(-1)!.ids].every((x) => x[0] === '?')) history.at(-1)!.ids = new Set([claim.sourceId]);
     });
   });
   return draft.uses.map((u) => links.get(u.id)!);
@@ -407,7 +412,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const scope = k === 0 || use.operation === 'majority' ? list : [...lead.filter((t) => t.start < seg.start), ...list];
     const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null);
     const years = yearsFor(s, seg, segments, refs, items);
-    const fit = measureFit(src, seg.cut === 'change' && k > 0 ? [...tokens(p, segments[k - 1]!.start, segments[k - 1]!.end), ...list] : list, whole, context, older, list.filter((t) => t.start >= clauseStart(p, s, use)), use.start);
+    const fit = measureFit(src, seg.cut === 'change' && k > 0 ? [...tokens(p, segments[k - 1]!.start, segments[k - 1]!.end), ...list] : list, shared(whole, seg, items, segments), context, older, list.filter((t) => t.start >= clauseStart(p, s, use)), use.start);
     const denominator = shareOf(use, src, seg);
     const foreignMethod = find(p, whole, allMethods).some((h) => h.key !== src.id && !src.methods.some((m) => m.stems.join(' ') === sources.find((x) => x.id === h.key)!.methods.find((y) => y.stems.length === h.to - h.from)?.stems.join(' ')));
 
@@ -430,7 +435,9 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       else missing.push('More than one group is named beside this figure.');
 
       if (years.length === 1 && !src.years.includes(years[0]!)) conflicts.push(`The text says ${years[0]}, and this source covers ${claim.period.label}.`);
-      if (years.length > 1) missing.push('More than one year is named beside this figure.');
+      const which = years.length > 1 ? changeYear(use, s, []) : [];
+      if (which.length === 1 && !src.years.includes(which[0]!)) conflicts.push(`This figure is about ${which[0]}.`);
+      if (years.length > 1 && !which.length) missing.push('More than one year is named beside this figure.');
       if (claim.period.month && monthOf(seg, s, claim.period.year).some((x) => x !== claim.period.month)) conflicts.push('The month is different.');
       if (denominator && denominator !== claim.denominator) conflicts.push(`It is a share of ${denominator}, and this source counts ${claim.denominator}.`);
       if (otherRhythm(claim, seg)) conflicts.push('It is counted over a different stretch of time.');
@@ -471,6 +478,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       if (level === 99 && !strange) for (const [i, before] of context.entries()) { parts(c, before).forEach((x, k) => { all[k] ||= x; }); if (enough(all)) { level = 2 + i; break; } }
       // Earlier paragraphs may finish a measure that this sentence has already begun, never start one.
       if (level === 99 && !strange && all.some(Boolean)) { const at = older.findIndex((before) => { parts(c, before).forEach((x, k) => { all[k] ||= x; }); return enough(all); }); if (at >= 0) level = 50; }
+      if (level === 99 && !strange && !sentence.some(Boolean) && !context.some((x) => metrics.some((y) => parts(y, x).some(Boolean)))) { const at = older.findIndex((x) => metrics.some((y) => parts(y, x).every(Boolean))); if (at >= 0 && parts(c, older[at]!).every(Boolean)) level = 60; }
       return { c, level, own: here.filter(Boolean).length / here.length, near: sentence.filter(Boolean).length / sentence.length };
     });
     const better = (x: (typeof rows)[number], y: (typeof rows)[number]) => {
@@ -486,6 +494,15 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       if (rivals.some((r) => better(r, mine) < 0)) return rivals.some((r) => r.level <= 1 && better(r, mine) < 0) ? 'other' : 'no';
       return rivals.some((r) => better(r, mine) === 0) ? 'partly' : 'yes';
     };
+  }
+  /**
+   * What a figure shares with its sentence. "79% of men own a smartphone, against 62% of women": the words after a figure go on to the next one.
+   * "..., multitasking takes 16%": the words right before another figure are that figure's own.
+   */
+  function shared(whole: Token[], seg: Part, items: Use[], segments: Part[]): Token[] {
+    return whole.filter((t) => !segments.some((x, i) => i > 0 && x !== seg && t.start >= x.start && t.end <= x.end && t.end <= (items[i]?.start ?? 0))
+      // Nor does anything after "while" or "but" reach back.
+      && !(t.start >= seg.end && segments.some((x) => x.start >= seg.end && t.start >= x.start && /^(?:[;:]|,? (?:while|whereas|but|although|though)\b)/.test(p.slice(x.start, x.start + 12)))));
   }
   /** True when a text names every part of some measure. */
   function namesMeasure(list: Token[]): boolean { return sources.some((x) => x.claims.some((c) => c.aliases.metric.every((words) => find(p, list, words.map((w) => phrase(w, w))).length > 0))); }
@@ -526,6 +543,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     // "Students, mostly. 31% of them cycled to work."
     if (here.kind === 'none' && said && /\bof (?:them|these|those)\b/.test(p.slice(list[0]?.start ?? 0, list.at(-1)?.end ?? 0))) { const earlier = pick(groupsAt(src, said)); if (earlier.kind === 'one') return earlier; }
     if (here.kind !== 'none' || k === 0) return here;
+    if (last && !clause && /^[^\d]{0,12}[₹£]?\d[\d.,]*(?:%| per ?cent)? (?:were|are|was|had|have|has|said|say|own|owned|used|use|cut|cycled|cycle|took|take|attend|attended|can|called|rated|spent|spend|pay|paid)\b/.test(p.slice(list[0]?.start ?? 0, list.at(-1)?.end ?? 0))) { const before = pick(groupsAt(src, last)); if (before.kind === 'one') return before; }
     // "Two in five supervisors, 41% to be exact": the second number says the first again.
     if (last && list[0]) { const hits = groupsAt(src, last), end = hits.at(-1)?.end; if (hits.length === 1 && end !== undefined && /^,? ?(?:\(|or )?[₹£]?$/.test(p.slice(end, list[0].start))) return { kind: 'one', group: hits[0]!.key.group }; }
     if (clause) { const before = last ? pick(groupsAt(src, last)) : null; return before && before.kind === 'one' ? before : pick(groupsAt(src, clause)); } // "18% of residents, up from 14%" is still about residents
@@ -571,6 +589,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       const found = yearsNear(x);
       return found.length ? found : shares(i + step, step);
     };
+    if (refs.some((r) => r.start >= seg.start && r.start < seg.end && r.ids.length === 1 && /\b(?:19|20)\d\d\b/.test(p.slice(Math.max(s.start, r.start - 12), r.end + 12)))) return [];
     const lead = yearsNear({ start: s.start, end: prefixEnd(items, s) });
     return lead.length ? lead : [...new Set([...shares(at + 1, 1), ...shares(at - 1, -1)])];
   }
@@ -597,7 +616,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 
   /** What a percentage is a share of, when the text says "62% of ...". */
   function shareOf(use: Use, src: Source, seg: Span): string | null {
-    if (use.unit !== 'percent' || use.operation === 'majority') return null;
+    if (use.unit !== 'percent') return null;
     const after = p.slice(use.end, seg.end), m = /^ of (?:all |the |their |its |total |these |those )*/.exec(after);
     if (!m) return null;
     const list = tokens(p, use.end + m[0].length, seg.end).slice(0, 8), kinds: [RegExp, string][] = [[/^(?:time|hour|minute|day)$/, 'time'], [/^(?:household|home|family|familie)$/, 'households'], [/^(?:journey|trip|commute)$/, 'journeys']];
@@ -626,7 +645,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   /** A word in the figure's own part of the sentence that could turn it into another measure: "cut back on food", "want flexible hours", "the longest commute". */
   function otherTopic(src: Source, claim: Claim, list: Token[], span: Span): Token | null {
     const label = plain(claim.metric);
-    return list.find((t) => (/^(?:want|wants|wanted|think|thinks|thought|believe|believes|believed|like|likes|liked|plan|plans|planned|hope|hopes|intend|prefer|need|needs|needed|could|would)$/.test(t.t) && !label.includes(t.stem))
+    return list.find((t) => (!(/^could$/.test(t.t) && /\bcan\b/.test(label)) && !(/^(?:think|thinks|thought|believe|believes|believed)$/.test(t.t) && /\b(?:say|call|rated)\b/.test(label)) && /^(?:want|wants|wanted|think|thinks|thought|believe|believes|believed|like|likes|liked|plan|plans|planned|hope|hopes|intend|prefer|need|needs|needed|could|would)$/.test(t.t) && !label.includes(t.stem))
       || (/^average/.test(label) && /^(?:longest|shortest|highest|lowest|maximum|minimum|median|typical|top|most)$/.test(t.t))
       || (t.start >= span.start && t.end <= span.end && /\p{L}/u.test(t.t) && !isCapital(t) && !ordinary(t.t) && !COMMON.has(t.stem) && t.stem !== 'people' && !src.known.has(t.stem) && !sources.some((x) => x.names.some((n) => n.stems.includes(t.stem))))) ?? null;
   }
@@ -688,6 +707,8 @@ function refsFor(refs: Ref[], seg: Span, s: Span, use: Use): { refs: Ref[]; uncl
   };
   const all = settle([...refs]);
   const inside = refs.some((r) => r.start >= seg.start && r.start < seg.end);
+  // Another source named in a different part of the sentence says nothing about this figure.
+  if (all.length === 1 && !inside && all[0]!.ids.length === 0 && !all[0]!.citation) return { refs: [], unclear: false, here: false };
   if (all.length <= 1) return { refs: all, unclear: false, here: inside };
   const here = settle(refs.filter((r) => r.start >= seg.start && r.start < seg.end));
   if (here.length === 1) return { refs: here, unclear: false, here: true };

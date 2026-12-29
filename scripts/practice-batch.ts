@@ -17,7 +17,7 @@ interface Item { name: string; pair: string[]; text: string; marks: Mark[] }
 
 /** Marks are written in the text as [[62%|A5]]. */
 export function parseBatch(reply: string): { items: Omit<Item, 'name'>[]; problems: string[] } {
-  const clean = reply.replaceAll('\r\n', '\n').replace(/\\([\[\]|_*])/g, '$1'), heads = [...clean.matchAll(/^[ \t*#]*=== ?draft (\d+) ?[|,] ?pair (\d) ?===[ \t*]*$/gim)], problems: string[] = [];
+  const clean = reply.replaceAll('\r\n', '\n').replace(/&#x20;/g, ' ').replace(/^\\(?==|$)/gm, '').replace(/\\$/gm, '').replace(/\\([\[\]|_*])/g, '$1'), heads = [...clean.matchAll(/^[ \t*#]*=== ?draft (\d+) ?[|,] ?pair (\d) ?===[ \t*]*$/gim)], problems: string[] = [];
   const items = heads.flatMap((h, i) => {
     const raw = clean.slice(h.index + h[0].length, heads[i + 1]?.index).replace(/^[ \t]*=== ?end ?===[\s\S]*$/im, '').replace(/^\s*```\w*\s*$/gm, '').trim(), pair = pairs[Number(h[2]) - 1];
     if (!pair) { problems.push(`draft ${h[1]}: unknown pair`); return []; }
@@ -93,6 +93,8 @@ ${list}
     if (show) for (const e of s.extra) console.log(`${d.name} | EXTRA ${e.text} ${e.reason}`);
     return s;
   });
+  // For a wrong link, the marked figure and the linked figure are named, never the text around them.
+  for (const s of scores) for (const m of s.marked) if (m.verdict === 'wrong') console.log(`WRONG LINK "${m.mark.text}": marked ${m.mark.label} ${m.mark.supportSets.join(' or ')}, linked ${m.said.join()}`);
   console.log([...why].sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k, n]) => `${n} x ${k}`).join('\n'));
   console.log(report(scores).checks.map((c) => `${c.name}: ${c.value}`).join('\n'));
 }
