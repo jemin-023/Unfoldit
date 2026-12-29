@@ -4,9 +4,15 @@ import { execFileSync } from 'node:child_process';
 const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb.exe`;
 // The self-test app, unless UNFOLDIT_APP names the pilot app.
 export const APP = process.env.UNFOLDIT_APP ?? 'com.unfoldit.app.selftest';
-export function adb(...a) {
+export const adb = (...a) => adbTry(0, a);
+function adbTry(tries, a) {
   try { return execFileSync(adbPath, a, { encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) {
     if (/INJECT_EVENTS/.test(e.stderr)) { console.error('The phone refuses taps from the PC. Turn on "USB debugging (Security settings)" in Developer options.'); process.exit(3); }
+    // The command never reached the phone, so it is safe to send it again once the cable is back.
+    if (/no devices\/emulators found|device '[^']*' not found|device offline/.test(e.stderr) && tries < 20) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
+      return adbTry(tries + 1, a);
+    }
     throw new Error(`adb ${a.join(' ')}: ${(e.stderr || e.message).trim().split('\n')[0]}`);
   }
 }
