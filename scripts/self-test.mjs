@@ -36,6 +36,12 @@ async function waitForJob(limitMs) {
 }
 async function trial(kind, afterLeaving) {
   await openProof();
+  // Say "changed" on the command line when the phone's Autostart or battery setting was changed for this trial.
+  const wanted = process.argv[3] ?? 'default';
+  const label = async () => nodes().find((n) => /^Phone settings: /.test(n.text))?.text.split(': ')[1];
+  await find(/^Phone settings: /);
+  if ((await label()) !== wanted) { await tap('settings-kind'); if ((await label()) !== wanted) throw new Error('settings label did not change'); }
+  say('phone settings recorded as', wanted);
   await tap(`start-${kind}`);
   await sleep(500);
   const before = pid();
