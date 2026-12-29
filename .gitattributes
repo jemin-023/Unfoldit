@@ -1,2 +1,5 @@
 # The archived originals are checked against UnfoldIt_Final/Source_hashes.csv.
 UnfoldIt_Final/Sources/** -text
+
+# Raw fixtures are checked by SHA-256, so their bytes must never change.
+packages/fixtures/raw/** -text

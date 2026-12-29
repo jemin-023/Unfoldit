@@ -1,0 +1,27 @@
+# Two large local copies in the repo root. The archived zips inside UnfoldIt_Final/Sources stay tracked.
+/UnfoldIt_Final.zip
+/evidence.zip
+
+# Secrets and signing keys (never commit)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+keystore.properties
+
+# Dependencies and build output of the new code
+node_modules/
+/apps/*/android/
+/apps/*/ios/
+/apps/*/.expo/
+/apps/*/dist/
+/apps/mobile/modules/*/android/build/
+/packages/*/dist/
+/services/*/dist/
+/services/api/.venv/
+/build-output/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
