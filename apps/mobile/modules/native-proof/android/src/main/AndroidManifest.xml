@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <queries>
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+  </queries>
+  <application>
+    <provider
+      android:name=".ProofProvider"
+      android:authorities="${applicationId}.nativeproof"
+      android:exported="false" />
+  </application>
+</manifest>

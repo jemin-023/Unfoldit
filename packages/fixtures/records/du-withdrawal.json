@@ -1,0 +1,52 @@
+{
+  "note": "Test example with stated assumptions, not refund advice. Values from specification chapter 04.",
+  "cutoffs": {
+    "general": {
+      "lastDate": "2026-12-10",
+      "source": "du-2026-11-27",
+      "scope": "all departments"
+    },
+    "extended": {
+      "lastDate": "2026-12-20",
+      "source": "du-2026-12-15",
+      "scope": "a few departments, not named"
+    }
+  },
+  "boundaries": [
+    {
+      "from": null,
+      "to": "2026-12-10",
+      "general": 100,
+      "extended": 100,
+      "askCoverage": false
+    },
+    {
+      "from": "2026-12-11",
+      "to": "2026-12-20",
+      "general": 50,
+      "extended": 100,
+      "askCoverage": true
+    },
+    {
+      "from": "2026-12-21",
+      "to": "2026-12-25",
+      "general": 50,
+      "extended": 50,
+      "askCoverage": false
+    },
+    {
+      "from": "2026-12-26",
+      "to": "2027-01-04",
+      "general": 0,
+      "extended": 50,
+      "askCoverage": true
+    },
+    {
+      "from": "2027-01-05",
+      "to": null,
+      "general": 0,
+      "extended": 0,
+      "askCoverage": false
+    }
+  ]
+}

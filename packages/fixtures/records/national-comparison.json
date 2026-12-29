@@ -1,0 +1,16 @@
+{
+  "applicability": "unresolved",
+  "selectedAmount": null,
+  "withdrawalDate": "2026-12-18",
+  "conditionalAlternatives": [
+    {
+      "percent": 80,
+      "status": "conditional"
+    },
+    {
+      "percent": 90,
+      "status": "conditional"
+    }
+  ],
+  "basis": "Specification chapter 04. Applicability was never settled."
+}

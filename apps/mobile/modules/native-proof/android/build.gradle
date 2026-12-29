@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.unfoldit.proof'
+version = '0.0.0'
+
+android {
+  namespace "com.unfoldit.proof"
+  defaultConfig {
+    versionCode 1
+    versionName '0.0.0'
+  }
+  // The public DU notices, straight from the checked fixtures. No second copy to drift.
+  sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
+}
+
+dependencies {
+  implementation 'androidx.work:work-runtime:2.10.5'
+}

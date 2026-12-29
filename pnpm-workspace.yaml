@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+  - services/review
+# One flat node_modules keeps native build paths short on Windows.
+nodeLinker: hoisted
+saveExact: true

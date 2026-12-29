@@ -1,0 +1,42 @@
+[
+  {
+    "id": "du-2026-11-27",
+    "title": "DU notice, last date moved to 10 December 2026",
+    "url": "https://admission.uod.ac.in/userfiles/downloads/2026/26112026_Extension-LastDate.pdf",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-29T14:55:06Z",
+    "file": "raw/du/2026-11-27_extension.pdf",
+    "bytes": 689380,
+    "sha256": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d"
+  },
+  {
+    "id": "du-2026-12-15",
+    "title": "DU notice, last date moved to 20 December 2026 for a few departments",
+    "url": "https://admission.uod.ac.in/userfiles/downloads/15122026_Extension_Notice.pdf",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-29T14:55:06Z",
+    "file": "raw/du/2026-12-15_extension.pdf",
+    "bytes": 262648,
+    "sha256": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d"
+  },
+  {
+    "id": "ons-2024-page",
+    "title": "ONS further analysis February 2024, corrected page",
+    "url": "https://www.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/bulletins/timeuseinthepublicsectorgreatbritain/furtheranalysisfebruary2024",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-29T14:55:06Z",
+    "file": "raw/ons/furtheranalysisfebruary2024.html",
+    "bytes": 104086,
+    "sha256": "345d8420525ff22a67ddd92e1738e9e7db45f4d30bf4d6ca499d1c19fa0e8a36"
+  },
+  {
+    "id": "ons-2024-pdf",
+    "title": "ONS further analysis February 2024, corrected PDF",
+    "url": "https://cy.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/bulletins/timeuseinthepublicsectorgreatbritain/furtheranalysisfebruary2024/pdf",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-29T14:55:06Z",
+    "file": "raw/ons/furtheranalysisfebruary2024.pdf",
+    "bytes": 804295,
+    "sha256": "2dff84dfbcdb977804946b6fb78512ed2a21ce56b47caa5973b3961958e4c15e"
+  }
+]

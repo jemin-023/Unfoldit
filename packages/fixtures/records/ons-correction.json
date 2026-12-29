@@ -1,0 +1,17 @@
+{
+  "source": "ons-2024-page",
+  "metric": "Share of staff-management time rated very important",
+  "period": "February 2024",
+  "supervisors": {
+    "section": "5",
+    "before": 62,
+    "after": 65,
+    "beforeEvidence": "Stated in the correction notice. The earlier edition itself is not archived here."
+  },
+  "overall": {
+    "figure": "6",
+    "before": 62,
+    "after": 62
+  },
+  "alsoCorrected": "Figure 2. Not covered by this fixture."
+}

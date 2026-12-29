@@ -1,0 +1,18 @@
+{
+  "name": "unfoldit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.2",
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "test": "pnpm run /test:/",
+    "test:packages": "node --test \"packages/*/test/*.test.ts\" \"services/review/test/*.test.ts\" \"apps/mobile/test/*.test.ts\" \"scripts/test/*.test.ts\"",
+    "test:sources": "node scripts/check-source-hashes.mjs",
+    "test:git": "node scripts/check-git.mjs",
+    "typecheck": "pnpm -r --parallel --aggregate-output run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,29 @@
+import { diagnosticsAvailable } from '#diagnostics';
+import { Body, Button, Card, Page } from '../ui';
+
+export const Home = () => (
+  <Page title="Home">
+    <Card title="No cases yet"><Body>Adding documents starts in a later phase. Nothing has been saved on this phone.</Body></Card>
+  </Page>
+);
+export const Cases = () => (
+  <Page title="Cases">
+    <Card title="Nothing saved"><Body>Your saved cases will be listed and searched here.</Body></Card>
+  </Page>
+);
+export const Updates = () => (
+  <Page title="Updates">
+    <Card title="Nothing is being watched"><Body>No source has been checked. That is different from “checked, no changes”.</Body></Card>
+  </Page>
+);
+export const Settings = ({ openProof }: { openProof: () => void }) => (
+  <Page title="Settings">
+    <Card title="Privacy"><Body>Nothing leaves this phone. Google backup and phone transfer are switched off for this app.</Body></Card>
+    {diagnosticsAvailable && (
+      <Card title="Phase 0 check">
+        <Body>Tests the encrypted database, PDF, share, background job and voice on this phone.</Body>
+        <Button id="open-proof" label="Open proof screen" onPress={openProof} />
+      </Card>
+    )}
+  </Page>
+);
