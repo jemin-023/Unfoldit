@@ -1,6 +1,6 @@
 # Phase 1 sign-off
 
-**Status: waiting for the user's phone check. The unseen test failed its bar; see below.**
+**Status: signed off by the user on 30 December 2026, with the unseen test recorded as failed and its bar moved to Phase 6.**
 
 ## Build
 
@@ -95,6 +95,6 @@ Airplane mode on, open UnfoldIt, then Settings, Engine check.
 
 ## User sign-off
 
-Name and date:
+Name and date: Tarun Ahuja, 30 December 2026
 
-Result:
+Result: Phone check on the pilot app passed, as reported by the user. Given in chat: "Yes, passed", after being told that the 70% test had failed in all eight rounds and that AIs marked the last three.
