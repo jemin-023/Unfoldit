@@ -51,7 +51,7 @@ export function SelfTestCard() {
   const [keys, setKeys] = useState('Not run');
   const [trial, setTrial] = useState('Not run');
   const [step, setStep] = useState<{ what: string; go: () => void } | null>(null);
-  const [store, setStore] = useState('Not run'), [kill, setKill] = useState('Not run'), [made, setMade] = useState('Not run');
+  const [store, setStore] = useState('Not run'), [kill, setKill] = useState('Not run'), [made, setMade] = useState('Not run'), [net, setNet] = useState('Not run');
   const run = (set: (s: string) => void, work: () => Promise<string>) => () => { set('Running'); work().then(set, (e: unknown) => set(`FAILED: ${e instanceof Error ? e.message : String(e)}`)); };
   const summary = (r: Record<string, string>) => { const all = Object.entries(r), bad = all.filter(([, v]) => v !== 'ok'); return `${bad.length ? 'FAILED' : 'Passed'}: ${all.length - bad.length} of ${all.length}${bad.map(([k, v]) => `\n✕ ${k}: ${v}`).join('')}`; };
   const runKeys = async () => {
@@ -80,6 +80,11 @@ export function SelfTestCard() {
         <Button id="sample-open" quiet label="Open the committed sample vault" onPress={run(setMade, () => openSample(sample))} />
         <Button id="sample-make" quiet label="Make the sample vault" onPress={run(setMade, async () => { await makeSample(); return `Made: ${await vault.exportDatabase(SAMPLE)}`; })} />
         <Body id="sample-result">{made}</Body>
+      </Card>
+      <Card title="Self-test: traffic" tone="attention">
+        <Button id="traffic-read" label="Read the counters" onPress={() => { const [r, w] = vault.traffic(); setNet(`received ${r} sent ${w}`); }} />
+        <Button id="traffic-control" quiet label="Send the empty control request" onPress={run(setNet, async () => `control ${await vault.trafficControl()}`)} />
+        <Body id="traffic-result">{net}</Body>
       </Card>
       <Card title="Self-test: lock trial" tone="attention">
         <Body>Uses this phone’s own unlock window on a throwaway vault. Your fingerprint and PIN go to Android, never to this app.</Body>

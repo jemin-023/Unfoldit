@@ -1,0 +1,11 @@
+{
+  "note": "A filled Phase 2 vault with made-up data, made by the self-test app on a phone. Later phases must still be able to open it. Its key is published here on purpose and protects nothing. Neither file may be in a pilot or public build.",
+  "file": "phase-02-sample.db",
+  "sha256": "71f1dd7f6bacf616a9c807864cf3a45aa76448d3335be108cf31f78c5e792a4b",
+  "bytes": 245760,
+  "schemaVersion": 1,
+  "cipher": "SQLCipher 4, default settings, raw 256-bit key",
+  "publishedTestKey": "7e577e577e577e577e577e577e577e577e577e577e577e577e577e577e577e57",
+  "madeBy": "48bc307942-202612300436",
+  "contents": { "cases": ["sample-covered", "sample-du", "sample-ons", "sample-text"], "deleted": ["sample-gone"], "sampleDuRevision": 3, "confirmedUses": 1 }
+}

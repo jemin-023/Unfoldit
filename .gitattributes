@@ -3,3 +3,6 @@ UnfoldIt_Final/Sources/** -text
 
 # Raw fixtures are checked by SHA-256, so their bytes must never change.
 packages/fixtures/raw/** -text
+
+# The sample vault is checked by SHA-256.
+packages/fixtures/vaults/*.db binary

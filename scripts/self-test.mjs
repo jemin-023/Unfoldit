@@ -5,7 +5,7 @@ import { APP, adb, find, home, launch, nodes, pid, sh, sleep, tap } from './phon
 
 const step = process.argv[2];
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
-const openProof = async () => { launch(); await sleep(1500); await tap('tab-Settings', { scroll: false }); await tap('open-proof'); };
+const openProof = async () => { launch(); await sleep(1500); await tap('tab-settings', { scroll: false }); await tap('open-proof'); };
 const card = async (title) => (await find(new RegExp(`^${title}: `))).text;
 const elapsed = () => Math.round(Number(sh('cat /proc/uptime').split(' ')[0]) * 1000);
 

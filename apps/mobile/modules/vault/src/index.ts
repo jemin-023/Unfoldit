@@ -19,6 +19,9 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
   turnLockOff(): Promise<Answer<null>>;
   /** Self-test app only. Copies a made-up database to where the PC can fetch it. */
   exportDatabase(name: string): Promise<string>;
+  /** Self-test app only: received and sent bytes, and one empty request that must show up in them. */
+  traffic(): [received: number, sent: number];
+  trafficControl(): Promise<number>;
   /** Drops an unfinished set-up, and the key kept after a recovery. */
   forget(): Promise<Answer<null>>;
   /** Only for "Delete everything". */

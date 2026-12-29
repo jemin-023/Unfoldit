@@ -7,7 +7,7 @@ if (!APP.endsWith('.selftest')) throw new Error('This test is only for the self-
 const which = process.argv[2] ?? 'all', bad = [];
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const check = (good, what) => { say(good ? 'ok  ' : 'FAIL', what); if (!good) bad.push(what); };
-const open = async () => { launch(); await sleep(1500); await tap('tab-Settings', { scroll: false }); await tap('open-engine'); await sleep(800); };
+const open = async () => { launch(); await sleep(1500); await tap('tab-settings', { scroll: false }); await tap('open-engine'); await sleep(800); };
 const text = async (id) => (await find(id)).text;
 const top = async () => { for (let i = 0; i < 14; i++) sh('input swipe 540 700 540 2000 150'); await sleep(500); };
 const shown = (re) => nodes().some((n) => re.test(n.text));

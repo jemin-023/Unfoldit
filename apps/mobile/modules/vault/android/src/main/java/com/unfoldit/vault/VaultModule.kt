@@ -2,7 +2,9 @@ package com.unfoldit.vault
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.net.TrafficStats
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
@@ -14,6 +16,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 
 class VaultModule : Module() {
   private val context: Context get() = appContext.reactContext?.applicationContext ?: throw Exceptions.ReactContextLost()
@@ -83,6 +87,13 @@ class VaultModule : Module() {
     }
 
     AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
+    /** What Android counted for this app since the phone started. Negative when it does not say. */
+    Function("traffic") { selfTestOnly(); listOf(TrafficStats.getUidRxBytes(Process.myUid()).toDouble(), TrafficStats.getUidTxBytes(Process.myUid()).toDouble()) }
+    /** One request with nothing in it, to show that the counters would notice traffic. */
+    AsyncFunction("trafficControl") { ->
+      selfTestOnly()
+      (URL("https://example.com/").openConnection() as HttpURLConnection).run { connectTimeout = 4000; readTimeout = 4000; try { inputStream.use { it.readBytes().size } } finally { disconnect() } }
+    }
     AsyncFunction("exportDatabase") { name: String ->
       selfTestOnly()
       require(Regex("phase-\\d\\d-sample\\.db").matches(name))
