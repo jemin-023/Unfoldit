@@ -60,8 +60,10 @@ async function paste() {
   await tap('scan-run'); await sleep(8000);
   const result = await text('scan-result');
   check(/^Not found\..*Planted control found\./.test(result), `the app's own files: ${result}`);
-  // Only whether it is there. The log itself is not printed.
-  check(!adb('logcat', '-d').includes(marker), 'the phone log does not hold the marker');
+  // Only whether it is there. The log itself is not printed. The phone's USB service records this script's own typing command, and only that line is set aside.
+  const lines = adb('logcat', '-d').split('\n').filter((l) => l.includes(marker)), typed = lines.filter((l) => /\badbd\s*: adbd service requested '.*raw:input text /.test(l));
+  check(typed.length > 0, 'the log search works: it finds this script\'s own typing command');
+  check(lines.length === typed.length, `nothing else in the phone log holds the marker (${lines.length - typed.length} other lines)`);
   say('Not checked, because a script cannot see them: the keyboard\'s own memory, the clipboard history and the recent-apps picture.');
 }
 if (which !== 'paste') await cards();
