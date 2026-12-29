@@ -51,6 +51,7 @@ test('references are matched to their lines and are not read as text', () => {
   const d = read('A gave 62% [1]. B gave 54% [2].\n\nReferences\n[1] ONS, Time use, 2024, 40% response.\n[2] Fenwick, 2024.');
   assert.deepEqual(d.references.map((r) => [r.marker, r.text]), [['1', 'ONS, Time use, 2024, 40% response.'], ['2', 'Fenwick, 2024.']]);
   assert.equal(d.uses.length, 2);
+  assert.equal(read('Notes\n[1] ONS, 2024.\n\nThen supervisors gave 62%.').uses.length, 1, 'writing after a list of references is still read');
 });
 test('sentences end where they should', () => {
   assert.deepEqual(sentences('Dr. Rao gave 3.5 points. It was 62%.[1] Then it ended.'), ['Dr. Rao gave 3.5 points.', 'It was 62%.[1]', 'Then it ended.']);

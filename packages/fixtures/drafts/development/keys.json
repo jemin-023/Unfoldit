@@ -1,0 +1,183 @@
+{
+  "note": "Answers for the development drafts, written by hand. Each mark is [text, which time it appears, label, claim or null]. Claims are source/measure/group.",
+  "drafts": {
+    "correction": { "asOf": "2024-11-01", "marks": [
+      ["62%",1,"clear","ons-tus-2024/staff-management/supervisors"],
+      ["below our 64% cutoff",1,"clear","ons-tus-2024/staff-management/supervisors"],
+      ["a majority",1,"clear","ons-tus-2024/staff-management/supervisors"],
+      ["62%",2,"clear","ons-tus-2024/staff-management/overall"],
+      ["62%",3,"clear","ons-tus-2024/staff-management/supervisors"],
+      ["62%",4,"group-missing",null],
+      ["62%",5,"no-link",null]
+    ] },
+    "later-year": { "marks": [
+      ["62%",1,"clear","idas-2024/internet-use/overall"],
+      ["62%",2,"clear","idas-2024/internet-use/overall"]
+    ] },
+    "work-1": { "marks": [
+      ["65%",1,"clear","ons-tus-2024/staff-management/supervisors"],
+      ["51%",1,"clear","ons-tus-2024/staff-management/non-supervisors"],
+      ["62%",1,"clear","fenwick-cwp-2024/staff-management/supervisors"],
+      ["48%",1,"clear","fenwick-cwp-2024/staff-management/non-supervisors"],
+      ["62%",2,"no-link",null],
+      ["58%",1,"no-link",null],
+      ["41%",1,"clear","fenwick-cwp-2024/meetings/supervisors"],
+      ["36%",1,"group-missing",null]
+    ] },
+    "work-2": { "marks": [
+      ["58%",1,"clear","fenwick-cwp-2024/flexible-hours/overall"],
+      ["62%",1,"clear","fenwick-cwp-2024/flexible-hours/non-supervisors"],
+      ["51%",1,"clear","fenwick-cwp-2024/flexible-hours/supervisors"],
+      ["A majority",1,"clear","fenwick-cwp-2024/flexible-hours/non-supervisors"],
+      ["16%",1,"clear","ons-tus-2024/multitasking/overall"],
+      ["20%",1,"clear","ons-tus-2024/multitasking/frontline-supervisors"],
+      ["71%",1,"clear","ons-tus-2024/staff-management/frontline"],
+      ["58%",2,"clear","ons-tus-2024/staff-management/non-frontline"],
+      ["75%",1,"no-link",null],
+      ["12%",1,"no-link",null],
+      ["62%",2,"group-missing",null]
+    ] },
+    "internet-1": { "marks": [
+      ["54%",1,"clear","idas-2024/internet-use/rural"],
+      ["78%",1,"clear","idas-2024/internet-use/urban"],
+      ["54%",2,"clear","homelink-2024/home-internet/rural"],
+      ["71%",1,"clear","homelink-2024/home-internet/urban"],
+      ["55%",1,"clear","idas-2024/internet-use/women"],
+      ["69%",1,"clear","idas-2024/internet-use/men"],
+      ["62%",1,"clear","idas-2024/smartphone/women"],
+      ["79%",1,"clear","idas-2024/smartphone/men"],
+      ["₹620",1,"clear","homelink-2024/monthly-cost/overall"],
+      ["₹480",1,"clear","homelink-2024/monthly-cost/rural"],
+      ["₹500",1,"no-link",null],
+      ["62%",2,"no-link",null],
+      ["62%",3,"group-missing",null]
+    ] },
+    "internet-2": { "marks": [
+      ["71%",1,"clear","idas-2024/smartphone/overall"],
+      ["65%",1,"clear","idas-2024/smartphone/rural"],
+      ["84%",1,"clear","idas-2024/smartphone/urban"],
+      ["59%",1,"clear","homelink-2024/home-internet/overall"],
+      ["More than half",1,"clear","homelink-2024/home-internet/rural"],
+      ["54%",1,"clear","homelink-2024/home-internet/rural"],
+      ["24%",1,"no-link",null],
+      ["40",1,"no-link",null],
+      ["62%",1,"no-link",null],
+      ["31%",1,"no-link",null],
+      ["62%",2,"group-missing",null]
+    ] },
+    "travel-1": { "marks": [
+      ["18%",1,"clear","marlow-2023/cycling/overall"],
+      ["14%",1,"clear","marlow-2021/cycling/overall"],
+      ["10%",1,"clear","marlow-2021/cycling/women"],
+      ["14%",2,"clear","marlow-2023/cycling/women"],
+      ["31%",1,"clear","marlow-2023/cycling/students"],
+      ["27%",1,"clear","marlow-2023/bus/overall"],
+      ["22%",1,"group-missing",null],
+      ["31 minutes",1,"clear","marlow-2023/commute-time/overall"],
+      ["34 minutes",1,"clear","marlow-2023/commute-time/women"],
+      ["18%",2,"no-link",null],
+      ["20%",1,"no-link",null],
+      ["18%",3,"unclear",null],
+      ["14%",3,"group-missing",null]
+    ] },
+    "travel-2": { "marks": [
+      ["25 minutes",1,"clear","marlow-2021/commute-time/men"],
+      ["31 minutes",1,"clear","marlow-2021/commute-time/women"],
+      ["28 minutes",1,"clear","marlow-2023/commute-time/men"],
+      ["31%",1,"clear","marlow-2023/bus/women"],
+      ["beats our 30% target",1,"clear","marlow-2023/bus/women"],
+      ["not a majority",1,"clear","marlow-2023/bus/women"],
+      ["44%",1,"no-link",null],
+      ["14%",1,"no-link",null]
+    ] },
+    "energy-1": { "marks": [
+      ["44%",1,"clear","northfield-2025/cut-heating/renters"],
+      ["23%",1,"clear","northfield-2025/cut-heating/owners"],
+      ["31%",1,"clear","northfield-2025/cut-heating/overall"],
+      ["57%",1,"clear","tenants-poll-2025/cut-heating/private"],
+      ["44%",2,"clear","tenants-poll-2025/cut-heating/social"],
+      ["52%",1,"clear","tenants-poll-2025/cut-heating/overall"],
+      ["19%",1,"clear","tenants-poll-2025/behind-bills/overall"],
+      ["£142",1,"clear","northfield-2025/energy-bill/overall"],
+      ["£128",1,"clear","northfield-2025/energy-bill/renters"],
+      ["£151",1,"no-link",null],
+      ["44%",3,"no-link",null],
+      ["44%",4,"group-missing",null]
+    ] },
+    "energy-2": { "marks": [
+      ["A majority",1,"clear","tenants-poll-2025/cut-heating/overall"],
+      ["52%",1,"clear","tenants-poll-2025/cut-heating/overall"],
+      ["44%",1,"clear","tenants-poll-2025/cut-heating/social"],
+      ["57%",1,"clear","tenants-poll-2025/cut-heating/private"],
+      ["£151",1,"clear","northfield-2025/energy-bill/owners"],
+      ["£128",1,"clear","northfield-2025/energy-bill/renters"],
+      ["10%",1,"no-link",null],
+      ["44%",2,"no-link",null],
+      ["One in five",1,"no-link",null],
+      ["23%",1,"clear","tenants-poll-2025/behind-bills/private"]
+    ] },
+    "hindi": { "marks": [
+      ["५४%",1,"unclear",null],
+      ["५५%",1,"clear","idas-2024/internet-use/women"]
+    ] },
+    "memo-work": { "marks": [
+      ["54%",1,"clear","fenwick-cwp-2024/staff-management/overall"],
+      ["62%",1,"clear","fenwick-cwp-2024/staff-management/supervisors"],
+      ["48%",1,"clear","fenwick-cwp-2024/staff-management/non-supervisors"],
+      ["51%",1,"clear","ons-tus-2024/staff-management/non-supervisors"],
+      ["71%",1,"clear","ons-tus-2024/staff-management/frontline"],
+      ["62%",2,"clear","ons-tus-2024/staff-management/overall"],
+      ["41%",1,"clear","fenwick-cwp-2024/meetings/supervisors"],
+      ["33%",1,"clear","fenwick-cwp-2024/meetings/non-supervisors"],
+      ["25%",1,"clear","ons-tus-2024/meetings/supervisors"],
+      ["62%",3,"no-link",null],
+      ["41%",2,"no-link",null],
+      ["58%",1,"group-missing",null]
+    ] },
+    "memo-internet": { "marks": [
+      ["62%",1,"clear","idas-2024/internet-use/overall"],
+      ["78%",1,"clear","idas-2024/internet-use/urban"],
+      ["54%",1,"clear","idas-2024/internet-use/rural"],
+      ["59%",1,"clear","homelink-2024/home-internet/overall"],
+      ["71%",1,"clear","homelink-2024/home-internet/urban"],
+      ["55%",1,"clear","idas-2024/internet-use/women"],
+      ["69%",1,"clear","idas-2024/internet-use/men"],
+      ["79%",1,"clear","idas-2024/smartphone/men"],
+      ["62%",2,"clear","idas-2024/smartphone/women"],
+      ["₹710",1,"clear","homelink-2024/monthly-cost/urban"],
+      ["₹480",1,"clear","homelink-2024/monthly-cost/rural"],
+      ["₹620",1,"no-link",null],
+      ["54%",2,"no-link",null],
+      ["38%",1,"no-link",null],
+      ["71%",2,"group-missing",null]
+    ] },
+    "memo-travel": { "marks": [
+      ["27%",1,"clear","marlow-2023/bus/overall"],
+      ["22%",1,"clear","marlow-2021/bus/overall"],
+      ["31%",1,"clear","marlow-2023/bus/women"],
+      ["44%",1,"clear","marlow-2023/bus/students"],
+      ["10%",1,"clear","marlow-2021/cycling/women"],
+      ["18%",1,"clear","marlow-2021/cycling/men"],
+      ["14%",1,"clear","marlow-2023/cycling/women"],
+      ["22%",2,"clear","marlow-2023/cycling/men"],
+      ["31 minutes",1,"group-missing",null],
+      ["28 minutes",1,"no-link",null],
+      ["14%",2,"no-link",null]
+    ] },
+    "memo-energy": { "marks": [
+      ["31%",1,"clear","northfield-2025/cut-heating/overall"],
+      ["44%",1,"clear","northfield-2025/cut-heating/renters"],
+      ["23%",1,"clear","northfield-2025/cut-heating/owners"],
+      ["Over half",1,"clear","tenants-poll-2025/cut-heating/overall"],
+      ["52%",1,"clear","tenants-poll-2025/cut-heating/overall"],
+      ["57%",1,"clear","tenants-poll-2025/cut-heating/private"],
+      ["£151",1,"clear","northfield-2025/energy-bill/owners"],
+      ["£128",1,"clear","northfield-2025/energy-bill/renters"],
+      ["14%",1,"clear","tenants-poll-2025/behind-bills/social"],
+      ["below our 15% alarm threshold",1,"clear","tenants-poll-2025/behind-bills/social"],
+      ["23%",2,"no-link",null],
+      ["20%",1,"no-link",null],
+      ["44%",2,"group-missing",null]
+    ] }
+  }
+}

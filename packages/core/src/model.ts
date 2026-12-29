@@ -35,6 +35,8 @@ export interface Use {
   threshold: Decimal | null;
   upstream: string[];
   value: Decimal | null; unit: Unit | null;
+  /** Where the digits or number words start. Null when the text has no number. */
+  numberAt: number | null;
   /** Which side of the threshold the text claims, and where it says so. */
   comparator: { side: 'below' | 'above'; start: number; end: number } | null;
 }

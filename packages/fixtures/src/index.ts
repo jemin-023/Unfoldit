@@ -39,3 +39,20 @@ export function checkNationalComparison(value: unknown): string[] {
   if (!Array.isArray(alternatives) || alternatives.some((a) => a.status !== 'conditional')) errors.push('alternatives must be marked conditional');
   return errors;
 }
+
+export type DevLabel = 'clear' | 'no-link' | 'group-missing' | 'unclear';
+export interface DevDraft { name: string; text: string; asOf: string | null; marks: { start: number; end: number; text: string; label: DevLabel; supportSets: string[][] }[] }
+/** Development drafts with their answers. They are for practice, never for the unseen score. */
+export function developmentDrafts(): DevDraft[] {
+  const keys = readJson('drafts/development/keys.json') as { drafts: Record<string, { asOf?: string; marks: [string, number, DevLabel, string | null][] }> };
+  return Object.entries(keys.drafts).map(([name, key]) => {
+    const text = readFileSync(new URL(`drafts/development/${name}.txt`, root), 'utf8').replaceAll('\r\n', '\n');
+    const marks = key.marks.map(([words, time, label, claim]) => {
+      let start = -1;
+      for (let i = 0; i < time; i++) start = text.indexOf(words, start + 1);
+      if (start < 0) throw new Error(`${name}: "${words}" does not appear ${time} times`);
+      return { start, end: start + words.length, text: words, label, supportSets: claim ? [[claim]] : [] };
+    });
+    return { name, text, asOf: key.asOf ?? null, marks };
+  });
+}

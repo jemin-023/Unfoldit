@@ -1,0 +1,10 @@
+Rural India is catching up slowly. According to the Digital Access Survey, 54% of rural residents used the internet in 2024, against 78% of urban residents [1]. HomeLink looks at homes instead of people, and it put home internet at 54% of rural households and 71% of urban households [2]. The rural numbers look the same but they measure different things.
+
+Women trail men: 55% of women and 69% of men went online [1]. Smartphone ownership stood at 62% for women and 79% for men [1].
+
+What does it cost? Connected households spend ₹620 a month on their home internet connection [2]. In villages the figure is ₹480 [2]. Our budget line for the pilot is ₹500 per home.
+
+In Kerala, 62% of people used the internet. The share was 62% [1].
+
+[1] India Digital Access Survey 2024, Institute for Digital Measurement
+[2] HomeLink Foundation, Connectivity Monitor, 2024

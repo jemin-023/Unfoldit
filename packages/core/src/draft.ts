@@ -39,7 +39,7 @@ function wordValue(w: string): Decimal {
 const PERCENT = '(?:%|per ?cent\\b|percent\\b|pct\\b|pc\\b|प्रतिशत|फीसदी|फ़ीसदी)';
 const NUMBER = new RegExp(`(?<![\\w.,/-])(?:(₹|£|rs\\.? ?|inr ?|gbp ?)\\s?)?(${DIGITS}|${WORD_NUMBER}\\b)(?:[ -]?(percentage points?\\b|points?\\b|${PERCENT}|minutes?\\b|mins?\\b|rupees?\\b|pounds?\\b))?`, 'g');
 
-interface Found { start: number; end: number; value: Decimal | null; unit: Unit | null; points: boolean }
+interface Found { start: number; end: number; at: number; value: Decimal | null; unit: Unit | null; points: boolean }
 
 function numbersIn(p: string): Found[] {
   const out: Found[] = [];
@@ -51,7 +51,7 @@ function numbersIn(p: string): Found[] {
     if (!isDigit && !unit && !points) continue; // "two surveys", "one of them"
     if (!unit && !points && !bare(p, start, end, digits)) continue;
     const text = isDigit ? digits.replaceAll(',', '') : '';
-    out.push({ start, end, value: isDigit ? (isDecimalText(text) ? dec(text) : null) : wordValue(digits), unit, points });
+    out.push({ start, end, at: start + whole.indexOf(digits), value: isDigit ? (isDecimalText(text) ? dec(text) : null) : wordValue(digits), unit, points });
   }
   // "one in five", "3 out of 10"
   for (const m of p.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine) (?:in|out of)(?: every)? (\d+|two|three|four|five|six|seven|eight|nine|ten|twenty|a hundred)\b(?! ?(?:%|per ?cent|percent))/g)) {
@@ -61,7 +61,7 @@ function numbersIn(p: string): Found[] {
     const start = m.index, end = start + m[0].length;
     for (let i = out.length - 1; i >= 0; i--) if (out[i]!.start < end && out[i]!.end > start) out.splice(i, 1);
     const share = (a * 100) / b;
-    out.push({ start, end, value: Number.isInteger(share) ? dec(String(share)) : null, unit: 'percent', points: false });
+    out.push({ start, end, at: start, value: Number.isInteger(share) ? dec(String(share)) : null, unit: 'percent', points: false });
   }
   out.sort((x, y) => x.start - y.start);
   return out;
@@ -138,14 +138,14 @@ function referencesIn(text: string, p: string): { list: Reference[]; cut: { star
       const body = end - m[5]!.length;
       list.push({ marker, text: text.slice(body, end).trim(), start, end });
       cut.push({ start, end });
-    } else if (headed && line.trim()) cut.push({ start, end });
+    } else if (line.trim()) headed = false; // ordinary writing again: it must be read, not skipped
   }
   return { list, cut };
 }
 
 const LIMIT = /\b(?:cut-?offs?|cut off|thresholds?|targets?|goals?|benchmarks?|limits?|minimum|maximum|floor|ceiling|pass marks?|bars?|triggers?)\b/;
 const BELOW = /\b(?:below|under|beneath|short of|shy of|less than|lower than|fewer than|misses|missed|fails to reach|failed to reach|fell short of|falls short of)\b/g;
-const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past)\b/g;
+const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past|beats|beat|tops|topped|passes|passed|surpasses|surpassed)\b/g;
 const CURRENT = /\b(?:currently|at present|right now|as of today|today|now|these days|at the moment|presently|the latest|this year)\b/;
 
 /** The nearest phrase before the limit that says which side of it the figure is on. */
@@ -195,7 +195,7 @@ export function readDraft(text: unknown, revision: string): DraftResult {
     if (!before || /\n\s*\n/.test(p.slice(before.end, s.start))) previous = [];
     const here: Use[] = [], base: Use[] = [];
     const make = (start: number, end: number, operation: Operation, more: Partial<Use>, note: Omit<UseNote, 'useId'>): Use => {
-      const use: Use = { id: '', statementId: s.id, draftRevision: revision, start, end, expectedText: text.slice(start, end), operation, threshold: null, upstream: [], value: null, unit: null, comparator: null, ...more };
+      const use: Use = { id: '', statementId: s.id, draftRevision: revision, start, end, expectedText: text.slice(start, end), operation, threshold: null, upstream: [], value: null, unit: null, numberAt: null, comparator: null, ...more };
       here.push(use); notes.push({ useId: '', ...note });
       return use;
     };
@@ -210,20 +210,20 @@ export function readDraft(text: unknown, revision: string): DraftResult {
         const side = sideBefore(p, last ? last.end : s.start, n.start);
         const start = side ? side.start : n.start;
         const tail = /^(?: [a-z-]+)? (?:cut-?off|cut off|threshold|target|goal|benchmark|limit|minimum|maximum|floor|ceiling|pass mark|bar|trigger)s?\b/.exec(right);
-        make(start, n.end + (tail?.[0].length ?? 0), 'compares', { threshold: n.value, unit: n.unit, comparator: side }, { doubts: [], quoted });
+        make(start, n.end + (tail?.[0].length ?? 0), 'compares', { threshold: n.value, unit: n.unit, numberAt: n.at, comparator: side }, { doubts: [], quoted });
         return;
       }
       const words = p.slice(s.start, s.end).replace(/\[\d+\]/g, ' ').match(/[a-z\u0900-\u097f][a-z\u0900-\u097f'-]*/g) ?? [];
       const alone = words.filter((w) => !/^(?:per|cent|percent|pct|figure|fig|chart|label|value|total|share|the|a|an|is|was|of|at|note|caption|minutes?|mins?|rupees?|pounds?)$/.test(w)).length === 0;
       const operation: Operation = alone ? 'fragment' : quoted ? 'quotes-edition' : CURRENT.test(p.slice(s.start, s.end)) ? 'says-current' : 'states';
-      base.push(make(n.start, n.end, operation, { value: n.value, unit: n.unit }, { doubts: doubtsAbout(p, s, n), quoted }));
+      base.push(make(n.start, n.end, operation, { value: n.value, unit: n.unit, numberAt: n.at }, { doubts: doubtsAbout(p, s, n), quoted }));
     });
 
-    for (const m of p.slice(s.start, s.end).matchAll(/\b(?:(?:a|the|an) (?:clear |small |slim |narrow |bare |large |overwhelming |simple |comfortable )?(majority|minority)|((?:well |just )?(?:more|over|greater|less|fewer|under)(?: than)? half)|(most)(?= (?:of|people|workers|staff|residents|households|homes|women|men|students|renters|owners|homeowners|tenants|supervisors|non-supervisors|adults|respondents)\b))/g)) {
+    for (const m of p.slice(s.start, s.end).matchAll(/\b(?:(not (?:quite |yet |even )?|no longer )?(?:a|the|an) (?:clear |small |slim |narrow |bare |large |overwhelming |simple |comfortable )?(majority|minority)|(not )?((?:well |just )?(?:more|over|greater|less|fewer|under)(?: than)? half)|(most)(?= (?:of|people|workers|staff|residents|households|homes|women|men|students|renters|owners|homeowners|tenants|supervisors|non-supervisors|adults|respondents)\b))/g)) {
       const start = s.start + m.index, end = start + m[0].length;
       if (quotes.some((q) => q.start < start && end < q.end)) continue;
-      const below = m[1] === 'minority' || /^(?:well |just )?(?:less|fewer|under)/.test(m[2] ?? '');
-      make(start, end, 'majority', { threshold: dec('50'), unit: 'percent', comparator: { side: below ? 'below' : 'above', start, end } }, { doubts: m[3] ? ['"most" can be loose wording'] : [], quoted: false });
+      const negated = !!(m[1] ?? m[3]), below = (m[2] === 'minority' || /^(?:well |just )?(?:less|fewer|under)/.test(m[4] ?? '')) !== negated;
+      make(start, end, 'majority', { threshold: dec('50'), unit: 'percent', comparator: { side: below ? 'below' : 'above', start, end } }, { doubts: m[5] ? ['"most" can be loose wording'] : [], quoted: false });
     }
 
     // What a comparison or a majority rests on: figures before it in this sentence, or else those of the sentence before.
