@@ -1,0 +1,26 @@
+/** One sentence, in one language, with its values filled in. Numbers use the same digits in both languages. */
+import { en, type Key } from './en.ts';
+import { hi } from './hi.ts';
+export type { Key } from './en.ts';
+export type Language = 'en' | 'hi';
+export type Values = Readonly<Record<string, string | number>>;
+export const tables: Record<Language, Record<Key, string>> = { en, hi };
+
+export function translate(language: Language, key: Key, values: Values = {}): string {
+  return tables[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {
+    if (!Object.hasOwn(values, name)) throw new Error(`${key} needs ${name}`); // a missing value must never look like an empty one
+    return String(values[name]);
+  });
+}
+
+const MONTHS: Record<Language, string[]> = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+};
+/** "18 December 2026". Anything that is not a full date is shown as it is. */
+export function sayDate(language: Language, iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${Number(m[3])} ${MONTHS[language][Number(m[2]) - 1]} ${m[1]}` : iso;
+}
+export const orList = (language: Language, items: readonly string[]): string => items.join(` ${translate(language, 'common.or')} `);
+export const sayPercents = (language: Language, percents: readonly string[]): string => orList(language, percents.map((p) => `${p}%`));
