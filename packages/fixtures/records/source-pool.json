@@ -17,7 +17,7 @@
         "flexible-hours": { "label": "Share of workers who can choose flexible hours", "words": [["flexible hours", "flexible working hours", "flexible working", "flexitime", "flexi-time", "pick their hours", "choose their hours", "choose their own hours", "pick their own hours"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {
-        "overall": { "label": "all public sector workers", "whole": true, "plainNames": [], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "across the public sector", "public sector staff", "workforce as a whole", "across the board", "in total"] },
+        "overall": { "label": "all public sector workers", "whole": true, "plainNames": [], "names": ["overall", "all workers", "all staff", "all public sector workers", "public sector workers", "across the public sector", "across the sector", "public sector staff", "workforce as a whole", "across the board", "in total"] },
         "supervisors": { "label": "supervisors", "names": ["supervisors", "supervisory workers", "supervisory staff"] },
         "non-supervisors": { "label": "non-supervisors", "names": ["non-supervisors", "no supervisory duties", "do not supervise", "without supervisory duties", "non-supervisory workers", "non-supervisory staff"] }
       },
@@ -192,7 +192,7 @@
       "geography": "England", "geographyNames": ["England", "English"],
       "method": "home interviews", "methodNames": ["home interviews", "interviewed households at home", "interviewed people at home", "home visits", "interviews at home"],
       "metrics": {
-        "cut-heating": { "label": "Share of households that cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "households" },
+        "cut-heating": { "label": "Share of households that cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "scaled back", "scaling back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "households" },
         "energy-bill": { "label": "Average monthly energy bill", "words": [["energy"], ["bill", "bills", "costs", "cost", "spending", "spent", "paid", "pay"]], "unit": "pounds", "denominator": "households" }
       },
       "groups": {
@@ -223,7 +223,7 @@
       "geography": "England", "geographyNames": ["England", "English"],
       "method": "online poll", "methodNames": ["online poll", "web poll"],
       "metrics": {
-        "cut-heating": { "label": "Share of tenants who cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "people" },
+        "cut-heating": { "label": "Share of tenants who cut back on heating", "words": [["heating", "heat"], ["cut back", "cutting back", "scaled back", "scaling back", "cut", "cutting", "cutbacks", "reduced", "reducing", "turned down", "turning down", "turned their heating down", "turned it down", "turned the heating down", "curtailed", "curtailing", "curtail", "restraint", "rationed", "rationing", "lowered", "limited", "used less"]], "unit": "percent", "denominator": "people" },
         "behind-bills": { "label": "Share of tenants behind on energy bills", "words": [["behind", "arrears", "debt"], ["energy", "bill", "bills", "payments"]], "unit": "percent", "denominator": "people" }
       },
       "groups": {

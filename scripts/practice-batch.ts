@@ -1,5 +1,5 @@
 // A large practice batch with answers from its own writer. Practice only: it is never an unseen round.
-//   node scripts/practice-batch.ts export <file to hand over>
+//   node scripts/practice-batch.ts export <file to hand over> [like-round]     (like-round: written to the same brief as a real round)
 //   node scripts/practice-batch.ts import <name> <saved reply>
 //   node scripts/practice-batch.ts score learn|hidden [--show]     (--show works for "learn" only)
 // Every second draft goes to "hidden". Its text is never shown, only its totals, so practice results stay honest.
@@ -43,12 +43,12 @@ if (mode === 'export') {
   const list = pairs.map((p, i) => `################ PAIR ${i + 1} ################\n\n${p.map((id, k) => { const s = sources.find((x) => x.id === id)!; return `Source ${'AB'[k]}: ${s.title}\nPublisher: ${s.publisher}. Period: ${s.period.label}. Place: ${s.geography}. How it was done: ${s.method}.\n${s.excerpt.join('\n')}\nCodes:\n${figures(p).filter((f) => f.code[0] === 'AB'[k]).map((f) => `  ${f.code} = ${f.words}`).join('\n')}`; }).join('\n\n')}`).join('\n\n');
   writeFileSync(a, `Write sixteen short drafts based on the sources at the end of this file, and mark them. Use only this file. Do not open any other file, project, website or tool.
 
-Each draft is 80 to 180 words of plain English text. Use every pair for four drafts. Write as sixteen different people would: students, journalists, analysts, council officers, charity workers, bloggers. Vary the tone, the sentence shapes, the length of paragraphs, and the way sources are mentioned. Some name a source once and carry on for paragraphs. Some use headings or lists. Do not add notes about what a passage is testing, and do not write sentences about figures being unclear.
+${b === 'like-round' ? 'Each draft is 120 to 220 words of plain English text, the kind of thing a student, journalist, analyst or council officer might write. Use every pair for four drafts. Write as sixteen different people would. Vary the tone, the sentence shapes, the way sources are mentioned, and the kind of document. Everything must read naturally. Do not add notes about what a passage is testing.' : 'Each draft is 80 to 180 words of plain English text. Use every pair for four drafts. Write as sixteen different people would: students, journalists, analysts, council officers, charity workers, bloggers. Vary the tone, the sentence shapes, the length of paragraphs, and the way sources are mentioned. Some name a source once and carry on for paragraphs. Some use headings or lists. Do not add notes about what a passage is testing, and do not write sentences about figures being unclear.'}
 
 Mark every place that states or relies on a figure, with a code after an upright bar, like [[62%|A5]]:
 - the code of the source figure (such as A5), when the draft names that source somewhere, says which group the number is about, and everything matches: measure, group, period and value;
 - N, when it comes from somewhere else or is the writer's own number;
-- G, when the text does not say which group the number is about;
+- G, when the text does not say which group the number is about, even if you could guess it;
 - U, when it is unclear for another reason.
 Mark comparisons with the writer's own limit as a whole, like [[below our 15% limit|B6]], and statements such as [[a majority|A5]], with the figure they rest on. One mark holds at most one number. Do not mark years, dates, ages or sample sizes.
 
@@ -80,7 +80,8 @@ ${list}
   console.log(`Saved ${items.length} drafts with ${items.reduce((n, x) => n + x.marks.length, 0)} marks.${problems.length ? `\n${problems.join('\n')}` : ''}`);
 } else if (mode === 'score') {
   const { claims, evidence } = readSources(sources), show = b === '--show' && a === 'learn';
-  const items = readdirSync(join(base, a)).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(join(base, a, f), 'utf8')) as Item[]), why = new Map<string, number>();
+  const only = process.argv.find((x) => x.startsWith('--only='))?.slice(7) ?? '';
+  const items = readdirSync(join(base, a)).filter((f) => f.endsWith('.json') && f.includes(only)).flatMap((f) => JSON.parse(readFileSync(join(base, a, f), 'utf8')) as Item[]), why = new Map<string, number>();
   const scores = items.map((d) => {
     const draft = readDraft(d.text, d.name), links = draft.kind === 'read' ? linkDraft(draft, claims, evidence, []) : [], s = scoreDraft(draft, links, d.marks);
     for (const m of s.marked) {
