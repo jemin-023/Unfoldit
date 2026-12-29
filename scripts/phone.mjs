@@ -1,0 +1,36 @@
+// Drives the self-test app through the screen, like a user. It never reads the app's private files.
+import { execFileSync } from 'node:child_process';
+
+const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb.exe`;
+export const APP = 'com.unfoldit.app.selftest';
+export const adb = (...a) => execFileSync(adbPath, a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+export const sh = (command) => adb('shell', command).trim();
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const unescape = (s) => s.replaceAll('&#10;', '\n').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+
+export function nodes() {
+  const xml = adb('exec-out', 'uiautomator dump /dev/tty');
+  return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map(([, a]) => {
+    const get = (n) => unescape(a.match(new RegExp(`(?:^| )${n}="([^"]*)"`))?.[1] ?? '');
+    const [x1, y1, x2, y2] = get('bounds').match(/\d+/g)?.map(Number) ?? [0, 0, 0, 0];
+    return { id: get('resource-id'), text: get('text'), desc: get('content-desc'), pkg: get('package'), x: (x1 + x2) / 2, y: (y1 + y2) / 2, h: y2 - y1 };
+  });
+}
+const matches = (want) => (n) => n.h > 20 && (want instanceof RegExp ? want.test(n.text) || want.test(n.desc) : n.id === want || n.id.endsWith(`/${want}`));
+
+/** Finds something on the screen, scrolling if asked. Throws when it is not there. */
+export async function find(want, { scroll = true, tries = 14 } = {}) {
+  for (let i = 0; i < tries; i++) {
+    let list = [];
+    try { list = nodes(); } catch { /* the screen was still moving */ }
+    const n = list.find(matches(want));
+    if (n) return n;
+    if (scroll) { const down = i % 14 < 9; sh(`input swipe 540 ${down ? 1700 : 700} 540 ${down ? 900 : 2000} 250`); }
+    await sleep(500);
+  }
+  throw new Error(`Not on screen: ${want}`);
+}
+export async function tap(want, options) { const n = await find(want, options); sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await sleep(700); return n; }
+export const home = () => sh('input keyevent KEYCODE_HOME');
+export const launch = () => sh(`am start -W -n ${APP}/com.unfoldit.app.MainActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`);
+export const pid = () => { try { return sh(`pidof ${APP}`); } catch { return ''; } };

@@ -34,7 +34,8 @@ export default function withUnfoldItAndroid(config: Config): Config {
     let t = c.modResults.contents;
     t = swap(t, '\nandroid {', VARIANTS);
     t = t.replace(/applicationId ['"]com\.unfoldit\.app['"]/, `applicationId "com.unfoldit.app.\${unfolditVariant}"
-        manifestPlaceholders += [appLabel: unfolditLabels[unfolditVariant], buildId: findProperty('unfoldit.buildId') ?: 'dev']`);
+        manifestPlaceholders += [appLabel: unfolditLabels[unfolditVariant], buildId: findProperty('unfoldit.buildId') ?: 'dev']
+`);
     if (!t.includes('manifestPlaceholders += [appLabel')) throw new Error("Expo's Android template changed near applicationId");
     t = swap(t, 'signingConfigs {', `signingConfigs {
         pilot {

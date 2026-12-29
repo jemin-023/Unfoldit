@@ -9,7 +9,12 @@ $type = if ($Variant -eq 'debug') { 'Debug' } else { 'Release' }
 if ($type -eq 'Release') { $env:UNFOLDIT_SIGNING = 'D:\UnfoldIt-keys\signing.properties'; if (-not (Test-Path $env:UNFOLDIT_SIGNING)) { throw 'Pilot key missing' } }
 $tasks = @(); if ($Clean) { $tasks += 'clean' }; $tasks += ":app:assemble$type"
 Push-Location "$repo\apps\mobile\android"
-try { & .\gradlew.bat @tasks "-Punfoldit.variant=$Variant" "-Punfoldit.buildId=$BuildId" --console=plain; if ($LASTEXITCODE) { throw "Build failed ($LASTEXITCODE)" } } finally { Pop-Location }
+$log = "$tools\temp\build-$Variant.log"
+try {
+  # cmd writes the log, because PowerShell 5 turns ordinary warnings on stderr into errors.
+  cmd /c ".\gradlew.bat $($tasks -join ' ') -Punfoldit.variant=$Variant -Punfoldit.buildId=$BuildId --console=plain > $log 2>&1"
+  if ($LASTEXITCODE) { Select-String -Path $log -Pattern '^e: |What went wrong|FAILED|^> ' -Context 0, 6 | Select-Object -Last 6 | Out-String -Width 300; throw "Build failed ($LASTEXITCODE). Full log: $log" }
+} finally { Pop-Location }
 $out = "$repo\build-output"; New-Item -ItemType Directory -Force $out | Out-Null
 $apk = "$out\unfoldit-$Variant.apk"
 Copy-Item "$repo\apps\mobile\android\app\build\outputs\apk\$($type.ToLower())\app-$($type.ToLower()).apk" $apk -Force
