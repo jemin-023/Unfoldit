@@ -27,18 +27,22 @@ try {
   foreach ($n in 'assets/2026-12-15_extension.pdf', 'assets/2026-11-27_extension.pdf') { if ($n -notin $names) { $bad += "missing $n" } }
   $abis = @($names | Where-Object { $_ -match '^lib/([^/]+)/' } | ForEach-Object { $_.Split('/')[1] } | Sort-Object -Unique)
   if (($abis -join ',') -ne 'arm64-v8a') { $bad += "ABIs: $($abis -join ', ')" }
+  $entry = $zip.GetEntry('assets/index.android.bundle')
+  $js = if ($entry) { $r = New-Object IO.StreamReader($entry.Open(), [Text.Encoding]::GetEncoding(28591)); $r.ReadToEnd(); $r.Dispose() }
   $lib = $zip.Entries | Where-Object FullName -eq 'lib/arm64-v8a/libexpo-sqlite.so'
   if (-not $lib) { $bad += 'no SQLite library' } else {
     $ms = New-Object IO.MemoryStream; $st = $lib.Open(); $st.CopyTo($ms); $st.Dispose()
     if ([Text.Encoding]::ASCII.GetString($ms.ToArray()) -notmatch 'cipher_version') { $bad += 'SQLCipher is not in the SQLite library' }
   }
 } finally { $zip.Dispose() }
+$buildId = [regex]::Match($manifest, 'com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*android:value\([^)]*\)="([^"]+)"').Groups[1].Value
+if ($js -and -not $js.Contains($buildId)) { $bad += 'the JavaScript is from another build' }
 $cert = (& "$bt\apksigner.bat" verify --print-certs $Apk) -join "`n"
 if ($LASTEXITCODE) { $bad += 'signature not valid' }
 if ($cert -match 'Android Debug') { $bad += 'signed with the debug key' }
 [ordered]@{
   ok = $bad.Count -eq 0; problems = @($bad); appId = $pkg.Groups[1].Value; versionCode = [int]$pkg.Groups[2].Value
-  buildId = [regex]::Match($manifest, 'com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*android:value\([^)]*\)="([^"]+)"').Groups[1].Value
+  buildId = $buildId
   apkSha256 = (Get-FileHash $Apk).Hash.ToLower(); certSha256 = [regex]::Match($cert, 'SHA-256 digest: ([0-9a-f]{64})').Groups[1].Value
   permissions = $permissions; bytes = (Get-Item $Apk).Length
 } | ConvertTo-Json

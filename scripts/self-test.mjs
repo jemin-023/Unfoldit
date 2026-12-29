@@ -24,9 +24,11 @@ async function shareNotice() {
 /** Watches Android's own job list from outside, without opening the app. */
 async function waitForJob(limitMs) {
   const start = Date.now();
+  let listed = false;
   while (Date.now() - start < limitMs) {
-    const jobs = sh(`dumpsys jobscheduler | grep "JOB #" | grep -c "${APP}/" || true`);
+    const jobs = sh(`dumpsys jobscheduler | grep -E "^ +JOB " | grep -c "${APP}/" || true`);
     // A quick job can be gone before the first look, so also give it time to have been due.
+    if (Number(jobs) > 0 && !listed) { listed = true; say("job is waiting in Android's list"); }
     if (Number(jobs) === 0 && Date.now() - start > 60_000) return Math.round((Date.now() - start) / 1000);
     await sleep(5000);
   }

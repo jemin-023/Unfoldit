@@ -48,6 +48,8 @@ export default function withUnfoldItAndroid(config: Config): Config {
         }`);
     const release = t.lastIndexOf('signingConfig signingConfigs.debug');
     t = t.slice(0, release) + 'signingConfig signingConfigs.pilot' + t.slice(release + 'signingConfig signingConfigs.debug'.length);
+    // Gradle does not see changes in packages/core, so it would reuse old JavaScript. Always bundle again.
+    t += "\ntasks.matching { it.name.startsWith('createBundle') }.configureEach { outputs.upToDateWhen { false } }\n";
     c.modResults.contents = t;
     return c;
   });

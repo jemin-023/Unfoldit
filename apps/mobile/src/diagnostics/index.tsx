@@ -18,6 +18,8 @@ export const diagnosticsAvailable = true;
 
 const NOTICE = '2026-12-15_extension.pdf';
 const OTHER = '2026-11-27_extension.pdf';
+/** Stamped in by the build script. If it differs from the app's own build ID, the JavaScript is old. */
+const SCRIPT_BUILD = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
 const SENTENCE = 'The last date moved to 20 December for a few departments.';
 const readShares = () => JSON.parse(native.shares()) as Share[];
 const readTrials = () => JSON.parse(native.trials()) as Trial[];
@@ -82,7 +84,7 @@ export function ProofScreen() {
     const id = identity ?? (await native.appIdentity());
     const report: ProofReport = {
       schema: 1, runId: randomUUID(), sessionCode: code.trim().toUpperCase() || null,
-      appId: id.appId, buildId: id.buildId, versionCode: id.versionCode, apkSha256: id.apkSha256,
+      appId: id.appId, buildId: SCRIPT_BUILD === id.buildId ? id.buildId : 'old-javascript', versionCode: id.versionCode, apkSha256: id.apkSha256,
       createdAt: new Date().toISOString(), now: native.now(),
       subtests: { database: latest.current.database, pdf: latest.current.pdf, share: shareSubtests(readShares(), reference.sha256) },
       trials: readTrials(), voice: latest.current.voice ?? NO_VOICE,
@@ -145,7 +147,7 @@ export function ProofScreen() {
         )}
       </Card>
       <Card title="Report">
-        <Body id="identity">{identity ? `${identity.appId}\nBuild ${identity.buildId}` : 'Reading app identity'}</Body>
+        <Body id="identity">{identity ? `${identity.appId}\nBuild ${identity.buildId}${SCRIPT_BUILD === identity.buildId ? '' : ' with OLD JavaScript'}` : 'Reading app identity'}</Body>
         <TextInput testID="session-code" accessibilityLabel="Session code" placeholder="Session code (later, from the PC)" placeholderTextColor={colour.soft} autoCapitalize="characters" autoCorrect={false} maxLength={8} value={code} onChangeText={setCode} style={s.input} />
         <Button id="export" label="Export proof report" disabled={!!busy} onPress={exportReport} />
         <Body>The report has test results and this app's identity. It has no document text, file names or phone serial.</Body>

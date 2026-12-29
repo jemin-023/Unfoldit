@@ -7,6 +7,7 @@ foreach ($d in 'C', 'D') { $free = [math]::Round((Get-PSDrive $d).Free / 1GB, 1)
 if (-not $BuildId) { $BuildId = "$(git -C $repo rev-parse --short=10 HEAD)-$(Get-Date -Format yyyyMMddHHmm)" }
 $type = if ($Variant -eq 'debug') { 'Debug' } else { 'Release' }
 if ($type -eq 'Release') { $env:UNFOLDIT_SIGNING = 'D:\UnfoldIt-keys\signing.properties'; if (-not (Test-Path $env:UNFOLDIT_SIGNING)) { throw 'Pilot key missing' } }
+$env:EXPO_PUBLIC_BUILD_ID = $BuildId  # stamped into the JavaScript, and compared with the app's own build ID
 $tasks = @(); if ($Clean) { $tasks += 'clean' }; $tasks += ":app:assemble$type"
 Push-Location "$repo\apps\mobile\android"
 $log = "$tools\temp\build-$Variant.log"
