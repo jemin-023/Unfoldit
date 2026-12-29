@@ -1,0 +1,1047 @@
+{
+  "finished": true,
+  "drafts": {
+    "draft-1": [
+      {
+        "start": 183,
+        "end": 186,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 250,
+        "end": 253,
+        "text": "20%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/multitasking/frontline-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 429,
+        "end": 432,
+        "text": "54%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 440,
+        "end": 443,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/staff-management/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 543,
+        "end": 546,
+        "text": "36%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 597,
+        "end": 620,
+        "text": "above our 20% threshold",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 631,
+        "end": 641,
+        "text": "a majority",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/flexible-hours/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 717,
+        "end": 720,
+        "text": "51%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/flexible-hours/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 783,
+        "end": 786,
+        "text": "48%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 837,
+        "end": 840,
+        "text": "12%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 874,
+        "end": 877,
+        "text": "33%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 922,
+        "end": 925,
+        "text": "16%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-2": [
+      {
+        "start": 117,
+        "end": 120,
+        "text": "62%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 206,
+        "end": 209,
+        "text": "78%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 271,
+        "end": 274,
+        "text": "59%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/home-internet/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 350,
+        "end": 354,
+        "text": "₹620",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 389,
+        "end": 393,
+        "text": "₹480",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/rural"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 426,
+        "end": 444,
+        "text": "below our ₹500 cap",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/monthly-cost/rural"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 475,
+        "end": 478,
+        "text": "71%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 498,
+        "end": 501,
+        "text": "62%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 599,
+        "end": 602,
+        "text": "54%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 710,
+        "end": 713,
+        "text": "84%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 767,
+        "end": 770,
+        "text": "19%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 802,
+        "end": 805,
+        "text": "65%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 845,
+        "end": 848,
+        "text": "79%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-3": [
+      {
+        "start": 179,
+        "end": 182,
+        "text": "14%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 194,
+        "end": 197,
+        "text": "18%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 234,
+        "end": 237,
+        "text": "22%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 241,
+        "end": 244,
+        "text": "27%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 300,
+        "end": 310,
+        "text": "28 minutes",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 314,
+        "end": 324,
+        "text": "31 minutes",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 376,
+        "end": 379,
+        "text": "14%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 389,
+        "end": 392,
+        "text": "31%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 503,
+        "end": 506,
+        "text": "44%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 555,
+        "end": 558,
+        "text": "10%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 602,
+        "end": 612,
+        "text": "34 minutes",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 618,
+        "end": 645,
+        "text": "above our 30-minute ceiling",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 654,
+        "end": 657,
+        "text": "23%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 705,
+        "end": 708,
+        "text": "17%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 761,
+        "end": 771,
+        "text": "a majority",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-4": [
+      {
+        "start": 193,
+        "end": 196,
+        "text": "31%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 287,
+        "end": 291,
+        "text": "£142",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 327,
+        "end": 330,
+        "text": "44%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/renters"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 387,
+        "end": 390,
+        "text": "52%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/cut-heating/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 445,
+        "end": 448,
+        "text": "19%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 506,
+        "end": 532,
+        "text": "above our 15% warning line",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 566,
+        "end": 569,
+        "text": "14%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/social"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 617,
+        "end": 621,
+        "text": "£128",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 688,
+        "end": 691,
+        "text": "23%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 768,
+        "end": 771,
+        "text": "57%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 809,
+        "end": 812,
+        "text": "151",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-5": [
+      {
+        "start": 147,
+        "end": 150,
+        "text": "41%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/meetings/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 206,
+        "end": 209,
+        "text": "25%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/meetings/supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 318,
+        "end": 321,
+        "text": "62%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/flexible-hours/non-supervisors"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 374,
+        "end": 377,
+        "text": "58%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "fenwick-cwp-2024/flexible-hours/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 438,
+        "end": 441,
+        "text": "45%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 488,
+        "end": 491,
+        "text": "71%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "ons-tus-2024/staff-management/frontline"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 595,
+        "end": 598,
+        "text": "30%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 647,
+        "end": 650,
+        "text": "47%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 695,
+        "end": 698,
+        "text": "55%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 707,
+        "end": 728,
+        "text": "above our 40% ceiling",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 746,
+        "end": 749,
+        "text": "32%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 789,
+        "end": 792,
+        "text": "16%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-6": [
+      {
+        "start": 147,
+        "end": 150,
+        "text": "55%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/women"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 165,
+        "end": 168,
+        "text": "69%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 213,
+        "end": 216,
+        "text": "79%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/smartphone/men"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 260,
+        "end": 263,
+        "text": "54%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 295,
+        "end": 298,
+        "text": "71%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 329,
+        "end": 333,
+        "text": "₹710",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 384,
+        "end": 387,
+        "text": "62%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 438,
+        "end": 442,
+        "text": "₹480",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 479,
+        "end": 482,
+        "text": "65%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 488,
+        "end": 508,
+        "text": "above our 60% target",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 542,
+        "end": 545,
+        "text": "84%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 577,
+        "end": 580,
+        "text": "59%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 646,
+        "end": 656,
+        "text": "a majority",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-7": [
+      {
+        "start": 144,
+        "end": 147,
+        "text": "18%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 151,
+        "end": 154,
+        "text": "22%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 203,
+        "end": 213,
+        "text": "25 minutes",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 217,
+        "end": 227,
+        "text": "28 minutes",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 251,
+        "end": 254,
+        "text": "31%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 284,
+        "end": 287,
+        "text": "27%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 331,
+        "end": 334,
+        "text": "44%",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 390,
+        "end": 393,
+        "text": "14%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 439,
+        "end": 449,
+        "text": "19 minutes",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 504,
+        "end": 514,
+        "text": "28 minutes",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 518,
+        "end": 544,
+        "text": "below our 30-minute target",
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 566,
+        "end": 569,
+        "text": "22%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 613,
+        "end": 623,
+        "text": "31 minutes",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 666,
+        "end": 676,
+        "text": "a majority",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      }
+    ],
+    "draft-8": [
+      {
+        "start": 174,
+        "end": 177,
+        "text": "23%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/behind-bills/private"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 232,
+        "end": 235,
+        "text": "44%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "tenants-poll-2025/cut-heating/social"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 354,
+        "end": 358,
+        "text": "£128",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/renters"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 375,
+        "end": 379,
+        "text": "£151",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/energy-bill/owners"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 397,
+        "end": 400,
+        "text": "31%",
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "northfield-2025/cut-heating/overall"
+            ]
+          ]
+        }
+      },
+      {
+        "start": 467,
+        "end": 470,
+        "text": "19%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 524,
+        "end": 528,
+        "text": "£142",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 554,
+        "end": 557,
+        "text": "52%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 563,
+        "end": 588,
+        "text": "above our 35% alert level",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 615,
+        "end": 618,
+        "text": "14%",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 638,
+        "end": 641,
+        "text": "57%",
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
+      },
+      {
+        "start": 706,
+        "end": 716,
+        "text": "a majority",
+        "choice": {
+          "label": "no-link",
+          "supportSets": []
+        }
+      }
+    ]
+  }
+}
