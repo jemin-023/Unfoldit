@@ -1,1 +1,1 @@
-Two AIs marked this set separately (ChatGPT, as stated by the user; Claude, as stated by the user), chosen by the user, on 2026-12-29. They agreed on 77 pieces. The other 15 were left for the user to decide, before the linker ran.
+Two AIs marked this set separately (ChatGPT, as stated by the user; Claude, as stated by the user), chosen by the user, on 2026-12-29. They agreed on 77 pieces. The other 15 were left for the user to decide, before the linker ran. The user decided them all on 30 December 2026.

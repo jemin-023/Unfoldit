@@ -1,12 +1,15 @@
 {
-  "finished": false,
+  "finished": true,
   "drafts": {
     "draft-1": [
       {
         "start": 186,
         "end": 196,
         "text": "a majority",
-        "choice": null
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
       },
       {
         "start": 242,
@@ -90,7 +93,10 @@
         "start": 567,
         "end": 570,
         "text": "36%",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 646,
@@ -253,7 +259,10 @@
         "start": 771,
         "end": 781,
         "text": "a minority",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 823,
@@ -296,7 +305,14 @@
         "start": 300,
         "end": 330,
         "text": "Urban access remains far ahead",
-        "choice": null,
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/urban"
+            ]
+          ]
+        },
         "added": true
       },
       {
@@ -373,13 +389,28 @@
         "start": 661,
         "end": 664,
         "text": "55%",
-        "choice": null
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/women"
+            ]
+          ]
+        }
       },
       {
         "start": 722,
         "end": 725,
         "text": "54%",
-        "choice": null
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "idas-2024/internet-use/rural",
+              "homelink-2024/home-internet/rural"
+            ]
+          ]
+        }
       },
       {
         "start": 813,
@@ -422,7 +453,14 @@
         "start": 260,
         "end": 263,
         "text": "59%",
-        "choice": null
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/home-internet/overall"
+            ]
+          ]
+        }
       },
       {
         "start": 311,
@@ -499,7 +537,14 @@
         "start": 693,
         "end": 696,
         "text": "54%",
-        "choice": null
+        "choice": {
+          "label": "clear",
+          "supportSets": [
+            [
+              "homelink-2024/home-internet/rural"
+            ]
+          ]
+        }
       }
     ],
     "draft-5": [
@@ -507,7 +552,10 @@
         "start": 103,
         "end": 161,
         "text": "modest gains in cycling and bus use alongside longer trips",
-        "choice": null,
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        },
         "added": true
       },
       {
@@ -553,19 +601,28 @@
         "start": 295,
         "end": 305,
         "text": "28 minutes",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 309,
         "end": 319,
         "text": "31 minutes",
-        "choice": null
+        "choice": {
+          "label": "group-missing",
+          "supportSets": []
+        }
       },
       {
         "start": 330,
         "end": 357,
         "text": "above our 30 minutes target",
-        "choice": null
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
       },
       {
         "start": 409,
@@ -602,7 +659,10 @@
         "start": 543,
         "end": 553,
         "text": "a majority",
-        "choice": null
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
       },
       {
         "start": 657,
@@ -628,7 +688,10 @@
         "start": 56,
         "end": 118,
         "text": "your commute probably feels slower than it did a few years ago",
-        "choice": null,
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        },
         "added": true
       },
       {
@@ -731,7 +794,10 @@
         "start": 590,
         "end": 600,
         "text": "a majority",
-        "choice": null
+        "choice": {
+          "label": "unclear",
+          "supportSets": []
+        }
       },
       {
         "start": 677,
