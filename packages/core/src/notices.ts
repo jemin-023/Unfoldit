@@ -12,6 +12,8 @@ export interface Notice {
   scope: { kind: 'all' } | { kind: 'group'; label: string; fact: string };
   /** Only what this notice itself says. */
   fields: Record<string, { value: Value; quote: string }>;
+  /** Parts of this notice that could not be read. It does say something there, so an older notice never fills the gap. */
+  unread?: string[];
 }
 
 export type Role = 'applies' | 'replaced' | 'replaced-within-scope' | 'conditional' | 'other-event' | 'not-yet-known' | 'unknown';
@@ -51,11 +53,14 @@ export function resolveNotices(notices: readonly Notice[], ask: { knownAsOf: Civ
   const heads = active.filter((n) => n.scope.kind === 'all' && !replacedBy(n));
   const groups = active.filter((n) => n.scope.kind === 'group' && !replacedBy(n));
 
-  const names = [...new Set(active.flatMap((n) => Object.keys(n.fields)))].sort();
+  const names = [...new Set(active.flatMap((n) => [...Object.keys(n.fields), ...(n.unread ?? [])]))].sort();
   const read = (n: Notice, name: string): EffectiveField => {
+    // Listed as unread wins, even if a value slipped in as well.
+    if (n.unread?.includes(name)) return { here: { state: 'unread' }, effective: { state: 'unread' }, from: n.id };
     const own = Object.hasOwn(n.fields, name) ? n.fields[name] : undefined;
     if (own) { const f: Field<Value> = { state: 'known', value: own.value, evidence: [n.id] }; return { here: f, effective: f, from: n.id }; }
     for (let p = parent(n); p; p = parent(p)) {
+      if (p.unread?.includes(name)) return { here: { state: 'unmentioned' }, effective: { state: 'unread' }, from: p.id };
       const above = Object.hasOwn(p.fields, name) ? p.fields[name] : undefined;
       if (above) return { here: { state: 'unmentioned' }, effective: { state: 'known', value: above.value, evidence: [p.id, n.id] }, from: p.id };
     }
@@ -83,9 +88,10 @@ export function resolveNotices(notices: readonly Notice[], ask: { knownAsOf: Civ
 
 /** Turns the alternatives for one field into a rule that picks by coverage. Nothing is chosen where notices conflict. */
 export function fieldRule(r: Resolution, name: string): { rule: Expr; facts: Facts } {
+  const unread = `unread:${name}`;
   const value = (a: Alternative | undefined): Expr => {
     const f = a?.fields[name]?.effective;
-    return f?.state === 'known' ? { op: 'constant', value: f.value } : { op: 'fact', name: `notice:${name}` };
+    return f?.state === 'known' ? { op: 'constant', value: f.value } : { op: 'fact', name: f?.state === 'unread' ? unread : `notice:${name}` };
   };
   const clash: Expr = { op: 'fact', name: `conflict:${name}` };
   const general = r.conflict.includes(name) ? clash : value(r.alternatives.find((a) => !a.when));
@@ -97,5 +103,5 @@ export function fieldRule(r: Resolution, name: string): { rule: Expr; facts: Fac
     const both = chosen && JSON.stringify(chosen) !== JSON.stringify(mine) ? clash : mine;
     return { op: 'if', when: { op: 'fact', name: g.when!.fact }, then: choose(i + 1, both), else: choose(i + 1, chosen) };
   };
-  return { rule: choose(0, null), facts: { [`conflict:${name}`]: { state: 'disputed' }, [`notice:${name}`]: { state: 'absent' } } };
+  return { rule: choose(0, null), facts: { [`conflict:${name}`]: { state: 'disputed' }, [`notice:${name}`]: { state: 'absent' }, [unread]: { state: 'unread' } } };
 }

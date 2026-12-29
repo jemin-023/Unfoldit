@@ -1,0 +1,36 @@
+{
+  "note": "Plain meaning of the notices, written by hand in both languages. Each entry names the lines it explains. A test compares every number, date and weekday with those lines. Lines that are not listed have no explanation.",
+  "pages": {
+    "du-2026-11-16": [
+      { "lines": [1, 2, 3, 4, 5, 6, 7], "en": "The office that issued the notice, with its email address and phone number.", "hi": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।" },
+      { "lines": [9], "en": "The notice was issued on 16 November 2026.", "hi": "यह नोटिस 16 नवंबर 2026 को जारी हुआ।" },
+      { "lines": [10, 11, 12], "en": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.", "hi": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।" },
+      { "lines": [13, 14], "en": "In Phase I, the last date to complete admission moved to Wednesday, 25 November 2026.", "hi": "Phase I में प्रवेश पूरा करने की अंतिम तारीख बढ़ाकर बुधवार, 25 नवंबर 2026 कर दी गई।" },
+      { "lines": [15, 16], "en": "It is issued in the name of the Dean (Admission).", "hi": "यह डीन (प्रवेश) के नाम से जारी है।" },
+      { "lines": [17, 18], "en": "The address of the admission office.", "hi": "प्रवेश कार्यालय का पता।" }
+    ],
+    "du-2026-11-27": [
+      { "lines": [1, 2, 3, 4, 5, 6, 7], "en": "The office that issued the notice, with its email address and phone number.", "hi": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।" },
+      { "lines": [9], "en": "The notice was issued on 27 November 2026.", "hi": "यह नोटिस 27 नवंबर 2026 को जारी हुआ।" },
+      { "lines": [10, 11, 12], "en": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.", "hi": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।" },
+      { "lines": [13, 14, 15], "en": "In Phase I, the last date to complete admission moved again, to Thursday, 10 December 2026.", "hi": "Phase I में प्रवेश पूरा करने की अंतिम तारीख फिर बढ़ाकर गुरुवार, 10 दिसंबर 2026 कर दी गई।" },
+      { "lines": [16, 17], "en": "It is signed for the Dean (Admission).", "hi": "इस पर डीन (प्रवेश) की ओर से हस्ताक्षर हैं।" },
+      { "lines": [18, 19], "en": "The address of the admission office.", "hi": "प्रवेश कार्यालय का पता।" }
+    ],
+    "du-2026-12-15": [
+      { "lines": [1, 2, 3, 4, 5, 6, 7], "en": "The office that issued the notice, with its email address and phone number.", "hi": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।" },
+      { "lines": [9], "en": "The notice was issued on 15 December 2026.", "hi": "यह नोटिस 15 दिसंबर 2026 को जारी हुआ।" },
+      { "lines": [10, 11, 12], "en": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.", "hi": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।" },
+      { "lines": [13, 14], "en": "A few departments asked for more time. The notice does not name them.", "hi": "कुछ विभागों ने और समय माँगा था। नोटिस में उनके नाम नहीं दिए गए हैं।" },
+      { "lines": [15, 16, 17], "en": "In Phase I, and only for a few departments, the last date moved again, to Sunday, 20 December 2026.", "hi": "Phase I में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाकर रविवार, 20 दिसंबर 2026 कर दी गई।" },
+      { "lines": [18], "en": "Students can ask their own department for more information.", "hi": "छात्र और जानकारी के लिए अपने विभाग से पूछ सकते हैं।" },
+      { "lines": [19, 20], "en": "It is issued in the name of the Dean (Admission).", "hi": "यह डीन (प्रवेश) के नाम से जारी है।" },
+      { "lines": [21, 22], "en": "The address of the admission office.", "hi": "प्रवेश कार्यालय का पता।" }
+    ]
+  },
+  "covered": {
+    "du-2026-12-15": [
+      { "lines": [15, 16], "en": "In Phase I, and only for a few departments, the last date moved again. The new date is covered here.", "hi": "Phase I में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाई गई। नई तारीख यहाँ ढकी हुई है।" }
+    ]
+  }
+}
