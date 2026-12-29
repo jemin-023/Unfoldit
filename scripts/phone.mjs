@@ -32,13 +32,20 @@ const matches = (want) => (n) => n.h > 20 && (want instanceof RegExp ? want.test
 
 /** Finds something on the screen, scrolling if asked. Throws when it is not there. */
 export async function find(want, { scroll = true, tries = 28 } = {}) {
+  let down = true, before = '';
   for (let i = 0; i < tries; i++) {
     let list = [];
     try { list = nodes(); } catch { /* the screen was still moving */ }
     const n = list.find(matches(want));
     if (n) return n;
-    if (scroll) { const down = i % 14 < 9; sh(`input swipe 540 ${down ? 1700 : 700} 540 ${down ? 900 : 2000} 250`); }
-    await sleep(500);
+    if (scroll && list.length) {
+      // Nothing moved since the last swipe: this end is reached, so look the other way. Slow enough not to fly past anything.
+      const now = list.map((x) => `${x.id}${x.text}${x.y}`).join('|');
+      if (now === before) down = !down;
+      before = now;
+      sh(`input swipe 540 ${down ? 1900 : 700} 540 ${down ? 700 : 1900} 450`);
+    }
+    await sleep(250);
   }
   throw new Error(`Not on screen: ${want}`);
 }

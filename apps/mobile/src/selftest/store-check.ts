@@ -60,6 +60,18 @@ export async function storeChecks(): Promise<Record<string, string>> {
   return out;
 }
 
+/** How long the slow parts take on this phone, for a text of a given number of figures. */
+export async function timings(): Promise<string> {
+  const out: string[] = [], line = 'Supervisors rated 62% of staff management time as very important, says the Office for National Statistics. ';
+  for (const n of [5, 20, 60]) {
+    const text = line.repeat(n).replace(/\. /g, '.\n\n'); let at = performance.now();
+    const made = newTextCase('t', 'text', 'check', 't', 'x', text), link = performance.now() - at;
+    await remove(FILE); const { vault } = await openVaultFile(TEST_KEY, FILE); at = performance.now(); await vault.createCase(made); const save = performance.now() - at; await vault.close(); await remove(FILE);
+    out.push(`${n} figures: link ${Math.round(link)} ms, save ${Math.round(save)} ms`);
+  }
+  return out.join('; ');
+}
+
 /** Saves large cases without end. The script stops the app somewhere in the middle. */
 export async function saveUntilKilled(tell: (n: number) => void): Promise<void> {
   await remove(KILL);

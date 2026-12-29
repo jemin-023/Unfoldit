@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import vault, { type Answer } from '../../modules/vault/src';
 import { Body, Button, Card } from '../ui';
-import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks } from './store-check';
+import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks, timings } from './store-check';
 
 const sample = require('../../../../packages/fixtures/vaults/phase-02-sample.db') as number;
 
@@ -74,6 +74,7 @@ export function SelfTestCard() {
       <Card title="Self-test: saved data" tone="attention">
         <Button id="store-run" label="Test the database" onPress={run(setStore, async () => summary(await storeChecks()))} />
         <Body id="store-result">{store}</Body>
+        <Button id="time-run" quiet label="Measure the time" onPress={run(setStore, timings)} />
         <Button id="kill-start" quiet label="Save until stopped" onPress={() => { setKill('Starting'); saveUntilKilled((n) => setKill(`Saved ${n}`)).catch((e: unknown) => setKill(`FAILED: ${String(e)}`)); }} />
         <Button id="kill-check" quiet label="Check after the stop" onPress={run(setKill, afterKill)} />
         <Body id="kill-result">{kill}</Body>
