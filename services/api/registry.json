@@ -1,0 +1,91 @@
+[
+  {
+    "id": "ons-tus-2024",
+    "bundle": "public-1",
+    "adapter": "ons",
+    "url": "https://www.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/bulletins/timeuseinthepublicsectorgreatbritain/furtheranalysisfebruary2024",
+    "hosts": [
+      "www.ons.gov.uk"
+    ],
+    "minutes": 1440,
+    "review_hours": 48,
+    "stand_in": "Second reviewer",
+    "always": [
+      "/pdf",
+      "/previous/"
+    ],
+    "about": {
+      "title": "Time use in the public sector, Great Britain: further analysis, February 2024",
+      "publisher": "Office for National Statistics",
+      "names": [
+        "Office for National Statistics",
+        "ONS",
+        "public service online Time Use Study"
+      ],
+      "identifiers": [
+        "furtheranalysisfebruary2024",
+        "timeuseinthepublicsectorgreatbritain"
+      ],
+      "formerUrls": [],
+      "series": "timeuseinthepublicsectorgreatbritain",
+      "region": "Great Britain",
+      "period": "February 2024",
+      "cites": [
+        "ons-tus-dataset"
+      ]
+    }
+  },
+  {
+    "id": "ons-tus-dataset",
+    "bundle": "public-1",
+    "adapter": "ons",
+    "url": "https://www.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/datasets/timeuseinthepublicsectorgreatbritain",
+    "hosts": [
+      "www.ons.gov.uk"
+    ],
+    "minutes": 1440,
+    "review_hours": 48,
+    "stand_in": "Second reviewer",
+    "always": [
+      ".xlsx"
+    ],
+    "about": {
+      "title": "Time use in the public sector, Great Britain (dataset)",
+      "publisher": "Office for National Statistics",
+      "names": [],
+      "identifiers": [],
+      "formerUrls": [],
+      "series": "timeuseinthepublicsectorgreatbritain",
+      "region": "Great Britain",
+      "period": "February 2024",
+      "cites": []
+    }
+  },
+  {
+    "id": "du-admissions",
+    "bundle": "public-1",
+    "adapter": "du",
+    "url": "https://admission.uod.ac.in/",
+    "hosts": [
+      "admission.uod.ac.in"
+    ],
+    "minutes": 360,
+    "review_hours": 12,
+    "stand_in": "Second reviewer",
+    "always": ["15122026_Extension_Notice.pdf", "26112026_Extension-LastDate.pdf"],
+    "about": {
+      "title": "Admission notices",
+      "publisher": "University of Delhi",
+      "names": [
+        "University of Delhi",
+        "Delhi University"
+      ],
+      "identifiers": [],
+      "formerUrls": [],
+      "series": null,
+      "region": "Delhi",
+      "period": null,
+      "cites": []
+    }
+  }
+]

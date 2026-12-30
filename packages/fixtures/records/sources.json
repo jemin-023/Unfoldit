@@ -38,5 +38,36 @@
     "file": "raw/ons/furtheranalysisfebruary2024.pdf",
     "bytes": 804295,
     "sha256": "2dff84dfbcdb977804946b6fb78512ed2a21ce56b47caa5973b3961958e4c15e"
+  },
+  {
+    "id": "ons-2024-page-v1",
+    "title": "ONS further analysis February 2024, superseded first edition",
+    "url": "https://www.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/bulletins/timeuseinthepublicsectorgreatbritain/furtheranalysisfebruary2024/previous/v1",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-30T10:21:24Z",
+    "file": "raw/ons/furtheranalysisfebruary2024-v1.html",
+    "bytes": 102247,
+    "sha256": "d9d8364b552932243e6cc0f62ebf26f2352ce852546475624f041c37c8517a1f"
+  },
+  {
+    "id": "ons-2024-dataset-page",
+    "title": "ONS dataset page for the same survey",
+    "url": "https://www.ons.gov.uk/economy/economicoutputandproductivity/publicservicesproductivity/datasets/timeuseinthepublicsectorgreatbritain",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-30T10:29:36Z",
+    "file": "raw/ons/timeuse-dataset.html",
+    "bytes": 42338,
+    "sha256": "6f513c09751cf003c1820d33ae638a47afbd4cf9c42ac3c40d84143071694ed7"
+  },
+  {
+    "id": "du-home-2026-12-30",
+    "title": "DU admissions home page, notice section",
+    "url": "https://admission.uod.ac.in/",
+    "origin": "downloaded",
+    "fetchedAt": "2026-12-30T10:20:09Z",
+    "file": "raw/du/home-2026-12-30.html",
+    "bytes": 44636,
+    "sha256": "c5cc40453df82544d5a0fa95bdeabab90f09385a4e34a41503dc5f68b9b8278e",
+    "note": "Only the <main> part of the page. Menus, banners and the help desk contacts were cut."
   }
 ]

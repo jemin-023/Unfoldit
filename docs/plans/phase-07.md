@@ -141,7 +141,7 @@ export interface Directory { schema: 1; made: string; sources: DirectorySource[]
 - A failed, empty or odd fetch never replaces the last good version.
 - "Checked, no change", "unable to check", "waiting for review too long" and "monitoring unavailable" always look and read differently.
 - `made up` updates never enter `public-1`. The test source publishes only to `demo-1`.
-- The private signing key is outside the repo (`~/Android/unfoldit-keys/feed-signing.pem`, readable by the owner only) and is never printed, logged or committed. The app has only public keys.
+- The private signing key is outside the repo (`~/Android/unfoldit-keys/feed-k1.pem`, readable by the owner only) and is never printed, logged or committed. The app has only public keys.
 - Fetching is polite: one request at a time per site, at least 6 hours between scheduled checks, a plain `UnfoldIt` user agent with no personal details, `Retry-After` obeyed. **Automated tests never contact a live site.**
 - English and Hindi for every new phone text. Status uses a sign and words. The offline demo keeps working in airplane mode.
 - Hackathon level testing: the tests named here, not more. Commit as `Jemin Morabiya`. No push to `main` before the owner's yes.

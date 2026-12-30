@@ -6,7 +6,7 @@ import { checkNationalComparison, checkSource, readJson, type SourceRecord } fro
 const sources = readJson('records/sources.json') as SourceRecord[];
 
 test('every source has provenance and unchanged contents', () => {
-  assert.equal(sources.length, 4);
+  assert.equal(sources.length, 7);
   assert.deepEqual(sources.flatMap(checkSource), []);
 });
 test('a changed file is noticed', () => {
