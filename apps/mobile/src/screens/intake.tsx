@@ -10,7 +10,9 @@ import { lowSpace, newId, session, useApp, useWork } from '../session';
 import { Draft, createUnlessCancelled } from '../session-core';
 import { Body, Button, Card, Choices, Field, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
+import capture from '../../modules/vault/src/capture';
 import { BackButton, PagePicture } from './page';
+import { PaperIntake, type Start } from './paper';
 import { LockOffer } from './unlock';
 
 /** Saved under both names, so a search in either language finds it. */
@@ -23,10 +25,11 @@ export async function addDemo(goal: Goal, covered: boolean): Promise<{ ons: stri
 }
 
 type Step = 'source' | 'lock' | 'before' | 'text' | 'goal' | 'pages';
-export function Intake({ back, open, draftId }: { back: () => void; open: (id: string) => void; draftId?: string }) {
+export function Intake({ back, open, draftId, shared }: { back: () => void; open: (id: string) => void; draftId?: string; shared?: string }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
   const [step, setStep] = useState<Step>('source'), [choice, setChoice] = useState<Choice | null>(null), [goal, setGoal] = useState<Goal | null>(null);
   const [text, setText] = useState(''), [keep, setKeep] = useState(false), [at, setAt] = useState(0), [clear, setClear] = useState(false);
+  const [paper, setPaper] = useState<Start | null>(null), next = useRef<Start | null>(null);
   const draft = useRef<Draft | null>(null), job = useRef<Job | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The draft gets one last save when the app is left or locks, if the user agreed to keep it.
@@ -50,9 +53,15 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     if (d) await session.run((v) => d.cancel(v));
     back();
   });
-  useEffect(() => { const press = BackHandler.addEventListener('hardwareBackPress', () => { stop(); return true; }); return () => press.remove(); }, []);
+  useEffect(() => { if (paper) return; const press = BackHandler.addEventListener('hardwareBackPress', () => { stop(); return true; }); return () => press.remove(); }, [paper]);
 
   const begin = (c: Choice) => { const j = startJob(newId(), c); if ('error' in j) return; job.current = j; setChoice(c); setStep('goal'); };
+  /** A paper gets the same offer of a lock first, once. */
+  const addPaper = (what: Start) => () => work(async () => {
+    if (!(await session.run((v) => v.settings()))['lockOffered'] && !session.lockOn) { next.current = what; return setStep('lock'); }
+    setPaper(what);
+  });
+  useEffect(() => { if (shared) paste(); }, [shared]);
   const paste = () => work(async () => {
     const seen = await session.run((v) => v.settings());
     if (!seen['lockOffered'] && !session.lockOn) return setStep('lock');
@@ -62,7 +71,7 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     if (!seen['keepDrafts']) return setStep('before');
     startText(seen['keepDrafts'] === 'yes');
   };
-  const startText = (keeps: boolean) => { draft.current = new Draft(newId(), keeps); setKeep(keeps); setStep('text'); };
+  const startText = (keeps: boolean) => { draft.current = new Draft(newId(), keeps); setKeep(keeps); setStep('text'); if (shared) work(async () => { const r = await capture.shareText(shared); await capture.letGo(shared); if (r.ok) typed(r.text); }); };
   const typed = (value: string) => {
     setText(value);
     const d = draft.current; if (!d) return;
@@ -94,7 +103,8 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
   const cancelButton = <Button id="cancel" quiet label={t('common.cancel')} onPress={stop} />;
   const warn = <>{busy && <Body id="working">{t('common.working')}</Body>}{message && <Notice>{t(message)}</Notice>}{lowSpace() && <Notice id="low-space">{t('add.lowSpace')}</Notice>}</>;
 
-  if (step === 'lock') return <LockOffer done={() => work(async () => { await session.run((v) => v.set('lockOffered', '1')); beforeText(await session.run((v) => v.settings())); })} />;
+  if (paper) return <PaperIntake start={paper} back={back} open={open} />;
+  if (step === 'lock') return <LockOffer done={() => work(async () => { await session.run((v) => v.set('lockOffered', '1')); if (next.current) return setPaper(next.current); beforeText(await session.run((v) => v.settings())); })} />;
   if (step === 'before') return (
     <Page eyebrow={t('add.eyebrow')} title={t('add.textTitle')}>
       {warn}
@@ -148,10 +158,9 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     <Page eyebrow={t('add.eyebrow')} title={t('add.title')}>
       {warn}
       <Strong>{t('add.source')}</Strong>
-      {([['paste', 'add.paste', 'add.pasteText', paste], ['du', 'add.du', 'add.duText', () => begin({ from: 'du', covered: false })], ['covered', 'add.duCovered', 'add.duCoveredText', () => begin({ from: 'du', covered: true })], ['ons', 'add.ons', 'add.onsText', () => begin({ from: 'ons' })]] as const).map(([id, name, more, go]) => (
+      {([['camera', 'paper.camera', 'paper.cameraText', addPaper('camera')], ['file', 'paper.file', 'paper.fileText', addPaper('file')], ['photos', 'paper.photos', 'paper.photosText', addPaper('photos')], ['paste', 'add.paste', 'add.pasteText', paste], ['du', 'add.du', 'add.duText', () => begin({ from: 'du', covered: false })], ['covered', 'add.duCovered', 'add.duCoveredText', () => begin({ from: 'du', covered: true })], ['ons', 'add.ons', 'add.onsText', () => begin({ from: 'ons' })]] as const).map(([id, name, more, go]) => (
         <Tap key={id} id={`source-${id}`} label={`${t(name)}. ${t(more)}`} onPress={go}><Strong>{t(name)}</Strong><Body>{t(more)}</Body></Tap>
       ))}
-      <Body>{t('add.later')}</Body>
       <BackButton back={stop} />
     </Page>
   );

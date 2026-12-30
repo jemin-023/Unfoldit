@@ -1,0 +1,25 @@
+/** Bringing a paper in, in Hindi. */
+import type { paperEn } from './paper.en.ts';
+export const paperHi: Record<keyof typeof paperEn, string> = {
+  'paper.camera': 'फ़ोटो लें', 'paper.cameraText': 'फ़ोटो UnfoldIt के अंदर ही रहती है और गैलरी में नहीं जाती।',
+  'paper.file': 'फ़ाइल चुनें', 'paper.fileText': 'इस फ़ोन से कोई PDF या तस्वीर।',
+  'paper.photos': 'फ़ोटो चुनें', 'paper.photosText': 'पन्नों की एक या ज़्यादा फ़ोटो, क्रम से।',
+  'paper.private': 'इसे इसी फ़ोन पर पढ़ा जाता है। ऐप का जो हिस्सा इसे पढ़ता है, उसे इंटरनेट की पहुँच नहीं है।',
+  'paper.waiting': 'एक फ़ाइल इंतज़ार में है', 'paper.waitingText': 'आपने कुछ शेयर किया या चुना था। क्या इसे काग़ज़ के रूप में जोड़ें?', 'paper.waitingAdd': 'जोड़ें', 'paper.waitingDrop': 'न जोड़ें',
+  'paper.lost': 'आपने जो शेयर किया था वह खो गया, क्योंकि जोड़ने से पहले ऐप बंद हो गया। कृपया फिर से शेयर करें।',
+  'paper.take': 'फ़ोटो खींचें', 'paper.done': 'हो गया, {count} फ़ोटो', 'paper.torchOn': 'लाइट चालू', 'paper.torchOff': 'लाइट बंद',
+  'paper.hint.ready': 'ठीक है। फ़ोटो खींचें।', 'paper.hint.hold-still': 'फ़ोन स्थिर रखें', 'paper.hint.more-light': 'ज़्यादा रोशनी चाहिए', 'paper.hint.glare': 'चमक ज़्यादा है। पन्ना थोड़ा झुकाएँ।', 'paper.hint.closer': 'पास लाएँ',
+  'paper.noCamera': 'UnfoldIt को कैमरे की अनुमति नहीं है', 'paper.noCameraText': 'आप अनुमति दे सकते हैं, या फ़ाइल या फ़ोटो चुन सकते हैं।', 'paper.allow': 'कैमरे की अनुमति दें', 'paper.settings': 'फ़ोन की सेटिंग खोलें',
+  'paper.takeFailed': 'फ़ोटो नहीं खिंची। कृपया फिर कोशिश करें।',
+  'paper.pages': 'पन्ने देखें', 'paper.reading': '{count} में से पन्ना {number} पढ़ा जा रहा है', 'paper.allRead': 'सभी पन्ने पढ़ लिए गए', 'paper.bringing': 'फ़ाइल जाँची और सुरक्षित की जा रही है',
+  'paper.page': 'पन्ना {number}', 'paper.state.waiting': 'अभी पढ़ा नहीं गया', 'paper.state.read': 'पढ़ लिया', 'paper.state.problem': 'यह पन्ना पढ़ा नहीं जा सका',
+  'paper.issue': 'इस पन्ने के कुछ हिस्से पढ़ने में कठिन हो सकते हैं: {words}', 'paper.issue.blurred': 'साफ़ नहीं', 'paper.issue.too-dark': 'बहुत अँधेरा', 'paper.issue.glare': 'चमक', 'paper.issue.text-too-small': 'बहुत छोटे अक्षर', 'paper.issue.cut-off': 'किनारे से कटा हुआ', 'paper.issue.covered': 'ढका हुआ हिस्सा', 'paper.issue.no-text': 'कोई शब्द नहीं मिला',
+  'paper.turn': 'घुमाएँ', 'paper.crop': 'काटें', 'paper.cropText': 'चारों कोनों को पन्ने के किनारों तक खींचें।', 'paper.cropDone': 'यही रखें', 'paper.cropNone': 'पूरा पन्ना', 'paper.corner': 'कोना {number}',
+  'paper.retake': 'फिर से लें', 'paper.remove': 'हटाएँ', 'paper.up': 'ऊपर करें', 'paper.down': 'नीचे करें', 'paper.add': 'और पन्ने जोड़ें', 'paper.next': 'आगे बढ़ें', 'paper.goOn': 'पढ़ना जारी रखें',
+  'paper.paused': 'पढ़ना अभी रुका है', 'paper.paused.heat': 'फ़ोन बहुत गरम है।', 'paper.paused.battery': 'बैटरी लगभग ख़त्म है।', 'paper.paused.memory': 'फ़ोन में ख़ाली मेमोरी कम है।', 'paper.paused.space': 'स्टोरेज बहुत कम बची है।', 'paper.paused.busy': 'पन्ने बार-बार बदल रहे थे।',
+  'paper.keepTitle': 'क्या रखा जाए?', 'paper.keep.original': 'मूल फ़ाइल', 'paper.keep.pages': 'सिर्फ़ पन्नों की तस्वीरें', 'paper.keep.words': 'सिर्फ़ शब्द',
+  'paper.keepText.original': 'आप हमेशा मूल काग़ज़ देख सकते हैं। सबसे ज़्यादा स्टोरेज लेता है।', 'paper.keepText.pages': 'पन्ने जैसे आपने घुमाए और काटे। मूल फ़ाइल मिटा दी जाती है।', 'paper.keepText.words': 'सबसे कम स्टोरेज, लेकिन फिर शब्दों को पन्ने से मिला नहीं सकेंगे।',
+  'paper.keepLocked': 'सब कुछ एन्क्रिप्ट करके सिर्फ़ इसी फ़ोन पर रखा जाता है।',
+  'paper.resume': 'अधूरा काग़ज़', 'paper.resumeText': 'आपने {date} को एक काग़ज़ जोड़ना शुरू किया था। इसे 24 घंटे रखा जाता है।',
+  'paper.no.too-large': 'यह फ़ाइल बहुत बड़ी है। सीमा 25 MB है।', 'paper.no.too-many-pages': 'इसमें 40 से ज़्यादा पन्ने हैं।', 'paper.no.type': 'सिर्फ़ PDF और तस्वीरें पढ़ी जा सकती हैं।', 'paper.no.damaged': 'यह फ़ाइल ख़राब है और खुल नहीं सकती।', 'paper.no.password': 'इस PDF पर पासवर्ड है। बिना पासवर्ड की कॉपी सहेजकर उसे चुनें।', 'paper.no.needs-android-11': 'काग़ज़ पढ़ने के लिए Android 11 या नया चाहिए। आप टेक्स्ट चिपका सकते हैं।', 'paper.no.low-space': 'इस फ़ोन में स्टोरेज बहुत कम बची है।', 'paper.no.unreadable': 'यह फ़ाइल खुल नहीं सकी।', 'paper.no.queue-full': 'पहले से बहुत सी फ़ाइलें इंतज़ार में हैं।', 'paper.no.not-text': 'यह पढ़ने लायक टेक्स्ट नहीं है।',
+};

@@ -28,6 +28,8 @@ export class Session {
   readonly #listeners = new Set<() => void>();
   readonly #beforeLeaving = new Set<(vault: Vault) => Promise<unknown>>();
   readonly #keys: Keys; readonly #files: Files; readonly #elapsed: () => number;
+  /** Called whenever the vault closes, so that the native side forgets the file key too. */
+  onClosed: () => void = () => undefined;
   constructor(keys: Keys, files: Files, elapsed: () => number) { this.#keys = keys; this.#files = files; this.#elapsed = elapsed; }
 
   get lockOn() { return this.status.slots.includes('locked'); }
@@ -60,7 +62,7 @@ export class Session {
       const why = e instanceof StoreError ? { 'newer-database': 'newer', 'no-cipher': 'cipher' }[e.reason as string] as Broken | undefined : undefined;
       return this.#show({ at: 'broken', why: why ?? 'damaged' });
     }
-    if (generation !== this.generation) { await vault.close(); return; } // locked again while it was opening
+    if (generation !== this.generation) { if (this.phase.at !== 'open') this.onClosed(); await vault.close(); return; } // locked again while it was opening
     this.#left = null;
     this.#show({ at: 'open', vault, mustProtect });
   }
@@ -93,6 +95,7 @@ export class Session {
     const { vault } = this.phase, last = Promise.allSettled([...this.#beforeLeaving].map((f) => f(vault)));
     this.#closing = last.then(() => vault.close()).catch(() => undefined);
     void this.#keys.forget();
+    this.onClosed();
     this.#show({ at: 'locked', problem: null });
   }
   /** The app went to the background. */
@@ -145,6 +148,7 @@ export class Session {
   /** Only after the user asked for it twice. */
   async deleteEverything(): Promise<void> {
     if (this.phase.at === 'open') { const { vault } = this.phase; this.#show({ at: 'starting' }); await vault.close().catch(() => undefined); } else this.#show({ at: 'starting' });
+    this.onClosed();
     await this.#closing;
     await this.#files.remove();
     await this.#keys.destroy();

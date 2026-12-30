@@ -1,12 +1,14 @@
 /** One sentence, in one language, with its values filled in. Numbers use the same digits in both languages. */
 import { en } from './en.ts';
 import { hi } from './hi.ts';
+import { paperEn } from './paper.en.ts';
+import { paperHi } from './paper.hi.ts';
 import { readEn } from './read.en.ts';
 import { readHi } from './read.hi.ts';
-export type Key = keyof typeof en | keyof typeof readEn;
+export type Key = keyof typeof en | keyof typeof readEn | keyof typeof paperEn;
 export type Language = 'en' | 'hi';
 export type Values = Readonly<Record<string, string | number>>;
-export const tables: Record<Language, Record<Key, string>> = { en: { ...en, ...readEn }, hi: { ...hi, ...readHi } };
+export const tables: Record<Language, Record<Key, string>> = { en: { ...en, ...readEn, ...paperEn }, hi: { ...hi, ...readHi, ...paperHi } };
 
 export function translate(language: Language, key: Key, values: Values = {}): string {
   return tables[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {

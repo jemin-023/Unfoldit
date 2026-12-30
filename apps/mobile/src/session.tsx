@@ -5,11 +5,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { AppState } from 'react-native';
 import { StoreError } from '@unfoldit/store';
 import native from '../modules/vault/src';
+import capture from '../modules/vault/src/capture';
 import { sayDate, sayPercents, translate, type Key, type Language, type Values } from './i18n';
 import { Session } from './session-core';
 import { vaultFiles } from './store/expo-db';
 
-export const session = new Session(native, vaultFiles, () => native.elapsed());
+export const session = new Session(native, { ...vaultFiles, remove: async () => { await capture.destroyFiles(); await vaultFiles.remove(); } }, () => native.elapsed());
+session.onClosed = () => capture.closeFiles();
 export const newId = () => Crypto.randomUUID();
 /** The day on this phone's calendar when something was saved. */
 export function localDay(at: string | number): string { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }

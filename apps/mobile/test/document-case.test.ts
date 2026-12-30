@@ -213,9 +213,9 @@ test('keep = pages and keep = words keep only the requested files', async () => 
   try {
     for (const [id, keep] of [['d-pages', 'pages'], ['d-words', 'words']] as const) {
       await vault.stage(id, { note: 'draft' });
-      await vault.changePages(id, { add: 'p1' });
+      await vault.changePages(id, { add: `p-${keep}` });
       const orig = readyFile(`${id}-orig`, 'original', null);
-      const page = readyFile(`${id}-p1`, 'page', 'p1');
+      const page = readyFile(`${id}-p1`, 'page', `p-${keep}`);
       for (const f of [orig, page]) {
         await vault.beginFile({ stagingId: id }, { id: f.id, kind: f.kind, mime: f.mime, pageId: f.pageId });
         await vault.fileReady(f);
@@ -225,7 +225,7 @@ test('keep = pages and keep = words keep only the requested files', async () => 
         goal: 'explain',
         title: '',
         stagingId: id,
-        read: readDocument({ pages: [makeRawPage('p1', ['Simple notice'])], typed: [], checkedOn: '2026-12-30' }),
+        read: readDocument({ pages: [makeRawPage(`p-${keep}`, ['Simple notice'])], typed: [], checkedOn: '2026-12-30' }),
         files: [orig, page],
         keep,
       });

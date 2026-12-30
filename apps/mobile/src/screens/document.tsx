@@ -4,6 +4,7 @@ import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SealedPage } from '../../modules/vault/src/capture';
+import { showAs } from '../capture';
 import { openPaper, typeLine, type PaperPage } from '../case/document';
 import type { Key } from '../i18n';
 import { sayExplanation } from '../i18n/explain';
@@ -307,7 +308,7 @@ export function DocumentCase({
                           testID="doc-sealed-page"
                           fileId={currentPage.fileId}
                           page={currentPage.filePage}
-                          transform={currentPage.transform}
+                          transform={showAs(currentPage.transform)}
                           marks={marks}
                           style={{ width: pageWidth, height: pageHeight }}
                           onDrawn={(e) => {

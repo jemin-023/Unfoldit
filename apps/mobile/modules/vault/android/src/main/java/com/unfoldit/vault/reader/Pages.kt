@@ -136,15 +136,14 @@ internal object Pages {
   }
 
   /**
-   * Page measures, all from the grey values of the drawn page (luma = 0.299 R + 0.587 G + 0.114 B, 0 to 255):
-   * sharpness = variance of the 4-neighbour Laplacian; glare = share of pixels with all three channels at least 253;
-   * paper = the 95th percentile of luma; dark = 1 - paper / 255; light (per tile) = mean luma / 255;
-   * ink (per tile) = share of pixels darker than 0.6 x paper. Tiles are 20 columns by 28 rows. Row-by-row, so no second copy of the page.
+   * Page measures, from the grey values of the drawn page (luma = 0.299 R + 0.587 G + 0.114 B, 0 to 255), on the scales that PAGE_LIMITS in quality.ts expects:
+   * sharpness = variance of the 4-neighbour Laplacian divided by 150, at most 1. glare = share of tiles that are blown out while the paper around them is not,
+   * so a white scan has none. dark = 1 - paper / 255 beyond a normally lit photo, where paper is the 95th percentile of luma. light (per tile) = mean luma as a part of the paper's;
+   * ink (per tile) = share of pixels darker than 0.6 x paper. Tiles are 20 columns by 28 rows. Row by row, so there is no second copy of the page.
    */
   fun measures(b: Bitmap): JSONObject {
     val w = b.width; val h = b.height; val cols = 20; val rows = 28
     val hist = IntArray(256)
-    var glare = 0L
     val prev = IntArray(w); val cur = IntArray(w); val next = IntArray(w)
     val px = IntArray(w)
     var lapSum = 0.0; var lapSq = 0.0; var lapN = 0L
@@ -162,8 +161,6 @@ internal object Pages {
         val lap = (a[x] + n[x] + left + right - 4 * l).toDouble()
         lapSum += lap; lapSq += lap * lap; lapN++
       }
-      b.getPixels(px, 0, w, 0, y, w, 1)
-      for (x in 0 until w) { val c = px[x]; if (Color.red(c) >= 253 && Color.green(c) >= 253 && Color.blue(c) >= 253) glare++ }
       val t = a; a = m; m = n; n = t
     }
     val total = w.toLong() * h
@@ -175,13 +172,14 @@ internal object Pages {
     for (y in 0 until h) {
       luma(y, row)
       val ty = min(rows - 1, y * rows / h)
-      for (x in 0 until w) { val i = ty * cols + min(cols - 1, x * cols / w); light[i] += row[x] / 255.0; if (row[x] < inkLimit) ink[i] += 1.0; count[i]++ }
+      for (x in 0 until w) { val i = ty * cols + min(cols - 1, x * cols / w); light[i] += row[x] / paper.toDouble().coerceAtLeast(1.0); if (row[x] < inkLimit) ink[i] += 1.0; count[i]++ }
     }
     for (i in light.indices) { if (count[i] > 0) { light[i] /= count[i]; ink[i] /= count[i] } }
     val mean = lapSum / lapN
+    val usual = light.sorted()[light.size / 2] * paper / 255; val glareShare = if (usual > 0.93) 0.0 else light.count { it * paper / 255 > 0.985 }.toDouble() / light.size
     val r3 = { d: Double -> Math.round(d * 1000) / 1000.0 }
-    return JSONObject().put("sharpness", r3(lapSq / lapN - mean * mean)).put("glare", r3(glare.toDouble() / total)).put("dark", r3(1 - paper / 255.0))
+    return JSONObject().put("sharpness", r3(minOf(1.0, (lapSq / lapN - mean * mean) / 150))).put("glare", r3(glareShare)).put("dark", r3(maxOf(0.0, 0.75 - paper / 255.0)))
       .put("textHeight", JSONObject.NULL)
-      .put("tiles", JSONObject().put("columns", cols).put("rows", rows).put("light", JSONArray(light.map(r3))).put("ink", JSONArray(ink.map(r3))))
+      .put("tiles", JSONObject().put("columns", cols).put("rows", rows).put("light", JSONArray(light.map { r3(minOf(1.0, it)) })).put("ink", JSONArray(ink.map(r3))))
   }
 }

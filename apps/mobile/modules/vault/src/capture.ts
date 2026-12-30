@@ -12,7 +12,7 @@ export interface NativeResources { freeBytes: number; heat: 'normal' | 'warm' | 
 
 /** What Android's own window gave. A closed app or a lock does not lose it: it waits with the shares until it is sealed or let go. */
 export interface Picked { picked: string[]; refused: Refused | null }
-export interface Waiting { picked: string; kind: 'pdf' | 'image' | 'text'; bytes: number }
+export interface Waiting { picked: string; kind: 'pdf' | 'image' | 'text'; mime: string; bytes: number }
 
 type Corners = number[] | null;
 type Permission = { granted: boolean; canAskAgain: boolean };

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import type { Route } from '../App';
 import { localDay, lowSpace, newId, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
+import capture, { type Waiting } from '../../modules/vault/src/capture';
+import { isPaper, sweep } from '../capture';
 import { addDemo } from './intake';
 
 export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow, 'kind' | 'title' | 'scenarioId'>) => (c.kind === 'text' && c.scenarioId ? t('demo.survey') : c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
@@ -22,9 +24,13 @@ export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => voi
 
 export function Home({ go }: { go: (r: Route) => void }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
-  const [cases, setCases] = useState<CaseRow[] | null>(null), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]);
+  const [cases, setCases] = useState<CaseRow[] | null>(null), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false);
   const load = async () => { setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
   useEffect(() => { work(load); }, []);
+  // What came from the share menu, or was still on its way when the app locked.
+  useEffect(() => { const look = () => setWaiting(capture.shares()); setLost(capture.shareLost()); look(); const off = capture.onShare(look); return () => off.remove(); }, []);
+  const drop = () => work(async () => { for (const w of capture.shares()) await capture.letGo(w.picked); setWaiting([]); });
+  const text = waiting.length > 0 && waiting.every((w) => w.kind === 'text');
   if (!cases) return <Page title={t('home.title')}>{message && <Notice>{t(message)}</Notice>}</Page>;
 
   const newest = [...cases].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0], pinned = cases.filter((c) => c.pinned && c.id !== newest?.id), open = cases.filter((c) => c.attention && !c.pinned && c.id !== newest?.id);
@@ -33,12 +39,22 @@ export function Home({ go }: { go: (r: Route) => void }) {
     <Page eyebrow={`${t('home.eyebrow')} / ${t('home.open', { count: cases.filter((c) => c.attention).length })}`} title={t('home.title')}>
       {message && <Notice>{t(message)}</Notice>}
       {lowSpace() && <Notice id="low-space">{t('home.lowSpace')}</Notice>}
-      {drafts.map((d) => (
-        <Card key={d.id} id="draft" tone="attention" title={t('home.resume')}>
-          <Body>{t('home.resumeText', { date: date(localDay(d.createdAt)) })}</Body>
+      {lost && <Notice id="share-lost">{t('paper.lost')}</Notice>}
+      {waiting.length > 0 && (
+        <Card id="share-waiting" tone="attention" title={t('paper.waiting')}>
+          <Body>{t('paper.waitingText')}</Body>
           <Row>
-            <Button id="draft-open" label={t('home.resumeOpen')} onPress={() => go({ at: 'add', draftId: d.id })} />
-            <Button id="draft-drop" quiet label={t('home.resumeDrop')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.cancelStaged(d.id)); await load(); })} />
+            <Button id="share-add" label={t('paper.waitingAdd')} onPress={() => go(text ? { at: 'add', shared: waiting[0]!.picked } : { at: 'paper' })} />
+            <Button id="share-drop" quiet label={t('paper.waitingDrop')} disabled={busy} onPress={drop} />
+          </Row>
+        </Card>
+      )}
+      {drafts.map((d) => (
+        <Card key={d.id} id="draft" tone="attention" title={t(isPaper(d.payload) ? 'paper.resume' : 'home.resume')}>
+          <Body>{t(isPaper(d.payload) ? 'paper.resumeText' : 'home.resumeText', { date: date(localDay(d.createdAt)) })}</Body>
+          <Row>
+            <Button id="draft-open" label={t('home.resumeOpen')} onPress={() => go({ at: isPaper(d.payload) ? 'paper' : 'add', draftId: d.id })} />
+            <Button id="draft-drop" quiet label={t('home.resumeDrop')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.cancelStaged(d.id)); await session.run(sweep); await load(); })} />
           </Row>
         </Card>
       ))}

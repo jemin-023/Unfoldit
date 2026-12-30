@@ -1,25 +1,27 @@
-import { EngineScreen, ProofScreen, hasWaitingShare } from '#diagnostics';
+import { EngineScreen, ProofScreen } from '#diagnostics';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { sweep } from './capture';
 import type { Key } from './i18n';
 import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
 import { waitingExport } from './export';
 import { Home } from './screens/home';
 import { Intake } from './screens/intake';
+import { PaperIntake } from './screens/paper';
 import { Settings } from './screens/settings';
 import { UpdatesScreen } from './screens/updates';
 import { BrokenScreen, LockedScreen, ProtectAgain } from './screens/unlock';
-import { AppProvider, useApp, useSession } from './session';
+import { AppProvider, session, useApp, useSession } from './session';
 import { colour } from './theme';
 import { Roomy } from './ui';
 import { reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
+export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; shared?: string } | { at: 'paper'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
 
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
@@ -48,13 +50,8 @@ function Open() {
   const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(); return id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
-  // A shared file opens the proof screen, where the user accepts or cancels it. While locked, this screen does not exist.
-  useEffect(() => {
-    const look = () => { if (hasWaitingShare()) { setTab('settings'); setRoute({ at: 'proof' }); } };
-    look();
-    const timer = setTimeout(look, 1500), active = AppState.addEventListener('change', (state) => { if (state === 'active') setTimeout(look, 500); });
-    return () => { clearTimeout(timer); active.remove(); };
-  }, []);
+  // Files that no draft names any more are wiped now, because only an open vault knows them.
+  useEffect(() => { session.run(sweep).catch(() => undefined); }, []);
   useEffect(() => {
     // Screens inside add their own steps later, and Android asks the newest one first.
     const press = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -70,7 +67,8 @@ function Open() {
     <>
       <View style={s.fill}>
         {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
-          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
+          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} {...(route.shared ? { shared: route.shared } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
+            : route?.at === 'paper' ? <PaperIntake {...(route.draftId ? { draftId: route.draftId } : { start: 'waiting' as const })} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
               : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <UpdatesScreen go={setRoute} /> : <Settings go={setRoute} />}
       </View>

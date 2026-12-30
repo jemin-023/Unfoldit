@@ -99,7 +99,7 @@ class CaptureModule : Module() {
       }
     }
     AsyncFunction("letGo") Coroutine { picked: String -> withContext(Dispatchers.IO) { Waiting.drop(context, picked) } }
-    Function("shares") { Waiting.list().map { mapOf("picked" to it.id, "kind" to it.kind, "bytes" to it.bytes) } }
+    Function("shares") { Waiting.list().map { mapOf("picked" to it.id, "kind" to it.kind, "mime" to it.mime, "bytes" to it.bytes) } }
     Function("shareLost") { Waiting.wasLost(context) }
     AsyncFunction("shareText") Coroutine { picked: String ->
       safely {
