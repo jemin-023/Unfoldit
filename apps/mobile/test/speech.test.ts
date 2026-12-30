@@ -7,7 +7,7 @@ import script from '@unfoldit/fixtures/speech/public-script.json' with { type: '
 import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { duInput, newTextCase, onsText } from '../src/case/build.ts';
 import { COVERED_ID, movedPage, page, pages } from '../src/case/example.ts';
-import { sayDate, translate, type Key, type Language } from '../src/i18n/index.ts';
+import { sayDate, translate, type Key } from '../src/i18n/index.ts';
 import { asked, wording } from '../src/listen-lines.ts';
 
 const entries = script.entries as ScriptEntry[], L = ['en', 'hi'] as const;
@@ -53,7 +53,7 @@ test('both languages say the same dates, figures, "not", "only", "or" and "if"',
     const h = entries.find((x) => x.id === e.id.replace(/en$/, 'hi'))!;
     for (const [en, hi] of DAYS) assert.equal(e.spoken.match(en)?.length ?? 0, h.spoken.match(hi)?.length ?? 0, `${e.id} ${en}`);
   }
-  const count = (l: Language, re: RegExp) => said(duAnswerLines(du('2026-12-18'), wording(l))).match(re)?.length;
+  const count = (l: 'en' | 'hi', re: RegExp) => said(duAnswerLines(du('2026-12-18'), wording(l))).match(re)?.length;
   assert.equal(count('en', /percent/g), count('hi', /प्रतिशत/g)); assert.equal(count('en', /\bif\b/gi), count('hi', /अगर/g)); assert.equal(count('en', /December/g), count('hi', /दिसंबर/g));
 });
 test('an entry fits only its own page version, words and script', () => {

@@ -1,4 +1,5 @@
 /** One saved paper: Answer, Evidence, Plan and History. Private pages are drawn natively via SealedPage, never as base64. */
+import { noteLanguage } from '../i18n/languages';
 import { mainClaim, type DocumentView, type Finding, type LineRef, type PageBox, type ReadClaim, type ReadLine } from '@unfoldit/core';
 import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { addStep, claimStep } from '../case/plan';
@@ -194,7 +195,7 @@ export function DocumentCase({
             <Card key={e.key} id={`doc-news-${i}`} tone="attention" eyebrow={t('doc.news')}>
               <Strong>{e.release.title}</Strong>
               <Body>{t('doc.newsDate', { date: date(e.release.published) })}</Body>
-              <Body>{e.release.note[language]}</Body>
+              <Body>{e.release.note[noteLanguage(language)]}</Body>
               <Status sign="?" words={t('doc.newsLimit')} />
             </Card>
           ))}

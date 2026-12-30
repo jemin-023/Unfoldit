@@ -1,4 +1,4 @@
-/** The words of Phase 12: a question to a paper, dates in order, the public status label, languages and Drive. Joined to the other words in index.ts. */
+/** The words of Phase 12: a question to a paper, dates in order, the public status label and languages. Joined to the other words in index.ts. */
 export const en12 = {
   'ask.title': 'Ask this paper', 'ask.text': 'UnfoldIt looks for the answer in this paper, on this phone. It shows the paper’s own words. Your question is not saved and not sent.', 'ask.label': 'Your question', 'ask.go': 'Look in the paper', 'ask.clear': 'Ask something else',
   'ask.how.found': 'Found in your document', 'ask.how.explained': 'Explained', 'ask.where': 'Page {number}, line {line}', 'ask.open': 'Show it on the page', 'ask.doubtful': 'A part of this was not read clearly. Compare it with the page.',
@@ -21,9 +21,6 @@ export const en12 = {
   'lang.works': 'What works in which language', 'lang.yes': 'Yes', 'lang.no': 'Not yet', 'lang.partly': 'Partly', 'lang.draft': 'Draft. No speaker has checked these words.', 'lang.draftText': 'What is not translated yet is shown in English.',
   'lang.do.words': 'Words of the app', 'lang.do.scan': 'Read a photo or scan', 'lang.do.typed': 'Read typed lines', 'lang.do.ask': 'Ask a paper', 'lang.do.explain': 'Explain a paper', 'lang.do.listen': 'Listen', 'lang.do.status': 'Public status page',
 
-  'drive.title': 'Google Drive', 'drive.text': 'UnfoldIt can open only the files you pick. It never sees the rest of your Drive.', 'drive.connect': 'Pick files from Drive', 'drive.disconnect': 'Disconnect Drive', 'drive.look': 'Look for changes',
-  'drive.again': 'Google asks you to sign in again. Your saved papers stay on this phone.', 'drive.wide': 'Google offered more access than UnfoldIt needs. It was given back.', 'drive.later': 'Drive could not be reached. Nothing was changed.', 'drive.off': 'Drive is disconnected. UnfoldIt can no longer open files there. Papers you already saved stay on this phone.', 'drive.offPartly': 'Drive is disconnected on this phone, but Google could not be told. Remove UnfoldIt in your Google account too.',
-  'drive.state.same': 'No change', 'drive.state.changed': 'Changed in Drive', 'drive.state.renamed': 'It has another name now. Is it still the right file?', 'drive.state.gone': 'It was deleted or is no longer shared with you', 'drive.state.trashed': 'It is in the bin', 'drive.state.no-access': 'You may no longer download it', 'drive.state.unknown': 'Not checked',
 } as const;
 export type Key12 = keyof typeof en12;
 export const hi12: Record<Key12, string> = {
@@ -48,7 +45,4 @@ export const hi12: Record<Key12, string> = {
   'lang.works': 'किस भाषा में क्या काम करता है', 'lang.yes': 'हाँ', 'lang.no': 'अभी नहीं', 'lang.partly': 'कुछ हद तक', 'lang.draft': 'मसौदा। इन शब्दों को इस भाषा के किसी जानकार ने नहीं जाँचा है।', 'lang.draftText': 'जिसका अनुवाद अभी नहीं हुआ, वह अंग्रेज़ी में दिखता है।',
   'lang.do.words': 'ऐप के शब्द', 'lang.do.scan': 'फ़ोटो या स्कैन पढ़ना', 'lang.do.typed': 'टाइप की हुई पंक्तियाँ पढ़ना', 'lang.do.ask': 'कागज़ से पूछना', 'lang.do.explain': 'कागज़ समझाना', 'lang.do.listen': 'सुनना', 'lang.do.status': 'सार्वजनिक स्थिति का पन्ना',
 
-  'drive.title': 'Google Drive', 'drive.text': 'UnfoldIt केवल वे फ़ाइलें खोल सकता है जिन्हें आप चुनते हैं। वह आपकी बाकी Drive कभी नहीं देखता।', 'drive.connect': 'Drive से फ़ाइलें चुनें', 'drive.disconnect': 'Drive को अलग करें', 'drive.look': 'बदलाव देखें',
-  'drive.again': 'Google आपसे फिर से साइन इन करने को कहता है। आपके सेव किए कागज़ इस फ़ोन पर रहते हैं।', 'drive.wide': 'Google ने UnfoldIt की ज़रूरत से ज़्यादा अनुमति दी। वह लौटा दी गई।', 'drive.later': 'Drive तक पहुँचा नहीं जा सका। कुछ नहीं बदला।', 'drive.off': 'Drive अलग कर दी गई है। UnfoldIt अब वहाँ की फ़ाइलें नहीं खोल सकता। जो कागज़ आप सेव कर चुके हैं, वे इस फ़ोन पर रहते हैं।', 'drive.offPartly': 'इस फ़ोन पर Drive अलग कर दी गई है, लेकिन Google को बताया नहीं जा सका। अपने Google खाते में भी UnfoldIt को हटाएँ।',
-  'drive.state.same': 'कोई बदलाव नहीं', 'drive.state.changed': 'Drive में बदली गई', 'drive.state.renamed': 'अब इसका नाम दूसरा है। क्या यह अब भी सही फ़ाइल है?', 'drive.state.gone': 'इसे मिटा दिया गया या अब आपके साथ साझा नहीं है', 'drive.state.trashed': 'यह बिन में है', 'drive.state.no-access': 'अब आप इसे डाउनलोड नहीं कर सकते', 'drive.state.unknown': 'जाँची नहीं गई',
 };

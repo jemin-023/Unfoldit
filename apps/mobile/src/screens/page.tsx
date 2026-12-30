@@ -1,4 +1,5 @@
 /** One notice: its picture with a line highlighted, the exact words, the plain meaning, and every line. */
+import { noteLanguage } from '../i18n/languages';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import native from '../../modules/vault/src';
@@ -49,7 +50,7 @@ export function PageCards({ page, selected, select }: { page: PageRecord; select
           <Strong>{t('page.quote')}</Strong>
           <Quote id="page-quote">{at.map((l) => l.text ?? t('page.unread')).join(' ')}</Quote>
           <Strong>{t('page.meaning')}</Strong>
-          <Body id="page-meaning">{unread ? t('page.unread') : meaning ? meaning[language] : t('page.noMeaning')}</Body>
+          <Body id="page-meaning">{unread ? t('page.unread') : meaning ? meaning[noteLanguage(language)] : t('page.noMeaning')}</Body>
           <Status sign={LEVEL_SIGN[meaning && !unread ? 'explained' : 'found']} words={t(meaning && !unread ? 'level.explained' : 'level.found')} />
           <Body>{t('page.original')}</Body>
         </Card>
@@ -61,7 +62,7 @@ export function PageCards({ page, selected, select }: { page: PageRecord; select
           <Tap key={l.line} id={`line-${l.line}`} tone={selected.includes(l.line) ? 'good' : l.text === null ? 'attention' : 'card'} label={`${t('page.line', { number: l.line })}. ${words}`} onPress={() => select([l.line])}>
             <Strong>{t('page.line', { number: l.line })}</Strong>
             {l.text === null ? <Status sign="▨" words={words} /> : <Quote>{words}</Quote>}
-            <Body>{l.text === null ? '' : m ? m[language] : t('page.noMeaning')}</Body>
+            <Body>{l.text === null ? '' : m ? m[noteLanguage(language)] : t('page.noMeaning')}</Body>
           </Tap>
         );
       })}

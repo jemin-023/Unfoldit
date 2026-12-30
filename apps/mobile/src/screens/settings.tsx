@@ -1,20 +1,24 @@
 import { diagnosticsAvailable } from '#diagnostics';
 import { SelfTestCard } from '#selftest';
-import { useState } from 'react';
+import { LANGUAGE_NAMES, SUPPORT, type Skill, type Support, type WrittenLanguage } from '@unfoldit/core';
+import { Fragment, useState } from 'react';
 import native from '../../modules/vault/src';
 import { backup } from '../backup';
 import type { Route } from '../App';
 import type { Key } from '../i18n';
 import { ListenSettings } from '../listen';
-import { deleteAll, session, useApp, useSession, useWork } from '../session';
+import { LANGUAGES, deleteAll, session, useApp, useSession, useWork } from '../session';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
 import { BackgroundCard } from './freshness';
 import { LostCard } from './lost';
 import { CodeSetup } from './unlock';
 
+const SKILLS = Object.keys(SUPPORT) as Skill[], LANGUAGE_ORDER = Object.keys(LANGUAGE_NAMES) as WrittenLanguage[];
+const SAY: Record<Support, { sign: string; words: Key }> = { yes: { sign: '✓', words: 'lang.yes' }, partly: { sign: '◐', words: 'lang.partly' }, no: { sign: '–', words: 'lang.no' }, draft: { sign: '–', words: 'lang.no' } };
+
 export function Settings({ go }: { go: (r: Route) => void }) {
   const { t, language, setLanguage } = useApp(), { lockOn, status, graceSeconds } = useSession(), { busy, message, say, work } = useWork();
-  const [setup, setSetup] = useState<'lock' | 'new-code' | null>(null), [sure, setSure] = useState(false), [lost, setLost] = useState(false);
+  const [setup, setSetup] = useState<'lock' | 'new-code' | null>(null), [sure, setSure] = useState(false), [lost, setLost] = useState(false), [table, setTable] = useState(false);
   if (setup) return <CodeSetup mode={setup} done={() => setSetup(null)} leave={() => setSetup(null)} />;
   const cannot: Key | null = !status.lockSupported ? 'offer.old' : !status.screenLock ? 'offer.noScreenLock' : null;
   return (
@@ -22,8 +26,11 @@ export function Settings({ go }: { go: (r: Route) => void }) {
       {message && <Notice>{t(message)}</Notice>}
       <SelfTestCard />
       <Card title={t('set.language')}>
-        <Choices id="language" chosen={language} onChoose={setLanguage} items={[{ key: 'en', label: 'English' }, { key: 'hi', label: 'हिन्दी' }]} />
+        <Choices id="language" chosen={language} onChoose={setLanguage} items={LANGUAGES.map((l) => ({ key: l.language, label: LANGUAGE_NAMES[l.language] }))} />
+        {LANGUAGES.some((l) => l.draft && l.language === language) && <><Status id="language-draft" sign="◐" words={t('lang.draft')} /><Body>{t('lang.draftText')}</Body></>}
         <Body>{t('set.languageText')}</Body>
+        <Button id="language-table" quiet label={t('lang.works')} onPress={() => setTable(!table)} />
+        {table && SKILLS.map((k) => <Fragment key={k}><Strong>{t(`lang.do.${k}`)}</Strong><Body id={`works-${k}`}>{LANGUAGE_ORDER.map((l) => `${LANGUAGE_NAMES[l]}: ${SAY[SUPPORT[k][l]].sign} ${t(SAY[SUPPORT[k][l]].words)}`).join('\n')}</Body></Fragment>)}
       </Card>
       <BackgroundCard />
       <ListenSettings />

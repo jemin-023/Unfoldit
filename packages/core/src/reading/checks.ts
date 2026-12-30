@@ -27,7 +27,8 @@ export interface ReadCoverage {
   pages: { pageId: string; unread: number }[];
 }
 
-const toLatinDigits = (s: string): string => s.replace(/[\u0966-\u096F]/g, (c) => String(c.charCodeAt(0) - 0x0966));
+/** Hindi and Gujarati digits. Both blocks are laid out alike, so the last four bits less six are the value. */
+const toLatinDigits = (s: string): string => s.replace(/[\u0966-\u096F\u0AE6-\u0AEF]/g, (c) => String((c.charCodeAt(0) & 15) - 6));
 
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
 const WEEKDAY_MAP: Record<string, number> = {

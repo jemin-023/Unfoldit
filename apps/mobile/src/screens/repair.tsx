@@ -1,4 +1,5 @@
 /** Changing the user's own text: one proposal at a time, and only what the user accepts. */
+import { noteLanguage } from '../i18n/languages';
 import type { DraftEffect, DraftView } from '@unfoldit/core';
 import type { OpenCase } from '@unfoldit/store';
 import { useState, type ReactNode } from 'react';
@@ -30,7 +31,7 @@ export function Proposals({ c, view, text, live, busy, acts, reason }: { c: Open
           <View key={u.key} style={s.update}>
             {u.simulated && <Status sign="!" words={t('demo.madeUp')} />}
             <Strong id="update-how">{t(`review.${u.how}` as Key)}</Strong>
-            <Body>{`${date(u.published)} · ${u.note[language]}`}</Body>
+            <Body>{`${date(u.published)} · ${u.note[noteLanguage(language)]}`}</Body>
           </View>
         )) ?? <Body>{t('draft.effectsText')}</Body>}
         <Strong id="effect-counts">{COUNTED.map((a) => [a, view.effects.filter((e) => e.action === a).length] as const).filter(([a, n]) => n || a !== 'unsupported').map(([a, n]) => t(`count.${a}`, { count: n })).join(' · ')}</Strong>

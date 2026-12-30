@@ -4,10 +4,12 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { StoreError } from '@unfoldit/store';
+import languageReviews from '@unfoldit/fixtures/records/language-reviews.json';
 import native from '../modules/vault/src';
 import backup from '../modules/vault/src/backup';
 import capture from '../modules/vault/src/capture';
 import { sayDate, sayPercents, translate, type Key, type Language, type Values } from './i18n';
+import { offeredLanguages, startLanguage, type LanguageReview } from './i18n/languages';
 import { Session } from './session-core';
 import { vaultFiles } from './store/expo-db';
 
@@ -20,10 +22,13 @@ export const LOW_SPACE = 50 * 1024 * 1024;
 export const lowSpace = () => native.freeBytes() < LOW_SPACE;
 
 const LANGUAGE = 'language';
+/** A language no speaker has approved is only in the self-test app. metro.config.js sets the value. */
+export const LANGUAGES = offeredLanguages(process.env.EXPO_PUBLIC_DRAFTS === '1', languageReviews.reviews as LanguageReview[]);
 /** Kept outside the vault, because the locked screen needs it. It says nothing about any case. */
 function savedLanguage(): Language {
-  try { const v = SecureStore.getItem(LANGUAGE); if (v === 'en' || v === 'hi') return v; } catch { /* the phone's own language, then */ }
-  return Intl.DateTimeFormat().resolvedOptions().locale.startsWith('hi') ? 'hi' : 'en';
+  let saved: string | null = null;
+  try { saved = SecureStore.getItem(LANGUAGE); } catch { /* the phone's own language, then */ }
+  return startLanguage(saved, Intl.DateTimeFormat().resolvedOptions().locale, LANGUAGES);
 }
 /** Cases, unfinished text, every setting and the key of the backup. The backup on the server stays until it is deleted there. The language on the screen changes only at the next start. */
 export async function deleteAll(): Promise<void> { await session.deleteEverything(); await backup.forget().catch(() => undefined); native.forgetChecks(); native.setReminders([], ''); for (const k of [LANGUAGE, 'listen-speed', 'listen-noted']) await SecureStore.deleteItemAsync(k).catch(() => undefined); }

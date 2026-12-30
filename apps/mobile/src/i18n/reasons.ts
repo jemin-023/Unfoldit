@@ -124,7 +124,7 @@ export function sayReason(language: Language, reason: string): string | null {
   if (reason.includes('\n')) { const parts = reason.split('\n').map((r) => sayReason(language, r)); return parts.some((p) => p === null) ? null : parts.join(' '); }
   for (const r of rules) {
     const m = r.form.exec(reason);
-    if (m) return language === 'en' ? reason : r.hindi.replace(/\{(\w)\}/g, (_, n: string) => m[r.names.indexOf(n) + 1]!);
+    if (m) return language !== 'hi' ? reason : r.hindi.replace(/\{(\w)\}/g, (_, n: string) => m[r.names.indexOf(n) + 1]!);
   }
   return null;
 }

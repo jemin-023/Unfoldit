@@ -34,7 +34,8 @@ export interface ReadClaim {
 const GAP_MARK = '▨';
 const DASH_RE = /[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g;
 const DIGIT_RE = /\d/;
-const toLatinDigits = (s: string): string => s.replace(/[\u0966-\u096F]/g, (c) => String(c.charCodeAt(0) - 0x0966));
+/** Hindi and Gujarati digits. Both blocks are laid out alike, so the last four bits less six are the value. */
+const toLatinDigits = (s: string): string => s.replace(/[\u0966-\u096F\u0AE6-\u0AEF]/g, (c) => String((c.charCodeAt(0) & 15) - 6));
 const normSearch = (s: string): string => toLatinDigits(s.normalize('NFD').replace(/\u093C/g, '').normalize('NFC')).replace(DASH_RE, '-');
 
 /** Builds a search string with the exact same UTF-16 length as `s` so regex indices map 1-to-1 to `s`. */

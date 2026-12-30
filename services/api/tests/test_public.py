@@ -4,7 +4,8 @@ from fastapi.testclient import TestClient
 from app import publisher
 from app.db import stamp
 from app.fetch import Fetched
-from app.main import ALL, EACH, Limit, app
+from app.limit import ALL, EACH, Limit
+from app.main import app
 from app.signing import new_key
 from app.worker import once, prepare, status
 
