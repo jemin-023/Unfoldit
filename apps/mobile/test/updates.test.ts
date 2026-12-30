@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkPage, eventKey } from '@unfoldit/core';
-import { cursor, received, releases } from '@unfoldit/store';
+import { Vault, cursor, received, releases } from '@unfoldit/store';
+import { paper } from '../../../packages/store/test/samples.ts';
 import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { newDuCase, newTextCase, onsText, relinkFor, surveyText, textOf } from '../src/case/build.ts';
-import { packagedGet, type Get } from '../src/updates-core.ts';
+import { Updates, packagedGet, type Get } from '../src/updates-core.ts';
 import { NEW, OLD, SEVEN, SUP, actions, digest, draft, du, upgraded, world } from './world.ts';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -175,3 +176,50 @@ test('old receipt and event rows stay, and never stand for a new update', async 
   assert.deepEqual(actions((await vault.openCase('p2-ons'))!), SEVEN);
   assert.equal((await db.all("SELECT * FROM applied_event WHERE bundle IS NULL")).length, 1); assert.equal((await db.all('SELECT * FROM receipt WHERE attempt_id IS NULL')).length, 1);
 });
+
+// Phase 5: a paper of pages. No linker exists yet, so no update may be used up for it.
+const aPaper = (id: string) => paper(id, 2);
+/** Stands in for Phase 6, which is the only thing that may switch linking of papers on. It looks at the update and finds nothing that concerns the paper. */
+async function withDocumentLinking<T>(updates: Updates, work: () => Promise<T>, calls: string[] = []): Promise<T> {
+  updates.documentLinker = (c) => { calls.push(c.id); return null; };
+  try { return await work(); } finally { updates.documentLinker = null; }
+}
+/** The app started again: nothing in memory, no network, the same two databases. */
+const restarted = (w: Awaited<ReturnType<typeof world>>) => ({ updates: new Updates({ get: async () => { throw new Error('no download after a restart'); }, digest, now: w.clock.now, publicDb: async () => w.pub }), vault: new Vault(w.db, w.clock.now) });
+test('an update that comes before linking exists is not used up', async () => {
+  const w = await world(), calls: string[] = [];
+  await w.vault.createCase(aPaper('paper')); await w.vault.createCase(own('mine'));
+  assert.deepEqual(await w.updates.check(), { ok: true, added: 1 });
+  assert.equal(await w.updates.review(w.vault), 1, 'a text beside it is reviewed as always');
+  assert.deepEqual((await w.get('paper')).events, [], 'nothing recorded');
+  assert.deepEqual([(await w.get('paper')).revision, (await w.get('mine')).events.length], [1, 1]);
+  const { updates, vault } = restarted(w);
+  assert.equal(await updates.review(vault), 0); assert.deepEqual((await vault.openCase('paper'))!.events, []);
+  assert.equal(await updates.afterWaiting(vault, 'paper', async () => 'sent'), 'sent'); assert.deepEqual((await vault.openCase('paper'))!.events, [], 'a send does not use it up either');
+  await withDocumentLinking(updates, () => updates.review(vault), calls);
+  assert.deepEqual(calls, ['paper'], 'the linker looked once, and never at the text');
+  const c = (await vault.openCase('paper'))!;
+  assert.deepEqual([c.events.length, c.events[0]!.outcome, c.events[0]!.key, c.revision], [1, 'irrelevant', 'public-1#ons-2024-11-21-supervisors', 1]);
+  await updates.review(vault); await withDocumentLinking(updates, () => updates.review(vault), calls);
+  assert.equal((await vault.openCase('paper'))!.events.length, 1); assert.deepEqual(calls, ['paper']);
+  assert.deepEqual(await cursor(w.pub, 'public-1').then((x) => x.seq), 1, 'the public number never moves back');
+});
+test('a paper saved after the update waits for the same review', async () => {
+  const w = await world();
+  await w.updates.check(); await w.updates.review(w.vault);
+  await w.vault.createCase(aPaper('late'));
+  await w.updates.review(w.vault); assert.deepEqual((await w.get('late')).events, []);
+  await withDocumentLinking(w.updates, () => w.updates.afterWaiting(w.vault, 'late', async () => undefined));
+  assert.equal((await w.get('late')).events.length, 1);
+  await withDocumentLinking(w.updates, () => w.updates.review(w.vault)); assert.equal((await w.get('late')).events.length, 1);
+});
+test('a failing linker is not a reason to record anything', async () => {
+  const w = await world();
+  await w.vault.createCase(aPaper('paper')); await w.updates.check();
+  w.updates.documentLinker = () => { throw new Error('the linker broke'); };
+  await assert.rejects(w.updates.review(w.vault), /the linker broke/);
+  w.updates.documentLinker = null;
+  assert.deepEqual((await w.get('paper')).events, []);
+});
+test.todo('Phase 6: a link the user rejected stays rejected when an update comes for a paper, and one later yes opens exactly one review');
+test.todo('Phase 6: a paper that quotes the old edition gets no new number, and a paper that already has the corrected figure is only told to keep it');

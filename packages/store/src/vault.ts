@@ -313,6 +313,9 @@ export class Vault {
     return (await this.#db.all<RawCase>(`${CASE} ${where} ORDER BY c.pinned DESC, c.updated_at DESC, c.id`)).map(caseRow);
   }
 
+  /** What kind of case this is, without reading any of it. Null: there is no such case. */
+  async formOf(id: string): Promise<CaseForm | null> { return (await this.#db.all<{ form: CaseForm }>('SELECT form FROM case_ WHERE id = ?', id))[0]?.form ?? null; }
+
   async openCase(id: string): Promise<OpenCase | null> {
     return this.#db.transaction(async (tx) => {
       const row = (await tx.all<RawCase>(`${CASE} WHERE c.id = ?`, id))[0];

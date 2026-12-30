@@ -3,7 +3,7 @@
  * and is tried again after every unlock until each case has taken in each update once.
  */
 import { DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, checkPage, readPage, type FeedProblem } from '@unfoldit/core';
-import { StoreError, cursor, keepPage, noteFailure, received, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
+import { StoreError, cursor, keepPage, noteFailure, received, type Change, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
 import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice } from './case/build.ts';
 import { takeIn } from './case/text.ts';
@@ -23,12 +23,20 @@ export const packagedGet: Get = async (path) => {
   return JSON.stringify({ bundle: page[1], after, events, next, more: list.some((e) => e.seq > next) });
 };
 
+/**
+ * What a paper of pages does with an update: a new version, or null when nothing in it depends on the update. Phase 6 brings the real one.
+ * Until there is one, a paper takes in no update and records nothing, so every update stays waiting for the time there is a linker.
+ */
+export type DocumentLinker = (c: OpenCase, e: EventRecord) => Change | null;
+
 export class Updates {
   readonly #tools: Tools;
   #db: Promise<Connection> | null = null;
   #last: Promise<unknown> = Promise.resolve();
   /** Only the self-test app sets this, to receive an update without reviewing it yet. */
   paused = false;
+  /** Left out of every build until Phase 6. It is a property of this object and not of the module, so a test can switch it on for itself. */
+  documentLinker: DocumentLinker | null = null;
   constructor(tools: Tools) { this.#tools = tools; }
   db(): Promise<Connection> { return (this.#db ??= this.#tools.publicDb().catch((e: unknown) => { this.#db = null; throw e; })); }
 
@@ -80,13 +88,17 @@ export class Updates {
     return list.filter((e) => !taken.has(e.key));
   }
   async #take(vault: Vault, id: string): Promise<number> {
+    // A paper cannot be linked yet. It is left before the loop, so not even a note that nothing concerns it is written, and the update waits.
+    if ((await vault.formOf(id)) === 'document' && !this.documentLinker) return 0;
     let changed = 0;
     for (let turn = 0; turn < 100; turn++) {
       const c = await vault.openCase(id);
       if (!c) return changed;
       const e = (await this.#pending(vault, c))[0];
       if (!e) return changed;
-      const change = c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
+      const link = this.documentLinker;
+      if (c.form === 'document' && !link) return changed; // switched off while this was running
+      const change = c.form === 'document' ? link!(c, e) : c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
       if (r.ok && change) changed++; // a conflict means somebody saved in between, so it is worked out again
     }
     return changed;
