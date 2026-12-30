@@ -6,7 +6,7 @@ import { deleted, footnotes, inserted, link, note, officeFile, par, r, table, to
 import type { NewCase, OpenCase, StoredFile } from '@unfoldit/store';
 import { acceptChange, changeSource, declineChange, editText, newTextCase, relinkFor, textOf, undoChange, type FromFile } from '../src/case/text.ts';
 import { copyName, isAsMeant, placeIn, planCopy, readFile, type Unpack } from '../src/case/files.ts';
-import { draft, world } from './world.ts';
+import { draft, upgraded, world } from './world.ts';
 
 const unpack: Unpack = async (b) => { try { return { ok: true, value: toPackage(unzip(Buffer.from(b))) }; } catch { return { ok: false, failure: 'damaged' }; } };
 const DAY = '2026-12-30', WHEN = '2026-12-30T10:00:00Z', digest = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
@@ -132,3 +132,11 @@ function sheet(): Buffer {
   return zip(new Map(Object.entries(f).map(([n, x]) => [n, Buffer.from(H + x)])));
 }
 void ({} as OfficePackage);
+test('a vault written by the Phase 4 code opens as it was, and takes in a source', async () => {
+  const { vault, db } = await upgraded('phase-04.json', 2), get = async (id: string) => (await vault.openCase(id))!;
+  assert.equal((await db.all<{ user_version: number }>('PRAGMA user_version'))[0]!.user_version, 3);
+  const own = await get('own'), small = await get('small'); assert.deepEqual([own.kind, own.pinned, own.revision, own.edits.length, own.files, own.supplied, own.pair], ['text', true, 3, 1, [], [], null]);
+  assert.deepEqual([draft(own).effects[0]!.action, small.links[0]!.status, (await vault.history('own')).length, (await get('du')).kind], ['keep', 'confirmed', 3, 'du']);
+  const back = undoChange(own, own.edits[0]!.seq); assert.ok(back.ok); assert.ok((await vault.saveText('own', 3, back.change)).ok); assert.match(textOf((await get('own')).documents), /Supervisors rated 62%/);
+  const s = await source(), made = changeSource(await get('small'), { id: 's', title: 'L', text: s.text, addedOn: DAY, fileId: s.from.file.id }, [s.from.file])!; assert.ok((await vault.saveRevision('small', small.revision, made)).ok); assert.equal((await get('small')).links[0]!.status, 'confirmed');
+});
