@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "cases": [
+    {"id":"UK01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"UK02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"US01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"EU01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"EU02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"BR01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"AU01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"CA01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"CA02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"GB01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"NZ01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"JP01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"EU03","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"US02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"GB02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"IN01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"IN02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"IN03","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS01","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS02","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS03","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS04","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS05","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"},
+    {"id":"SYS06","study":null,"state":"development","source":"reports/UnfoldIt_Global_Lab/Cases.jsonl"}
+  ],
+  "holdout": null
+}

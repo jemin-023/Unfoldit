@@ -36,3 +36,6 @@ export function readingProblems(files: { path: string; sha256: string }[], sourc
   }
   return out;
 }
+
+/** Sealed cases that lie in the repository, under whatever name. The register knows only their digests. */
+export const holdoutLeaks = (files: readonly { path: string; digests: readonly string[] }[], sealed: readonly string[]): string[] => { const known = new Set(sealed); return files.filter((f) => f.digests.some((d) => known.has(d))).map((f) => `${f.path}: belongs to the sealed holdout and must not be here`); };

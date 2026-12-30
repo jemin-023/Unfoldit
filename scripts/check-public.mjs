@@ -36,6 +36,8 @@ try {
   // Drive cannot be started by any build, so its code is in none. Words no speaker approved are offered only in the self-test app. Without an address there is no public label.
   for (const [name, b] of [['self-test', selftest], ['pilot', pilot], ['public', open]]) {
     expect(name, b, ['googleapis.com', 'drive.file', 'oauth2'], false);
+    // The studies, their rules and their scoring belong to no app.
+    expect(name, b, ['equipped-assistant', 'removedChains', 'Pairs right in both versions', 'running-a-study'], false);
     // The switch is worked out while bundling: only a plain "true" or "false" is left.
     const drafts = /LANGUAGES = \(0, \w+\.offeredLanguages\)\((true|false),/.exec(b.js)?.[1];
     if (drafts !== String(name === 'self-test')) errors.push(`the ${name} build has the switch for drafts at ${drafts}`);

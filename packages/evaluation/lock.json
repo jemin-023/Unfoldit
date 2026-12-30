@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "lockedOn": "2026-12-30",
+  "files": {
+    "packages/evaluation/protocol/materials/graders.md": "093b3001cb773f1225abcb0eeb859e1ea563018a4b379abc8f9b0b06ec9b631b",
+    "packages/evaluation/protocol/materials/participants.md": "78085bded73da10396e1433132a1ef5b89bf512a76f3110de084c63655abe4f8",
+    "packages/evaluation/protocol/materials/running-a-study.md": "a4f4fdfc61aca50cf4af01db29fdd48b64aec1389972b32435bd17f72c252d40",
+    "packages/evaluation/protocol/protocol.md": "186e7d7f5fe0cacb670778fd61356c555f04f6fc8a3c003cd76e33f3ecd6db66",
+    "packages/evaluation/protocol/studies.json": "606eac47430871cfb40b83d2da6dbf81bbacaf30a99c1cecaafbe3261fea6bdd",
+    "packages/evaluation/src/index.ts": "b4f4a8a1000fa97c2d17cb76d3658521f536bc4a6597e9b658c885c3905b1216",
+    "packages/evaluation/src/lock.ts": "c68c8106622ec253808ce93b4b09e291dd714dff78c5e593d3bf49f22aefd5a5",
+    "packages/evaluation/src/materials.ts": "35cdfb6f85e90b4b007e15d8a9279fde2fb94a513ac7d7ec38be14708cac2d70",
+    "packages/evaluation/src/protocol.ts": "2831dd4aa70c927334df47f87bce5324872d3ebcb5d909d70b8bc0889b0a39f5",
+    "packages/evaluation/src/records.ts": "360faa642e499adfd35ac2d9cbc4208c66c6ced35fa17f8d3996b96327ebd6e7",
+    "packages/evaluation/src/register.ts": "323626540df5fd2d2937ddd64f315dbbd6d04a42c01a7f1059b02dafff6c58a2",
+    "packages/evaluation/src/score.ts": "c64cfc42e3442dd34f5fe41713220b853139f30ce8e68aa0139ac00e6dae4ebe",
+    "packages/evaluation/src/stats.ts": "80cedcf17d73010247def2a71824ef50c1cb12016fda562a5c1d7f86413a70a8"
+  },
+  "amendments": []
+}
