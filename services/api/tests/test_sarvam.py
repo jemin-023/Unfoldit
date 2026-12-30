@@ -147,7 +147,10 @@ def test_only_one_run_at_a_time_and_no_buying_without_the_list(tmp_path):
 
 @pytest.fixture
 def work(tmp_path):
-    w = make.Work(api=tmp_path, say=lambda s: w.said.append(s))
+    speech = tmp_path / "speech"  # the real folder has approved recordings, and those must not decide anything here
+    speech.mkdir()
+    (speech / "public-script.json").write_bytes((make.SPEECH / "public-script.json").read_bytes())
+    w = make.Work(api=tmp_path, speech=speech, say=lambda s: w.said.append(s))
     w.said = []
     yes = {"answer": "yes", "words": "Yes", "on": "2026-12-30"}
     make.write(tmp_path / "spend" / "before-first-call.json", {"amendment": yes, "retention": yes})
@@ -196,3 +199,9 @@ def test_the_key_file(tmp_path):
         make.key_from(env)
     env.write_text('# x\r\nSARVAM_API_KEY = no\nSARVAM_API_KEY="abc"\r\n')
     assert make.key_from(env) == "abc"
+
+
+def test_approved_recordings_without_the_list_stop_everything(work, tmp_path):
+    make.write(tmp_path / "speech" / "recordings.json", {"recordings": [{"id": "x"}]})
+    with pytest.raises(OverBudget):
+        work.run("lines", set(), lambda: pytest.fail("a client was made"))
