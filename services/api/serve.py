@@ -3,8 +3,9 @@
 uv run python serve.py            all three
 uv run python serve.py --quiet    without the worker, so that no site is asked
 uv run python serve.py --assistant    also read-only public records for an assistant on this PC, on 127.0.0.1:8767
+uv run python serve.py --agent    only the agent gateway on 127.0.0.1:8768
 
-Only 8765 may ever be given to a tunnel.
+Only 8765 and the standalone 8768 agent gateway may be given to a tunnel.
 """
 
 import sys
@@ -12,16 +13,18 @@ import threading
 
 import uvicorn
 
-from app import staff_main
-from app.backup import purge
-from app.db import open_db, writing
-from app.main import app as public
-from app.publisher import sign_all
-from app.signing import load_key
-from app.worker import prepare, run
-
-
 def main() -> None:
+    if "--agent" in sys.argv:
+        uvicorn.run("app.agent_main:app", host="127.0.0.1", port=8768, log_level="warning", access_log=False, proxy_headers=False)
+        return
+    from app import staff_main
+    from app.backup import purge
+    from app.db import open_db, writing
+    from app.main import app as public
+    from app.publisher import sign_all
+    from app.signing import load_key
+    from app.worker import prepare, run
+
     db = open_db()
     prepare(db)
     with writing(db):

@@ -1,5 +1,7 @@
 /** Works out typed rules that are plain data. It never runs text as code, and depth and work are limited. */
 import type { Field } from './model.ts';
+import { addWorkingDays, WEEKENDS } from './dates.ts';
+import { product, quotient } from './multiply.ts';
 import { add, addDays, cmp, daysBetween, dec, parseDate, type CivilDate, type Decimal } from './values.ts';
 
 export type Value =
@@ -14,8 +16,11 @@ export type Expr =
   | { op: 'compare'; is: 'less' | 'at-most' | 'equal' | 'at-least' | 'more'; a: Expr; b: Expr }
   | { op: 'member'; item: Expr; list: Expr[] }
   | { op: 'days-between'; from: Expr; to: Expr }
-  | { op: 'add-days'; date: Expr; days: Expr }
-  | { op: 'sum' | 'all' | 'any'; items: Expr[] }
+  | { op: 'add-days' | 'add-working-days'; date: Expr; days: Expr }
+  | { op: 'sum' | 'product' | 'all' | 'any'; items: Expr[] }
+  | { op: 'minus'; a: Expr; b: Expr }
+  | { op: 'divide'; a: Expr; b: Expr; places: number }
+  | { op: 'round'; item: Expr; places: number }
   | { op: 'not'; item: Expr }
   | { op: 'if'; when: Expr; then: Expr; else: Expr };
 
@@ -102,12 +107,14 @@ export function evaluate(expr: Expr, facts: Facts, spend: Budget, depth = 1): Ou
       const [from, to] = values(list);
       return from?.type === 'date' && to?.type === 'date' ? number(dec(String(daysBetween(from.value, to.value)))) : error('wrong-type');
     }
-    case 'add-days': {
+    case 'add-days': case 'add-working-days': {
       const list = parts([expr.date, expr.days])!, stop = failed(list) ?? missing(list);
       if (stop) return stop;
       const [date, days] = values(list);
       if (date?.type !== 'date' || days?.type !== 'number' || days.value.includes('.')) return error('wrong-type');
-      const value = addDays(date.value, Number(days.value));
+      const count = Number(days.value);
+      if (!Number.isSafeInteger(count)) return error('out-of-range');
+      const value = expr.op === 'add-days' ? addDays(date.value, count) : addWorkingDays(date.value, count, WEEKENDS);
       return value ? { kind: 'value', value: { type: 'date', value } } : error('out-of-range');
     }
     case 'sum': {
@@ -118,6 +125,39 @@ export function evaluate(expr: Expr, facts: Facts, spend: Budget, depth = 1): Ou
       let total = dec('0');
       for (const v of values(list)) { if (v.type !== 'number') return error('wrong-type'); total = add(total, v.value); }
       return number(total);
+    }
+    case 'product': {
+      const list = parts(expr.items);
+      if (!list || !list.length) return error('wrong-type');
+      const stop = failed(list) ?? missing(list);
+      if (stop) return stop;
+      let total = dec('1');
+      try {
+        for (const v of values(list)) {
+          if (v.type !== 'number') return error('wrong-type');
+          total = product(total, v.value);
+        }
+        return number(total);
+      } catch (failure) {
+        if (failure instanceof RangeError) return error('out-of-range');
+        throw failure;
+      }
+    }
+    case 'minus': case 'divide': case 'round': {
+      const list = parts(expr.op === 'round' ? [expr.item] : [expr.a, expr.b])!;
+      const stop = failed(list) ?? missing(list);
+      if (stop) return stop;
+      const [a, b] = values(list);
+      if (a?.type !== 'number' || (expr.op !== 'round' && b?.type !== 'number')) return error('wrong-type');
+      try {
+        if (expr.op === 'round') return number(quotient(a.value, dec('1'), expr.places));
+        if (b?.type !== 'number') return error('wrong-type');
+        return number(expr.op === 'divide' ? quotient(a.value, b.value, expr.places)
+          : add(a.value, dec(b.value.startsWith('-') ? b.value.slice(1) : '-' + b.value)));
+      } catch (failure) {
+        if (failure instanceof RangeError) return error('out-of-range');
+        throw failure;
+      }
     }
     case 'all': case 'any': {
       const list = parts(expr.items);

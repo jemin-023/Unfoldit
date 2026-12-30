@@ -197,7 +197,12 @@ export function checkRecord(proposal: unknown, paper: AgentPaper, today: CivilDa
     const rows = table.rows.map(({ cells }, row) => ({
       cells: cells.map((cell, index) => {
         const column = table.columns[index]!;
-        return addFact(`${table.id}.r${row + 1}.c${index + 1}`, column.name, column.kind, cell) ?? emptyCell();
+        const id = `${table.id}.r${row + 1}.c${index + 1}`;
+        const proof = addFact(id, column.name, column.kind, cell);
+        if (proof) return proof;
+        facts.push({ id, label: column.name, kind: column.kind, value: null, raw: '', at: [],
+          from: 'paper', standing: 'doubtful', doubts: ['unread-cell'] });
+        return emptyCell();
       }),
     }));
     return [{ ...table, rows }];

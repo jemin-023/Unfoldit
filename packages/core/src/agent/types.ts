@@ -108,3 +108,14 @@ export interface TraceRow {
   params: Record<string, string>;
 }
 export interface RunLimits { turns: number; research: number; questions: number; seconds: number; paise: number }
+export interface RunResult {
+  status: 'done' | 'partial' | 'deferred' | 'stopped';
+  why: StopReason | null;
+  answer: AnswerPart[];
+  open: string[];
+  suggestions: Suggestion[];
+  draft: AgentDraft | null;
+  facts: Fact[];
+  trace: TraceRow[];
+  usage: Usage;
+}
