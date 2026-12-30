@@ -5,7 +5,7 @@
  * richer tactile clicks, paper folds, tab pings, and chimes.
  */
 
-const STORAGE_KEY = 'unfoldit_sound_v2';
+const STORAGE_KEY = 'unfoldit_sound_v3';
 
 let audioCtx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
@@ -31,13 +31,14 @@ export function setAmbientAllowed(allowed: boolean): void {
 
 function readEnabled(): boolean {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1';
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw === null ? true : raw === '1';
   } catch {
-    return false;
+    return true;
   }
 }
 
-let enabled = typeof window !== 'undefined' ? readEnabled() : false;
+let enabled = typeof window !== 'undefined' ? readEnabled() : true;
 
 export function isSoundEnabled(): boolean {
   return enabled;
