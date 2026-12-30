@@ -7,8 +7,8 @@ export const PROJECT_LINKS = {
   downloadApp: '',
   /** Optional channel or playlist link. */
   youtubeLabel: 'Demo Video',
-  /** Drop your Veo clip in website/public/assets/hero-bg.mp4 and set './assets/hero-bg.mp4' here. */
-  heroVideo: './assets/hero-bg.mp4',
+  /** Drop your Veo clip in website/public/assets/hero-bg.mp4 and set '/assets/hero-bg.mp4' here. */
+  heroVideo: '/assets/hero-bg.mp4',
 } as const;
 
 export const REPO_META = {
