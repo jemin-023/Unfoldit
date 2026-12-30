@@ -1,8 +1,6 @@
-# Phase 9 progress
+# Phase 9 sign-off
 
-**Status: stopped on the owner's word on 30 December 2026. Built; phone checks not finished. Not signed off and not merged into `main`.**
-
-Branch `phase-09` (from `main` at `79b631a`), pushed to GitHub. Test phone: vivo V2437, Android 16. Installed build of UnfoldIt Test: SHA-256 `ced351c4a1d04dcb60bef26562ab390b3c92000e7400936605a8dd4fd54d95da`, built from the last code commit (`7f293b7`). Plan: [phase-09.md](../plans/phase-09.md). Hackathon scope: moderate tests.
+**Status: built and checked on the test phone. Three checks need the owner's finger or PIN and are listed below.** vivo V2437, Android 16, 30 December 2026. Build `07b251fa06-202612302209` of UnfoldIt Test, SHA-256 `aec859b0f9bb91f2c20c564cd5f43bca87b4d2cf3aa4f58d732c400dd2aa8fa8`. Plan: [phase-09.md](../plans/phase-09.md). Hackathon scope: moderate tests.
 
 ## Built
 
@@ -10,7 +8,7 @@ The plan of a case, working days and latest start dates, the Plan screen, remind
 
 ## PC checks, all passed on the last code
 
-769 tests pass, 0 fail, 2 to-do. 146 server tests pass. Types (five projects), Git, 336 source files and bundle checks pass. The Two Year Test passed both branches before the last email fix; it was not rerun after it. `check-apk` passed before the last email fix; rerun it, because the fix added a `<queries>` entry to both manifests.
+771 app tests pass, 0 fail, 2 to-do. 146 server tests pass. Types, Git, 336 source files, bundle checks and `check-apk` pass. The Two Year Test passes both branches.
 
 ## Phone checks done
 
@@ -27,32 +25,39 @@ The plan of a case, working days and latest start dates, the Plan screen, remind
 | Force stop | No reminder stays set; 16 are set again on opening |
 | Dialler | Opened; nothing dialled |
 | Calendar | The calendar app opened, then asked to switch account. Cancelled, so the new-event screen was not seen |
+| Hindi, and the largest font | Home, case and Plan read well, nothing is cut off |
+| Font size changed while the app was open | **Was broken**: Home stayed empty with "This could not be done". Fixed and tried again |
+| Follow-up | One polite reminder, marked as a follow-up, no address filled in |
+| Time zone changed to Tokyo and back | The reminders were set again, still 9:00 on the phone's own clock |
+| Notifications refused | The Plan says that it cannot remind, and shows the dates |
+| Phase 3 demo without any network for the app | All steps passed |
 
-## Reminders are late on this phone
+## Reminders can be late on this phone
 
 | Trial | Result |
 |---|---|
 | App in the background | vivo removes the alarm ("frozen") within seconds. The backup job delivered it 5 minutes late |
 | Second trial | About 2 and a half minutes late. The job was held under "Restricted due to: vpt_thermal" |
+| Third trial, app in the background | On the minute |
+| App removed from the recent apps, process gone | 1 minute 49 seconds late |
 
 The notice showed only general words. A reminder can be late by as long as the phone holds jobs back, so it is a help and not a promise. The owner should be told this in the app or the demo.
 
+## Found and fixed while finishing
+
+Android makes the screen again when the font size changes, while the app's code keeps running. The vault was then opened a second time beside the first, and the two blocked each other. With the app lock on, the first one also stayed open behind the locked screen. Now it is opened once, and an open vault with a lock is locked.
+
 ## Not done
 
-- Reminder with the app swiped away from recents. The first swipe missed (the app stayed in recents), so it says nothing.
-- Follow-up on the phone.
-- Time zone change.
-- Notifications refused.
-- The airplane mode Phase 3 demo after the office screen changed (read `scripts/phase3-test.mjs` first: some modes may delete data).
-- Hindi and the largest font on the new screens.
+These need the owner's finger or PIN:
 - Lock while in the email app.
-- Restart, and a reminder on a locked phone (last, because the phone will then ask for its PIN).
-- What Gmail shows inside: the app lock hid it. The self-test only proves the attached file is the packed notice, byte for byte.
-- Rerun tests, `check-apk` and the Two Year Test; finish this note; merge into `main`; tag.
+- A restart of the phone, and a reminder on a locked phone.
+
+Also not seen: what Gmail shows inside, because its own app lock hid it. The self-test proves only that the attached file is the packed notice, byte for byte. The network was cut for the app alone and not with airplane mode, because the phone's hotspot was on.
 
 ## Left on the phone
 
-UnfoldIt Test with demo cases, its plan reminders, and at most one "Reminder in 2 minutes" trial. No system setting was changed; the notification permission is allowed. Worth a look: Gmail drafts, for one named "UnfoldIt self-test" or "Question about the Ph.D. admission notice". None was seen being made.
+UnfoldIt Test with demo cases and its plan reminders. Font size, time zone and the notification permission were changed for the trials and put back. Worth a look: Gmail drafts, for one named "UnfoldIt self-test" or "Question about the Ph.D. admission notice". None was seen being made.
 
 ## Decisions taken without the owner, with the cost if wrong
 
