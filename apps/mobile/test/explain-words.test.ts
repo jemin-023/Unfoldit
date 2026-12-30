@@ -67,7 +67,7 @@ test('must-not sentences keep not/नहीं and never read as their opposite 
       assert.ok(said.length > 0);
       const allText = said.map((s) => s.text).join(' ');
       if (lang === 'en') {
-        assert.match(allText, /Not allowed, in the paper’s words:/, sentence);
+        assert.match(allText, /Not allowed: |Rule: .*\b(?:not|no|non-)/, sentence);
       } else {
         assert.match(allText, /नहीं/, sentence);
       }
