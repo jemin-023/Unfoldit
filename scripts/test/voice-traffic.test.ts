@@ -6,7 +6,8 @@ const dump = (rows: string, status = 'OK') => `BPF map status:\n  mAppUidStatsMa
 test('the list: a row, no row, and a list that cannot be trusted are three things', () => {
   assert.deepEqual(readCount(dump('    10320 5 1 6 2\n    10200 191 4 152 3\n'), 10200), { count: { rx: 191, rxPackets: 4, tx: 152, txPackets: 3 } });
   assert.deepEqual(readCount(dump('    10320 5 1 6 2\n'), 10200), { count: null });
-  for (const bad of ['', dump('    10200 1 1 1 1\n', 'ERROR'), dump(''), dump('    10200 1 1 1 1\n    10200 1 1 1 1\n'), dump('    10200 1 1 1 1\n').replace('rxPackets', 'x')]) assert.equal(readCount(bad, 10200), null);
+  assert.deepEqual(readCount(dump('    -253 5 1 6 2\n    10200 7 1 6 2\n'), 10200), { count: { rx: 7, rxPackets: 1, tx: 6, txPackets: 2 } });
+  for (const bad of ['', dump('    10320 5 1 x 2\n    10200 7 1 6 2\n'), dump('    10200 1 1 1 1\n', 'ERROR'), dump(''), dump('    10200 1 1 1 1\n    10200 1 1 1 1\n'), dump('    10200 1 1 1 1\n').replace('rxPackets', 'x')]) assert.equal(readCount(bad, 10200), null);
 });
 const at = (n: number | null, more: Partial<Reading> = {}): Reading => ({ boot: 'b', uid: 10200, version: '1', count: n === null ? null : { rx: n, rxPackets: n, tx: n, txPackets: n }, ...more });
 const STEPS: Step[] = ['control-1', 'quiet', 'online-en', 'online-hi', 'offline-en', 'offline-hi', 'back-online', 'control-2'];

@@ -11,7 +11,8 @@ export function readCount(dump: string, uid: number): { count: Count | null } | 
   const lines = dump.split(/\r?\n/), status = lines.some((l) => /^\s*mAppUidStatsMap: OK\s*$/.test(l)), at = lines.findIndex((l) => /^\s*mAppUidStatsMap:\s*$/.test(l));
   if (!status || at < 0 || !/^\s*uid rxBytes rxPackets txBytes txPackets\s*$/.test(lines[at + 1] ?? '')) return null;
   const rows: number[][] = [];
-  for (const l of lines.slice(at + 2)) { const m = /^\s*(\d+) (\d+) (\d+) (\d+) (\d+)\s*$/.exec(l); if (!m) break; rows.push(m.slice(1).map(Number)); }
+  // Android's own rows can have a negative number. The list ends where the next one begins; any other line that is not a row makes all of it unusable.
+  for (const l of lines.slice(at + 2)) { if (/^\s*$|^\s*m\w+:/.test(l)) break; const m = /^\s*(-?\d+) (\d+) (\d+) (\d+) (\d+)\s*$/.exec(l); if (!m) return null; rows.push(m.slice(1).map(Number)); }
   const mine = rows.filter((r) => r[0] === uid);
   if (!rows.length || mine.length > 1) return null;
   return { count: mine[0] ? { rx: mine[0][1]!, rxPackets: mine[0][2]!, tx: mine[0][3]!, txPackets: mine[0][4]! } : null };

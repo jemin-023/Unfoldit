@@ -58,9 +58,8 @@ const steps = {
       one.to = read(); // what trickled in after the control belongs to the control
       await step('quiet', async () => true, 120_000);
       await step('online-en', speak('en'), wait); await step('online-hi', speak('hi'), wait);
-      const before = read(); await flight(true); await open();
+      await flight(true); await open();
       await step('offline-en', speak('en'), 5000); await step('offline-hi', speak('hi'), 5000);
-      void before;
       await step('back-online', async () => { await flight(false); return true; }, 600_000);
       await open(); all.push(await control('control-2'));
     } finally {
