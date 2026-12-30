@@ -91,7 +91,7 @@
 
   /* Typography — Authentic European Neo-Grotesque + Soft Editorial Serif */
   --font-display: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
+  --font-serif: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
   --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 

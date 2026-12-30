@@ -28,6 +28,10 @@ body {
   overflow-x: clip;
 }
 
+em {
+  font-style: normal;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -189,7 +193,7 @@ button {
 }
 
 .font-serif {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.02;
@@ -197,8 +201,8 @@ button {
 
 .font-serif em,
 em.editorial {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   letter-spacing: -0.015em;
 }
@@ -264,8 +268,8 @@ em.editorial {
 }
 
 .display-hero em.editorial {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   font-size: 1.12em;
   letter-spacing: -0.02em;
@@ -640,7 +644,7 @@ em.editorial {
 
 .nav-comma-btn.is-active {
   opacity: 1;
-  font-style: italic;
+  font-style: normal;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -907,8 +911,8 @@ em.editorial {
   }
 
   .mobile-menu-link.is-active {
-    font-family: var(--font-serif);
-    font-style: italic;
+    font-family: var(--font-display);
+    font-style: normal;
     color: var(--emerald-600);
   }
 
@@ -975,8 +979,8 @@ em.editorial {
 }
 
 .stat-denom {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   font-size: 0.72em;
   opacity: 0.56;
@@ -1087,8 +1091,8 @@ em.editorial {
 }
 
 .stack-card-num {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: clamp(2.4rem, 3.8vw, 3.3rem);
   line-height: 0.92;
   display: block;
@@ -1152,11 +1156,9 @@ em.editorial {
 }
 
 .mw-headline em.editorial {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: 'SOFT' 60, 'WONK' 1;
-  font-size: 1.04em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;  font-size: 1.04em;
   letter-spacing: -0.02em;
 }
 
@@ -1200,11 +1202,9 @@ em.editorial {
   position: absolute;
   right: -0.02em;
   bottom: -0.14em;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-variation-settings: 'SOFT' 50, 'WONK' 1;
-  font-size: clamp(6rem, 19vw, 17.5rem);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 500;  font-size: clamp(6rem, 19vw, 17.5rem);
   line-height: 0.76;
   letter-spacing: -0.045em;
   color: rgba(20, 20, 18, 0.068);
@@ -1234,8 +1234,8 @@ em.editorial {
 }
 
 .mw-idx {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: clamp(1.5rem, 2.4vw, 2.15rem);
   opacity: 0.62;
 }
@@ -1292,10 +1292,8 @@ em.editorial {
   margin: 0;
   padding-top: 1.15rem;
   border-top: 1px solid currentColor;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-variation-settings: 'SOFT' 60, 'WONK' 1;
-  font-size: clamp(1.28rem, 2.3vw, 1.95rem);
+  font-family: var(--font-display);
+  font-style: normal;  font-size: clamp(1.28rem, 2.3vw, 1.95rem);
   line-height: 1.28;
   letter-spacing: -0.015em;
 }
@@ -1405,8 +1403,8 @@ em.editorial {
 
 .ft-nav-link:hover {
   transform: translateX(8px);
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
 }
 
@@ -1422,10 +1420,8 @@ em.editorial {
 
 .ft-blurb {
   margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-variation-settings: 'SOFT' 50, 'WONK' 1;
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-family: var(--font-display);
+  font-style: normal;  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   line-height: 1.24;
   letter-spacing: -0.015em;
   color: #141412;
@@ -1478,11 +1474,9 @@ em.editorial {
 }
 
 .ft-wordmark-it {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  font-variation-settings: 'SOFT' 60, 'WONK' 1;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 400;  letter-spacing: -0.025em;
   font-size: 1.04em;
 }
 
@@ -1556,8 +1550,8 @@ em.editorial {
 }
 
 .fr-linen-title em.editorial {
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   color: #0e5a3e;
 }
@@ -1616,8 +1610,8 @@ em.editorial {
 }
 
 .fr-chain-refund {
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: 1.38rem;
   font-weight: 400;
   margin-top: 0.15rem;
@@ -1675,8 +1669,8 @@ em.editorial {
 
 .fr-doc-tab {
   padding: 0.65rem 0.9rem;
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: 0.95rem;
   color: rgba(28, 22, 18, 0.44);
   border-right: 1px solid rgba(28, 22, 18, 0.12);
@@ -1824,8 +1818,8 @@ em.editorial {
 }
 
 .fr-linen-denom {
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   font-size: 0.54em;
   color: #6b5e54;
@@ -1860,8 +1854,8 @@ em.editorial {
 }
 
 .fr-linen-arrow {
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 400;
   color: #7c6f64;
   font-size: 0.7em;
@@ -2418,8 +2412,8 @@ em.editorial {
 }
 
 .fr-plate-tab {
-  font-family: 'Libre Caslon Text', Georgia, serif;
-  font-style: italic;
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: 1rem;
   color: rgba(28, 22, 18, 0.38);
   padding-bottom: 0.15rem;
