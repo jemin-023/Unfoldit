@@ -98,7 +98,7 @@ test('a figure that only the new reader finds: Yes and No both work on a Phase 2
     const row = draft(c).rows.find((r) => r.offer ?? r.linked)!, offer = (row.offer ?? row.linked)!;
     assert.ok((await vault.decideLink('p2-extra', 1, row.useId, { choice, claimId: offer.claimId, evidenceVersionId: offer.evidenceVersionId }, relinkFor(c, row.useId))).ok);
     const now = (await vault.openCase('p2-extra'))!;
-    assert.deepEqual([now.uses.length, now.links.length, now.revision, now.evaluation.rulesVersion], [n + 1, n + 1, 2, 'public-13']);
+    assert.deepEqual([now.uses.length, now.links.length, now.revision, now.evaluation.rulesVersion], [n + 1, n + 1, 2, 'public-14']);
     assert.equal((await db.all('PRAGMA foreign_key_check')).length, 0);
   }
 });

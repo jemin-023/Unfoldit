@@ -9,6 +9,8 @@ import { ReaderTrialCard } from './reader-trial';
 import { officeChecks, officeTime } from './office-check';
 import { TwoYearCard } from './two-year';
 import { VoiceTrial } from './voice-trial';
+import { Phase11Card } from './phase-11';
+export { Phase11Card } from './phase-11';
 import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks, timings } from './store-check';
 
 const sample = require('../../../../packages/fixtures/vaults/phase-02-sample.db') as number;
@@ -102,6 +104,7 @@ export function SelfTestCard() {
   };
   return (
     <>
+      <Phase11Card />
       <TwoYearCard />
       <ReminderTrialCard />
       <Card title="Self-test: vault keys" tone="attention">

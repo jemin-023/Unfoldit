@@ -42,7 +42,8 @@ export interface TextInput {
 }
 /** Links worked out from the text. A use of the earlier figure keeps its link to it, unless the user's own decisions stand against it. */
 export function linksFor(i: TextInput): Link[] {
-  const link = (evidence: readonly EvidenceVersion[]) => linkWithChoices(i.draft, i.claims, evidence, onto(i.choices, i.claims, i.history, evidence));
+  const history = after(i.history, i.events);
+  const link = (evidence: readonly EvidenceVersion[]) => linkWithChoices(i.draft, i.claims, evidence, onto(i.choices, i.claims, history, evidence));
   if (!i.events.some((e) => e.kind === 'correction')) return link(i.knew ?? i.base);
   const old = link(i.base), now = link(after(i.base, i.events).map(({ withdrawn: _, ...e }) => e));
   return i.draft.uses.map((_, k): Link => {

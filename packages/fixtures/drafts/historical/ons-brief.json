@@ -1,0 +1,42 @@
+{
+  "title": "Notes for a public service workshop",
+  "source": "Office for National Statistics, Time use in the public sector, Great Britain: further analysis, February 2024",
+  "passages": [
+    {
+      "id": "supervisors",
+      "text": "For the workshop handout, use section 5 of the Office for National Statistics Time use in the public sector, Great Britain: further analysis, February 2024. Supervisors classified 62% of staff management time as very important.",
+      "mark": "62%",
+      "expected": "change",
+      "replacement": "65%",
+      "reason": "The ONS correction changes the supervisors figure from 62% to 65%."
+    },
+    {
+      "id": "all-workers",
+      "text": "For comparison, Figure 6 of the same ONS bulletin puts the share of staff management time rated very important at 62% across all public sector workers.",
+      "mark": "62%",
+      "expected": "preserve",
+      "reason": "The all-worker figure is distinct from the supervisors figure and stays at 62%."
+    },
+    {
+      "id": "archived",
+      "text": "Our slide on publication history should record that the original October 2024 ONS bulletin printed 62% for supervisors' staff management time rated very important.",
+      "mark": "62%",
+      "expected": "preserve",
+      "reason": "A historical account of what the original release printed remains accurate."
+    },
+    {
+      "id": "ambiguous",
+      "text": "One note for the slide gives the ONS figure as 62% of staff management time rated very important. The note does not identify the group.",
+      "mark": "62%",
+      "expected": "confirm",
+      "reason": "The passage omits the group and could mean the corrected supervisors figure or the unchanged all-worker figure."
+    },
+    {
+      "id": "unrelated",
+      "text": "In our made-up workshop feedback poll, 62% of participants preferred a morning session.",
+      "mark": "62%",
+      "expected": "preserve",
+      "reason": "The workshop poll has no connection to the ONS correction."
+    }
+  ]
+}

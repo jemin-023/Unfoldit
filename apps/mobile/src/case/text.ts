@@ -10,7 +10,7 @@ import ons from '@unfoldit/fixtures/records/ons-claims.json' with { type: 'json'
 import pool from '@unfoldit/fixtures/records/source-pool.json' with { type: 'json' };
 import { CHECKED_ON } from './example.ts';
 
-export const LINKER_VERSION = 'public-13';
+export const LINKER_VERSION = 'public-14';
 /** Known only through an update. Without it, the app works with the earlier figure. */
 const BY_UPDATE = 'ons-tus-2024/staff-management/supervisors@2024-11-21';
 interface Sources { entries: SourceEntry[]; claims: ReturnType<typeof readSources>['claims']; all: EvidenceVersion[]; base: EvidenceVersion[]; ranker: Ranker }

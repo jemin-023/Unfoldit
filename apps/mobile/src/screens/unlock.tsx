@@ -1,5 +1,6 @@
 /** Unlocking, the recovery code, and what to say when the vault cannot be opened. */
 import { useEffect, useRef, useState } from 'react';
+import { Phase11Card } from '#selftest';
 import { StyleSheet, Text, View } from 'react-native';
 import native, { type KeyFailure } from '../../modules/vault/src';
 import type { Key } from '../i18n';
@@ -36,6 +37,7 @@ export function BrokenScreen({ why }: { why: Broken }) {
       <Card tone="errorCard"><Body id="broken">{t(`broken.${why}`)}</Body></Card>
       {message && <Notice>{t(message)}</Notice>}
       <Button id="retry" label={t('broken.retry')} disabled={busy} onPress={() => work(() => session.start())} />
+      <Phase11Card />
       {/* Never offered where updating the app would help instead. */}
       {why !== 'newer' && why !== 'cipher' && (sure
         ? <Card tone="errorCard"><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="restart-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="restart-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
