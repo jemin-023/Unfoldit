@@ -29,7 +29,7 @@ class VaultModule : Module() {
   private var trial = false
   private val copy = SaveCopy()
   private fun place(folder: String, prefix: String) = VaultKeys(File(context.noBackupFilesDir, folder), prefix, true, SystemPrompt({ appContext.currentActivity }, { words }, { lastUnlock = it })).apply { tidy() }
-  private val mine by lazy { place("vault", "unfoldit.vault.") }
+  private val mine by lazy { place("vault", "unfoldit.vault.").also { it.opened = FileKey::set } }
   private val practice by lazy { place("vault-trial", "unfoldit.trial.") }
   private val keys get() = if (trial) practice else mine
 

@@ -36,7 +36,7 @@ internal object Hkdf {
 /** What is derived from the vault key. Names are never reused for another purpose. */
 internal object Purpose {
   const val DATABASE = "unfoldit/database/v1"
-  /** Reserved for file keys in Phase 5. */
+  /** For the user's papers, see SealedFiles. */
   const val FILES = "unfoldit/files/v1"
   const val RECOVERY = "unfoldit/recovery/v1"
 }

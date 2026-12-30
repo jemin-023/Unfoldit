@@ -1,1 +1,1 @@
-{ "platforms": ["android"], "android": { "modules": ["com.unfoldit.vault.VaultModule"] } }
+{ "platforms": ["android"], "android": { "modules": ["com.unfoldit.vault.VaultModule", "com.unfoldit.vault.CaptureModule"] } }

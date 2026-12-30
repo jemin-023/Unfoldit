@@ -2,6 +2,7 @@ package com.unfoldit.vault
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import expo.modules.core.interfaces.Package
 import expo.modules.core.interfaces.ReactActivityLifecycleListener
@@ -10,7 +11,8 @@ import expo.modules.core.interfaces.ReactActivityLifecycleListener
 class VaultPackage : Package {
   override fun createReactActivityLifecycleListeners(activityContext: Context): List<ReactActivityLifecycleListener> = listOf(
     object : ReactActivityLifecycleListener {
-      override fun onCreate(activity: Activity, savedInstanceState: Bundle?) = Shield.start(activity)
+      override fun onCreate(activity: Activity, savedInstanceState: Bundle?) { Shield.start(activity); if (savedInstanceState == null) Waiting.fromShare(activity.applicationContext, activity.intent) }
+      override fun onNewIntent(intent: Intent?): Boolean { Waiting.fromShare(activityContext.applicationContext, intent); return false }
       override fun onPause(activity: Activity) = Shield.cover(activity)
     }
   )

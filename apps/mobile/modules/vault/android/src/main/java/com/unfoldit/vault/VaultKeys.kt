@@ -34,6 +34,8 @@ internal class VaultKeys(folder: File, private val prefix: String, private val a
   private val file = KeyFile(folder)
   private val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
   private var pending: Pending? = null
+  /** Gets the key for the user's files whenever the vault opens. The throwaway vaults of the self-test leave it out. */
+  internal var opened: ((ByteArray) -> Unit)? = null
   /** The vault key after a recovery, so the lock can be set up again. Kept for a few minutes at most. */
   private var recovered: Pair<ByteArray, Long>? = null
 
@@ -135,7 +137,10 @@ internal class VaultKeys(folder: File, private val prefix: String, private val a
   private fun KeyState.aliases() = slots.values.map { it.alias }.filter { it.isNotEmpty() }.toSet()
   private fun nextVersion(s: KeyState) = s.slots.values.maxOf { it.version } + 1
   private fun digest(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b)
-  private fun databaseKey(vaultKey: ByteArray, vaultId: String) = Hkdf.derive(vaultKey, vaultId.toByteArray(), Purpose.DATABASE.toByteArray(), 32).hex()
+  private fun databaseKey(vaultKey: ByteArray, vaultId: String): String {
+    opened?.invoke(Hkdf.derive(vaultKey, vaultId.toByteArray(), Purpose.FILES.toByteArray(), 32))
+    return Hkdf.derive(vaultKey, vaultId.toByteArray(), Purpose.DATABASE.toByteArray(), 32).hex()
+  }
   private fun afterRecovery() = recovered?.takeIf { SystemClock.elapsedRealtime() - it.second < 10 * 60_000 }?.first
   private fun newAlias(slot: String) = "$prefix$slot.${UUID.randomUUID()}"
   private fun sweep(keep: Set<String>) { for (a in store.aliases().toList()) if (a.startsWith(prefix) && a !in keep) store.deleteEntry(a) }
