@@ -14,7 +14,16 @@ interface Hit<K> extends Span { key: K; from: number; to: number }
 
 const AGES: Record<string, string> = { fifteen: '15', sixteen: '16', eighteen: '18' };
 const stem = (t: string) => { if (AGES[t]) return AGES[t]; const w = t.replace(/'s?$|'$/, ''); if (w.length > 5 && w.endsWith('ies')) return `${w.slice(0, -3)}y`; return w.length > 3 && /[^sui]s$/.test(w) ? w.slice(0, -1) : w; };
-const tokens = (p: string, start: number, end: number): Token[] =>
+/** One text is read many times over. The words of each stretch are worked out once; nothing ever changes them. */
+let lastText = ''; const readBefore = new Map<number, Token[]>();
+function tokens(p: string, start: number, end: number): Token[] {
+  if (p !== lastText) { lastText = p; readBefore.clear(); }
+  const key = start * 0x4000000 + end, known = readBefore.get(key);
+  if (known) return known;
+  const made = tokensAt(p, start, end); readBefore.set(key, made);
+  return made;
+}
+const tokensAt = (p: string, start: number, end: number): Token[] =>
   [...p.slice(start, end).matchAll(/[\p{L}\p{M}]+(?:'[\p{L}]+|')?|\d+(?:[.,]\d+)*/gu)].map((m) => ({ t: m[0], stem: stem(m[0]), start: start + m.index, end: start + m.index + m[0].length }));
 
 /** Longest phrases first, never overlapping. The words must be next to each other. */
@@ -37,7 +46,7 @@ function find<K>(p: string, list: Token[], phrases: readonly { key: K; stems: st
 const read = new Map<string, string[]>();
 const phrase = <K>(key: K, words: string) => {
   let stems = read.get(words);
-  if (!stems) { stems = tokens(plain(words), 0, words.length).map((t) => t.stem); read.set(words, stems); }
+  if (!stems) { stems = tokensAt(plain(words), 0, words.length).map((t) => t.stem); read.set(words, stems); }
   return { key, stems };
 };
 
@@ -81,7 +90,7 @@ function sourcesOf(claims: readonly Claim[], evidence: readonly EvidenceVersion[
       years: [...new Set([first.period.year, ...(first.period.label.match(/\b\d{4}\b/g) ?? []).map(Number)])],
       published: [...new Set(evidence.flatMap((e) => (mine.has(e.claimId) && e.times.published.state === 'known' ? [Number(e.times.published.value.slice(0, 4))] : [])))],
       names: a.source.map((n) => phrase(id, n)), methods: a.method.map((n) => phrase(id, n)), groups: [...groups.values()], topics: [...new Set(list.flatMap((c) => c.aliases.metric.flat()))].map((w) => phrase(w, w)),
-      known: new Set([...tokens(plain(text), 0, text.length).map((t) => t.stem), ...[...groups.values()].flatMap(g => g.stems)]),
+      known: new Set([...tokensAt(plain(text), 0, text.length).map((t) => t.stem), ...[...groups.values()].flatMap(g => g.stems)]),
     };
   });
 }
@@ -135,7 +144,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const q = plain(text);
     const exact = sources.filter((s) => s.identifiers.some((id) => { const i = q.indexOf(id); return i >= 0 && !/[a-z0-9]/.test(q[i - 1] ?? ' ') && !/[a-z0-9]/.test(q[i + id.length] ?? ' '); }));
     if (exact.length === 1) return { ids: [exact[0]!.id], exact: true };
-    const ids = sameName(find(q, tokens(q, 0, q.length), allNames));
+    const ids = sameName(find(q, tokensAt(q, 0, q.length), allNames));
     return { ids: editions(ids, yearsIn(q), sources), exact: false };
   };
   /** Every source that owns one of the names found. Two editions share a name. */
@@ -275,7 +284,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         const context = draft.statements.slice(paragraphStart, index).map((x) => tokens(p, x.start, x.end)).reverse();
         const list = tokens(p, seg.start, seg.end), whole = tokens(p, s.start, s.end);
         const older = draft.statements.slice(0, paragraphStart).map((x) => tokens(p, x.start, x.end)).reverse();
-        const look = (x: Source) => assess(x, use, s, seg, list, whole, segments.indexOf(seg), wordy(use) ? items : figures, segments, context, refs, older);
+        const seen = new Map<Source, Judged[]>(), look = (x: Source): Judged[] => { let j = seen.get(x); if (!j) { j = judgeAll(x); seen.set(x, j); } return j; };
+        const judgeAll = (x: Source) => assess(x, use, s, seg, list, whole, segments.indexOf(seg), wordy(use) ? items : figures, segments, context, refs, older);
         const found = refsFor(refs, seg, s, use);
         let { refs: mine, unclear } = found;
         let chosen = mine;
@@ -472,6 +482,8 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
       if (claim && [...history.at(-1)!.ids].every((x) => x[0] === '?')) history.at(-1)!.ids = new Set([claim.sourceId]);
     });
   });
+  // Nothing of a private text stays behind.
+  lastText = ''; readBefore.clear();
   return draft.uses.map((u) => links.get(u.id)!);
 
   /** The group a comparison names for itself, if any. "other" means it names one that none of the linked figures has. */
