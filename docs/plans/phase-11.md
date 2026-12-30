@@ -27,9 +27,14 @@ Run from the repository root with `uv run --project services/api pytest -c servi
 
 The real publisher delivered one signed correction on the first catch-up. The second catch-up added no event or case revision. No draft text was changed. The run exercised the mobile update code on the PC, so the Android phone check remains open.
 
-## Second milestone · DU and UGC education
+## Shared pack contract
 
-- [ ] Define a pack contract with owner, reviewer, jurisdiction, operation, required inputs, source references and versions, expiry, test references and a disable switch. Declare supported source, language, format and action combinations. Use the labels **reviewed decision**, **comparison only** and **test only**. A pack without both named people ships disabled.
+- [x] Define the [shared pack contract and selector](../../packages/core/src/domain-packs.ts). A pack declares its owner, reviewer, jurisdiction, operation, required inputs, exact source versions, expiry, test references, and switch. Each coverage row declares a source version, language, format, and action together.
+- [x] Test the selector with made-up metadata. Disabled, expired and unreviewed packs are unavailable. Comparison-only packs cannot give a decision, and test-only packs require a self-test caller. Missing facts and overlapping matches yield no selected pack.
+
+## First pack · DU and UGC education
+
+- [ ] Wire the selector into the app with an approved pack catalog after the historical replay acceptance gate is closed.
 - [ ] Start with historical fixtures for the six education checks. Cover refund eligibility and amount, original certificates, caution money, refund turnaround, advance fees and compulsory prospectus purchase. Keep the exclusions and exact source passages visible. Overlapping DU and UGC scope stays conditional whenever the applicable authority or coverage is unresolved.
 - [ ] Keep the three grievance clocks distinct. Exercise the committee's preferred 15 working days, the 15-day appeal from receipt of the decision and the Ombudsperson's 30-day handling example. Record each trigger, calendar and wording. Use historical fixtures until the applicable sources and scope have been reviewed.
 - [ ] Verify a worked case with a recorded expected result for each enabled pack, an overlapping-scope case, and an unsupported document with traceable extraction and no verdict. Check the disable switch and expiry on the candidate build.
