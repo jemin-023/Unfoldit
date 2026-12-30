@@ -7,7 +7,7 @@ export const OF_FIGURES = set(`
 underscore underline illustrate demonstrate exemplify emphasise reinforce reflect signal signify denote depict summarise substantiate corroborate contradict quantify equate correspond constitute comprise
 plummet plateau fluctuate stagnate stabilise accelerate decelerate surge soar slump rebound dip shrink widen lengthen shorten stretch diverge converge oscillate accumulate persist prevail
 breach surpass outstrip outpace overshoot undershoot exceed approach near encompass span straddle
-baseline base benchmark magnitude increment decrement uplift uptick upturn downturn surplus shortfall deficit outlier midpoint endpoint maximum minimum subtotal aggregate tally
+prevalence baseline base benchmark magnitude increment decrement uplift uptick upturn downturn surplus shortfall deficit outlier midpoint endpoint maximum minimum subtotal aggregate tally
 numerical statistical quantitative cumulative incremental proportional annualised approximate respective corresponding
 numerically statistically cumulatively proportionally incrementally
 `);
@@ -95,6 +95,9 @@ average typical monthly weekly daily annual yearly
 
 /** Words for people and households that do not end in "s". Other plurals are caught by their ending. */
 export const PEOPLE = set(`men women children people youth staff police clergy faculty workforce public elderly retired unemployed disabled poor rich rural urban suburban male female young older younger senior junior boy girl man woman child person`);
+
+/** Words that tie a figure to one place. A source about a whole country does not have that figure, unless it uses the word itself. */
+export const LOCAL = set(`local locally regional region borough county district ward wards parish constituency neighbourhood city town village council trust school schools hospital surgery practice estate`);
 
 /** Words after a group that make it smaller: "supervisors aged 50", "renters with children". */
 export const NARROWS = set(`aged with without earning living based whose employed born under over outside inside near`);

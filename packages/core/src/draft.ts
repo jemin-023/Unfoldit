@@ -53,7 +53,9 @@ function numbersIn(p: string): Found[] {
     if (!isDigit && !unit && !points) continue; // "two surveys", "one of them"
     if (!unit && !points && !bare(p, start, end, digits)) continue;
     const text = isDigit ? digits.replaceAll(',', '') : '';
-    out.push({ start, end, at: start + whole.indexOf(digits), value: isDigit ? (isDecimalText(text) ? dec(text) : null) : wordValue(digits), unit, points });
+    // "£97m" is not 97 pounds.
+    const large = !!money && /^ ?(?:m|mn|bn|k|million|billion|thousand|lakh|lakhs|crore|crores)\b/.test(p.slice(end, end + 12));
+    out.push({ start, end, at: start + whole.indexOf(digits), value: large ? null : isDigit ? (isDecimalText(text) ? dec(text) : null) : wordValue(digits), unit, points });
   }
   // "one in five", "3 out of 10"
   for (const m of p.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine) (?:in|out of)(?: every)? (\d+|two|three|four|five|six|seven|eight|nine|ten|twenty|a hundred)\b(?! ?(?:%|per ?cent|percent))/g)) {
@@ -77,7 +79,10 @@ function bare(p: string, start: number, end: number, digits: string): boolean {
   if (/^(st|nd|rd|th)\b/.test(after) || /^[a-z]/.test(after)) return false;
   if (/^ ?[-/:.]\d/.test(after) || /\d ?[-/:.] ?$/.test(before)) return false;
   if (new RegExp(`^ (?:${MONTHS})\\b`).test(after) || new RegExp(`\\b(?:${MONTHS}) $`).test(before)) return false;
-  if (/\b(?:figure|fig\.?|table|chart|section|sections|question|part|chapter|page|pages|pp?\.|phase|step|item|note|appendix|annex|no\.|number|version|wave|round|volume|vol\.|issue|day|week|room|gate|clause|q|age|ages|aged|over|under|#) ?$/.test(before)) return false;
+  if (/\b(?:figure|fig\.?|table|chart|section|sections|question|part|chapter|page|pages|pp?\.|phase|step|item|note|appendix|annex|no\.|number|version|wave|round|volume|vol\.|issue|day|week|room|gate|clause|q|age|ages|aged|over|under|year|years|grade|class|stage|key stage|#) ?$/.test(before)) return false;
+  // "aged 18 to 64", "(aged 10-11 years)": both ends are ages. "2 million" and "25kg" are counts and weights, not shares.
+  if (/\b(?:age|ages|aged|years?) \d{1,3}(?: years?)? (?:to|and|or) $/.test(before) || /\(\d{1,3} to $/.test(before) && /^\)/.test(after) || /^ to \d{1,3}\)/.test(after) && /\($/.test(before)) return false;
+  if (/^ ?(?:million|billion|thousand|hundred|kg|kilograms?|grams?|km|miles|metres|cm|mm|litres?|people|children|adults|pupils)\b/.test(after)) return false;
   if (/^ (?:and over|and above|or over|or older|and older|or more years|years? old|to \d+ year|years?\b|months?\b|weeks?\b|days?\b|hours?\b|am\b|pm\b)/.test(after)) return false;
   if (/(?:^|\n) *\(?$/.test(before) && /^[.)] /.test(after)) return false; // a list number
   if (/[[(]$/.test(before) && /^[\])]/.test(after)) return false; // a citation mark
@@ -165,12 +170,14 @@ function sideBefore(p: string, from: number, to: number): Use['comparator'] {
 function doubtsAbout(p: string, s: Statement, n: Found): string[] {
   const before = p.slice(Math.max(s.start, n.start - 40), n.start), after = p.slice(n.end, Math.min(s.end, n.end + 40));
   const out: string[] = [];
-  if (n.points) out.push('a difference, not a share');
+  const clause = p.slice(Math.max(s.start, n.start - 140), n.start).replace(/^[^]*[;:]/, '');
+  // "The gap between ... was 13%", "confidence intervals from 22.1%": such a number is no level.
+  if (n.points || /\b(?:gap|difference|disparity|margin of error|odds(?: ratio)?|confidence intervals?)\b[^,]*$/.test(clause)) out.push('a difference, not a share');
   if (n.value === null) out.push('the number could not be read exactly');
   if (/\b(?:nearly|almost|just under|just over|over|under|more than|less than|at least|at most|up to|above|below|fewer than|close to|no more than|no less than|well over|well under|approaching) ?$/.test(before.replace(/\b\w+(?:ed|t|e|s) up to $/, ''))) out.push('it says more or less than this number');
   if (/^ (?:or (?:more|less|so|fewer|higher|lower)|more|less|higher|lower|fewer)\b/.test(after)) out.push('it says more or less than this number');
   if (/\b(?:rose|risen|rise|fell|fallen|fall|grew|grown|growth|increased?|decreased?|dropped?|drop|jumped|climbed|declined?|up|down|gained?|lost|improved|slipped|cut|reduced|gap|difference)(?: of| by)? ?(?:of |by )$/.test(before) || /\b(?:up|down) $/.test(before)) out.push('a change, not a level');
-  if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom [^.;]{1,32} to $/.test(before))) out.push('part of a range');
+  if (/\bbetween $/.test(before) || /^ ?(?:-|to) ?\d/.test(after) && !/\bfrom $/.test(before) || (/\d ?%? ?(?:-|to) ?$/.test(before) && !/\bfrom (?:[^.;]|\.(?=\d)){1,32} to $/.test(before))) out.push('part of a range');
   return out;
 }
 

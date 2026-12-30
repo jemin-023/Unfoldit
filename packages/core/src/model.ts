@@ -14,6 +14,10 @@ export interface Aliases { source: string[]; identifiers: string[]; metric: stri
 export interface Claim {
   id: string; sourceId: string; seriesId: string;
   metric: string; group: string;
+  /** For a group made of two, such as an age and an area: the two groups. The text has to name both. */
+  parts?: { label: string; names: string[] }[];
+  /** What kind of group this is, when the source has groups made of two. */
+  dim?: string;
   /** True for the figure about everyone the source covers. */
   wholeGroup: boolean;
   geography: string; period: Period; denominator: string; method: string; unit: Unit; aliases: Aliases;
@@ -64,7 +68,9 @@ export interface SourceEntry {
   id: string; synthetic: boolean; title: string; publisher: string; published: string; observed: string;
   names: string[]; identifiers: string[]; period: Period; geography: string; geographyNames: string[]; method: string; methodNames: string[];
   metrics: Record<string, { label: string; words: string[][]; unit: Unit; denominator: string }>;
-  groups: Record<string, { label: string; names: string[]; plainNames?: string[]; whole?: boolean }>;
+  groups: Record<string, { label: string; names: string[]; plainNames?: string[]; whole?: boolean;
+    /** What kind of group it is, such as an age or an area, and for a group made of two: which ones. */
+    dim?: string; parts?: string[] }>;
   excerpt: string[];
   claims: { metric: string; group: string; value: string; anchor: string; published?: string; earlier?: { value: string; published: string; anchor: string } }[];
 }
@@ -81,7 +87,7 @@ export function readSources(entries: readonly SourceEntry[]): { claims: Claim[];
       const id = `${s.id}/${c.metric}/${c.group}`;
       claims.push({
         id, sourceId: s.id, seriesId: `${s.id}/${c.metric}`, metric: metric.label, group: group.label, wholeGroup: !!group.whole,
-        geography: s.geography, period: s.period, denominator: metric.denominator, method: s.method, unit: metric.unit,
+        geography: s.geography, period: s.period, denominator: metric.denominator, method: s.method, unit: metric.unit, ...(group.dim ? { dim: group.dim } : {}), ...(group.parts ? { parts: group.parts.map((k) => { const g = s.groups[k]; if (!g) throw new RangeError(`${s.id}: unknown part ${k}`); return { label: g.label, names: g.names }; }) } : {}),
         aliases: { source: s.names, identifiers: s.identifiers, metric: metric.words, group: group.names, plainGroup: group.plainNames ?? [], geography: s.geographyNames, method: s.methodNames },
       });
       const version = (value: string, published: string, anchor: string, origin: EvidenceOrigin): EvidenceVersion => ({
