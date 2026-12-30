@@ -17,7 +17,10 @@ const config: ExpoConfig = {
       'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.USE_FINGERPRINT',
     ],
-    intentFilters: [{ action: 'SEND', category: ['DEFAULT'], data: [{ mimeType: 'application/pdf' }] }],
+    intentFilters: [
+      { action: 'SEND', category: ['DEFAULT'], data: [{ mimeType: 'application/pdf' }, { mimeType: 'image/*' }, { mimeType: 'text/plain' }] },
+      { action: 'SEND_MULTIPLE', category: ['DEFAULT'], data: [{ mimeType: 'image/*' }] },
+    ],
   },
   plugins: [
     ['expo-sqlite', { useSQLCipher: true, enableFTS: true }],

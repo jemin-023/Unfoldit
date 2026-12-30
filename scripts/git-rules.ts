@@ -16,3 +16,22 @@ const PATTERNS: [RegExp, string][] = [
   [/(?:SARVAM|OPENAI|GEMINI|ANTHROPIC)_API_KEY\s*=\s*["']?[A-Za-z0-9_-]{12,}/, 'provider key'],
 ];
 export const secretIn = (text: string): string | null => PATTERNS.find(([re]) => re.test(text))?.[1] ?? null;
+
+const READING = 'packages/fixtures/reading/';
+const ORIGINS = ['public', 'licensed', 'made-up'];
+/** The path inside the reading fixtures, or null for any other file. Private papers have no folder, because they never come to the PC. */
+export const isReadingFixture = (path: string): string | null => (path.startsWith(READING) ? path.slice(READING.length) : null);
+
+/** Every reading fixture needs an entry in papers/sources.json with its origin and SHA-256. An absent folder has nothing to check. */
+export function readingProblems(files: { path: string; sha256: string }[], sources: Record<string, unknown> | null): string[] {
+  const out: string[] = [];
+  for (const { path, sha256 } of files) {
+    if (path === 'papers/sources.json') continue;
+    const entry = sources?.[path];
+    if (entry === undefined || entry === null) { out.push(`reading/${path}: no entry in papers/sources.json`); continue; }
+    const { origin, sha256: digest } = typeof entry === 'object' ? (entry as { origin?: unknown; sha256?: unknown }) : { origin: undefined, sha256: undefined };
+    if (typeof origin !== 'string' || !ORIGINS.includes(origin)) out.push(`reading/${path}: origin must be public, licensed or made-up`);
+    else if (digest !== sha256) out.push(`reading/${path}: digest does not match papers/sources.json`);
+  }
+  return out;
+}

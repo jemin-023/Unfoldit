@@ -1,0 +1,14 @@
+{
+  "papers/hindi-notice.png": {
+    "origin": "made-up",
+    "sha256": "8615b40dbcc2f434fc6d861869f1478bbf1c5b3b1e0ee9faa1c223dc5b810f11"
+  },
+  "papers/hindi-notice.pdf": {
+    "origin": "made-up",
+    "sha256": "0e85e960d8934db96022c72b59e243ea604236952ee004e3b12ce99602566589"
+  },
+  "papers/hindi-notice.expected.json": {
+    "origin": "made-up",
+    "sha256": "002f42d0875a43a30ca961b3f70cd0519bd1da1f63af095e61f9a0089f695db7"
+  }
+}
