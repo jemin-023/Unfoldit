@@ -25,13 +25,14 @@ const CONDITION = 'only\\s+if|provided(?:\\s+that)?|subject\\s+to|in\\s+case|in\
 const limiterRe = (): RegExp => new RegExp(`${NOT_LETTER}(?:(${EXCEPTION})|(${CONDITION}))${NOT_LETTER_AFTER}`, 'giu');
 
 // Modals, negative first so that "must not" is never read as "must".
-const NEG = "(?:must|shall|may|will|can|could)\\s+not|cannot|can't|mustn't|shan't|won't|do\\s+not|don't|(?:is|are)\\s+(?:not\\s+(?:allowed|permitted)|prohibited|forbidden|barred)|नहीं\\s+(?:होगा|होंगे|होगी|चाहिए|करना\\s+चाहिए|सकता|सकते|सकती|सकेगा|सकेंगे|सकेगी)|मना|वर्जित|निषिद्ध";
+const NEG = "(?:must|shall|may|will|can|could)\\s+not|cannot|can't|mustn't|shan't|won't|do\\s+not|don't|(?:is|are)\\s+(?:prohibited|forbidden|barred)|नहीं\\s+(?:होगा|होंगे|होगी|चाहिए|करना\\s+चाहिए|सकता|सकते|सकती|सकेगा|सकेंगे|सकेगी)|मना|वर्जित|निषिद्ध";
+const NOT_RULE_RE = /(?<![\p{L}\p{M}])(?:(?:is|are)\s+not\s+(?:refundable|transferable|allowed|permitted|valid|accepted)|non[\s-]refundable)(?![\p{L}\p{M}])/iu;
 const MUST = '(?:must|shall|(?:is|are)\\s+required\\s+to|(?:is|are)\\s+obliged\\s+to|has\\s+to|have\\s+to|needs?\\s+to|अनिवार्य|आवश्यक|होगा|होंगे|होगी|चाहिए)';
 const MAY = '(?:may|can|(?:is|are)\\s+(?:allowed|permitted|entitled)\\s+to|सकता|सकते|सकती|सकेगा|सकेंगे|सकेगी)';
 const modalRe = (): RegExp => new RegExp(`${NOT_LETTER}(?:(${NEG})|(${MUST})|(${MAY}))${NOT_LETTER_AFTER}`, 'giu');
 
 /** "May" with a capital is a month, not a permission. */
-const hasModalWord = (t: string): boolean => [...t.matchAll(modalRe())].some((m) => m[0] !== 'May');
+const hasModalWord = (t: string): boolean => [...t.matchAll(modalRe())].some((m) => m[0] !== 'May') || NOT_RULE_RE.test(t);
 /** Words that cut a rule down without being on the list of limiting words: they must not slip through inside a plain sentence. */
 const CUTS_RE = /(?<![\p{L}\p{M}])(?:exempt(?:ed|ion)?|waive[sd]?|waiver|not\s+apply|does\s+not|free\s+of|free\s+from|unapplicable)(?![\p{L}\p{M}])|छूट|मुक्त|माफ/iu;
 const NEGATION_RE = /(?<![\p{L}\p{M}])(?:not|no|never|neither|nor|without|none)(?![\p{L}\p{M}])|नहीं|बिना/iu;
@@ -170,8 +171,11 @@ function readSentences(block: Block, src: Source, sentences: readonly [number, n
     // No modal: a deadline, an amount, a definition or a consequence, or the block is not explained.
     const here = claims.filter((c) => c.value.state === 'known' && text.slice(a, b).includes(c.raw));
     const body = text.slice(a, b);
-    if (NEGATION_RE.test(body)) return 'unsupported';
-    const move: Move | null = CONSEQUENCE_RE.test(body) ? 'consequence'
+    const ruleEnd = found[0] ? found[0].index : b;
+    const notRule = NOT_RULE_RE.test(text.slice(a, ruleEnd));
+    if (!notRule && NEGATION_RE.test(body)) return 'unsupported';
+    const move: Move | null = notRule ? 'must-not'
+      : CONSEQUENCE_RE.test(body) ? 'consequence'
       : DEFINITION_RE.test(body) ? 'definition'
       : here.some((c) => c.kind === 'date') && DEADLINE_RE.test(body) ? 'deadline'
       : here.some((c) => c.kind === 'money' || c.kind === 'percent') ? 'amount'
@@ -222,8 +226,8 @@ function addModalSentence(d: Draft, src: Source, claims: readonly ReadClaim[], a
   }
   const hindi = isHindi(text.slice(a, b));
   const whoText = hindi ? '' : trimEdge(text.slice(whoFrom, whoTo));
-  // In Hindi the modal ends the clause, so what comes before it is the rule; in English what follows it is.
-  const what = hindi ? trimEdge(text.slice(whoFrom, whoTo)) : trimEdge(text.slice(tailFrom, tailTo));
+  // In Hindi the modal ends the clause, so what comes before it is the rule; keep a must-not word so the text never reads as its opposite.
+  const what = hindi ? trimEdge(text.slice(whoFrom, m.move === 'must-not' ? m.end : whoTo)) : trimEdge(text.slice(tailFrom, tailTo));
   if (!what) return 'unclear-scope';
   const idx = pushPart(d, src, claims, m.move, whoText, what, Math.min(whoFrom, tailFrom), Math.max(whoTo, tailTo));
   for (const l of limits) d.limits.push({ ...l, of: [idx] });

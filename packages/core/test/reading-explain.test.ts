@@ -69,7 +69,7 @@ test('what cannot be placed or read stops the explanation', () => {
   assert.equal(why(explain('The tenant should consider paying soon.')), 'unsupported');
   // Words that cut a rule down without being on the list are never dropped quietly.
   assert.equal(why(explain('Students must pay the fee. This does not apply to fees above ₹500.')), 'unclear-scope');
-  assert.equal(why(explain('The fee of ₹500 is not refundable.')), 'unsupported');
+  assert.equal(why(explain('The fee of ₹500 is not paid.')), 'unsupported');
   assert.equal(why(explain('Staff must not enter unless authorised and only during office hours.')), 'nested-exception');
   assert.equal(why(run([page('p1', [line('p1', 1, 'Students must pay', 0.1), line('p1', 2, null, 0.14, 'unread'), line('p1', 3, 'by 5 May.', 0.18)])])), 'unread-line');
   assert.equal(why(run([page('p1', [line('p1', 1, 'Students must pay by 5 May.', 0.1, 'uncertain')])])), 'uncertain-line');
@@ -83,6 +83,7 @@ test('a clause that exists in the paper is not a missing reference', () => {
 test('Hindi rules, exceptions and modals', () => {
   const e = ok(explain('शुल्क वापस नहीं होगा, सिवाय चिकित्सा कारणों के।'));
   assert.equal(e.parts[0]!.move, 'must-not');
+  assert.equal(e.parts[0]!.what, 'शुल्क वापस नहीं होगा');
   assert.equal(e.limits[0]!.kind, 'exception');
   assert.match(e.limits[0]!.words, /चिकित्सा कारणों/);
   assert.equal(ok(explain('यदि छात्र अनुपस्थित हो तो शुल्क देना होगा।')).limits[0]!.kind, 'condition');
@@ -92,6 +93,34 @@ test('a deadline notice is explained as a deadline, with its date claim', () => 
   const e = ok(explain('In this context, it is hereby notified that the last date of admissions has been further extended till Sunday, December 20, 2026.'));
   assert.equal(e.parts[0]!.move, 'deadline');
   assert.equal(e.parts[0]!.claims.length, 1);
+});
+
+test('common negated rule predicates stay intact as must-not with their limits', () => {
+  const e = ok(explain('The deposit is not refundable if the tenant leaves before 30 June 2027.'));
+  assert.equal(e.parts[0]!.move, 'must-not');
+  assert.equal(e.parts[0]!.who, null);
+  assert.equal(e.parts[0]!.what, 'The deposit is not refundable');
+  assert.deepEqual(e.limits.map((l) => ({ kind: l.kind, words: l.words, of: l.of })), [
+    { kind: 'condition', words: 'if the tenant leaves before 30 June 2027', of: [0] },
+  ]);
+
+  for (const [sent, expectedWhat, expectedKind, expectedLimit] of [
+    ['The deposit is non-refundable if cancelled late.', 'The deposit is non-refundable', 'condition', 'if cancelled late'],
+    ['The pass is not transferable unless approved.', 'The pass is not transferable', 'exception', 'unless approved'],
+    ['Parking is not allowed except for residents.', 'Parking is not allowed', 'exception', 'except for residents'],
+    ['Late entry is not permitted unless approved.', 'Late entry is not permitted', 'exception', 'unless approved'],
+    ['The form is not valid unless signed.', 'The form is not valid', 'exception', 'unless signed'],
+    ['Cash is not accepted except on Mondays.', 'Cash is not accepted', 'exception', 'except on Mondays'],
+  ] as const) {
+    const r = ok(explain(sent));
+    assert.equal(r.parts[0]!.move, 'must-not', sent);
+    assert.equal(r.parts[0]!.who, null, sent);
+    assert.equal(r.parts[0]!.what, expectedWhat, sent);
+    assert.deepEqual(r.limits.map((l) => ({ kind: l.kind, words: l.words, of: l.of })), [
+      { kind: expectedKind, words: expectedLimit, of: [0] },
+    ], sent);
+  }
+  assert.equal(why(explain('The office is not open on Sunday.')), 'unsupported');
 });
 
 test('property: every generated limit is on the part the generator put it on, and the words come from the paper', () => {
