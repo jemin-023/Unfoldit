@@ -1,5 +1,5 @@
 /** Which reminders a plan needs, and when the one follow-up is due. Nothing here knows about a phone. */
-import { addWorkingDays, endOfDay, type WorkCalendar } from './dates.ts';
+import { addWorkingDays, endOfDay, INDIA, type WorkCalendar } from './dates.ts';
 import type { PlanStep, Timing } from './plan.ts';
 import { addDays, daysBetween, type CivilDate } from './values.ts';
 
@@ -25,8 +25,9 @@ export function remindersFor(steps: readonly PlanStep[], timings: ReadonlyMap<st
   for (const s of steps) {
     const t = timings.get(s.id);
     if (!t || s.state !== 'open' || t.status === 'passed' || t.status === 'needs-receipt-date') continue;
-    const last = t.official ?? t.startBy, end = last && s.due.kind !== 'none' ? endOfDay(last, s.due.zone) : null, by = end === null ? null : end - MARGIN;
-    put(s.target, s.id, 'planned', null);
+    // A step without a date of its own takes its latest start from the steps after it, and those count in India.
+    const last = t.official ?? t.startBy, end = last ? endOfDay(last, s.due.kind === 'none' ? INDIA : s.due.zone) : null, by = end === null ? null : end - MARGIN;
+    put(s.target, s.id, 'planned', s.target && last && s.target <= last ? by : null);
     put(t.startBy, s.id, 'latest-start', by);
     if (t.official) { put(addDays(t.official, -1), s.id, 'day-before', by); put(addDays(t.official, 1), s.id, 'check-after', null); }
   }

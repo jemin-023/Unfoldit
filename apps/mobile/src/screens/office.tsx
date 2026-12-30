@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import native from '../../modules/vault/src';
 import { factsOf } from '../case/build';
 import { COVERED_ID, page as pageOf } from '../case/example';
-import { approvalFor, contactLine, firstDraft, followUpContent, followUpFor, forChannel, newContent, officialContacts, reserveSend, sampleReceipt, withFile } from '../case/office';
+import { approvalFor, contactLine, firstDraft, followUpContent, followUpDeadline, followUpFor, forChannel, newContent, officialContacts, reserveSend, sampleReceipt, withFile } from '../case/office';
 import { handOver } from '../handoff';
 import { sayDate } from '../i18n';
 import { today } from './plan';
@@ -29,9 +29,8 @@ export function Office({ id, back }: { id: string; back: () => void }) {
     if (!(await session.run((v) => v.office(id))).draft) { const first = await newContent(next, assetDigest); await session.run((v) => v.saveOffice(id, first, 'edited')); }
     const state = await session.run((v) => v.office(id));
     const handoffs = await session.run((v) => v.handoffs(id)), replies = await session.run((v) => v.replies(id)), plan = await session.run((v) => v.plan(id));
-    // The nearest last day of the plan that is still ahead: a follow-up after it would be for nothing.
-    const days = [...timeline(plan.steps, plan.facts, today(), WEEKENDS).values()].flatMap((x) => (x.official && x.official >= today() ? [x.official] : [])).sort();
-    setLeft({ handoffs, replies, deadline: days[0] ?? null });
+    const times = timeline(plan.steps, plan.facts, today(), WEEKENDS);
+    setLeft({ handoffs, replies, deadline: followUpDeadline(plan.steps.map((s) => ({ state: s.state, official: times.get(s.id)!.official })), today()) });
     setCase(next); setOffice(state); setText(state.draft!.text); setTo(state.draft!.recipient);
   };
   useEffect(() => { work(load); }, [id]);
@@ -51,6 +50,8 @@ export function Office({ id, back }: { id: string; back: () => void }) {
     await load();
   });
   const channel: Channel = draft.channel ?? 'simulated', own = channel !== 'simulated', contacts = officialContacts(c), contact = contacts.find((x) => x.kind === (channel === 'dialler' ? 'phone' : 'email'));
+  // One follow-up only: once it has left, this draft is not approved again.
+  const followed = !!draft.followUpOf && left.handoffs.some((h) => h.action === 'follow-up' && h.userSaid !== 'not-sent');
   const waiting = left.handoffs.find((h) => h.userSaid === null), follow = draft.followUpOf ? null : followUpFor(left.handoffs, left.replies, left.deadline, today());
   const choose = (way: Channel) => keepAll(forChannel(c, { ...content, recipient: to, text }, way, { testApp: TEST_APP, reference: `UF-${newId().slice(0, 8).toUpperCase()}` }), 'channel');
   const keepAll = (next: OfficeContent, reason: Ended) => work(async () => { await session.run((v) => v.saveOffice(id, next, reason)); await load(); });
@@ -68,7 +69,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
       {message && <Notice>{t(message)}</Notice>}{said && <Notice id="office-said">{said}</Notice>}
       {waiting && <DidYouSend key={waiting.id} handoff={waiting} done={() => work(load)} />}
       {!draft.followUpOf ? <Card title={t('send.way')}><Choices id="office-way" chosen={channel} onChoose={(way) => { if (way !== channel) choose(way); }} items={[{ key: 'simulated' as Channel, label: t('send.simulated') }, { key: 'email' as Channel, label: t('send.email') }, ...(contacts.some((x) => x.kind === 'phone') ? [{ key: 'dialler' as Channel, label: t('send.dialler') }] : [])]} /></Card>
-        : <Card><Body id="follow-up-note">{t('send.followUpNow')}</Body></Card>}
+        : <Card><Body id="follow-up-note">{t('send.followUpNow')}</Body><Button id="follow-up-back" quiet label={t('send.first')} disabled={busy} onPress={() => work(async () => { const first = await newContent(c, assetDigest); await session.run((v) => v.saveOffice(id, first, 'action')); await load(); })} /></Card>}
       {own ? <Card><Body id="office-own">{t('send.own')}</Body></Card> : <Card tone="attention"><Status sign="!" words={t('office.simulated')} /><Body>{t('office.simulatedText')}</Body></Card>}
       {approval && (
         <Card id="approval" tone={valid ? 'good' : 'attention'} title={t(valid ? 'office.approved' : approval.ended === 'used' ? 'office.used' : 'office.ended')}>
@@ -83,7 +84,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
                   <Quote id="preview-text">{draft.text}</Quote>
                   {draft.attachments.length ? draft.attachments.map((a) => <Body key={a.id} id="preview-file">{t('send.previewFile', { name: a.name })}</Body>) : <Body id="preview-file">{t('send.noFile')}</Body>}
                 </>
-              ) : <Body id="preview-to">{t('send.previewTo', { to: draft.recipient })}</Body>}
+              ) : <Body id="preview-to">{draft.recipient ? t('send.previewTo', { to: draft.recipient }) : t('send.previewToEmpty')}</Body>}
               <Status sign="!" words={t('send.cannotTakeBack')} />
               <Row><Button id="office-open" label={t(channel === 'email' ? 'send.openEmail' : 'send.openDialler')} disabled={busy || dirty} onPress={hand} /><Button id="office-withdraw" quiet label={t('office.withdraw')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.withdrawApproval(id)); await load(); })} /></Row>
             </>
@@ -97,7 +98,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
         <Card id="follow-up" title={t('send.followUp')}>
           <Body>{t('send.followUpText')}</Body>
           <Body>{t('send.followUpFrom', { date: sayDate(language, follow.on) })}</Body>
-          <Button id="follow-up-write" label={t('send.followUp')} disabled={busy} onPress={() => keepAll(followUpContent({ ...content, channel: follow.first.channel, reference: follow.first.reference }, follow.first, sayDate('en', localDay(follow.first.createdAt))), 'action')} />
+          <Button id="follow-up-write" label={t('send.followUp')} disabled={busy} onPress={() => keepAll(followUpContent(channel === follow.first.channel ? { ...content, recipient: to, reference: follow.first.reference } : forChannel(c, { ...content, reference: follow.first.reference }, follow.first.channel, { testApp: TEST_APP, reference: follow.first.reference }), follow.first, sayDate('en', localDay(follow.first.createdAt))), 'action')} />
         </Card>
       )}
       {[...o.attempts].reverse().map((a, i) => (
@@ -129,7 +130,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
             : <><Body>{t('office.fileNone')}</Body>{clear && <PagePicture page={pageOf(COVERED_ID, false)} lines={[]} />}<Button id="file-on" quiet label={t('office.fileOn')} disabled={busy} onPress={() => attach(true)} /></>}
       </Card>
       {open || waiting ? <Card id="blocked" tone="attention" title={t('office.blocked')}><Body>{t(open ? 'office.blockedText' : 'send.blocked')}</Body></Card>
-        : !valid && <Card title={t('office.approveTitle')}><Body>{t('office.approveText')}</Body><Button id="office-approve" label={t('office.approve')} disabled={busy || dirty} onPress={() => work(async () => { const r = await session.run((v) => v.approve(approvalFor(newId(), c, draft))); setSaid(r === 'approved' ? null : t(r === 'unresolved' ? 'office.blocked' : 'common.conflict')); await load(); })} /></Card>}
+        : !valid && !followed && <Card title={t('office.approveTitle')}><Body>{t('office.approveText')}</Body><Button id="office-approve" label={t('office.approve')} disabled={busy || dirty} onPress={() => work(async () => { const r = await session.run((v) => v.approve(approvalFor(newId(), c, draft))); setSaid(r === 'approved' ? null : t(r === 'unresolved' ? 'office.blocked' : 'common.conflict')); await load(); })} /></Card>}
     </Page>
   );
 }

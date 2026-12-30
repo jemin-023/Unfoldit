@@ -73,14 +73,14 @@ export function HandoffCard({ i, handoff, replies, stale, done }: { i: number; h
 }
 
 /** On the case itself: the open question, and a warning when a paper changed after something was handed over. */
-export function HandoffWarnings({ c }: { c: OpenCase }) {
+export function HandoffWarnings({ c, changed }: { c: OpenCase; changed: () => void }) {
   const { t } = useApp(), { work } = useWork(), [handoffs, setHandoffs] = useState<Handoff[]>([]);
   const load = async () => setHandoffs(await session.run((v) => v.handoffs(c.id)));
   useEffect(() => { work(load); }, [c]);
   const waiting = handoffs.find((h) => h.userSaid === null);
   return (
     <>
-      {waiting && <DidYouSend handoff={waiting} done={() => work(load)} />}
+      {waiting && <DidYouSend handoff={waiting} done={() => { work(load); changed(); }} />}
       {handoffs.some((h) => isStale(h, c.evaluation.sourceVersions)) && <Card id="case-stale" tone="attention"><Status sign="!" words={t('send.stale')} /></Card>}
     </>
   );

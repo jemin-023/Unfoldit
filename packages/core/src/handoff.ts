@@ -36,13 +36,14 @@ export function suggestLabel(text: string): ReplyLabel | null {
 
 export interface Contact { kind: 'email' | 'phone'; value: string; line: number; quote: string }
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
-const PHONE = /(?<![\w.-])(?:(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}|0\d{2,4}[\s-]\d{6,8})(?![\w-])/g;
+/** Printed numbers often carry a long dash, U+2013. */
+const PHONE = /(?<![\w.-])(?:(?:\+91[\s–-]?)?[6-9]\d{4}[\s–-]?\d{5}|0\d{2,4}[\s–-]\d{6,8})(?![\w–-])/g;
 /** Addresses and numbers that a line of a paper prints. Nothing is guessed or completed. */
 export function contactsIn(lines: readonly { line: number; text: string | null }[]): Contact[] {
   const seen = new Map<string, Contact>();
   for (const { line, text } of lines) {
     if (!text) continue;
-    for (const [kind, pattern] of [['email', EMAIL], ['phone', PHONE]] as const) for (const [value] of text.matchAll(pattern)) if (!seen.has(value)) seen.set(value, { kind, value, line, quote: text });
+    for (const [kind, pattern] of [['email', EMAIL], ['phone', PHONE]] as const) for (const [printed] of text.matchAll(pattern)) { const value = printed.replace(/–/g, '-'); if (!seen.has(value)) seen.set(value, { kind, value, line, quote: text }); }
   }
   return [...seen.values()];
 }

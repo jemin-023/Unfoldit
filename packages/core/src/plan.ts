@@ -56,12 +56,13 @@ export function timeline(steps: readonly PlanStep[], facts: Readonly<Record<stri
   };
   /** Unknown along the whole chain: before it, and after it. */
   const unknown = (s: PlanStep, way: (x: PlanStep) => PlanStep[], seen: Set<string>): boolean => s.lead === null || way(s).some((x) => !seen.has(x.id) && (seen.add(x.id), unknown(x, way, seen)));
-  const before = (s: PlanStep) => s.after.flatMap((id) => byId.get(id) ?? []);
+  // A step that is done was waited for already.
+  const before = (s: PlanStep) => s.after.flatMap((id) => byId.get(id) ?? []).filter((x) => x.state !== 'done');
   return new Map(steps.map((s) => {
     const day = loops.has(s.id) ? null : official.get(s.id)!, start = startBy(s), last = day ?? start;
     const status: Timing['status'] = day && day < today ? 'passed' : day === today ? 'today' : start && start < today ? 'late-start'
       : !last ? (s.due.kind === 'after' && !loops.has(s.id) ? 'needs-receipt-date' : 'no-date') : 'open';
-    return [s.id, { official: day, startBy: start, unknownWait: unknown(s, before, new Set()) || unknown(s, (x) => next.get(x.id)!.filter(live), new Set()), status, targetTooLate: !!(s.target && last && s.target > last) }];
+    return [s.id, { official: day, startBy: start, unknownWait: s.state !== 'done' && (unknown(s, before, new Set()) || unknown(s, (x) => next.get(x.id)!.filter(live), new Set())), status, targetTooLate: !!(s.target && (start ?? day) && s.target > (start ?? day)!) }];
   }));
 }
 
@@ -70,7 +71,8 @@ const fixed = (d: Due): CivilDate | null => (d.kind === 'fixed' ? d.date : null)
 export function mergePlan(saved: readonly PlanStep[], proposed: readonly StepSpec[]): { steps: PlanStep[]; offered: StepSpec[]; moved: string[] } {
   const now = new Map(proposed.map((s) => [s.id, s])), moved: string[] = [];
   const steps = saved.map((old): PlanStep => {
-    if (old.key === 'own') return old;
+    // What no rule proposes is not the sources' to take away.
+    if (old.key === 'own' || (old.key === 'practice' && !now.has(old.id))) return old;
     const spec = now.get(old.id);
     if (!spec) return { ...old, due: { kind: 'none' }, state: 'source-gone' };
     const was = fixed(old.due), is = fixed(spec.due), changed = !!was && !!is && was !== is;

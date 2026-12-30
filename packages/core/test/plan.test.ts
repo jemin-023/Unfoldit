@@ -67,3 +67,11 @@ test('steps that wait for each other give no date instead of a loop', () => {
 test('a plan that needs no list from the office has no question to send', () => {
   assert.deepEqual(duPlan(turns, false, source).map((s) => [s.id, s.after]), [['withdraw-100', []], ['withdraw-100-covered', []], ['withdraw-50', []], ['withdraw-50-covered', []]]);
 });
+test('a day after the last safe day to start is too late, even before the official date', () => {
+  const t = at([saved({ id: 'a', key: 'withdraw', params: {}, owner: 'you', proof: 'own-mark', due: { kind: 'fixed', date: d('2027-01-04'), zone: INDIA, source: null }, lead: 1, after: [] }, { target: d('2027-01-02') })], '2026-12-30').get('a')!;
+  assert.deepEqual([t.startBy, t.targetTooLate], ['2027-01-01', true]);
+});
+test('once the office has answered, its waiting time is no longer unknown', () => {
+  const steps = duPlan(turns, true, source).map((s) => saved(s, s.id === 'send-question' || s.id === 'ask-coverage' ? { state: 'done' } : {}));
+  assert.equal(at(steps, '2026-12-30').get('withdraw-50-covered')!.unknownWait, false);
+});

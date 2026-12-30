@@ -40,3 +40,13 @@ test('no follow-up when it is settled, cancelled, already made or too late', () 
   assert.equal(followUpDue(base, WEEKENDS), '2027-01-01');
   for (const more of [{ resolved: true }, { cancelled: true }, { made: 1 }, { today: d('2027-01-05') }]) assert.equal(followUpDue({ ...base, ...more }, WEEKENDS), null, JSON.stringify(more));
 });
+test('every reminder of an open step must have come before the last day is over in India, also your own day', () => {
+  const steps = [
+    step('send', '2027-01-04', { due: { kind: 'none' } }),
+    step('last', '2027-01-04', { after: ['send'], target: d('2027-01-04') }),
+  ];
+  const list = remindersFor(steps, timeline(steps, {}, d('2026-12-30'), WEEKENDS), { date: d('2026-12-30'), time: '08:00' });
+  const of = (id: string, kind: string) => list.find((r) => r.steps.some((s) => s.id === id && s.kind === kind))!.notAfter;
+  assert.equal(of('send', 'latest-start'), Date.parse('2026-12-31T18:00:00+05:30') - 1);
+  assert.equal(of('last', 'planned'), Date.parse('2027-01-04T18:00:00+05:30') - 1);
+});

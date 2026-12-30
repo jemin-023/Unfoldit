@@ -1,5 +1,5 @@
 /** One case: Answer, Evidence, Plan and History. What is shown is what was saved; nothing is worked out for the screen alone, except "what if". */
-import { draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type DuView, type LinkChoice, type Offer } from '@unfoldit/core';
+import { addWorkingDays, WEEKENDS, type CivilDate, draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type DuView, type LinkChoice, type Offer } from '@unfoldit/core';
 import type { Change, OpenCase, RevisionRow, SavedDocument, SuppliedSource } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
@@ -24,7 +24,7 @@ import { AddPaper, FileCard } from './add-paper';
 import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
-import { PlanPart } from './plan';
+import { PlanPart, today } from './plan';
 import { HandoffWarnings } from './replies';
 import { WatchCard } from './watch';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
@@ -104,7 +104,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
-      {at === 'case' && !old && <HandoffWarnings c={c} />}
+      {at === 'case' && !old && <HandoffWarnings c={c} changed={() => work(load)} />}
       {(tab === 'answer' || tab === 'evidence') && (
         <Listen id="listen" about="private" what={`case/${c.id}/${shown.old ?? c.revision}/${tab}`} lines={(l) => (view.kind === 'du'
           ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).filter((n) => n.madeUp).map((n) => n.id)))
@@ -189,6 +189,7 @@ function DuAnswer({ c, shown, view, busy, save, openLine, ask }: Parts & { view:
             <View style={s.trial}>
               <Status id="what-if" sign="?" words={t('du.whatIf')} />
               <Body>{date(trial.withdrawalDate)}</Body>
+              <TryStart day={trial.withdrawalDate as CivilDate} />
               <Big id="try-headline">{result(trial)}</Big>
               <Reasons view={trial} c={c} />
               <Body id="try-kept">{t('du.tryKept', { date: date(facts.date) })}</Body>
@@ -226,6 +227,12 @@ function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
       })}
     </>
   );
+}
+/** For a day that is only tried: the latest day to start for it, and whether that way is already closed. */
+function TryStart({ day }: { day: CivilDate }) {
+  const { t, date } = useApp(), now = today(), start = addWorkingDays(day, -1, WEEKENDS);
+  if (day < now) return <Status id="try-closed" sign="▨" words={t('steps.status.passed')} />;
+  return <><Body id="try-start">{start ? t('steps.start', { date: date(start) }) : t('steps.startNone')}</Body>{start && start < now && <Status sign="!" words={t('steps.status.late-start')} />}</>;
 }
 function Plan({ c, shown, openLine }: Parts) {
   const { t, date } = useApp(), result = useResult(), { view } = shown;

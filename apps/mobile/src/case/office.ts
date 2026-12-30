@@ -70,6 +70,12 @@ export function followUpContent(now: OfficeContent, first: Handoff, sentOn: stri
   };
 }
 
+/** The day a follow-up is measured against: the next last day of the plan, or the one that just went. Null only when the plan has no date. */
+export function followUpDeadline(steps: readonly { state: string; official: CivilDate | null }[], today: CivilDate): CivilDate | null {
+  const days = steps.flatMap((s) => (s.official && (s.state === 'open' || s.state === 'done') ? [s.official] : [])).sort();
+  return days.find((d) => d >= today) ?? days.at(-1) ?? null;
+}
+
 /** The one follow-up: after you say the question was sent, while no reply answers it, and before the deadline is over. */
 export function followUpFor(handoffs: readonly Handoff[], replies: readonly Reply[], deadline: CivilDate | null, today: CivilDate): { first: Handoff; on: CivilDate } | null {
   const first = handoffs.find((h) => h.action === 'ask-office' && h.userSaid === 'sent');

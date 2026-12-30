@@ -48,12 +48,28 @@ internal object Reminders {
     prefs(context).edit().putString("list", a.toString()).apply()
   }
 
+  private fun trial(one: One) = one.id.startsWith("trial")
+  /**
+   * When a reminder that is due may be shown: now, later, or never (null). Never after its last day has ended where it counts,
+   * which is six hours after `notAfter`, and never between 21:00 and 08:00.
+   */
+  private fun showAt(one: One, now: Long): Long? {
+    if (trial(one)) return now
+    val t = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
+    val at = if (t.hour >= 21) t.plusDays(1).withHour(8).withMinute(0).toInstant().toEpochMilli() else if (t.hour < 8) t.withHour(8).withMinute(0).toInstant().toEpochMilli() else now
+    return if (one.notAfter != null && at > one.notAfter + 6 * 3_600_000L) null else at
+  }
+  private fun schedule(context: Context, id: String, at: Long) {
+    manager(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, id))
+    job(context, id, at - System.currentTimeMillis())
+  }
+
   /** The time on this phone's clock today, but not after the moment it has to come by, and never at night. */
   private fun time(one: One): Long {
     val zone = ZoneId.systemDefault()
     var at = LocalDateTime.parse(one.at).atZone(zone)
     if (one.notAfter != null && one.notAfter < at.toInstant().toEpochMilli()) at = ZonedDateTime.ofInstant(Instant.ofEpochMilli(one.notAfter), zone)
-    if (one.id.startsWith("trial")) return at.toInstant().toEpochMilli() // the self-test app's own trial, at any hour
+    if (trial(one)) return at.toInstant().toEpochMilli() // the self-test app's own trial, at any hour
     if (at.hour >= 21) at = at.withHour(20).withMinute(0) else if (at.hour < 8) at = at.minusDays(1).withHour(20).withMinute(0)
     return at.toInstant().toEpochMilli()
   }
@@ -80,20 +96,32 @@ internal object Reminders {
   @Synchronized fun restore(context: Context, missed: Boolean) {
     val now = System.currentTimeMillis()
     var due = false
-    val left = list(context).filter { one ->
+    val left = list(context).mapNotNull { one ->
       val at = time(one)
-      if (at > now) { manager(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, one.id)); job(context, one.id, at - now); true }
-      else { if (missed && now - at <= LATE) due = true; false }
+      if (at > now) { schedule(context, one.id, at); return@mapNotNull one }
+      if (!missed || now - at > LATE) return@mapNotNull null
+      val show = showAt(one, now) ?: return@mapNotNull null
+      if (show <= now) { due = true; null } else { schedule(context, one.id, show); One(one.id, local(show), one.notAfter) }
     }
     keep(context, left)
     if (due) show(context)
   }
+  /** An alarm or its job came. The first one wins; the other finds nothing, or a time that is still ahead. */
   @Synchronized fun fire(context: Context, id: String) {
     val items = list(context)
     val one = items.firstOrNull { it.id == id } ?: return
+    val now = System.currentTimeMillis()
+    if (time(one) > now + 60_000) return
+    val show = if (now - time(one) > LATE) null else showAt(one, now)
+    if (show != null && show > now) {
+      keep(context, items.map { if (it.id == id) One(id, local(show), one.notAfter) else it })
+      schedule(context, id, show)
+      return
+    }
     keep(context, items.filter { it.id != id })
-    if (System.currentTimeMillis() - time(one) <= LATE) show(context)
+    if (show != null) show(context)
   }
+  private fun local(millis: Long) = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneId.systemDefault()).withSecond(0).withNano(0).toString()
 
   fun state(context: Context): Map<String, Any?> {
     val items = list(context)

@@ -55,6 +55,6 @@ test('the label of a reply is only a suggestion from plain words', () => {
 });
 test('contacts are only what a line of the paper says, with that line', () => {
   const du = (readJson('records/du-lines.json') as { pages: Record<string, { lines: { line: number; text: string | null }[] }> }).pages['du-2026-12-15']!.lines;
-  assert.deepEqual(contactsIn(du).map((c) => [c.kind, c.value, c.line]), [['email', 'office@admission.du.ac.in', 6]]);
+  assert.deepEqual(contactsIn(du).map((c) => [c.kind, c.value, c.line]), [['email', 'office@admission.du.ac.in', 6], ['phone', '011-27666073', 7]]);
   assert.deepEqual(contactsIn([{ line: 1, text: 'Call 011-27667890 or +91 98765 43210 before 2026-12-10.' }, { line: 2, text: null }]).map((c) => [c.kind, c.value]), [['phone', '011-27667890'], ['phone', '+91 98765 43210']]);
 });

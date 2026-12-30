@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { CivilDate, Reply } from '@unfoldit/core';
 import { PAGE_IDS, page } from '../src/case/example.ts';
 import { newDuCase } from '../src/case/build.ts';
-import { actionOf, approvalFor, followUpContent, forChannel, newContent, followUpFor, officialContacts, reserveSend } from '../src/case/office.ts';
+import { actionOf, approvalFor, followUpContent, forChannel, newContent, followUpDeadline, followUpFor, officialContacts, reserveSend } from '../src/case/office.ts';
 import { handoffNews } from '../src/case/plan.ts';
 import { handOver, type Opener } from '../src/handoff.ts';
 import { world } from './world.ts';
@@ -25,7 +25,9 @@ async function phone(o: { covered?: boolean; testApp?: boolean } = {}) {
 
 test('the address is filled in only outside the test app, and only from a line of a notice', async () => {
   const o = await phone(), c = await o.get('c');
-  assert.deepEqual(officialContacts(c).map((x) => [x.kind, x.value, x.line]), [['email', 'office@admission.du.ac.in', 6]]);
+  assert.deepEqual(officialContacts(c).map((x) => [x.kind, x.value, x.line]), [['email', 'office@admission.du.ac.in', 6], ['phone', '011-27666073', 7]]);
+  const dial = async (testApp: boolean) => forChannel(c, await newContent(c, o.digest), 'dialler', { testApp, reference: 'UF-1' }).recipient;
+  assert.deepEqual([await dial(true), await dial(false)], ['', '011-27666073']);
   assert.equal((await o.state()).draft!.recipient, '');
   assert.equal(forChannel(c, await newContent(c, o.digest), 'email', { testApp: false, reference: 'UF-1' }).recipient, 'office@admission.du.ac.in');
   assert.match((await o.state()).draft!.heading!, /\[UF-TEST01\]$/);
@@ -101,4 +103,10 @@ test('the home screen knows which cases wait for your word, and which rest on a 
   await o.vault.saySent('c', (await o.vault.handoffs('c'))[0]!.id, 'sent');
   await o.updates.nextForDemo(o.vault, 's');
   assert.deepEqual(await handoffNews(o.vault), { waiting: [], stale: ['c'] });
+});
+test('after the last day of the plan has gone, no follow-up is measured against nothing', () => {
+  const steps = [{ state: 'open' as const, official: day('2026-12-25') }, { state: 'open' as const, official: day('2027-01-04') }, { state: 'stopped' as const, official: day('2027-02-01') }];
+  assert.equal(followUpDeadline(steps, day('2026-12-30')), '2027-01-04');
+  assert.equal(followUpDeadline(steps, day('2027-01-05')), '2027-01-04');
+  assert.equal(followUpDeadline([], day('2027-01-05')), null);
 });

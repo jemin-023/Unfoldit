@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CivilDate, Reply } from '@unfoldit/core';
 import { newDuCase } from '../src/case/build.ts';
-import { claimStep, moveStep, nextStep, onReply, onSent, ownStep, practiceSteps, proposePlan, savePlanOf, syncPlan } from '../src/case/plan.ts';
+import { addStep, claimStep, moveStep, nextStep, onReply, onSent, ownStep, practiceSteps, proposePlan, savePlanOf, syncPlan } from '../src/case/plan.ts';
 import { world } from './world.ts';
 
 const d = (s: string) => s as CivilDate;
@@ -84,4 +84,15 @@ test('a date read from a paper can become a step with its line, and nothing else
   const step = claimStep('own-2', { kind: 'date', value: { state: 'known', value: { type: 'date', value: d('2027-02-01') }, evidence: [] } }, 'Pay the fee', { id: 'doc-1', line: 4 });
   assert.deepEqual([step!.due.kind === 'fixed' && step!.due.date, step!.due.kind === 'fixed' && step!.due.source, step!.params.words], ['2027-02-01', { id: 'doc-1', line: 4, version: '', madeUp: false }, 'Pay the fee']);
   assert.equal(claimStep('own-3', { kind: 'date', value: { state: 'disputed' } }, 'x', null), null);
+});
+test('the made-up step stays when the sources are read again, and can still be moved', async () => {
+  const w = await demo(), c = await w.get('c');
+  await addStep(w.vault, 'c', practiceSteps(d('2026-12-30'))[0]!);
+  await syncPlan(w.vault, c);
+  const step = async () => (await w.vault.plan('c')).steps.find((s) => s.id === 'practice')!;
+  assert.deepEqual([(await step()).state, (await step()).due.kind], ['open', 'fixed']);
+  await w.vault.savePlan('c', moveStep((await w.vault.plan('c')).steps, 'practice', 3));
+  await syncPlan(w.vault, c);
+  const moved = await step();
+  assert.deepEqual([moved.due.kind === 'fixed' && moved.due.date, moved.movedFrom], ['2027-01-12', '2027-01-09']);
 });
