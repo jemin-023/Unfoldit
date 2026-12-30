@@ -54,15 +54,21 @@ async function one(id) {
     good({ write: 'Saved. Somebody else has to approve it.', approve: 'Approved.', return: 'Sent back.', publish: 'Published. Phones get it at their next check.', close: 'Closed. No update is sent.' }[action]);
     await (action === 'publish' || action === 'close' ? list() : one(id));
   });
-  const types = [p.claims.length ? ['correction', 'A figure was corrected'] : null, notice ? ['date-change', 'A last date was moved'] : null, p.claims.length ? ['withdrawal', 'It was withdrawn'] : null].filter(Boolean);
+  const types = [p.claims.length ? ['correction', 'A figure was corrected'] : null, notice ? ['date-change', 'A last date was moved'] : null, p.claims.length ? ['new-edition', 'A newer edition came out'] : null, p.claims.length ? ['withdrawal', 'It was withdrawn'] : null].filter(Boolean);
   const type = make('select', { name: 'type', on: ['change', () => fit()] }, ...types.map(([v, t]) => make('option', { value: v, selected: r?.type === v }, t)));
+  const edition = r?.change.kind === 'new-edition' ? r.change : null, was = edition ? { true: 'yes', false: 'no', null: 'not-checked' }[String(edition.comparable)] : '';
+  const comparable = make('select', { name: 'comparable' }, ...[['', 'Choose'], ['yes', 'Yes'], ['no', 'No'], ['not-checked', 'Nobody has checked']].map(([v, t]) => make('option', { value: v, selected: v === was }, t)));
   const parts = {
     correction: [field('claim', 'Which figure', {}, 'select'), field('value', 'New value, digits only', { value: r?.change.value ?? '', inputMode: 'decimal' }), field('where', 'Where it stands on the page', { value: r?.change.anchor ?? '' })],
-    'date-change': [field('until', 'New last date', { type: 'date', value: notice && r ? notice.fields.lastAdmissionDate.value.value : '' }), field('quote', 'The exact words of the notice', { value: r ? notice?.fields.lastAdmissionDate.quote ?? '' : '' }, 'textarea'), notice ? make('p', {}, `Continues: ${notice.extends}. For: ${notice.scope.label ?? 'everybody'}.`) : null], withdrawal: [],
+    'date-change': [field('until', 'New last date', { type: 'date', value: notice && r ? notice.fields.lastAdmissionDate.value.value : '' }), field('quote', 'The exact words of the notice', { value: r ? notice?.fields.lastAdmissionDate.quote ?? '' : '' }, 'textarea'), notice ? make('p', {}, `Continues: ${notice.extends}. For: ${notice.scope.label ?? 'everybody'}.`) : null],
+    'new-edition': [field('newClaim', 'Which figure of the earlier edition', {}, 'select'), field('newValue', 'Value in the new edition, digits only', { value: edition?.value ?? '', inputMode: 'decimal' }), field('newWhere', 'Where it stands', { value: edition?.anchor ?? '' }),
+      field('period', 'Its year, or year and month (2026 or 2026-03)', { value: edition ? `${edition.period.year}${edition.period.month ? `-${String(edition.period.month).padStart(2, '0')}` : ''}` : '' }), field('periodName', 'How the source writes that time', { value: edition?.period.label ?? '' }),
+      make('label', {}, 'Was the method the same?', comparable), field('difference', 'What is different', { value: edition?.difference ?? '' }, 'textarea')],
+    withdrawal: [],
   };
   const groups = Object.entries(parts).map(([k, v]) => make('div', { id: `for-${k}` }, ...v));
   const form = make('form', { id: 'release', on: ['submit', (e) => e.preventDefault()] }, make('h2', {}, 'What phones will be told'), make('label', {}, 'What happened', type), field('title', 'Title', { value: r?.title ?? p.suggested.title }), field('published', 'Date on the source', { type: 'date', value: r?.published ?? '' }), ...groups, field('en', 'Note in English', { value: r?.note.en ?? '' }, 'textarea'), field('hi', 'Note in Hindi', { value: r?.note.hi ?? '', lang: 'hi' }, 'textarea'));
-  form.elements.claim.replaceChildren(...p.claims.map((c) => make('option', { value: c, selected: r?.change.claimId === c }, c.split('/').slice(1).join(' · '))));
+  for (const name of ['claim', 'newClaim']) form.elements[name].replaceChildren(...p.claims.map((c) => make('option', { value: c, selected: r?.change.claimId === c }, c.split('/').slice(1).join(' · '))));
   const fit = () => { for (const g of groups) g.hidden = g.id !== `for-${type.value}`; };
   fit();
   const may = (role, ...states) => me.roles.includes(role) && states.includes(p.state);
@@ -81,7 +87,7 @@ async function one(id) {
 }
 function read(form) {
   const v = (n) => form.elements[n].value.trim() || undefined, type = v('type');
-  const more = type === 'correction' ? { claim: v('claim'), value: v('value'), where: v('where') } : type === 'date-change' ? { until: v('until'), quote: v('quote') } : {};
+  const more = type === 'correction' ? { claim: v('claim'), value: v('value'), where: v('where') } : type === 'date-change' ? { until: v('until'), quote: v('quote') } : type === 'new-edition' ? { claim: v('newClaim'), value: v('newValue'), where: v('newWhere'), period: v('period'), period_name: v('periodName'), comparable: v('comparable'), ...(v('comparable') === 'no' || v('difference') ? { difference: v('difference') } : {}) } : {};
   if (!v('published') || !v('en') || !v('hi') || Object.values(more).some((x) => !x)) throw new Error('Fill in every field.');
   return { type, title: v('title'), published: v('published'), note: { en: v('en'), hi: v('hi') }, ...more };
 }

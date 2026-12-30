@@ -10,8 +10,8 @@ const r = await checkPage({ bundle: event.bundle, after: event.seq - 1, page, re
 const file = (name: string) => JSON.parse(readFileSync(new URL(`../packages/fixtures/records/${name}`, import.meta.url), 'utf8')) as { sources: SourceEntry[] };
 let answer = r.ok ? 'ok' : r.problem;
 if (r.ok) {
-  const { change } = r.events[0]!.release, ids = change.kind === 'correction' ? [change.claimId] : change.kind === 'withdrawal' ? change.claimIds : [];
-  const known = new Set(readSources([...file('ons-claims.json').sources, ...file('demo-sources.json').sources]).claims.map((c) => c.id));
+  const { change } = r.events[0]!.release, ids = change.kind === 'correction' || change.kind === 'new-edition' ? [change.claimId] : change.kind === 'withdrawal' ? change.claimIds : [];
+  const known = new Set(readSources([...file('ons-claims.json').sources, ...file('demo-sources.json').sources, ...file('source-pool.json').sources]).claims.map((c) => c.id));
   if (ids.some((id) => !known.has(id))) answer = 'unknown-claim';
 }
 console.log(answer);

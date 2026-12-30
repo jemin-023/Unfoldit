@@ -118,3 +118,17 @@ def test_the_real_pair_gives_the_release_we_already_have(db):
     assert json.loads(staff.compose(db, db.execute("SELECT * FROM proposal").fetchone(), form)) == old
 
 
+EDITION = {**FORM, "type": "new-edition", "value": "67", "period": "2026-02", "period_name": "February 2026", "comparable": "no", "difference": "Asked by phone."}
+
+
+def test_a_new_edition_names_its_time_and_method(desk):
+    r = act(desk, "Asha", "write", 1, EDITION)
+    assert r.status_code == 200 and act(desk, "Asha", "approve", 2).status_code == 403
+    c, people, id = desk
+    change = c.get(f"/staff/proposals/{id}", headers=people["Asha"]).json()["release"]["change"]
+    assert change["period"] == {"label": "February 2026", "year": 2026, "month": 2} and change["comparable"] is False
+
+
+@pytest.mark.parametrize("bad", [{"period": None}, {"period": "2026-13"}, {"period_name": None}, {"comparable": None}, {"difference": None}, {"value": None}])
+def test_an_incomplete_new_edition_is_not_saved(desk, bad):
+    assert act(desk, "Asha", "write", 1, {**EDITION, **bad}).status_code == 422

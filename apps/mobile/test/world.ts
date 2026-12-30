@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { DraftView, DuView } from '@unfoldit/core';
+import type { DraftView, DuView, FeedRelease } from '@unfoldit/core';
 import { Connection, PUBLIC_STEPS, VAULT_STEPS, Vault, migrate, prepareVault, type Param } from '@unfoldit/store';
 import { nodeRaw, openVault, type Broken } from '../../../packages/store/test/node-db.ts';
 import { chainOf, readPage, type FeedEvent } from '@unfoldit/core';
@@ -53,3 +53,36 @@ export const SEVEN = ['change 62% 65%', 'change below above', 'refresh', 'keep',
 export const unpack: Unpack = async (b) => { try { return { ok: true, value: toPackage(unzip(Buffer.from(b))) }; } catch { return { ok: false, failure: 'damaged' }; } };
 /** A file as the app has it after it was chosen. */
 export async function given(name: string, bytes: Uint8Array): Promise<{ text: string; from: FromFile }> { const f = await readFile(name, bytes, unpack); if (!f.ok) throw new Error(f.problem); const file = { id: `file-${name}`, name, format: f.file.format, bytes, sha256: createHash('sha256').update(bytes).digest('hex') }; return { text: f.file.text, from: { file, boxes: f.file.boxes, unread: f.file.unread } }; }
+
+/** A publisher whose list can grow during a test. Releases are given as objects; numbers, sizes and digests are filled in as the server does. */
+export function publisher(bundle = 'public-1', start: readonly FeedRelease[] = []) {
+  const events: FeedEvent[] = [], texts = new Map<string, string>();
+  const add = async (r: FeedRelease) => {
+    const text = JSON.stringify(r), d = await digest(text), scope = 'claimId' in r.change ? r.change.claimId.split('/').at(-1)! : 'all';
+    texts.set(r.id, text);
+    events.push({ id: r.id, seq: events.length + 1, bundle, type: r.type, source: r.source, release: r.id, revision: r.version, scope, retrieved: r.retrieved, simulated: r.simulated, bytes: d.bytes, digest: d.sha256 });
+  };
+  const ready = (async () => { for (const r of start) await add(r); })();
+  const plain: Get = async (path) => {
+    await ready;
+    const page = /events\?after=(\d+)&limit=(\d+)$/.exec(path);
+    if (page) { const list = events.filter((e) => e.seq > Number(page[1])).slice(0, Number(page[2])), next = list.at(-1)?.seq ?? Number(page[1]); return JSON.stringify({ bundle, after: Number(page[1]), events: list, next, more: next < events.length }); }
+    const text = texts.get(path.split('/').at(-1)!); if (text === undefined) throw new Error('not here'); return text;
+  };
+  const get: Get = async (path) => {
+    await ready;
+    const directory = JSON.stringify(DIRECTORY);
+    if (path.startsWith('/v1/directories/')) return directory;
+    if (!path.endsWith('/manifest')) return plain(path);
+    const text = JSON.stringify({ schema: 1, bundle, seq: events.length, chain: await chainOf(events, async (t) => (await digest(t)).sha256), directory: (await digest(directory)).sha256, made: '2026-12-30T09:00:00Z', expires: '2027-01-06T09:00:00Z', revokedKeys: [] });
+    return JSON.stringify({ text, signature: `signed ${(await digest(text)).sha256}`, key: 'k1' });
+  };
+  return { add, get, events };
+}
+const release = (source: string, published: string, type: FeedRelease['type'], change: FeedRelease['change'], n = ''): FeedRelease => ({ schema: 1, id: `${source}.${published}${n}`, source, version: `${published}${n}`, type, simulated: false, title: `${source} ${published}`, issuer: 'Test', published, retrieved: published, change, note: { en: 'Changed.', hi: 'बदला।' } });
+export const corrected = (claimId: string, value: string, published: string): FeedRelease => release(claimId.split('/')[0]!, published, 'correction', { kind: 'correction', claimId, value, anchor: 'Table 1' });
+export const IDAS = 'idas-2024/internet-use/overall';
+export const edition = (more: Partial<Extract<FeedRelease['change'], { kind: 'new-edition' }>> = {}, claimId = IDAS, published = '2026-09-08'): FeedRelease => release(claimId.split('/')[0]!, published, 'new-edition', { kind: 'new-edition', claimId, value: '65', anchor: 'Table 1', period: { label: '2026', year: 2026, month: null }, comparable: true, difference: '', ...more });
+export const LATER = readFileSync(join(import.meta.dirname, '../../../packages/fixtures/drafts/development/later-year.txt'), 'utf8');
+/** A world that listens to this publisher only. */
+export async function worldOf(p: ReturnType<typeof publisher>) { const w = await world(); (w.updates as unknown as { receive: Updates['receive'] }).receive = ((r) => (bundle: string, get: Get = p.get) => r(bundle, get))(w.updates.receive.bind(w.updates)); return w; }

@@ -134,7 +134,7 @@ def blob(sha256: str, who: Person = Who, db: sqlite3.Connection = Db) -> Respons
 
 
 def _claims(source: str) -> list[str]:
-    for name in ("ons-claims.json", "demo-sources.json"):
+    for name in ("ons-claims.json", "demo-sources.json", "source-pool.json"):
         for s in json.loads((ROOT / "packages/fixtures/records" / name).read_text(encoding="utf-8"))["sources"]:
             if s["id"] == source:
                 return [f"{source}/{c['metric']}/{c['group']}" for c in s["claims"]]
@@ -170,7 +170,7 @@ class Form(BaseModel):
     """What the author types. Everything else in the release is filled in here, so that nobody can type another source or call something real."""
 
     model_config = ConfigDict(extra="forbid")
-    type: Literal["correction", "date-change", "withdrawal"]
+    type: Literal["correction", "date-change", "withdrawal", "new-edition"]
     title: str = Field(min_length=1, max_length=300)
     published: date
     note: Notes
@@ -179,6 +179,10 @@ class Form(BaseModel):
     where: str | None = Field(default=None, max_length=300)
     until: date | None = None
     quote: str | None = Field(default=None, max_length=600)
+    period: str | None = Field(default=None, pattern=r"^\d{4}(-(0[1-9]|1[0-2]))?$")
+    period_name: str | None = Field(default=None, min_length=1, max_length=60)
+    comparable: Literal["yes", "no", "not-checked"] | None = None
+    difference: str | None = Field(default=None, max_length=600)
 
 
 def compose(db: sqlite3.Connection, p: sqlite3.Row, f: Form) -> str:
@@ -190,6 +194,10 @@ def compose(db: sqlite3.Connection, p: sqlite3.Row, f: Form) -> str:
     version = day + (f".{n}" if n > 1 else "")
     if f.type == "correction" and f.claim and f.value and f.where:
         change: dict = {"kind": "correction", "claimId": f.claim, "value": f.value, "anchor": f.where}
+    elif f.type == "new-edition" and f.claim and f.value and f.where and f.period and f.period_name and f.comparable and (f.comparable != "no" or f.difference):
+        year, _, month = f.period.partition("-")
+        change = {"kind": "new-edition", "claimId": f.claim, "value": f.value, "anchor": f.where, "period": {"label": f.period_name, "year": int(year), "month": int(month) if month else None},
+                  "comparable": {"yes": True, "no": False, "not-checked": None}[f.comparable], "difference": f.difference or ""}
     elif f.type == "date-change" and f.until and f.quote and notice:
         change = {"kind": "notice", "notice": {"id": f"{s.id}-{version}", "title": f.title, "issuer": s.about["publisher"], "event": notice["event"], "phase": notice["phase"], "issued": day, "extends": notice["extends"], "scope": notice["scope"],
                   "fields": {"lastAdmissionDate": {"value": {"type": "date", "value": f.until.isoformat()}, "quote": f.quote}}}}
@@ -204,7 +212,7 @@ def compose(db: sqlite3.Connection, p: sqlite3.Row, f: Form) -> str:
 
 def as_event(db: sqlite3.Connection, bundle: str, text: str) -> dict:
     r = json.loads(text)
-    scope = r["change"]["claimId"].rsplit("/", 1)[-1] if r["type"] == "correction" else "extended-date" if r["type"] == "date-change" else "all"
+    scope = r["change"]["claimId"].rsplit("/", 1)[-1] if r["type"] in ("correction", "new-edition") else "extended-date" if r["type"] == "date-change" else "all"
     seq = db.execute("SELECT coalesce(max(seq), 0) + 1 FROM event WHERE bundle = ?", (bundle,)).fetchone()[0]
     return {"id": r["id"], "seq": seq, "bundle": bundle, "type": r["type"], "source": r["source"], "release": r["id"], "revision": r["version"], "scope": scope, "retrieved": r["retrieved"], "simulated": r["simulated"], "bytes": len(text.encode()), "digest": _digest(text)}
 

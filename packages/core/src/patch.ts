@@ -64,7 +64,12 @@ export function reviewText(i: { draft: Draft; links: readonly Link[]; base: read
     const said = event.kind === 'correction' ? i.declined.filter((d) => d.evidenceVersionId === event.version.id) : [];
     const first = propagate(i.draft, i.links, known, event, []);
     const decisions = first.flatMap((e): EditDecision[] => (e.action === 'change' && said.some((d) => d.useId === e.useId) ? [{ useId: e.useId, evidenceVersionId: said[0]!.evidenceVersionId, newText: e.newText!, choice: 'decline' }] : []));
-    for (const e of decisions.length ? propagate(i.draft, i.links, known, event, decisions) : first) {
+    const all = decisions.length ? propagate(i.draft, i.links, known, event, decisions) : first;
+    for (const one of all) {
+      // A newer figure by another method says two things about one place. They stay together in one row.
+      const flag = event.kind === 'later-release' && all.some((x) => x.useId === one.useId && x.action === 'flag-current'), block = flag ? all.find((x) => x.useId === one.useId && x.action === 'blocked') : undefined;
+      if (block === one) continue;
+      const e: Effect = block && one.action === 'flag-current' ? { ...one, reason: `${one.reason} ${block.reason}` } : one;
       const row: Reviewed = e.action === 'refresh' && rests(e.useId) ? { ...e, event, action: 'keep', reason: ALREADY_NEW, history: null } : { ...e, event }, last = best.get(e.useId);
       // Of two that weigh the same, the one about this very figure says more.
       const own = i.links.find((l) => l.useId === e.useId)?.supportSets.flat().some((s) => s.claimId === event.claimId);
