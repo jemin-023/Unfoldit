@@ -3,12 +3,11 @@ import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { StoreError, putReleases } from '@unfoldit/store';
+import { StoreError } from '@unfoldit/store';
 import native from '../modules/vault/src';
-import { CHECKED_ON, pages } from './case/example';
 import { sayDate, sayPercents, translate, type Key, type Language, type Values } from './i18n';
 import { Session } from './session-core';
-import { openPublic, vaultFiles } from './store/expo-db';
+import { vaultFiles } from './store/expo-db';
 
 export const session = new Session(native, vaultFiles, () => native.elapsed());
 export const newId = () => Crypto.randomUUID();
@@ -16,13 +15,6 @@ export const newId = () => Crypto.randomUUID();
 export function localDay(at: string | number): string { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 export const LOW_SPACE = 50 * 1024 * 1024;
 export const lowSpace = () => native.freeBytes() < LOW_SPACE;
-
-/** Public notices only. It is open while the app is locked, because there is nothing of the user's in it. */
-async function savePublic() {
-  const db = await openPublic();
-  await putReleases(db, pages(false).map((p) => ({ sourceId: p.id, version: p.issued, title: p.title, issuer: 'University of Delhi', issued: p.issued, observed: CHECKED_ON, digest: p.digest, status: 'current' as const, body: JSON.stringify(p.lines) })));
-  await db.close();
-}
 
 const LANGUAGE = 'language';
 /** Kept outside the vault, because the locked screen needs it. It says nothing about any case. */
@@ -46,7 +38,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [language, set] = useState(savedLanguage), [covered, setCovered] = useState(AppState.currentState !== 'active');
   useEffect(() => {
     void session.start();
-    savePublic().catch(() => undefined);
     const uncover = () => { setTimeout(() => { if (AppState.currentState === 'active') native.uncover(); }, 60); };
     uncover(); // the app may have been left and reopened before this code was running
     const state = AppState.addEventListener('change', (s) => {

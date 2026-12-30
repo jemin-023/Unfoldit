@@ -51,6 +51,7 @@ export interface RevisionRow { revision: number; note: ChangeNote; createdAt: st
 export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[] }
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
+export interface UpdateLogRow { caseId: string; at: string; outcome: AppliedEvent['outcome']; event: FeedEvent; release: FeedRelease; title: string; kind: CaseKind; scenarioId: string | null; attention: number }
 export interface Scenario { id: string; bundle: string; position: number }
 /** The question to the office as it stands, and everything that happened to it. What the user says and what the office says stay apart. */
 export interface OfficeState {
@@ -167,6 +168,11 @@ export class Vault {
       await this.#event(tx, caseId, e, 'reviewed', revision);
       return this.#body(tx, caseId, expected, revision, change);
     });
+  }
+  /** Every update every case has taken in, newest first. */
+  async updateLog(): Promise<UpdateLogRow[]> {
+    const rows = await this.#db.all<Omit<UpdateLogRow, 'event' | 'release'> & { event: string; release: string }>(`SELECT a.case_id AS caseId, a.applied_at AS at, a.outcome, a.event, a.release, c.title, c.kind, c.scenario_id AS scenarioId, c.attention FROM applied_event a JOIN case_ c ON c.id = a.case_id WHERE a.bundle IS NOT NULL ORDER BY a.applied_at DESC, a.seq DESC, c.updated_at DESC`);
+    return rows.map((x) => ({ ...x, event: JSON.parse(x.event) as FeedEvent, release: JSON.parse(x.release) as FeedRelease }));
   }
   /** New text, places, links, decisions, result, search and History, all in one. */
   async saveText(caseId: string, expected: number, c: TextChange): Promise<Saved> {

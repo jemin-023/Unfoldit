@@ -33,6 +33,14 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
   freeBytes(): number;
   renderPage(asset: string, page: number, width: number, covers: number[][]): Promise<{ data: string; width: number; height: number }>;
   databaseBytes(name: string): number;
+  /** The one public request. Only two kinds of path are accepted, and the address is fixed in the native code. */
+  publicGet(path: string): Promise<string>;
+  digestText(text: string): Promise<{ sha256: string; bytes: number }>;
+  digestAsset(asset: string): Promise<string>;
+  /** Android's own window for a new file. False when it was cancelled. */
+  choosePlace(name: string): Promise<boolean>;
+  writeCopy(text: string): Promise<'verified' | 'unverified' | 'failed' | 'no-place'>;
+  dropPlace(): Promise<void>;
   selfTest(): Promise<Record<string, string>>;
   useTrial(on: boolean): void;
   lastUnlock(): 'none' | 'biometric' | 'credential';

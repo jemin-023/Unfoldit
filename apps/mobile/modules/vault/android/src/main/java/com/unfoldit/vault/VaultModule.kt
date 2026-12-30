@@ -6,6 +6,7 @@ import android.net.TrafficStats
 import android.os.Build
 import android.os.Process
 import android.os.SystemClock
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -26,6 +27,7 @@ class VaultModule : Module() {
   private val one = Mutex()
   private var lastUnlock = "none"
   private var trial = false
+  private val copy = SaveCopy()
   private fun place(folder: String, prefix: String) = VaultKeys(File(context.noBackupFilesDir, folder), prefix, true, SystemPrompt({ appContext.currentActivity }, { words }, { lastUnlock = it })).apply { tidy() }
   private val mine by lazy { place("vault", "unfoldit.vault.") }
   private val practice by lazy { place("vault-trial", "unfoldit.trial.") }
@@ -87,6 +89,17 @@ class VaultModule : Module() {
       val files = File(context.filesDir, "SQLite").listFiles { f -> f.name == name || f.name.startsWith("$name-") }.orEmpty()
       if (files.none { it.name == name }) -1.0 else files.sumOf { it.length() }.toDouble()
     }
+
+    /** One public update or release. The address is fixed here and cannot be changed from outside. */
+    AsyncFunction("publicGet") Coroutine { path: String -> withContext(Dispatchers.IO) { PublicFeed.get(path) } }
+    AsyncFunction("digestText") { text: String -> text.toByteArray().let { mapOf("sha256" to PublicFeed.sha256(it), "bytes" to it.size) } }
+    /** Taken from the bytes of a public file that comes with the app. */
+    AsyncFunction("digestAsset") { asset: String -> context.assets.open(asset).use { PublicFeed.sha256(it.readBytes()) } }
+
+    AsyncFunction("choosePlace") { name: String, promise: Promise -> copy.choose(appContext.currentActivity ?: throw Exceptions.MissingActivity(), name, promise) }
+    AsyncFunction("writeCopy") { text: String -> copy.write(context, text) }
+    AsyncFunction("dropPlace") { -> copy.drop(context) }
+    OnActivityResult { _, result -> if (result.requestCode == SaveCopy.REQUEST) copy.chosen(result.resultCode, result.data?.data) }
 
     AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
     /** What Android counted for this app since the phone started. Negative when it does not say. */

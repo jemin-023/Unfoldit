@@ -29,6 +29,14 @@ ${['cloud-backup', 'device-transfer'].map((tag) => `  <${tag}>\n${['root', 'file
 </data-extraction-rules>
 `;
 
+/** Plain HTTP only to this phone itself, where the USB cable brings the test publisher. */
+const network = (all: boolean) => `<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <base-config cleartextTrafficPermitted="${all}" />
+  <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">127.0.0.1</domain></domain-config>
+</network-security-config>
+`;
+
 export default function withUnfoldItAndroid(config: Config): Config {
   config = withAppBuildGradle(config, (c) => {
     let t = c.modResults.contents;
@@ -73,7 +81,7 @@ export default function withUnfoldItAndroid(config: Config): Config {
     if (!app) throw new Error('No application in the manifest');
     Object.assign(app.$, {
       'android:label': '${appLabel}', 'android:allowBackup': 'false', 'android:fullBackupContent': 'false',
-      'android:dataExtractionRules': '@xml/unfoldit_data_extraction',
+      'android:dataExtractionRules': '@xml/unfoldit_data_extraction', 'android:networkSecurityConfig': '@xml/unfoldit_network',
     });
     app['meta-data'] = [...(app['meta-data'] ?? []), { $: { 'android:name': 'com.unfoldit.BUILD_ID', 'android:value': '${buildId}' } }];
     return c;
@@ -82,6 +90,11 @@ export default function withUnfoldItAndroid(config: Config): Config {
     const folder = join(c.modRequest.platformProjectRoot, 'app/src/main/res/xml');
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, 'unfoldit_data_extraction.xml'), RULES);
+    writeFileSync(join(folder, 'unfoldit_network.xml'), network(false));
+    // The debug app loads its JavaScript from the PC. It is never given to anybody.
+    const debug = join(c.modRequest.platformProjectRoot, 'app/src/debug/res/xml');
+    mkdirSync(debug, { recursive: true });
+    writeFileSync(join(debug, 'unfoldit_network.xml'), network(true));
     return c;
   }]);
 }

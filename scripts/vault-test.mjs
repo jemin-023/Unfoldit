@@ -25,6 +25,8 @@ async function wipe() {
   await start(); await settings(); await tap('delete-all'); await tap('delete-all-yes'); await sleep(2500);
   await tab('home');
 }
+/** The DU case of a fresh demo set. */
+async function openDu() { await tap('try-demo'); await sleep(2000); await tab('home'); await tap('case-demo-du'); await sleep(900); }
 async function setDate(iso) { await clear('try-date', 10); sh(`input text ${iso}`); await sleep(500); sh('input keyevent KEYCODE_BACK'); await sleep(400); await tap('try-run'); }
 
 const PARTS = {
@@ -32,7 +34,7 @@ const PARTS = {
     await start(); await settings(); await tap('store-run');
     const r = await wait('store-result', /^Running|^Not run/); check(/^Passed/.test(r), `database on the phone: ${r}`);
     await tap('keys-run'); const k = await wait('keys-result', /^Running|^Not run/); check(/^Passed/.test(k), `keys on the phone: ${k}`);
-    await tap('sample-open'); const s = await wait('sample-result', /^Running|^Not run/); check(s === 'Opened: 4 cases', `committed sample vault: ${s}`);
+    await tap('sample-open'); const s = await wait('sample-result', /^Running|^Not run/); check(s === 'Opened: 4 cases, upgraded, one update taken in once', `committed sample vault: ${s}`);
   },
   async kill() {
     for (const ms of [700, 1150]) {
@@ -45,7 +47,7 @@ const PARTS = {
     }
   },
   async cases() {
-    await wipe(); await tap('example-du'); await sleep(1200);
+    await wipe(); await openDu();
     check((await text('headline')) === '50% or 100%', '18 December shows 50% or 100%');
     check(/50% if the 10 December 2026 date applies/.test(await text('reason-not-covered')) && /100% if you are covered by the 20 December 2026 date/.test(await text('reason-covered')), 'one reason for each answer');
     check(/29 December 2026/.test(await text('as-of')), 'the day the papers were checked');
@@ -57,7 +59,7 @@ const PARTS = {
     await setDate('2026-12-22'); await tap('use-date'); await sleep(1200); await top();
     check((await text('headline')) === '50%', '"Use this date" saves 22 December');
     check((await text('national-state')) === 'Unresolved' && !shown(/80%/), 'the national rule is unresolved, with no figures for this date');
-    await stop(); await start(); await tap('case-du'); await sleep(900);
+    await stop(); await start(); await tap('case-demo-du'); await sleep(900);
     check((await text('headline')) === '50%', 'still 50% after a force stop');
     await tap('view-history'); check(/50%$/.test(await text('version-2-result')) && /50% or 100%$/.test(await text('version-1-result')), 'History has both versions');
     await tap('version-1-open'); check((await text('headline')) === '50% or 100%' && /cannot|not change/.test(await text('old-version')), 'the old version opens for reading only');
@@ -89,11 +91,11 @@ const PARTS = {
     await top(); await tap('row-0-reset'); await sleep(1200); await top(); check((await text('row-0-state')) === 'Not sure', 'Reset link goes back to not sure');
   },
   async search() {
-    await wipe(); await tap('example-du'); await sleep(1200); await tab('cases');
-    await type('search', 'Thursday'); await find('case-du', { tries: 6 }); check(true, 'a word inside a notice finds the case');
+    await wipe(); await openDu(); await tab('cases');
+    await type('search', 'Thursday'); await find('case-demo-du', { tries: 6 }); check(true, 'a word inside a notice finds the case');
     await tap('clear'); await type('search', 'Thurs'); await find('none', { tries: 6 }); check(true, 'half a word finds nothing');
     await tap('clear'); await type('search', '"*('); await sleep(600); check(shown(/No case|Cases/), 'odd characters do no harm');
-    await tab('home'); await tap('case-du'); await tap('delete'); await tap('delete-yes'); await sleep(1200); await tab('cases'); await type('search', 'Thursday'); await find('none', { tries: 6 }); check(true, 'a deleted case is not found');
+    await tab('home'); await tap('case-demo-du'); await tap('delete'); await tap('delete-yes'); await sleep(1200); await tab('cases'); await type('search', 'Thursday'); await find('none', { tries: 6 }); check(true, 'a deleted case is not found');
   },
   async draft() {
     await wipe(); await tap('add'); await tap('source-paste'); await tap('offer-not-now'); await tap('keep-yes');
@@ -122,7 +124,7 @@ const PARTS = {
 
 /** After a person turned the lock on in the self-test app and has it open. Locks it, and looks for anything private that is left. */
 async function locked() {
-  await tab('home'); await find('case-du'); check(true, 'open, with the example on the screen');
+  await tab('home'); await find('case-demo-du'); check(true, 'open, with the example on the screen');
   await tab('settings'); await tap('lock-now'); await sleep(1500);
   const quiet = (when) => { const l = nodes().filter((n) => n.pkg === APP); check(l.some((n) => /UnfoldIt is locked|UnfoldIt लॉक है/.test(n.text)) || !l.some((n) => n.text), `${when}: only the locked screen`); check(!l.some((n) => /DU |ONS|50%|December|Search|case-/.test(`${n.text} ${n.desc} ${n.id}`)), `${when}: no case text`); };
   sh('input keyevent KEYCODE_BACK'); await sleep(1200); // closes Android's unlock window, which counts as a cancel

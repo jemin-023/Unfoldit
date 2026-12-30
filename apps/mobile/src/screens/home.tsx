@@ -3,15 +3,15 @@ import { useEffect, useState } from 'react';
 import type { Route } from '../App';
 import { localDay, lowSpace, newId, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
-import { addExample } from './intake';
+import { addDemo } from './intake';
 
-export const useTitle = () => { const { t } = useApp(); return (c: CaseRow) => (c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
+export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow, 'kind' | 'title' | 'scenarioId'>) => (c.kind === 'text' && c.scenarioId ? t('demo.survey') : c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
 
 export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => void; eyebrow?: string }) {
   const { t, date } = useApp(), title = useTitle()(c);
-  const state = t(c.attention ? 'cases.state.attention' : 'cases.state.done'), tag = t(c.kind === 'text' ? 'cases.mineTag' : 'cases.example'), changed = t('cases.changed', { date: date(localDay(c.updatedAt)) });
+  const state = t(c.attention ? 'cases.state.attention' : 'cases.state.done'), tag = t(c.scenarioId ? 'demo.tag' : c.kind === 'text' ? 'cases.mineTag' : 'cases.example'), changed = t('cases.changed', { date: date(localDay(c.updatedAt)) });
   return (
-    <Tap id={`case-${c.kind}`} tone={c.attention ? 'attention' : 'card'} label={[eyebrow, title, state, tag, c.pinned ? t('cases.pinned') : '', changed].filter(Boolean).join('. ')} onPress={() => go({ at: 'case', id: c.id })}>
+    <Tap id={`case-${c.scenarioId ? 'demo-' : ''}${c.kind}`} tone={c.attention ? 'attention' : 'card'} label={[eyebrow, title, state, tag, c.pinned ? t('cases.pinned') : '', changed].filter(Boolean).join('. ')} onPress={() => go({ at: 'case', id: c.id })}>
       <Strong>{eyebrow ? `${eyebrow} · ${tag}` : tag}</Strong>
       <Strong>{title}</Strong>
       <Status sign={c.attention ? '●' : '✓'} words={state} />
@@ -28,7 +28,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
   if (!cases) return <Page title={t('home.title')}>{message && <Notice>{t(message)}</Notice>}</Page>;
 
   const newest = [...cases].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))[0], pinned = cases.filter((c) => c.pinned && c.id !== newest?.id), open = cases.filter((c) => c.attention && !c.pinned && c.id !== newest?.id);
-  const example = (kind: 'du' | 'ons') => work(async () => { const id = newId(); await addExample(id, kind, 'check', false); go({ at: 'case', id }); });
+  const demo = () => work(async () => { const { ons } = await addDemo('check', false); go({ at: 'case', id: ons }); });
   return (
     <Page eyebrow={`${t('home.eyebrow')} / ${t('home.open', { count: cases.filter((c) => c.attention).length })}`} title={t('home.title')}>
       {message && <Notice>{t(message)}</Notice>}
@@ -50,16 +50,10 @@ export function Home({ go }: { go: (r: Route) => void }) {
       {!cases.length && (
         <>
           <Card title={t('home.emptyTitle')}><Body id="home-empty">{t('home.empty')}</Body></Card>
-          <Tap id="example-du" label={`${t('home.example.du')}. ${t('home.example.duText')}`} onPress={() => example('du')}><Strong>{t('home.example.du')}</Strong><Body>{t('home.example.duText')}</Body></Tap>
-          <Tap id="example-ons" label={`${t('home.example.ons')}. ${t('home.example.onsText')}`} onPress={() => example('ons')}><Strong>{t('home.example.ons')}</Strong><Body>{t('home.example.onsText')}</Body></Tap>
         </>
       )}
+      <Tap id="try-demo" label={`${t('demo.try')}. ${t('demo.tryText')}`} onPress={demo}><Strong>{t('demo.try')}</Strong><Body>{t('demo.tryText')}</Body></Tap>
       <Button id="add" label={`${t('home.add')}  ›`} onPress={() => go({ at: 'add' })} />
     </Page>
   );
-}
-
-export function Updates() {
-  const { t } = useApp();
-  return <Page title={t('updates.title')}><Card title={t('updates.none')}><Body>{t('updates.text')}</Body></Card></Page>;
 }

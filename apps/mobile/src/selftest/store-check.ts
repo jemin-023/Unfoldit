@@ -4,7 +4,9 @@ import * as SQLite from 'expo-sqlite';
 import proof from '../../modules/native-proof/src';
 import { answerCoverage, changeDate, newDuCase, newTextCase, onsText, relinkFor } from '../case/build';
 import type { DraftView } from '@unfoldit/core';
-import { openVaultFile } from '../store/expo-db';
+import { PUBLIC_FILE_TEST, openPublic, openVaultFile } from '../store/expo-db';
+import native from '../../modules/vault/src';
+import { Updates, packagedGet } from '../updates-core';
 
 /** Published on purpose. It protects nothing and is only in the self-test app. */
 export const TEST_KEY = '7e57'.repeat(16);
@@ -108,8 +110,8 @@ export async function makeSample(): Promise<void> {
     await vault.decideLink('sample-text', 1, row.useId, { choice: 'confirm', claimId: row.offer!.claimId, evidenceVersionId: row.offer!.evidenceVersionId }, relinkFor(c));
     await vault.createCase(newDuCase('sample-gone', 'Sample deleted', 'check', false)); await vault.deleteCase('sample-gone');
     await vault.pin('sample-du', true); await vault.set('grace', '60');
-    await db.run("INSERT INTO receipt VALUES ('sample-receipt','sample-du',1,'unknown','{}','2026-12-30T00:00:00.000Z')");
-    await db.run("INSERT INTO applied_event VALUES ('sample-event','sample-ons','2026-12-30T00:00:00.000Z')");
+    await db.run("INSERT INTO receipt (id, case_id, revision, state, detail, created_at) VALUES ('sample-receipt','sample-du',1,'unknown','{}','2026-12-30T00:00:00.000Z')");
+    await db.run("INSERT INTO applied_event (event_id, case_id, applied_at) VALUES ('sample-event','sample-ons','2026-12-30T00:00:00.000Z')");
     await db.run("INSERT INTO backup_checkpoint VALUES ('sample-backup','none','2026-12-30T00:00:00.000Z',NULL)");
   } finally { await vault.close(); }
 }
@@ -120,6 +122,14 @@ export async function openSample(assetId: number): Promise<string> {
   try {
     const c = await vault.openCase('sample-du'), text = await vault.openCase('sample-text');
     same([(await vault.listCases()).map((x) => x.id).sort(), c?.revision, c?.pinned, text?.links.map((l) => l.status), (await vault.search('वापस')).map((x) => x.id), (await db.all('SELECT id FROM deletion')).length, (await db.all('SELECT id FROM receipt')).length], [['sample-covered', 'sample-du', 'sample-ons', 'sample-text'], 3, true, ['confirmed', 'not-sure'], ['sample-text'], 1, 1], 'sample');
-    return 'Opened: 4 cases';
+    // Upgraded to today's tables. The packaged update goes through the same checks and reaches each case once.
+    await remove(PUBLIC_FILE_TEST);
+    const updates = new Updates({ get: packagedGet, digest: (t) => native.digestText(t), now: () => new Date(), publicDb: () => openPublic(PUBLIC_FILE_TEST) });
+    try {
+      same(await updates.check(), { ok: true, added: 1 }, 'check'); await updates.review(vault); same(await updates.review(vault), 0, 'second review');
+      const count = async (id: string) => { const v = ((await vault.openCase(id))!.evaluation as SavedEvaluation).result as DraftView; return ['change', 'refresh', 'keep', 'ask', 'untouched'].map((a) => v.effects.filter((e) => e.action === a).length); };
+      same([await count('sample-ons'), (await vault.openCase('sample-du'))!.revision, (await db.all('SELECT id FROM receipt WHERE attempt_id IS NULL')).length, (await db.all('SELECT event_id FROM applied_event WHERE bundle IS NULL')).length], [[2, 1, 2, 1, 1], 3, 1, 1], 'after the update');
+    } finally { await (await updates.db()).close(); await remove(PUBLIC_FILE_TEST); }
+    return 'Opened: 4 cases, upgraded, one update taken in once';
   } finally { await vault.close(); await remove(SAMPLE); }
 }

@@ -42,7 +42,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
       </Card>
       <Card id="lost-phone" tone="attention" title={t('lost.title')}><Body>{t('lost.text')}</Body></Card>
       <Card title={t('set.storage')}><Body id="storage">{t('set.storageText', { used: mb(native.databaseBytes(VAULT_FILE)), free: Math.floor(native.freeBytes() / 1024 / 1024).toLocaleString('en-IN') })}</Body></Card>
-      <Card title={t('set.privacy')}><Body>{t('set.privacyText')}</Body><Body>{t('set.privacyLimits')}</Body></Card>
+      <Card title={t('set.privacy')}><Body>{t('set.privacyText')}</Body><Strong>{t('updates.check')}</Strong><Body id="settings-sends">{t('set.sends')}</Body><Body>{t('set.privacyLimits')}</Body></Card>
       <Card title={t('set.deleteAll')}>
         {sure ? <><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="delete-all-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="delete-all-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></>
           : <Button id="delete-all" quiet label={t('set.deleteAll')} onPress={() => setSure(true)} />}

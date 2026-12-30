@@ -3,43 +3,61 @@ import { whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type D
 import type { Change, OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
-import { answerCoverage, askedNow, changeDate, claims, duInput, entries, factsOf, isCovered, relinkFor, showClearPages, textOf, whatIf } from '../case/build';
-import { DU, page as pageOf } from '../case/example';
+import { acceptChange, answerCoverage, askedNow, changeDate, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
+import { DU, madeUpPage, page as realPage } from '../case/example';
 import type { Key } from '../i18n';
 import { sayReason } from '../i18n/reasons';
 import { localDay, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
+import { updates } from '../updates';
 import { useTitle } from './home';
+import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
+import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
 interface Shown { view: CaseView; documents: SavedDocument[]; old: number | null }
 type Save = (f: (c: OpenCase) => Change | null) => void;
-interface Parts { c: OpenCase; shown: Shown; busy: boolean; save: Save; openLine: (noticeId: string, lines: number[]) => void }
+interface Parts { ask: () => void; c: OpenCase; shown: Shown; busy: boolean; save: Save; openLine: (noticeId: string, lines: number[]) => void }
+
+/** A notice of this case: one of the three real ones, or a made-up one from a demo update. */
+const pageFor = (c: OpenCase) => (id: string, covered: boolean) => { const n = movedBy(c.events).find((x) => x.id === id); return n ? madeUpPage(n) : realPage(id, covered); };
 
 export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   const { t, date } = useApp(), { busy, message, say, work } = useWork(), titleOf = useTitle();
   const [c, setCase] = useState<OpenCase | null>(null), [tab, setTab] = useState<View4 | null>(null), [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
   const [line, setLine] = useState<{ notice: string; lines: number[] } | null>(null), [sure, setSure] = useState(false);
+  const [at, setAt] = useState<'case' | 'edit' | 'office'>('case'), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
   const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return back(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
   useEffect(() => { work(load); }, [id]);
   useEffect(() => {
-    const press = BackHandler.addEventListener('hardwareBackPress', () => { if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
+    const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
     return () => press.remove();
-  }, [line, old]);
+  }, [line, old, at]);
   if (!c || !tab) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
 
   const shown: Shown = old ? { view: old.row.evaluation.result as CaseView, documents: old.documents, old: old.row.revision } : { view: c.evaluation.result as CaseView, documents: c.documents, old: null };
   /** Saves one change on the version that is on the screen. If the case moved on, it is opened again instead. */
   const after = async (r: { ok: boolean; reason?: string }) => { await load(); if (!r.ok) say('common.conflict'); };
   const save: Save = (f) => work(async () => { const change = f(c); if (change) await after(await session.run((v) => v.saveRevision(c.id, c.revision, change))); });
-  const decide = (useId: string, choice: LinkChoice) => work(async () => after(await session.run((v) => v.decideLink(c.id, c.revision, useId, choice, relinkFor(c)))));
-  const parts: Parts = { c, shown, busy, save, openLine: (notice, lines) => setLine({ notice, lines }) };
+  const decide = (useId: string, choice: LinkChoice) => work(async () => after(await session.run((v) => v.decideLink(c.id, c.revision, useId, choice, relinkFor(c, useId)))));
+  /** A change of the words: worked out from what is on the screen, and saved only if the case is still at that version. */
+  const rewrite = (seq: number, e: Edited, done?: () => void) => work(async () => {
+    if (!e.ok) { if (e.problem === 'three-way') return setThree({ seq, e }); await load(); return say(e.problem === 'too-long' ? 'add.tooLong' : e.problem === 'unsupported' ? 'add.unsupported' : e.problem === 'gone' ? 'review.gone' : 'review.moved'); }
+    setThree(null); await after(await session.run((v) => v.saveText(c.id, c.revision, e.change))); done?.();
+  });
+  const acts: Acts = {
+    accept: (e, chosen) => rewrite(0, acceptChange(c, e, chosen)), undo: (seq, chosen) => (seq < 0 ? setThree(null) : rewrite(seq, undoChange(c, seq, chosen))),
+    decline: (e) => work(async () => { const d = declineChange(c, e); if (!d) { await load(); return say('review.moved'); } await after(await session.run((v) => v.declineEdit(c.id, c.revision, d.edit, d.change))); }),
+  };
+  const parts: Parts = { ask: () => setAt('office'), c, shown, busy, save, openLine: (notice, lines) => setLine({ notice, lines }) };
 
+  if (at === 'office') return <Office id={c.id} back={() => { setAt('case'); work(load); }} />;
+  if (at === 'edit') return <EditText c={c} busy={busy} message={message} back={() => setAt('case')} save={(text) => rewrite(0, editText(c, text), () => setAt('case'))} />;
   if (line) {
-    const p = pageOf(line.notice, isCovered(shown.documents));
-    return <Page key={`${line.notice}-${line.lines.join()}`} title={t('page.title', { date: date(p.issued) })}><BackButton back={() => setLine(null)} /><PageCards page={p} selected={line.lines} select={(lines) => setLine({ notice: line.notice, lines })} /></Page>;
+    const p = pageFor(c)(line.notice, isCovered(shown.documents));
+    return <Page key={`${line.notice}-${line.lines.join()}`} title={t(p.asset ? 'page.title' : 'demo.madeUp', { date: date(p.issued) })}><BackButton back={() => setLine(null)} /><PageCards page={p} selected={line.lines} select={(lines) => setLine({ notice: line.notice, lines })} /></Page>;
   }
   const { view } = shown;
   return (
@@ -47,8 +65,15 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       <Row><BackButton back={back} />{old && <Button id="latest" label={t('case.latest')} onPress={() => setOld(null)} />}</Row>
       {old && <Notice id="old-version">{t('case.old', { number: old.row.revision })}</Notice>}
       {message && <Notice>{t(message)}</Notice>}
+      {c.scenarioId && (
+        <Card id="demo" tone="attention" title={t('demo.tag')}>
+          <Body>{t('demo.text')}</Body>
+          {next && <Notice id="demo-next-result">{t(next)}</Notice>}
+          {!old && <Button id="demo-next" label={t('demo.next')} disabled={busy} onPress={() => work(async () => { setNext(null); const r = await session.run((v) => updates.nextForDemo(v, c.scenarioId!)); await load(); setNext(r === 'loaded' ? 'demo.loaded' : r === 'no-more' ? 'demo.noMore' : 'updates.refused'); })} />}
+        </Card>
+      )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
-      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} />)}
+      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
@@ -71,8 +96,8 @@ function useResult() {
   const { t, percents } = useApp();
   return (v: Pick<DuView, 'status' | 'percents'>): string => (v.percents.length ? percents(v.percents) : t(({ 'needs-evidence': 'du.needsEvidence', conflict: 'du.conflict', refused: 'du.refused' } as Partial<Record<string, Key>>)[v.status] ?? 'du.notResolved'));
 }
-function Reasons({ view }: { view: DuView }) {
-  const { t, date, language } = useApp();
+function Reasons({ view, c }: { view: DuView; c: OpenCase }) {
+  const { t, date, language } = useApp(), pageOf = pageFor(c);
   return (
     <>
       {view.reasons.map((r) => <Body key={r.when} id={`reason-${r.when}`}>{t(r.when === 'covered' ? 'du.whenCovered' : r.when === 'not-covered' ? 'du.whenNotCovered' : r.dates.length > 1 ? 'du.whenEveryoneBoth' : 'du.whenEveryone', { percent: r.percent, dates: r.dates.map(date).join(` ${language === 'hi' ? 'या' : 'or'} `) })}</Body>)}
@@ -81,7 +106,8 @@ function Reasons({ view }: { view: DuView }) {
     </>
   );
 }
-function DuAnswer({ c, shown, view, busy, save, openLine }: Parts & { view: DuView }) {
+function DuAnswer({ c, shown, view, busy, save, openLine, ask }: Parts & { view: DuView }) {
+  const pageOf = pageFor(c);
   const { t, date, percents } = useApp(), result = useResult(), facts = factsOf(c), live = shown.old === null;
   const [typed, setTyped] = useState(facts.date), [tried, setTried] = useState<string | null>(null), [answering, setAnswering] = useState(false);
   const trial = useMemo(() => (tried ? whatIf(c, tried) : null), [tried, c]), coveredNow = isCovered(shown.documents);
@@ -91,7 +117,7 @@ function DuAnswer({ c, shown, view, busy, save, openLine }: Parts & { view: DuVi
     <>
       <Card id="answer" tone={view.percents.length === 1 ? 'good' : 'attention'} eyebrow={t('du.forDate', { date: date(view.withdrawalDate) })}>
         <Big id="headline">{result(view)}</Big>
-        <Reasons view={view} />
+        <Reasons view={view} c={c} />
         <Level level={view.level} />
         <Body id="as-of">{t('du.asOf', { date: date(view.asOf) })}</Body>
       </Card>
@@ -105,6 +131,7 @@ function DuAnswer({ c, shown, view, busy, save, openLine }: Parts & { view: DuVi
       <Card eyebrow={t('du.next')}>
         <Strong id="action">{t(`du.action.${view.action}`)}</Strong>
         {live && view.action === 'show-clear-page' && <Button id="show-clear" label={t('add.showClear')} disabled={busy} onPress={() => save(showClearPages)} />}
+        {live && view.status !== 'refused' && <Button id="ask-office" quiet label={t('office.open')} onPress={ask} />}
       </Card>
       <Card tone="attention" eyebrow={t('du.warn')}><Body id="warning">{t(`du.warning.${view.warning}`)}</Body></Card>
       {asking && (
@@ -125,7 +152,7 @@ function DuAnswer({ c, shown, view, busy, save, openLine }: Parts & { view: DuVi
               <Status id="what-if" sign="?" words={t('du.whatIf')} />
               <Body>{date(trial.withdrawalDate)}</Body>
               <Big id="try-headline">{result(trial)}</Big>
-              <Reasons view={trial} />
+              <Reasons view={trial} c={c} />
               <Body id="try-kept">{t('du.tryKept', { date: date(facts.date) })}</Body>
               {trial.status !== 'refused' && tried !== facts.date && <Button id="use-date" label={t('du.use')} disabled={busy} onPress={() => save((x) => changeDate(x, tried!))} />}
             </View>
@@ -140,7 +167,8 @@ function DuAnswer({ c, shown, view, busy, save, openLine }: Parts & { view: DuVi
     </>
   );
 }
-function DuEvidence({ shown, view, openLine }: Parts & { view: DuView }) {
+function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
+  const pageOf = pageFor(c);
   const { t, date } = useApp(), coveredNow = isCovered(shown.documents);
   return (
     <>
@@ -150,6 +178,7 @@ function DuEvidence({ shown, view, openLine }: Parts & { view: DuView }) {
         return (
           <Tap key={n.id} id={`notice-${n.id}`} tone={n.dateUnread ? 'attention' : 'card'} label={[t('du.notice', { date: date(n.issued) }), words, t(`du.role.${n.role}`), t('du.openPage')].join('. ')} onPress={() => openLine(n.id, at)}>
             <Strong>{t('du.notice', { date: date(n.issued) })}</Strong>
+            {!p.asset && <Status sign="!" words={t('demo.madeUp')} />}
             <Status sign={n.dateUnread ? '▨' : '○'} words={words} />
             <Body>{t(`du.role.${n.role}`)}</Body>
             <Quote>{p.lines.filter((l) => at.includes(l.line)).map((l) => l.text ?? t('page.unread')).join(' ')}</Quote>
@@ -162,7 +191,7 @@ function DuEvidence({ shown, view, openLine }: Parts & { view: DuView }) {
 }
 function Plan({ c, shown }: Parts) {
   const { t, date } = useApp(), result = useResult(), { view } = shown;
-  const turns = useMemo(() => { if (view.kind !== 'du') return []; const f = factsOf(c), { withdrawalDate: _, ...rest } = duInput({ date: view.withdrawalDate, coverage: 'not-answered', covered: isCovered(shown.documents) }, askedNow(c)); return f ? whenAnswerChanges({ ...rest, checkedOn: view.asOf }, '2026-11-25', '2027-01-10') : []; }, [c, shown]);
+  const turns = useMemo(() => { if (view.kind !== 'du') return []; const f = factsOf(c), { withdrawalDate: _, ...rest } = duInput({ date: view.withdrawalDate, coverage: 'not-answered', covered: isCovered(shown.documents), moved: f.moved.filter((n) => view.notices.some((x) => x.id === n.id)) }, askedNow(c)); return f ? whenAnswerChanges({ ...rest, checkedOn: view.asOf }, '2026-11-25', '2027-01-10') : []; }, [c, shown]);
   if (view.kind !== 'du') return <Card><Body>{t('plan.draft')}</Body>{view.action === 'answer-suggestions' && <Strong>{t('plan.offers', { count: view.rows.filter((r) => r.offer).length })}</Strong>}<Body id="plan-nothing">{t('plan.nothing')}</Body></Card>;
   return (
     <>
@@ -191,10 +220,8 @@ function Reason({ text }: { text: string }) {
   return said ? <Body>{said}</Body> : <><Body>{t('draft.reasonUnknown')}</Body><Quote>{text}</Quote></>;
 }
 const SIGNS: Record<DraftRow['status'], string> = { automatic: '✓', confirmed: '✓', rejected: '✕', 'not-sure': '?', 'no-link': '○' };
-const near = (text: string, r: { start: number; end: number }) => ({ before: `${r.start > 60 ? '…' : ''}${text.slice(Math.max(0, r.start - 60), r.start)}`.replace(/\s+/g, ' '), after: `${text.slice(r.end, r.end + 60)}${r.end + 60 < text.length ? '…' : ''}`.replace(/\s+/g, ' ') });
-function Passage({ text, row }: { text: string; row: { start: number; end: number; words: string } }) { const n = near(text, row); return <Text style={s.passage}>{n.before}<Text style={s.words}>{row.words}</Text>{n.after}</Text>; }
 
-function DraftAnswer({ c, shown, view, busy, decide }: Parts & { view: DraftView; decide: (useId: string, choice: LinkChoice) => void }) {
+function DraftAnswer({ c, shown, view, busy, decide, acts, three, work, edit }: Parts & { view: DraftView; decide: (useId: string, choice: LinkChoice) => void; acts: Acts; three: { seq: number; e: Extract<Edited, { ok: false }> } | null; work: (f: () => Promise<void>) => void; edit: () => void }) {
   const { t, date } = useApp(), text = textOf(shown.documents), live = shown.old === null;
   return (
     <>
@@ -205,6 +232,10 @@ function DraftAnswer({ c, shown, view, busy, decide }: Parts & { view: DraftView
         <Body id="as-of">{t('draft.asOf', { date: date(view.asOf) })}</Body>
       </Card>
       <Card tone="attention" eyebrow={t('du.warn')}><Body id="warning">{t(`draft.warning.${view.warning}`)}</Body></Card>
+      <Proposals c={c} view={view} text={text} live={live} busy={busy} acts={acts} reason={(x) => <Reason key={x} text={x} />} />
+      {live && <Accepted c={c} busy={busy} undo={acts.undo} three={three} />}
+      {live && <><Button id="edit" quiet label={t('edit.open')} disabled={busy} onPress={edit} /><ExportCard c={c} busy={busy} work={work} /></>}
+      {view.effects.length > 0 && <Strong>{t('draft.figures')}</Strong>}
       {view.rows.map((r, i) => (
         <Card key={r.useId} id={`row-${i}`}>
           <Passage text={text} row={r} />
@@ -225,15 +256,6 @@ function DraftAnswer({ c, shown, view, busy, decide }: Parts & { view: DraftView
           {live && r.resettable && <Button id={`row-${i}-reset`} quiet label={t('draft.reset')} disabled={busy} onPress={() => decide(r.useId, { choice: 'reset' })} />}
         </Card>
       ))}
-      {view.effects.length > 0 && (
-        <>
-          <Card title={t('draft.effects')}><Body>{t('draft.effectsText')}</Body></Card>
-          {view.effects.map((e, i) => {
-            const row = view.rows.find((r) => r.useId === e.useId);
-            return <Card key={i} id={`effect-${i}`} tone={e.action === 'change' || e.action === 'ask' ? 'attention' : 'card'}>{row && <Passage text={text} row={row} />}<Status sign={e.action === 'change' ? '✎' : e.action === 'ask' ? '?' : '○'} words={t(`effect.${e.action}`)} />{e.from !== null && e.to !== null && <Strong>{t('draft.becomes', { from: e.from, to: e.to })}</Strong>}<Reason text={e.reason} />{e.history && <Reason text={e.history} />}</Card>;
-          })}
-        </>
-      )}
     </>
   );
 }
@@ -244,7 +266,7 @@ function DraftEvidence({ c, shown, view }: Parts & { view: DraftView }) {
     <>
       <Card title={t(c.kind === 'ons' ? 'draft.exampleText' : 'draft.yourText')}><Text testID="full-text" style={s.passage}>{parts.map((p, i) => (p.on ? <Text key={i} style={s.words}>{p.text}</Text> : p.text))}</Text></Card>
       <Strong>{t('draft.sources')}</Strong>
-      {entries.filter((e) => used.size === 0 || used.has(e.id)).map((e) => <Card key={e.id}><Strong>{e.title}</Strong><Body>{`${e.publisher} · ${date(e.published)}`}</Body>{e.synthetic && <Status sign="!" words={t('draft.madeUp')} />}</Card>)}
+      {entriesFor(c).filter((e) => used.size === 0 || used.has(e.id)).map((e) => <Card key={e.id}><Strong>{e.title}</Strong><Body>{`${e.publisher} · ${date(e.published)}`}</Body>{e.synthetic && <Status sign="!" words={t('draft.madeUp')} />}</Card>)}
       <Body>{t('draft.asOf', { date: date(view.asOf) })}</Body>
     </>
   );
@@ -256,6 +278,9 @@ function History({ c, openOld }: { c: OpenCase; openOld: (row: RevisionRow) => v
   const said = ({ note: n }: RevisionRow): string => {
     if (n.kind === 'created') return t('history.created');
     if (n.kind === 'pages') return t('history.pages');
+    if (n.kind === 'update') return t(n['simulated'] ? 'history.updateMadeUp' : 'history.update');
+    if (n.kind === 'edit') return t('history.edit');
+    if (n.kind === 'accept' || n.kind === 'decline' || n.kind === 'undo') return t(`history.${n.kind}`, { from: String(n['from']), to: String(n['to']) });
     if (n.kind === 'link') return t(`history.${String(n['choice'])}` as Key, { words: String(n['words']) });
     return n['name'] === 'withdrawalDate' ? t('history.date', { from: date(String(n['from'])), to: date(String(n['to'])) }) : t('history.coverage', { answer: t(`du.answer.${String(n['to'])}` as Key) });
   };

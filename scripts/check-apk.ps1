@@ -17,6 +17,12 @@ $rulesFile = [regex]::Match($rules, 'xml/unfoldit_data_extraction\s+\(\)?[^\n]*\
 if (-not $rulesFile) { $rulesFile = [regex]::Match($rules, 'xml/unfoldit_data_extraction[^\n]*\n[^\n]*\(file\) (\S+)').Groups[1].Value }
 $tree = if ($rulesFile) { (& "$bt\aapt2.exe" dump xmltree $Apk --file $rulesFile) -join "`n" } else { '' }
 if (([regex]::Matches($tree, 'E: exclude')).Count -ne 18 -or $tree -notmatch 'E: cloud-backup' -or $tree -notmatch 'E: device-transfer') { $bad += 'phone transfer rules incomplete' }
+if ($manifest -notmatch 'android:networkSecurityConfig') { $bad += 'no network limit' }
+if ($manifest -match 'android:usesCleartextTraffic\([^)]*\)=true') { $bad += 'plain HTTP is allowed everywhere' }
+$netFile = [regex]::Match($rules, 'xml/unfoldit_network\s+\(\)?[^\n]*\(file\) (\S+)').Groups[1].Value
+if (-not $netFile) { $netFile = [regex]::Match($rules, 'xml/unfoldit_network[^\n]*\n[^\n]*\(file\) (\S+)').Groups[1].Value }
+$net = if ($netFile) { (& "$bt\aapt2.exe" dump xmltree $Apk --file $netFile) -join "`n" } else { '' }
+if (([regex]::Matches($net, 'E: domain ')).Count -ne 1 -or $net -notmatch "T: '127\.0\.0\.1'" -or $net -notmatch 'E: base-config[^\n]*\n\s*A: cleartextTrafficPermitted="?false') { $bad += 'the network limit is not the expected one' }
 $permissions = @($badging | Where-Object { $_ -match "^uses-permission: name='([^']+)'" } | ForEach-Object { $Matches[1] })
 $bad += @(Find-PermissionProblems -Permissions $permissions -AppId $AppId)
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -35,6 +41,10 @@ try {
     if ([Text.Encoding]::ASCII.GetString($ms.ToArray()) -notmatch 'cipher_version') { $bad += 'SQLCipher is not in the SQLite library' }
   }
 } finally { $zip.Dispose() }
+$hosts = @()
+$zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Apk).Path)
+try { foreach ($d in $zip.Entries | Where-Object FullName -match '^classes\d*\.dex$') { $ms = New-Object IO.MemoryStream; $st = $d.Open(); $st.CopyTo($ms); $st.Dispose(); if ([Text.Encoding]::ASCII.GetString($ms.ToArray()) -match 'http://127\.0\.0\.1:8765') { $hosts += $d.FullName } } } finally { $zip.Dispose() }
+if ($hosts.Count -ne 1) { $bad += 'the fixed publisher address is missing' }
 $buildId = [regex]::Match($manifest, 'com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*android:value\([^)]*\)="([^"]+)"').Groups[1].Value
 if ($js -and -not $js.Contains($buildId)) { $bad += 'the JavaScript is from another build' }
 $isTest = $AppId.EndsWith('.selftest')

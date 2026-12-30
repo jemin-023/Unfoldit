@@ -1,21 +1,25 @@
 /** Adding a case: what, then why, then a look at the pages, then save. Nothing is written before the user has been told where it goes. */
-import { cancel, type Job } from '@unfoldit/core';
+import { DEMO_BUNDLE, cancel, type Job } from '@unfoldit/core';
 import type { Goal } from '@unfoldit/store';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
-import { acceptResult, newDuCase, newTextCase, onsText, readingState, startJob, textProblem, titleFrom, type Choice } from '../case/build';
+import { acceptResult, newDuCase, newTextCase, onsText, readingState, startJob, surveyText, textProblem, titleFrom, type Choice } from '../case/build';
 import { pages } from '../case/example';
 import { tables } from '../i18n';
 import { lowSpace, newId, session, useApp, useWork } from '../session';
 import { Draft, createUnlessCancelled } from '../session-core';
 import { Body, Button, Card, Choices, Field, Notice, Page, Row, Status, Strong, Tap } from '../ui';
+import { updates } from '../updates';
 import { BackButton, PagePicture } from './page';
 import { LockOffer } from './unlock';
 
 /** Saved under both names, so a search in either language finds it. */
 const both = (key: 'home.example.du' | 'home.example.ons') => `${tables.en[key]} · ${tables.hi[key]}`;
-export async function addExample(id: string, kind: 'du' | 'ons', goal: Goal, covered: boolean): Promise<void> {
-  await session.run((v) => v.createCase(kind === 'du' ? newDuCase(id, both('home.example.du'), goal, covered) : newTextCase(id, 'ons', goal, both('home.example.ons'), 'ONS', onsText)));
+/** One demo set: three labelled cases that share their own position in the made-up updates. */
+export async function addDemo(goal: Goal, covered: boolean): Promise<{ ons: string; du: string }> {
+  const set = newId(), ons = newId(), du = newId(), make = (id: string, kind: 'ons' | 'text', title: string, text: string) => newTextCase(id, kind, goal, title, 'Demo', text, undefined, [], set);
+  await session.run((v) => v.createDemo({ id: set, bundle: DEMO_BUNDLE, position: 0 }, [make(newId(), 'text', `${tables.en['demo.survey']} · ${tables.hi['demo.survey']}`, surveyText), { ...newDuCase(du, both('home.example.du'), goal, covered), scenarioId: set }, make(ons, 'ons', both('home.example.ons'), onsText)]));
+  return { ons, du };
 }
 
 type Step = 'source' | 'lock' | 'before' | 'text' | 'goal' | 'pages';
@@ -73,13 +77,16 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     if (timer.current) clearTimeout(timer.current);
     const id = newId(), d = draft.current;
     if (c.from === 'text' && d?.keep) await session.run((v) => d.save(v));
-    const made = c.from === 'du' ? newDuCase(id, both('home.example.du'), goal, covered) : c.from === 'ons' ? newTextCase(id, 'ons', goal, both('home.example.ons'), 'ONS', onsText) : newTextCase(id, 'text', goal, titleFrom(c.text), t('draft.yourText'), c.text, d?.keep ? d.id : undefined);
+    // The built-in examples are demo cases. Only the user's own text is compared with the updates that everybody has.
+    const made = c.from === 'text' ? newTextCase(id, 'text', goal, titleFrom(c.text), t('draft.yourText'), c.text, d?.keep ? d.id : undefined, await updates.here()) : null;
     // Checked at the last moment: a cancel in the meantime means nothing is saved.
     const now = job.current ?? cancel(mine);
     if (!acceptResult(mine, { jobId: mine.id, attempt: 1, caseRevision: '0', sourceVersions: {}, permissionEpoch: 0, versions: mine.versions, operation: 'evaluate' }, { job: now, caseRevision: '0', caseDeleted: false, sourceVersions: {} }).accepted) return;
+    if (!made) { const ids = await addDemo(goal, covered); return open(c.from === 'du' ? ids.du : ids.ons); }
     const r = await createUnlessCancelled(session, made, () => !!job.current?.cancelled);
     if (r !== 'saved') return back();
     d?.finish();
+    await session.run((v) => updates.review(v));
     open(id);
   });
 

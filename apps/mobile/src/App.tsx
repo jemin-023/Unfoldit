@@ -6,13 +6,16 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { Key } from './i18n';
 import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
-import { Home, Updates } from './screens/home';
+import { waitingExport } from './export';
+import { Home } from './screens/home';
 import { Intake } from './screens/intake';
 import { Settings } from './screens/settings';
+import { UpdatesScreen } from './screens/updates';
 import { BrokenScreen, LockedScreen, ProtectAgain } from './screens/unlock';
 import { AppProvider, useApp, useSession } from './session';
 import { colour } from './theme';
 import { Roomy } from './ui';
+import { reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
@@ -21,7 +24,8 @@ export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string }
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
 function Frame() {
-  const { covered, t } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions();
+  const { covered, t } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions(), [, redraw] = useState(0);
+  useEffect(() => { savePublic().catch(() => undefined); return reviewAfterUnlock(() => redraw((n) => n + 1)); }, []);
   return (
     <Roomy.Provider value={fontScale >= 1.4}>
       <StatusBar style="dark" />
@@ -41,7 +45,7 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(null);
+  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(); return id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
   // A shared file opens the proof screen, where the user accepts or cancels it. While locked, this screen does not exist.
@@ -68,7 +72,7 @@ function Open() {
         {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
           : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
-              : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <Updates /> : <Settings go={setRoute} />}
+              : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <UpdatesScreen go={setRoute} /> : <Settings go={setRoute} />}
       </View>
       <View style={[s.tabs, large && s.tabsLarge]} accessibilityRole="tablist">
         {TABS.map((name) => (

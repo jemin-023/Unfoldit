@@ -1,0 +1,49 @@
+/** What was checked, when, and what it meant for each case. "Checked, no changes" and "unable to check" never look the same. */
+import type { Cursor, Scenario, UpdateLogRow } from '@unfoldit/store';
+import { useEffect, useState } from 'react';
+import type { Route } from '../App';
+import type { Key } from '../i18n';
+import { localDay, session, useApp, useWork } from '../session';
+import { Body, Button, Card, Notice, Page, Status, Strong, Tap } from '../ui';
+import { updates } from '../updates';
+import { useTitle } from './home';
+
+interface Shown { cursor: Cursor; log: UpdateLogRow[]; demos: Scenario[] }
+export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
+  const { t, date, language } = useApp(), { busy, message, work } = useWork(), title = useTitle();
+  const [shown, setShown] = useState<Shown | null>(null), [result, setResult] = useState<{ sign: string; words: Key; tone: 'good' | 'attention' } | null>(null);
+  const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios() })));
+  useEffect(() => { work(load); }, []);
+  const check = () => work(async () => {
+    setResult(null);
+    const r = await updates.check(), changed = await session.run((v) => updates.review(v));
+    setResult(!r.ok ? { sign: '!', tone: 'attention', words: r.problem === 'unavailable' ? 'updates.unable' : 'updates.refused' } : r.added || changed ? { sign: '●', tone: 'good', words: 'updates.arrived' } : { sign: '✓', tone: 'good', words: 'updates.nothingNew' });
+    await load();
+  });
+  const days = shown ? [...new Set(shown.log.map((r) => localDay(r.at)))] : [], c = shown?.cursor;
+  return (
+    <Page title={t('updates.title')}>
+      {message && <Notice>{t(message)}</Notice>}
+      {result && <Card id="check-result" tone={result.tone}><Status id="check-state" sign={result.sign} words={t(result.words)} />{result.tone === 'attention' && <Body>{t('updates.keepsLast')}</Body>}</Card>}
+      <Card title={t('updates.public')}>
+        <Body id="last-check">{c?.checkedAt ? t('updates.lastGood', { date: date(localDay(c.checkedAt)) }) : t('updates.never')}</Body>
+        {c?.failedAt && <Status id="last-failed" sign="!" words={t('updates.lastFailed', { date: date(localDay(c.failedAt)) })} />}
+        <Button id="check-updates" label={t(busy ? 'common.working' : 'updates.check')} disabled={busy} onPress={check} />
+        <Body>{t('updates.sends')}</Body>
+      </Card>
+      {days.map((day) => (
+        <Card key={day} id={`day-${day}`} title={date(day)}>
+          {shown!.log.filter((r) => localDay(r.at) === day).map((r) => (
+            <Tap key={`${r.caseId}-${r.event.id}`} id={`update-${r.kind}-${r.event.id}`} tone={r.outcome === 'reviewed' && r.attention ? 'attention' : 'card'} label={[title(r), t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant'), r.release.title].join('. ')} onPress={() => go({ at: 'case', id: r.caseId })}>
+              <Strong>{title(r)}</Strong>
+              {r.event.simulated && <Status sign="!" words={t('demo.madeUp')} />}
+              <Status sign={r.outcome === 'reviewed' ? '●' : '○'} words={t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant')} />
+              <Body>{r.release.note[language]}</Body>
+            </Tap>
+          ))}
+        </Card>
+      ))}
+      {shown && !days.length && <Card title={t('updates.none')}><Body>{t('updates.text')}</Body></Card>}
+    </Page>
+  );
+}

@@ -80,6 +80,11 @@ export const REASONS: readonly (readonly [english: string, hindi: string])[] = [
   // link-choices.ts
   ['You reset this link. Only you can link it again.', 'आपने यह लिंक रीसेट किया। इसे केवल आप ही फिर जोड़ सकते हैं।'],
   ['You have not confirmed a figure for this.', 'आपने इसके लिए किसी आँकड़े की पुष्टि नहीं की है।'],
+  // patch.ts
+  ['It already uses the corrected figure.', 'इसमें पहले से सुधरा हुआ आँकड़ा है।'],
+  ['You changed the words around this figure. Say again whether it is still this one.', 'आपने इस आँकड़े के आसपास के शब्द बदले हैं। फिर बताएँ कि क्या यह वही आँकड़ा है।'],
+  ['This passage looks like another one, and the text around them changed. Say which figure it is.', 'यह अंश किसी दूसरे अंश जैसा है, और उनके आसपास का लेख बदल गया है। बताएँ कि यह कौन सा आँकड़ा है।'],
+  ['The earlier and the corrected edition point to different figures here.', 'यहाँ पुराना और सुधरा हुआ संस्करण अलग-अलग आँकड़ों की ओर इशारा करते हैं।'],
   // propagate.ts
   ['This may be the figure that changed. Say what it measures and for whom.', 'हो सकता है यही आँकड़ा बदला हो। बताएँ कि यह क्या मापता है और किसके लिए।'],
   ['You said this source is not yours.', 'आपने कहा कि यह स्रोत आपका नहीं है।'],

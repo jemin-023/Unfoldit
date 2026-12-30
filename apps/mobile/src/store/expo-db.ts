@@ -3,7 +3,7 @@ import { Connection, PUBLIC_STEPS, StoreError, VAULT_STEPS, Vault, migrate, prep
 import * as SQLite from 'expo-sqlite';
 import native from '../../modules/vault/src';
 
-export const VAULT_FILE = 'vault.db', PUBLIC_FILE = 'public.db';
+export const VAULT_FILE = 'vault.db', PUBLIC_FILE = 'public.db', PUBLIC_FILE_TEST = 'selftest-public.db';
 
 export async function openRaw(file: string): Promise<Raw> {
   const db = await SQLite.openDatabaseAsync(file, { useNewConnection: true });
@@ -30,8 +30,8 @@ export async function openVaultFile(key: string, file = VAULT_FILE): Promise<{ v
     return { vault: new Vault(db, () => new Date()), db, cipher: cipher! };
   } catch (e) { await db.close(); throw e; }
 }
-export async function openPublic(): Promise<Connection> {
-  const db = new Connection(await openRaw(PUBLIC_FILE));
+export async function openPublic(file = PUBLIC_FILE): Promise<Connection> {
+  const db = new Connection(await openRaw(file));
   await migrate(db, PUBLIC_STEPS);
   return db;
 }

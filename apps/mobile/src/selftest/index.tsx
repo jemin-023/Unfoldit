@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import vault, { type Answer } from '../../modules/vault/src';
 import { Body, Button, Card } from '../ui';
+import { newTextCase, onsText } from '../case/build';
+import { newId, session } from '../session';
+import { updates } from '../updates';
 import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks, timings } from './store-check';
 
 const sample = require('../../../../packages/fixtures/vaults/phase-02-sample.db') as number;
@@ -51,7 +54,7 @@ export function SelfTestCard() {
   const [keys, setKeys] = useState('Not run');
   const [trial, setTrial] = useState('Not run');
   const [step, setStep] = useState<{ what: string; go: () => void } | null>(null);
-  const [store, setStore] = useState('Not run'), [kill, setKill] = useState('Not run'), [made, setMade] = useState('Not run'), [net, setNet] = useState('Not run');
+  const [store, setStore] = useState('Not run'), [kill, setKill] = useState('Not run'), [made, setMade] = useState('Not run'), [net, setNet] = useState('Not run'), [own, setOwn] = useState('Not run');
   const run = (set: (s: string) => void, work: () => Promise<string>) => () => { set('Running'); work().then(set, (e: unknown) => set(`FAILED: ${e instanceof Error ? e.message : String(e)}`)); };
   const summary = (r: Record<string, string>) => { const all = Object.entries(r), bad = all.filter(([, v]) => v !== 'ok'); return `${bad.length ? 'FAILED' : 'Passed'}: ${all.length - bad.length} of ${all.length}${bad.map(([k, v]) => `\n✕ ${k}: ${v}`).join('')}`; };
   const runKeys = async () => {
@@ -81,6 +84,11 @@ export function SelfTestCard() {
         <Button id="sample-open" quiet label="Open the committed sample vault" onPress={run(setMade, () => openSample(sample))} />
         <Button id="sample-make" quiet label="Make the sample vault" onPress={run(setMade, async () => { await makeSample(); return `Made: ${await vault.exportDatabase(SAMPLE)}`; })} />
         <Body id="sample-result">{made}</Body>
+      </Card>
+      <Card title="Self-test: updates" tone="attention">
+        <Button id="own-text" label="Save the ONS draft as my own text" onPress={run(setOwn, async () => { await session.run(async (v) => v.createCase(newTextCase(newId(), 'text', 'check', 'ONS draft, own text', 'Your text', onsText, undefined, await updates.here()))); return 'Saved'; })} />
+        <Button id="pause" quiet label="Pause private review until the app is closed" onPress={() => { updates.paused = true; setOwn('Paused'); }} />
+        <Body id="own-result">{own}</Body>
       </Card>
       <Card title="Self-test: traffic" tone="attention">
         <Button id="traffic-read" label="Read the counters" onPress={() => { const [r, w] = vault.traffic(); setNet(`received ${r} sent ${w}`); }} />
