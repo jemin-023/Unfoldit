@@ -77,7 +77,9 @@ These are visual references supplied by the team. The final screens use original
 | --- | --- |
 | Listen | Offered on Answer, Evidence and Updates. Speaks the result, reason, what is unsettled and the next step. Play, pause, previous, next, speed and language. |
 | Highlight | The line being spoken is highlighted. The full text is always visible, so nothing is available only as sound. |
-| Voice label | Shows whether the phone voice or an approved public recording is speaking. |
-| No usable offline voice | Show "Voice unavailable", keep the text readable and offer to install a voice. Never switch to a network voice silently. |
-| Stop | Speech stops on phone lock, withdrawn permission or newer evidence. |
+| Voice label | Shows whether the phone voice or an approved public recording is speaking. Public recordings are made in advance, approved by a person and shipped inside the app. Listening to them needs no network. |
+| Private voice not verified, or not installed | Say that the private voice has not been verified on this phone, keep the text readable and, if no voice is installed, offer the phone's voice settings. Never switch to a network voice silently. |
+| A line that cannot be said safely | It is shown, marked as not spoken, and passed over. |
+| Covered page | Only the approved explanation of the covered lines is spoken. No date and no percentage. |
+| Stop | Speech stops at once on phone lock, on leaving the app, on a changed case, on newer evidence, when another app takes the sound, and when headphones are pulled out. It never goes on by itself. Play starts the same line again. |
 | Level label | Each explanation is marked Found, Explained or Decided. Unsupported parts are named. |

@@ -75,7 +75,8 @@
 | Step | Release decision |
 | --- | --- |
 | Phase 0 | Prove that one public sentence can be spoken offline on the test phone, or that the text fallback works. No Sarvam work. |
-| Phase 4, public | Offline phone voice and approved public Sarvam speech. |
+| Phase 4, public | Recordings of the public lines, made in advance with Sarvam, approved one by one and shipped in the app. |
+| Phase 4, phone voice | Separately for Hindi and English: used only if it passed the traffic test on this phone. Otherwise the text stays. "Not verified" is an acceptable result. |
 | Phase 4, private | Built and tested with made-up data only. **Proposed, disabled** until the separate privacy gate passes. |
 
 The phase order is kept in the [development plan](../../docs/DEVELOPMENT_PLAN.md).

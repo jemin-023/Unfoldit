@@ -105,6 +105,9 @@ For offline use show the last verified copy with expiry and a reconnect option. 
 | Operation | Input and return |
 | --- | --- |
 | GET /v1/releases/{id}/speech/{line} | Language and voice settings from a fixed list. Return audio for an approved, current, impersonal line. Refuse free text, unknown lines and withdrawn releases. |
-| POST /v1/private-speech | **Proposed, disabled.** Always refused until the gate in [chapter 13](13_Security_and_privacy.md) is met. |
+| POST /v1/installations | Return a random token. The server keeps only its digest. |
+| POST /v1/private-speech | **Proposed, disabled.** Always refused, before the text is read, until the gate in [chapter 13](13_Security_and_privacy.md) is met. |
 
-Each paid request has one operation ID. For public clips retry only 429, 500, 502 and 503, within a limit. Before any live call, require an installation identity, per-device limits and a total spending ceiling. Key the public cache by script version, language, model, speaker, speed, pronunciation settings and format.
+Public recordings are made in advance by a command on the publisher's computer and shipped with the app. No route and no page can start a paid request. The public route gives only those files, to a known installation, within a limit.
+
+Each paid request has one operation ID. For public clips retry only 429, 500, 502 and 503, within a limit. Before any live call, require a total spending ceiling. Each attempt is reserved in one saved list before it is made. Before any phone can cause a paid call, also require an installation identity and per-device limits. An attempt with an unclear result counts as paid and is never repeated by itself. Key the public cache by script version, language, model, speaker, speed, pronunciation settings and format.
