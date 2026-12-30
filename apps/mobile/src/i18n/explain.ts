@@ -15,6 +15,9 @@ const MOVE_KEYS: Record<Move, Key> = {
   consequence: 'ex.move.consequence',
 };
 
+/** "Not allowed: the deposit is not refundable" would read as its opposite, so words that already say no are only called a rule. */
+const SAYS_NOT = /\b(?:not|no|never|cannot|non-\w+)\b|नहीं|मना|वर्जित/iu;
+
 const uniqueLines = (groups: readonly (readonly LineRef[])[]): LineRef[] => {
   const seen = new Set<LineRef>();
   const out: LineRef[] = [];
@@ -41,7 +44,7 @@ export function sayExplanation(language: Language, e: Explained): { text: string
       used.add(li);
       return true;
     });
-    const sentences = [translate(language, MOVE_KEYS[part.move], { words: partWords(part) })];
+    const sentences = [translate(language, part.move === 'must-not' && SAYS_NOT.test(part.what) ? 'ex.move.ruleNot' : MOVE_KEYS[part.move], { words: partWords(part) })];
     for (const l of attached) sentences.push(sayLimit(language, l));
     if (e.missing.includes('who') && (part.move === 'must' || part.move === 'must-not' || part.move === 'may') && !part.who) {
       sentences.push(translate(language, 'ex.missingWho'));

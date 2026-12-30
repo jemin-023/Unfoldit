@@ -85,7 +85,8 @@ export const readEn = {
   'doc.historyResult': 'Status then: {status}',
 
   'ex.move.must': 'Must: “{words}”.',
-  'ex.move.must-not': 'The paper says no: “{words}”.',
+  'ex.move.must-not': 'Not allowed: “{words}”.',
+  'ex.move.ruleNot': 'Rule: “{words}”.',
   'ex.move.may': 'Allowed: “{words}”.',
   'ex.move.deadline': 'Deadline: “{words}”.',
   'ex.move.amount': 'Amount: “{words}”.',

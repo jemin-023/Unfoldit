@@ -117,6 +117,9 @@ internal object Waiting {
   private var files: SealedFiles? = null
   private var lost = false
   @Volatile var tell: (() -> Unit)? = null
+  /** Why the last share was not taken. Told once. */
+  @Volatile private var refusal: String? = null
+  fun refused(): String? = refusal.also { refusal = null }
 
   @Synchronized fun open(c: android.content.Context): SealedFiles = files ?: SealedFiles(File(c.noBackupFilesDir, "waiting")).also { f ->
     lost = f.names().isNotEmpty(); f.clear(); files = f
@@ -154,6 +157,8 @@ internal object Waiting {
     return add(c, bytes, if (mime == "application/pdf") "pdf" else "image", mime)
   }
 
+  private fun attempt(work: () -> Unit) { try { work() } catch (e: NotTaken) { refusal = e.why } catch (_: Exception) { refusal = "unreadable" } }
+
   /** From Android's share menu. Read at once, because the permission to read it ends with this screen. */
   fun fromShare(c: android.content.Context, intent: android.content.Intent?) {
     val action = intent?.action ?: return
@@ -164,8 +169,9 @@ internal object Waiting {
       else intent.getParcelableArrayListExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM).orEmpty()
     val text = intent.getCharSequenceExtra(android.content.Intent.EXTRA_TEXT)?.toString()
     Thread {
-      if (uris.isEmpty() && !text.isNullOrBlank()) runCatching { text.toByteArray().let { if (it.size <= 80 * 1024) add(c, it, "text", "text/plain") } }
-      for (u in uris.take(5)) runCatching { fromUri(c, u) }
+      if (uris.isEmpty() && !text.isNullOrBlank()) attempt { text.toByteArray().let { if (it.size > 80 * 1024) throw NotTaken("too-large"); add(c, it, "text", "text/plain"); Unit } }
+      for (u in uris.take(5)) attempt { fromUri(c, u); Unit }
+      if (uris.size > 5) refusal = "queue-full"
       tell?.invoke()
     }.start()
   }

@@ -87,7 +87,8 @@ export const readHi: Record<ReadKey, string> = {
   'doc.historyResult': 'तब की स्थिति: {status}',
 
   'ex.move.must': 'नियम (अनिवार्य): “{words}”।',
-  'ex.move.must-not': 'कागज़ मना करता है: “{words}”।',
+  'ex.move.must-not': 'अनुमति नहीं है: “{words}”।',
+  'ex.move.ruleNot': 'नियम: “{words}”।',
   'ex.move.may': 'अनुमति है: “{words}”।',
   'ex.move.deadline': 'अंतिम तिथि: “{words}”।',
   'ex.move.amount': 'राशि: “{words}”।',

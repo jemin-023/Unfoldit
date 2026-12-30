@@ -22,6 +22,7 @@ declare class CaptureModule extends NativeModule<{ onShare: () => void }> {
   letGo(picked: string): Promise<void>;
   shares(): Waiting[];
   shareLost(): boolean;
+  shareRefused(): Refused | null;
   shareText(picked: string): Promise<{ ok: true; text: string } | { ok: false; why: Refused }>;
   recogniseText(fileId: string, page: number, turn: number, corners: Corners): Promise<string>;
   renderKept(fileId: string, page: number, turn: number, corners: Corners, asId: string, pageId: string): Promise<StoredFile>;
@@ -52,6 +53,8 @@ const capture = {
   shares: () => native.shares(),
   /** True once after a start, if something that waited was lost because the app was closed. */
   shareLost: () => native.shareLost(),
+  /** Why the last share was not taken, told once. */
+  shareRefused: () => native.shareRefused(),
   onShare: (f: () => void) => native.addListener('onShare', f),
   /** The words of a shared text: strict UTF-8, at most 20,000 characters. */
   shareText: (picked: string) => native.shareText(picked),
