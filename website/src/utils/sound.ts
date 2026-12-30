@@ -60,7 +60,7 @@ export function setSoundEnabled(next: boolean): void {
   }
 }
 
-function getCtx(): AudioContext | null {
+function getCtx(autoResume = true): AudioContext | null {
   if (!enabled || typeof window === 'undefined') return null;
   if (!audioCtx) {
     const Ctor =
@@ -68,8 +68,14 @@ function getCtx(): AudioContext | null {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     audioCtx = new Ctor();
+    // Auto-start ambient the instant the browser transitions AudioContext to 'running'
+    audioCtx.addEventListener('statechange', () => {
+      if (audioCtx?.state === 'running' && enabled && ambientAllowed && !ambientRunning) {
+        startAmbient();
+      }
+    });
   }
-  if (audioCtx.state === 'suspended') {
+  if (autoResume && audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
   return audioCtx;
@@ -270,16 +276,19 @@ export function stopAmbient(): void {
 }
 
 export function unlockAudio(): void {
-  const ctx = getCtx();
+  if (!enabled) return;
+  const ctx = getCtx(false);
   if (!ctx) return;
+  if (ctx.state === 'running') {
+    if (ambientAllowed && !ambientRunning) startAmbient();
+    return;
+  }
   if (ctx.state === 'suspended') {
     ctx.resume()
       .then(() => {
         if (enabled && ambientAllowed && !ambientRunning) startAmbient();
       })
       .catch(() => {});
-  } else if (enabled && ambientAllowed && !ambientRunning) {
-    startAmbient();
   }
 }
 

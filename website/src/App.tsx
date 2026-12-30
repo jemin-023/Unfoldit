@@ -144,9 +144,13 @@ export function App() {
 
   // Smart global tactile audio across every interactive control, tab, card, modal, and checkbox
   useEffect(() => {
-    const onPointerDown = () => unlockAudio();
+    // Try unlocking right away for browsers/profiles that permit autoplay
+    unlockAudio();
+
+    const onUnlockGesture = () => unlockAudio();
 
     const onClick = (e: MouseEvent) => {
+      unlockAudio();
       const target = e.target as HTMLElement | null;
       const el = target?.closest('button, a, [role="button"], input[type="checkbox"]') as HTMLElement | null;
       if (!el || el.hasAttribute('data-sound-ignore')) return;
@@ -226,12 +230,20 @@ export function App() {
       }
     };
 
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerdown', onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('mousedown', onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('touchstart', onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('touchend', onUnlockGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onUnlockGesture, { capture: true, passive: true });
     window.addEventListener('click', onClick, true);
     window.addEventListener('mouseover', onMouseOver, true);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerdown', onUnlockGesture, true);
+      window.removeEventListener('mousedown', onUnlockGesture, true);
+      window.removeEventListener('touchstart', onUnlockGesture, true);
+      window.removeEventListener('touchend', onUnlockGesture, true);
+      window.removeEventListener('keydown', onUnlockGesture, true);
       window.removeEventListener('click', onClick, true);
       window.removeEventListener('mouseover', onMouseOver, true);
       window.removeEventListener('keydown', onKeyDown);
