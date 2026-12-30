@@ -99,8 +99,6 @@ export function ArchitectureSection({ onNavigate, githubUrl }: ArchitectureSecti
               </span>
 
               <div className="wrap mw-plane-inner">
-                <span className="mw-idx">{layer.num}</span>
-
                 <div className="mw-center">
                   <h3 data-slab-word className="mw-title">
                     {layer.title}

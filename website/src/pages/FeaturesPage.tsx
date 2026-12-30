@@ -364,7 +364,6 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
                     onClick={() => setActiveLevel(idx)}
                     className={`fp-level-tab ${activeLevel === idx ? 'is-active' : ''}`}
                   >
-                    <span className="fp-level-num">{lvl.level}</span>
                     <span className="fp-level-name">{lvl.name}</span>
                     <ArrowRight size={16} className="fp-level-arrow" />
                   </button>

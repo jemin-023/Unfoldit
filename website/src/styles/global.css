@@ -1226,7 +1226,7 @@ em.editorial {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(64px, 0.8fr) minmax(0, 8fr) minmax(48px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(48px, auto);
   align-items: baseline;
   gap: clamp(1rem, 3vw, 2.5rem);
   padding-top: clamp(2.8rem, 5.5vw, 4.75rem);
@@ -1354,7 +1354,7 @@ em.editorial {
 
 @media (max-width: 720px) {
   .mw-plane-inner {
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 1fr;
   }
   .mw-mark {
     display: none;
@@ -3346,7 +3346,7 @@ em.editorial {
 
 .fp-level-tab {
   display: grid;
-  grid-template-columns: 42px 1fr 18px;
+  grid-template-columns: 1fr 18px;
   align-items: center;
   gap: 0.75rem;
   padding: 1.15rem 0;
@@ -5468,9 +5468,8 @@ em.editorial {
 }
 
 .hu-step {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 1.15rem;
+  display: block;
+  width: 100%;
   text-align: left;
   padding-top: 1.75rem;
   border-top: 1px solid rgba(244, 242, 236, 0.16);
@@ -6100,6 +6099,53 @@ em.editorial {
 .vp-btn-ink:hover {
   background: #0e5a3e;
   color: #ffffff;
+}
+
+.hdr-sound {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  opacity: 0.78;
+  flex-shrink: 0;
+  transition: opacity 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.hdr-sound:hover {
+  opacity: 1;
+  background: #141412;
+  border-color: #141412;
+  color: #efff82;
+}
+
+.hdr.is-dark .hdr-sound:hover {
+  background: #efff82;
+  border-color: #efff82;
+  color: #141412;
+}
+
+.hero-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 20, 18, 0.35);
+  color: #141412;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.hero-sound-btn:hover {
+  background: #141412;
+  border-color: #141412;
+  color: #efff82;
 }
 
 .sr-only {

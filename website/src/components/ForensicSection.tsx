@@ -26,7 +26,7 @@ interface Exhibit {
 const EXHIBITS: Exhibit[] = [
   {
     id: 'plain',
-    num: '01',
+    num: 'Notice',
     label: '16 Nov 2026 · Primary Source PDF',
     caption: 'The real DU Ph.D. notice handed to ChatGPT, Gemini, and Claude across 9 plain chats.',
     src: '/assets/du-notice-real.jpg',
@@ -44,7 +44,7 @@ const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'chatgpt',
-    num: '02',
+    num: 'GPT',
     label: '25 Dec 2026 · ChatGPT Live Run',
     caption: 'Skipped the scanned 27 Nov notice and told students Scenario B gets 0% instead of 50%.',
     src: '/assets/test-du-chatgpt.png',
@@ -62,7 +62,7 @@ const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'gemini',
-    num: '03',
+    num: 'Gem',
     label: '25 Dec 2026 · Gemini Live Run',
     caption: 'Reported no superseding public notice found, pointing students toward no refund.',
     src: '/assets/test-du-gemini.png',
@@ -80,7 +80,7 @@ const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'claude',
-    num: '04',
+    num: 'Cld',
     label: '25 Dec 2026 · Claude Live Run',
     caption: 'Found the 27 Nov file, admitted it could not read the scanned image inside.',
     src: '/assets/test-du-claude.png',
@@ -98,7 +98,7 @@ const EXHIBITS: Exhibit[] = [
   },
   {
     id: 'refund',
-    num: '05',
+    num: 'Scan',
     label: 'DU Refund Rules · Scanned Table',
     caption: 'Image-only official scan. 11 of 17 opened change notices had no searchable text layer.',
     src: '/assets/du-refund-p1.jpg',

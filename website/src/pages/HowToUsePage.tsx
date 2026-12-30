@@ -213,7 +213,6 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                     onClick={() => setActiveStepIdx(i)}
                     className={`hu-step ${active ? 'is-active' : ''}`}
                   >
-                    <span className="hu-step-num">{screen.step}</span>
                     <div className="hu-step-body">
                       <span className="hu-step-path">{screen.navPath}</span>
                       <h3 className="hu-step-title">{screen.title}</h3>
@@ -260,7 +259,6 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
 
                 <div className="hu-preview-foot">
                   <strong>{activeScreen.title}</strong>
-                  <span>{activeScreen.step} / 04</span>
                 </div>
               </div>
             </div>
@@ -279,9 +277,8 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
           </div>
 
           <div className="hu-navmap-grid">
-            {NAV_MAP.map((item, idx) => (
+            {NAV_MAP.map((item) => (
               <div key={item.tab} className="hu-navmap-col">
-                <span className="hu-navmap-idx">0{idx + 1}</span>
                 <h3 className="hu-navmap-tab">{item.tab}</h3>
                 <p className="hu-navmap-desc">{item.does}</p>
               </div>
@@ -325,7 +322,6 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
             {TESTABLE_CHECKLIST.map((item) => (
               <article key={item.id} className="hu-check-card">
                 <div className="hu-check-top">
-                  <span className="hu-check-num">{item.id}</span>
                   <span className="hu-check-where">{item.where}</span>
                 </div>
                 <h3 className="hu-check-area">{item.area}</h3>

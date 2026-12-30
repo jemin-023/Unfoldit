@@ -1,6 +1,7 @@
-import { ArrowUpRight, Download, Menu, Play, X } from 'lucide-react';
+import { ArrowUpRight, Download, Menu, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PROJECT_LINKS } from '../config/links';
+import { isSoundEnabled, setSoundEnabled } from '../utils/sound';
 
 export type PageRoute = 'home' | 'features' | 'tests' | 'how-to-use' | 'video';
 
@@ -31,6 +32,13 @@ function UnfoldMark() {
 
 export function Header({ active, onNavigate, darkSurface = false, scrolled = false }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  };
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -71,7 +79,6 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                   className={`hdr-link ${isActive ? 'is-active' : ''}`}
                   aria-current={isActive ? 'page' : undefined}
                 >
-                  <sup className="hdr-sup">{item.idx}</sup>
                   <span className="hdr-label">{item.label}</span>
                   <span className="hdr-active-bar" aria-hidden="true" />
                 </button>
@@ -81,6 +88,18 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
 
           {/* Balanced right action cluster */}
           <div className="hdr-actions">
+            <button
+              type="button"
+              className="hdr-sound"
+              data-sound-ignore
+              onClick={toggleSound}
+              aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
+              aria-pressed={soundOn}
+              title={soundOn ? 'Sound on' : 'Sound off'}
+            >
+              {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            </button>
+
             <a
               className="hdr-gh"
               href={PROJECT_LINKS.github}
@@ -163,7 +182,6 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                   onClick={() => go(item.id)}
                   className={`hdr-takeover-link ${active === item.id ? 'is-active' : ''}`}
                 >
-                  <span className="hdr-takeover-idx">{item.idx}</span>
                   <span>{item.label}</span>
                 </button>
               ))}

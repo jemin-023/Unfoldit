@@ -253,7 +253,6 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
             <div className="tp-findings-grid">
               {UNEXPECTED_FINDINGS.map((f) => (
                 <article key={f.num} className="tp-finding-col">
-                  <span className="tp-finding-num">{f.num}</span>
                   <h4 className="tp-finding-title">{f.title}</h4>
                   <p className="tp-finding-desc">{f.detail}</p>
                 </article>

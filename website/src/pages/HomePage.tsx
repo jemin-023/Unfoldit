@@ -477,14 +477,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="stack-deck">
             {APP_CARDS.map((card, i) => {
               const theme = i === 0 ? 'theme-white' : i === 1 ? 'theme-dark' : 'theme-lime';
-              const numColor = i === 1 ? 'var(--haus-yellow)' : i === 0 ? 'var(--emerald-600)' : 'var(--haus-black)';
               return (
                 <div key={card.id} data-stack-slot className="stack-card-slot">
                   <article className={`stack-card ${theme}`}>
                     <div>
-                      <span className="stack-card-num" style={{ color: numColor }}>
-                        {card.idx}
-                      </span>
                       <p
                         className="font-mono"
                         style={{
