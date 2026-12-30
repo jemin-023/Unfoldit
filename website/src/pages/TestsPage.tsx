@@ -209,7 +209,7 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
                 aria-label={`Open ${shot.filename}`}
               >
                 <div className="tp-frame-img">
-                  <img src={shot.src} alt={`${shot.app}: ${shot.title}`} loading="lazy" />
+                  <img src={shot.src} alt={`${shot.app}: ${shot.title}`} decoding="async" />
                   <span className="tp-frame-zoom" aria-hidden="true">
                     <Maximize2 size={14} />
                   </span>

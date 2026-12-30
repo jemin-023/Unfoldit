@@ -2501,15 +2501,15 @@ em.editorial {
 /* Whisper-clean subtle frosted plate ONLY after user scrolls off the top */
 .hdr.is-scrolled {
   height: 66px;
-  background: rgba(243, 243, 239, 0.78);
+  background: rgba(243, 243, 239, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: rgba(20, 20, 18, 0.09);
+  border-bottom-color: rgba(20, 20, 18, 0.12);
 }
 
 .hdr.is-dark.is-scrolled {
-  background: rgba(17, 17, 16, 0.8);
-  border-bottom-color: rgba(243, 243, 239, 0.12);
+  background: rgba(17, 17, 16, 0.94);
+  border-bottom-color: rgba(243, 243, 239, 0.14);
 }
 
 .hdr-inner {
