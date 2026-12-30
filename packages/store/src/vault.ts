@@ -1,6 +1,8 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
+import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
+import * as files from './files.ts';
+import type { CaptureToken, Keep, PageChange, StagedPage, StoredFile } from './files.ts';
 import { literalQuery, spelled } from './search.ts';
 
 export type CaseKind = 'du' | 'ons' | 'text';
@@ -36,7 +38,9 @@ export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string
   /** Updates that were already here when the case was made. */
   events?: EventRecord[]; reviews?: PassageReview[];
   /** `document`: a paper of pages. Left out: text. */
-  form?: CaseForm }
+  form?: CaseForm;
+  /** Which of the draft's files go with the case. Left out: none, only the words. */
+  keep?: Keep }
 export interface Change {
   note: ChangeNote; evaluation: SavedEvaluation;
   /** All facts of the new revision. Left out: the same as before. */
@@ -134,10 +138,8 @@ export class Vault {
 
   async #create(tx: Db, c: NewCase): Promise<Saved> {
     const at = this.#stamp();
-    if (c.stagingId) {
-      // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save.
-      if (!(await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId))) return { ok: false, reason: 'gone' };
-    }
+    // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save. It is deleted last: its files would go with it.
+    if (c.stagingId && !(await tx.all('SELECT 1 AS n FROM staging WHERE id = ?', c.stagingId)).length) return { ok: false, reason: 'gone' };
     await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id, form) VALUES (?,?,?,?,1,?,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null, c.form ?? 'text');
     await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
     await this.#documents(tx, c.id, 1, c.documents);
@@ -147,6 +149,7 @@ export class Vault {
     for (const e of c.events ?? []) await this.#event(tx, c.id, e, 'reviewed', 1);
     await this.#reviews(tx, 1, c.reviews ?? []);
     await this.#index(tx, c.id);
+    if (c.stagingId) { await files.adoptFiles(tx, c.stagingId, c.id, c.keep ?? 'words'); await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId); }
     return { ok: true, revision: 1 };
   }
 
@@ -377,6 +380,20 @@ export class Vault {
     });
   }
   async cancelStaged(id: string): Promise<void> { await this.#db.run('DELETE FROM staging WHERE id = ?', id); }
+
+  // Sealed files and the pages of a draft
+
+  beginFile(owner: { stagingId: string }, f: Pick<StoredFile, 'id' | 'kind' | 'mime' | 'pageId'>): Promise<void> { return files.beginFile(this.#db, owner, f, this.#stamp()); }
+  /** False: its owner is gone, and the file is on the removal list. */
+  fileReady(f: StoredFile): Promise<boolean> { return files.fileReady(this.#db, f); }
+  savePage(token: CaptureToken, state: 'read' | 'problem', raw: RawPage | null): Promise<'saved' | 'stale'> { return files.savePage(this.#db, token, state, raw); }
+  /** Gives the generation of the draft after the change, and 0 when it is gone. */
+  changePages(stagingId: string, change: PageChange): Promise<number> { return files.changePages(this.#db, stagingId, change); }
+  stagedPages(stagingId: string): Promise<{ generation: number; pages: StagedPage[] }> { return files.stagedPages(this.#db, stagingId); }
+  filesOf(caseId: string): Promise<StoredFile[]> { return files.filesOf(this.#db, caseId); }
+  /** Files that must be wiped from the disk, and then reported with `removed`. */
+  removals(): Promise<string[]> { return files.removals(this.#db); }
+  removed(ids: string[]): Promise<void> { return files.removed(this.#db, ids); }
 
   // Settings
 
