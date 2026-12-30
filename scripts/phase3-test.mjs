@@ -73,15 +73,15 @@ note() { echo "$(date +%H:%M:%S) airplane=$(settings get global airplane_mode_on
 grab() { uiautomator dump $D/$1.xml >/dev/null 2>&1; }
 point() { grep -o "[^<]*$1\\"[^>]*" $D/$2.xml | grep -o 'bounds="[^"]*"' | head -1 | tr -c '0-9' ' '; }
 press() { set -- $(point "$1" $2); [ -n "$4" ] && input tap $((($1+$3)/2)) $((($2+$4)/2)); }
-i=0; while [ $i -lt 240 ]; do [ "$(settings get global airplane_mode_on)" = 1 ] && dumpsys battery | grep -q 'USB powered: false' && break; i=$((i+1)); sleep 5; done
-note "alone"; sleep 5; input keyevent KEYCODE_WAKEUP; svc power stayon true
+${process.env.UNFOLDIT_DRY ? 'i=240' : 'i=0'}; while [ $i -lt 240 ]; do [ "$(settings get global airplane_mode_on)" = 1 ] && dumpsys battery | grep -q 'USB powered: false' && break; i=$((i+1)); sleep 5; done
+note "alone"; sleep 5; input keyevent KEYCODE_WAKEUP
 for turn in 1 2; do
   am force-stop ${APP}; sleep 1; note "open $turn"; am start -n ${APP}/com.unfoldit.app.MainActivity >/dev/null; sleep 8
   grab "home$turn"; press "tab-cases" "home$turn"; sleep 3; grab "cases$turn"; press "case-text" "cases$turn"; sleep 4
   n=0; while [ $n -lt 8 ]; do grab "case$turn-$n"; grep -q effect-counts $D/case$turn-$n.xml && break; input swipe 540 1800 540 900 400; sleep 1; n=$((n+1)); done; note "read $turn"
   press "tab-updates" "case$turn-$n"; sleep 3; n=0; while [ $n -lt 4 ]; do grab "updates$turn-$n"; input swipe 540 1800 540 700 400; sleep 1; n=$((n+1)); done
 done
-svc power stayon false; am force-stop ${APP}; note "done"
+am force-stop ${APP}; note "done"
 `;
     const local = join(tmpdir(), 'unfoldit-offline.sh'); writeFileSync(local, script); adb('push', local, '/data/local/tmp/unfoldit-offline.sh');
     sh('nohup setsid sh /data/local/tmp/unfoldit-offline.sh >/dev/null 2>&1 &'); say('Waiting on the phone. Now: airplane mode on, unplug, leave it unlocked for about 2 minutes.');

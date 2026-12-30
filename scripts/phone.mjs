@@ -56,7 +56,11 @@ export async function find(want, { scroll = true, tries = 28 } = {}) {
   }
   throw new Error(`Not on screen: ${want}`);
 }
-export async function tap(want, options) { const n = await find(want, options); sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await sleep(700); return n; }
+/** What is only just visible above the tab bar is brought up first, so that the tap does not land on a tab. */
+export async function tap(want, options) {
+  let n = await find(want, options);
+  if (n.y > 2050 && options?.scroll !== false) { sh('input swipe 30 1700 30 1100 400'); await sleep(700); n = await find(want, options); }
+  sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await sleep(700); return n; }
 export const home = () => sh('input keyevent KEYCODE_HOME');
 export const launch = () => sh(`am start -W -n ${APP}/com.unfoldit.app.MainActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER`);
 export const pid = () => { try { return sh(`pidof ${APP}`); } catch { return ''; } };
