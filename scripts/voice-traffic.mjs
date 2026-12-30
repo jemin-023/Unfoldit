@@ -66,8 +66,8 @@ const steps = {
     } finally {
       sh('svc power stayon false'); sh(`cmd connectivity airplane-mode ${was === '1' ? 'enable' : 'disable'}`);
       const result = { on: new Date().toISOString(), phone: sh('getprop ro.build.fingerprint'), engine: facts.app && { app: facts.app.app, versionCode: facts.app.versionCode, versionName: facts.app.versionName, signers: facts.app.signers }, uid, intervals: all.map((i) => ({ step: i.step, ok: i.ok, said: i.said ?? null, added: added(i), firstSeenMs: i.firstSeenMs })), en: verdict(all, 'en'), hi: verdict(all, 'hi') };
-      const folder = join(import.meta.dirname, '../reports'); mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, 'voice-traffic.json'), `${JSON.stringify(result, null, 1)}\n`); say('English:', JSON.stringify(result.en)); say('Hindi:', JSON.stringify(result.hi));
+      const folder = join(import.meta.dirname, '../docs/signoff'); mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, 'phase-04-voice-traffic.json'), `${JSON.stringify(result, null, 1)}\n`); say('English:', JSON.stringify(result.en)); say('Hindi:', JSON.stringify(result.hi));
     }
   },
 };
