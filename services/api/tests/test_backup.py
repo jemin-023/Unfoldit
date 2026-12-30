@@ -170,6 +170,14 @@ def test_delete_the_backup_and_the_end_of_an_empty_account(web, clock):
         assert [db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("account", "device", "object", "generation")] == [0, 0, 0, 0]
 
 
+def test_a_sealed_name_and_an_account_that_was_never_used(web, clock):
+    p = Phone(web, A)
+    assert p.call("POST", "/label", json={"label": "bmV3"}).status_code == 204 and p.state()["devices"][0]["label"] == "bmV3" and p.state()["envelope"] == ENVELOPE
+    clock(days=31)
+    backup.purge()
+    assert p.call("GET", "/state").status_code == 401
+
+
 def test_sizes_are_limited(web, monkeypatch):
     monkeypatch.setattr(backup, "EACH", 100), monkeypatch.setattr(backup, "TOTAL", 150)
     p = Phone(web, A)

@@ -29,7 +29,7 @@ export interface Approval {
   approvedAt: string; expiresAt: string;
   channel?: Channel; heading?: string; reference?: string;
 }
-export type Ended = 'used' | 'unresolved' | 'expired' | 'clock' | 'channel' | 'recipient' | 'heading' | 'reference' | 'text' | 'attachments' | 'consent' | 'edited' | 'evidence' | 'case' | 'action' | 'replaced' | 'withdrawn';
+export type Ended = 'used' | 'restored' | 'unresolved' | 'expired' | 'clock' | 'channel' | 'recipient' | 'heading' | 'reference' | 'text' | 'attachments' | 'consent' | 'edited' | 'evidence' | 'case' | 'action' | 'replaced' | 'withdrawn';
 export interface Attempt { id: string; approvalId: string; caseId: string; subject: string; reference: string; office: 'unknown' | 'arrived'; userSaid: 'arrived' | 'not-arrived' | null; createdAt: string }
 export const unresolved = (a: Pick<Attempt, 'office' | 'userSaid'>): boolean => a.office === 'unknown' && a.userSaid === null;
 

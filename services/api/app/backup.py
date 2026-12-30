@@ -145,12 +145,22 @@ def state(db: Db, phone: Phone) -> dict:
         "head": dict(head) if head else None,
         "devices": [{"id": d["id"], "label": d["label"], "added": d["added"], "seen": d["seen"], "ended": d["ended"], "me": d["id"] == phone["id"]} for d in db.execute("SELECT * FROM device WHERE account = ? ORDER BY rowid", (a,))],
         "deletions": [{"token": d["token"], "at": d["at"], "due": stamp(when(d["at"]) + timedelta(days=DAYS)), "purged": d["purged"]} for d in db.execute("SELECT * FROM deletion WHERE account = ? ORDER BY at, token", (a,))],
-        "bytes": _used(db, a), "limit": TOTAL, "now": _now(),
+        "envelope": db.execute("SELECT envelope FROM account WHERE id = ?", (a,)).fetchone()[0], "bytes": _used(db, a), "limit": TOTAL, "now": _now(),
     }
 
 
 def _used(db: sqlite3.Connection, account: int) -> int:
     return db.execute("SELECT coalesce(sum(length(body)), 0) FROM object WHERE account = ?", (account,)).fetchone()[0]
+
+
+class Named(Body):
+    label: Label
+
+
+@router.post("/label", status_code=204)
+def label(body: Named, db: Db, phone: Phone) -> None:
+    """The name of this phone, sealed. After a sign-in the phone can seal it only once it has the envelope."""
+    db.execute("UPDATE device SET label = ? WHERE id = ?", (body.label, phone["id"]))
 
 
 class Names(Body):
@@ -270,6 +280,8 @@ def purge(db: sqlite3.Connection | None = None) -> None:
             return purge(own)
     limit = stamp(publisher.now() - timedelta(days=DAYS))
     with writing(db):
+        # Also one that was begun and never got a backup.
+        db.execute("DELETE FROM account WHERE head = 0 AND made <= ?", (limit,))
         db.execute("DELETE FROM account WHERE NOT EXISTS (SELECT 1 FROM device d WHERE d.account = account.id AND (d.ended IS NULL OR d.ended > ?))", (limit,))
         for d in db.execute("SELECT account, token FROM deletion WHERE purged IS NULL AND at <= ?", (limit,)).fetchall():
             key = (d["account"], d["token"])
