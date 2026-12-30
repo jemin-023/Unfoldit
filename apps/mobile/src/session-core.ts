@@ -1,5 +1,5 @@
 /** Opens, locks and unlocks the vault. Every lock starts a new session, and nothing from an older one can show or write anything. */
-import { StoreError, type Vault } from '@unfoldit/store';
+import { StoreError, type NewCase, type Vault } from '@unfoldit/store';
 import type { Answer, KeyFailure, VaultStatus } from '../modules/vault/src/index.ts';
 
 export interface Keys {
@@ -151,6 +151,16 @@ export class Session {
     this.graceSeconds = 0;
     await this.start();
   }
+}
+
+/** Saves a new case, unless it is cancelled before or while it is being written. Then nothing of it is left. */
+export async function createUnlessCancelled(session: Session, made: NewCase, cancelled: () => boolean): Promise<'saved' | 'cancelled' | 'gone'> {
+  if (cancelled()) return 'cancelled';
+  const r = await session.run((v) => v.createCase(made));
+  if (!r.ok) return 'gone';
+  if (!cancelled()) return 'saved';
+  await session.run((v) => v.deleteCase(made.id));
+  return 'cancelled';
 }
 
 /** An unfinished text. It is kept only if the user agreed, and a cancelled one is never written again. */

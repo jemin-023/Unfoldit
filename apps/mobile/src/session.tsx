@@ -74,7 +74,8 @@ export function useWork(): { busy: boolean; message: Key | null; say: (k: Key | 
   const [busy, setBusy] = useState(false), [message, say] = useState<Key | null>(null);
   const work = useCallback((f: () => Promise<void>) => {
     setBusy(true); say(null);
-    f().catch((e: unknown) => say(failureKey(e))).finally(() => setBusy(false));
+    // One frame first, so "Working" is on the screen before a long text keeps the app busy.
+    new Promise((r) => { setTimeout(r, 20); }).then(f).catch((e: unknown) => say(failureKey(e))).finally(() => setBusy(false));
   }, []);
   return { busy, message, say, work };
 }

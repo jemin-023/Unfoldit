@@ -7,7 +7,7 @@ import { acceptResult, newDuCase, newTextCase, onsText, readingState, startJob, 
 import { pages } from '../case/example';
 import { tables } from '../i18n';
 import { lowSpace, newId, session, useApp, useWork } from '../session';
-import { Draft } from '../session-core';
+import { Draft, createUnlessCancelled } from '../session-core';
 import { Body, Button, Card, Choices, Field, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import { BackButton, PagePicture } from './page';
 import { LockOffer } from './unlock';
@@ -77,15 +77,15 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     // Checked at the last moment: a cancel in the meantime means nothing is saved.
     const now = job.current ?? cancel(mine);
     if (!acceptResult(mine, { jobId: mine.id, attempt: 1, caseRevision: '0', sourceVersions: {}, permissionEpoch: 0, versions: mine.versions, operation: 'evaluate' }, { job: now, caseRevision: '0', caseDeleted: false, sourceVersions: {} }).accepted) return;
-    const r = await session.run((v) => v.createCase(made));
-    if (!r.ok) return back();
+    const r = await createUnlessCancelled(session, made, () => !!job.current?.cancelled);
+    if (r !== 'saved') return back();
     d?.finish();
     open(id);
   });
 
   const problem = textProblem(text), list = choice?.from === 'du' ? pages(choice.covered && !clear) : [], p = list[at];
   const cancelButton = <Button id="cancel" quiet label={t('common.cancel')} onPress={stop} />;
-  const warn = <>{message && <Notice>{t(message)}</Notice>}{lowSpace() && <Notice id="low-space">{t('add.lowSpace')}</Notice>}</>;
+  const warn = <>{busy && <Body id="working">{t('common.working')}</Body>}{message && <Notice>{t(message)}</Notice>}{lowSpace() && <Notice id="low-space">{t('add.lowSpace')}</Notice>}</>;
 
   if (step === 'lock') return <LockOffer done={() => work(async () => { await session.run((v) => v.set('lockOffered', '1')); beforeText(await session.run((v) => v.settings())); })} />;
   if (step === 'before') return (

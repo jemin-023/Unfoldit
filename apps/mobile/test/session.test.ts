@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Connection, StoreError, type Vault } from '@unfoldit/store';
 import type { Answer, KeyFailure, Slot } from '../modules/vault/src/index.ts';
-import { Draft, Session, type Keys } from '../src/session-core.ts';
+import { Draft, Session, createUnlessCancelled, type Keys } from '../src/session-core.ts';
 import { openVault } from '../../../packages/store/test/node-db.ts';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,6 +104,13 @@ it('unfinished text is saved on the way out if the user agreed, and never after 
   assert.deepEqual((await s.run((v) => v.staged<{ text: string }>())).map((x) => x.payload.text), ['text d1']);
   await s.run((v) => kept.cancel(v)); s.leave(); s.comeBack(); await s.unlock();
   assert.deepEqual(await s.run((v) => v.staged()), []);
+});
+it('a cancel while the case is being written leaves no case', ['device'], async ({ s }) => {
+  await s.start(); let stop = false;
+  const p = createUnlessCancelled(s, newTextCase('a', 'text', 'check', 'a', 'x', 'secret 62%'), () => stop); stop = true;
+  assert.equal(await p, 'cancelled');
+  assert.deepEqual([await s.run((v) => v.listCases()), await s.run((v) => v.search('secret'))], [[], []]);
+  assert.equal(await createUnlessCancelled(s, newTextCase('b', 'text', 'check', 'b', 'x', '62%'), () => false), 'saved');
 });
 it('delete everything leaves an empty vault without a lock', locked, async ({ s, w }) => {
   await s.start(); await s.unlock(); await s.run((v) => v.createCase(newTextCase('a', 'text', 'check', 'a', 'x', 'x')));
