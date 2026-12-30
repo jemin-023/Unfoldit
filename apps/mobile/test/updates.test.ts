@@ -175,3 +175,9 @@ test('old receipt and event rows stay, and never stand for a new update', async 
   assert.deepEqual(actions((await vault.openCase('p2-ons'))!), SEVEN);
   assert.equal((await db.all("SELECT * FROM applied_event WHERE bundle IS NULL")).length, 1); assert.equal((await db.all('SELECT * FROM receipt WHERE attempt_id IS NULL')).length, 1);
 });
+test('whoever is reading aloud is told when something new was kept or taken in, and not otherwise', async () => {
+  const w = await world(); let told = 0; const off = w.updates.onChange(() => { told++; });
+  await w.updates.check(); assert.equal(told, 1);
+  await w.updates.check(); assert.equal(told, 1);
+  off();
+});

@@ -5,7 +5,24 @@ export type KeyFailure = 'cancelled' | 'key-destroyed' | 'wrong-code' | 'unavail
 export type Answer<T> = { ok: true; value: T } | { ok: false; failure: KeyFailure };
 export interface VaultStatus { exists: boolean; slots: Slot[]; screenLock: boolean; lockSupported: boolean }
 
-declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void }> {
+export interface SoundEvent { id: number; type: 'started' | 'finished' | 'stopped' | 'failed'; reason?: string | null }
+export interface VoiceApproval { language: string; voice: string; versionCode: number; signer: string; phone: string }
+export type VoiceState = 'approved' | 'unapproved' | 'no-voice';
+export interface VoiceFacts { app: string; versionCode: number; versionName: string; phone: string; connected: string | null; signers: string[]; voices: { name: string; language: string; network: boolean; installed: boolean; quality: number }[] }
+
+declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void }> {
+  /** Each gives the playback ID, or -1. `after` is the line that just finished, or 0 for a press of a button. */
+  playRecording(after: number, file: string, sha256: string, speed: number): number;
+  playPhone(after: number, text: string, approval: VoiceApproval, speed: number): number;
+  silence(): void;
+  voiceStates(approvals: readonly VoiceApproval[]): Promise<Partial<Record<'en' | 'hi', VoiceState>>>;
+  openVoiceSettings(): boolean;
+  /** Self-test app only, with made-up text. */
+  voiceFacts(): Promise<VoiceFacts>;
+  voiceTrial(text: string, voice: string): number;
+  voiceRefuse(on: boolean): void;
+  voiceRestart(): void;
+  voiceGate(): { connected: string | null; refused: string[]; connections: number };
   status(): Promise<Answer<VaultStatus>>;
   /** These four give the database key. */
   create(): Promise<Answer<string>>;

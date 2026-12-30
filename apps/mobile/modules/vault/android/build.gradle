@@ -14,4 +14,6 @@ android {
   }
   // The public DU notices, straight from the checked fixtures. No second copy to drift.
   sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
+  // The recordings the user approved. Each is checked by its digest before it is played.
+  sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/speech/audio')
 }

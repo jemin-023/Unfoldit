@@ -23,7 +23,7 @@ function savedLanguage(): Language {
   return Intl.DateTimeFormat().resolvedOptions().locale.startsWith('hi') ? 'hi' : 'en';
 }
 /** Cases, unfinished text and every setting. The language on the screen changes only at the next start. */
-export async function deleteAll(): Promise<void> { await session.deleteEverything(); await SecureStore.deleteItemAsync(LANGUAGE).catch(() => undefined); }
+export async function deleteAll(): Promise<void> { await session.deleteEverything(); for (const k of [LANGUAGE, 'listen-speed', 'listen-noted']) await SecureStore.deleteItemAsync(k).catch(() => undefined); }
 interface App {
   language: Language; setLanguage: (l: Language) => void;
   t: (key: Key, values?: Values) => string; date: (iso: string) => string; percents: (p: readonly string[]) => string;

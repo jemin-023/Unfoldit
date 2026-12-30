@@ -29,7 +29,11 @@ export class Updates {
   #last: Promise<unknown> = Promise.resolve();
   /** Only the self-test app sets this, to receive an update without reviewing it yet. */
   paused = false;
+  readonly #watching = new Set<() => void>();
   constructor(tools: Tools) { this.#tools = tools; }
+  /** Told as soon as something new was kept, or a case took something in. Whatever is being read aloud then is out of date. */
+  onChange(f: () => void): () => void { this.#watching.add(f); return () => { this.#watching.delete(f); }; }
+  #changed() { for (const f of [...this.#watching]) f(); }
   db(): Promise<Connection> { return (this.#db ??= this.#tools.publicDb().catch((e: unknown) => { this.#db = null; throw e; })); }
 
   /** One at a time: keeping new updates, taking them into cases, and reserving a send never overlap. */
@@ -52,6 +56,7 @@ export class Updates {
       const kept = await this.alone(() => keepPage(db, checked, stamp()));
       if (!kept.ok) return fail(kept.problem);
       added += kept.added;
+      if (kept.added) this.#changed();
       if (!checked.more) return { ok: true, added };
     }
     return fail('gap');
@@ -87,7 +92,7 @@ export class Updates {
       const e = (await this.#pending(vault, c))[0];
       if (!e) return changed;
       const change = c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
-      if (r.ok && change) changed++; // a conflict means somebody saved in between, so it is worked out again
+      if (r.ok && change) { changed++; this.#changed(); } // a conflict means somebody saved in between, so it is worked out again
     }
     return changed;
   }

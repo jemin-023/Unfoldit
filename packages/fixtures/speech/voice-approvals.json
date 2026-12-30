@@ -1,0 +1,4 @@
+{
+ "note": "Phone voices that passed the traffic test in docs/signoff/phase-04.md, for exactly this phone build, speech app version, signer and voice. An empty list means that private lines stay as text.",
+ "approvals": []
+}

@@ -1,8 +1,11 @@
 /** What was checked, when, and what it meant for each case. "Checked, no changes" and "unable to check" never look the same. */
 import type { Cursor, Scenario, UpdateLogRow } from '@unfoldit/store';
-import { useEffect, useState } from 'react';
+import { releaseLine } from '@unfoldit/core';
+import { Fragment, useEffect, useState } from 'react';
 import type { Route } from '../App';
 import type { Key } from '../i18n';
+import { Listen } from '../listen';
+import { RECORDINGS, SCRIPT } from '../listen-lines';
 import { localDay, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
@@ -33,13 +36,16 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
       </Card>
       {days.map((day) => (
         <Card key={day} id={`day-${day}`} title={date(day)}>
-          {shown!.log.filter((r) => localDay(r.at) === day).map((r) => (
-            <Tap key={`${r.caseId}-${r.event.id}`} id={`update-${r.kind}-${r.event.id}`} tone={r.outcome === 'reviewed' && r.attention ? 'attention' : 'card'} label={[title(r), t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant'), r.release.title].join('. ')} onPress={() => go({ at: 'case', id: r.caseId })}>
+          {shown!.log.filter((r) => localDay(r.at) === day).map((r, i, all) => (
+            <Fragment key={`${r.caseId}-${r.event.id}`}><Tap id={`update-${r.kind}-${r.event.id}`} tone={r.outcome === 'reviewed' && r.attention ? 'attention' : 'card'} label={[title(r), t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant'), r.release.title].join('. ')} onPress={() => go({ at: 'case', id: r.caseId })}>
               <Strong>{title(r)}</Strong>
               {r.event.simulated && <Status sign="!" words={t('demo.madeUp')} />}
               <Status sign={r.outcome === 'reviewed' ? '●' : '○'} words={t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant')} />
               <Body>{r.release.note[language]}</Body>
             </Tap>
+            {/* The fixed public note only. The case beside it is private and is not said. Once per release. */}
+            {all.findIndex((x) => x.release.id === r.release.id) === i && <Listen id={`listen-${r.release.id}`} about="public" label={`${t('listen.open')} · ${r.release.title}`} what={`release/${r.release.id}/${r.event.digest}`} lines={(l) => { const x = releaseLine({ id: r.release.id, digest: r.event.digest, note: r.release.note }, l, SCRIPT, RECORDINGS); return x ? [x] : []; }} />}
+            </Fragment>
           ))}
         </Card>
       ))}
