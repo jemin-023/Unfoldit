@@ -143,6 +143,7 @@ A clock jump does not prove two years of reliable running, and we will not say i
 - **Script:** code writes it. "50% or 100%" stays split, dates and rupees are in words, Hindi is in Devanagari with English words in Latin letters. Numbers, negations, conditions and names must match across screen, script and both languages. A bilingual person also checks the actual recordings.
 - **Consent record** is created by the server and tied to installation, destination, language, exact text, revision and expiry. It is used once, and the server itself refuses the route while it is disabled. A text hash alone is not proof of consent. The record holds no raw private text. Each paid request has one operation ID. If it is unclear whether Sarvam processed a private clip, there is no retry: the app falls back to phone voice or text.
 - **Before any live call:** installation identity for users without accounts, per-device limits and a total spending ceiling.
+  - **Amendment, accepted by the user on 30 December 2026 ("Yes, I accept it"):** in Phase 4 only this PC calls Sarvam, so the ₹50 ceiling is what must exist before the first live call. Identity and per-device limits are built for the server routes, and are required before any phone can ever cause a paid call.
 - **Public audio cache** is keyed by script version, language, model, speaker, speed, pronunciation settings and format, and cleared when a release is withdrawn.
 - Playback stops on phone lock, withdrawn permission or newer evidence.
 - One clip per line, because Sarvam's docs show no word timings.
