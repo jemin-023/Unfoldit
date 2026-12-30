@@ -28,6 +28,12 @@ try {
   expect('self-test', selftest, [...PROOF, ...TEST], true);
   expect('pilot', pilot, PROOF, true); expect('pilot', pilot, TEST, false);
   expect('public', open, [...PROOF, ...TEST], false);
+  // No build knows the way to Sarvam or the private route. The words of the public script are the control that the text is really searched.
+  for (const [name, b] of [['self-test', selftest], ['pilot', pilot], ['public', open]]) {
+    expect(name, b, ['api.sarvam.ai', 'api-subscription-key', 'SARVAM_API_KEY', 'private-speech', 'before-first-call'], false);
+    expect(name, b, ['du-2026-12-15.covered.15.en', 'Private voice hasn'], true);
+  }
+  expect('self-test', selftest, ['3 made-up lines, online voice'], true); expect('pilot', pilot, ['made-up lines, online voice'], false); expect('public', open, ['made-up lines, online voice'], false);
   if (!selftest.digests.includes(sample)) errors.push('control failed: the self-test build has no sample vault');
   for (const [name, b] of [['pilot', pilot], ['public', open]]) if (b.digests.includes(sample)) errors.push(`the ${name} build has the sample vault`);
   if (!open.js.includes('Start with an example')) errors.push('the public build is not the app');

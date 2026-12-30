@@ -1,6 +1,6 @@
 /** Only in the self-test app. Speaks made-up lines, so that the PC can watch what the speech app sends. No case text comes near it. */
 import { useState } from 'react';
-import vault, { type VoiceFacts } from '../../modules/vault/src';
+import vault, { type VoiceApproval, type VoiceFacts } from '../../modules/vault/src';
 import { Body, Button, Card } from '../ui';
 
 /** About as many lines as one long case, with the kinds of words a case has. */
@@ -10,15 +10,15 @@ const MADE_UP = {
 } as const;
 type L = keyof typeof MADE_UP;
 
-const say = (text: string, voice: string) => new Promise<string>((done) => {
+const say = (text: string, voice: string, start = (t: string) => vault.voiceTrial(t, voice)) => new Promise<string>((done) => {
   const early: { id: number; type: string; reason?: string | null }[] = []; let id = 0;
   const over = (e: { type: string; reason?: string | null }) => { if (e.type === 'started') return; off.remove(); clearTimeout(timer); done(e.type === 'finished' ? 'finished' : `${e.type} ${e.reason ?? ''}`); };
   const off = vault.addListener('onSound', (e) => { if (!id) early.push(e); else if (e.id === id) over(e); });
   const timer = setTimeout(() => { off.remove(); done('timeout'); }, 40000);
-  id = vault.voiceTrial(text, voice);
+  id = start(text);
   if (id <= 0) over({ type: 'failed', reason: 'refused' }); else early.filter((e) => e.id === id).forEach(over);
 });
-const pick = (f: VoiceFacts, l: L, network: boolean) => f.voices.filter((v) => v.language.startsWith(l) && v.network === network && (network || v.installed)).sort((a, b) => b.quality - a.quality || (a.name < b.name ? -1 : 1))[0];
+const pick = (f: VoiceFacts, l: L, network: boolean) => f.voices.filter((v) => v.language.startsWith(l) && v.network === network && (network || (v.installed && v.name.endsWith('-local')))).sort((a, b) => b.quality - a.quality || (a.name < b.name ? -1 : 1))[0];
 
 export function VoiceTrial() {
   const [out, setOut] = useState('Not run');
@@ -30,21 +30,43 @@ export function VoiceTrial() {
     for (const text of MADE_UP[l].slice(0, count)) { last = await say(text, v.name); if (last === 'finished') good++; }
     return `DONE ${v.name} ${good} of ${count}${good === count ? '' : ` last: ${last}`}`;
   });
+  /** The approval that this phone would have, so that only the thing under test can be the reason for a refusal. */
+  const here = async (): Promise<VoiceApproval> => { const f = await vault.voiceFacts(), v = pick(f, 'en', false); if (!v) throw new Error('no offline voice'); return { language: 'en', voice: v.name, versionCode: f.versionCode, signer: f.signers.at(-1)!, phone: f.phone }; };
+  const checked = (n: number, a: VoiceApproval) => say(MADE_UP.en[n]!, a.voice, (t) => vault.voiceChecked(t, a));
   const refuse = run(async () => {
-    const v = pick(await vault.voiceFacts(), 'en', false);
-    if (!v) return 'NO VOICE en offline';
-    vault.voiceRestart(); vault.voiceRefuse(true);
-    const no = await say(MADE_UP.en[0], v.name), g = vault.voiceGate();
-    vault.voiceRefuse(false); vault.voiceRestart();
-    const yes = await say(MADE_UP.en[0], v.name), after = vault.voiceGate();
-    return `REFUSE ${no.startsWith('failed') && g.connected === null && g.refused.length > 0 && yes === 'finished' && after.connected === 'com.google.android.tts' ? 'ok' : 'FAILED'} ${JSON.stringify({ no, g, yes, after })}`;
+    vault.voiceOther(false);
+    const a = await here(), r: Record<string, unknown> = {}, ok = (k: string, got: string, want: string) => { r[k] = got.startsWith(want) ? 'ok' : `WRONG: ${got}`; };
+    ok('works', await checked(0, a), 'finished');
+    for (const [k, bad] of Object.entries({ version: { versionCode: a.versionCode - 1 }, signer: { signer: 'ab'.repeat(32) }, phone: { phone: `${a.phone}x` }, voice: { voice: 'en-in-x-none-local' }, language: { language: 'hi' } })) ok(k, await checked(1, { ...a, ...bad }), 'failed not-verified');
+    const online = pick(await vault.voiceFacts(), 'en', true);
+    if (online) ok('network voice', await checked(1, { ...a, voice: online.name }), 'failed not-verified');
+    ok('works again', await checked(0, a), 'finished');
+    const before = vault.voiceOtherHeard();
+    vault.voiceOther(true); await new Promise((d) => setTimeout(d, 1500));
+    ok('second app while connected', await checked(2, a), 'failed not-verified'); // was connected a moment ago
+    ok('second app at the start', await checked(3, a), 'failed not-verified'); // now it would have to connect anew
+    r['given to the second app'] = vault.voiceOtherHeard() === before ? 'ok' : 'WRONG';
+    await vault.voiceOtherTalk(MADE_UP.en[4]); await new Promise((d) => setTimeout(d, 2500));
+    r['control: it does count'] = vault.voiceOtherHeard() === before + 1 ? 'ok' : 'WRONG';
+    vault.voiceOther(false); await new Promise((d) => setTimeout(d, 1500));
+    ok('works when it is gone', await checked(0, a), 'finished');
+    return `REFUSE ${Object.values(r).every((x) => x === 'ok') ? 'ok' : 'FAILED'} ${JSON.stringify(r)}`;
+  });
+  const hold = run(async () => { vault.voiceOther(false); const a = await here(), first = await checked(0, a); vault.voiceOther(true); return `HOLD ${first}`; });
+  /** After the PC stopped the speech app: Android wants to connect again, and now there is a choice. */
+  const held = run(async () => {
+    const before = vault.voiceOtherHeard(), a = { ...(await vault.voiceFacts()) }, v = { language: 'en', voice: 'en-in-x-any-local', versionCode: a.versionCode, signer: a.signers.at(-1)!, phone: a.phone };
+    const no = await checked(5, v), again = await checked(5, v), heard = vault.voiceOtherHeard() - before;
+    vault.voiceOther(false); await new Promise((d) => setTimeout(d, 1500));
+    const yes = await checked(0, await here());
+    return `HELD ${no === 'failed not-verified' && again === no && heard === 0 && yes === 'finished' ? 'ok' : 'FAILED'} ${JSON.stringify({ no, again, heard, yes, apps: a.apps })}`;
   });
   return (
     <Card title="Self-test: phone voice" tone="attention">
       <Button id="voice-facts" label="Show the speech app and its voices" onPress={run(async () => `FACTS ${JSON.stringify(await vault.voiceFacts())}`)} />
       <Button id="voice-refuse" quiet label="Refuse another speech app" onPress={refuse} />
-      <Button id="voice-hold" quiet label="Connect, then allow no speech app" onPress={run(async () => { await say(MADE_UP.en[0], pick(await vault.voiceFacts(), 'en', false)?.name ?? ''); const before = vault.voiceGate(); vault.voiceRefuse(true); return `HOLD ${JSON.stringify(before)}`; })} />
-      <Button id="voice-held" quiet label="Look after the reconnect, then allow it again" onPress={run(async () => { const g = vault.voiceGate(), v = 'en-in-x-end-local', no = await say(MADE_UP.en[1], v), after = vault.voiceGate(); vault.voiceRefuse(false); vault.voiceRestart(); return `HELD ${JSON.stringify({ g, no, after })}`; })} />
+      <Button id="voice-hold" quiet label="Connect, then switch the second speech app on" onPress={hold} />
+      <Button id="voice-held" quiet label="Look after the reconnect, then switch it off" onPress={held} />
       {(['en', 'hi'] as const).map((l) => <Button key={l} id={`voice-offline-${l}`} quiet label={`12 made-up lines, offline voice, ${l}`} onPress={lines(l, false, 12)} />)}
       {(['en', 'hi'] as const).map((l) => <Button key={l} id={`voice-online-${l}`} quiet label={`3 made-up lines, online voice, ${l}`} onPress={lines(l, true, 3)} />)}
       <Body id="voice-result">{out}</Body>

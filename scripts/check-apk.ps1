@@ -49,6 +49,20 @@ $buildId = [regex]::Match($manifest, 'com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*andr
 if ($js -and -not $js.Contains($buildId)) { $bad += 'the JavaScript is from another build' }
 $isTest = $AppId.EndsWith('.selftest')
 if ($js) { foreach ($w in 'phase-02-sample', 'Start the lock trial') { if ($js.Contains($w) -ne $isTest) { $bad += if ($isTest) { "the self-test app has no '$w'" } else { "self-test content in this app: '$w'" } } } }
+if (($manifest -match 'com\.unfoldit\.vault\.OtherSpeech') -ne $isTest) { $bad += 'the second speech app belongs in the self-test app, and only there' }
+# Recordings: every approved one is inside with its exact bytes, and nothing else. No way to Sarvam, no key and no private route.
+$speech = "$(Split-Path $PSScriptRoot)\packages\fixtures\speech"; $wanted = @{}
+foreach ($r in (Get-Content "$speech\recordings.json" -Raw -Encoding UTF8 | ConvertFrom-Json).recordings) { $wanted["assets/$($r.file)"] = $r.soundDigest }
+$zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Apk).Path); $sha = [Security.Cryptography.SHA256]::Create()
+try {
+  $inside = @($zip.Entries | Where-Object FullName -like '*.mp3')
+  foreach ($e in $inside) { $st = $e.Open(); $d = ([BitConverter]::ToString($sha.ComputeHash($st)) -replace '-').ToLower(); $st.Dispose(); if ($wanted[$e.FullName] -ne $d) { $bad += "a sound that was not approved: $($e.FullName)" } }
+  if ($inside.Count -ne $wanted.Count) { $bad += "$($inside.Count) recordings inside, $($wanted.Count) approved" }
+  foreach ($e in $zip.Entries | Where-Object { $_.FullName -match '^classes\d*\.dex$|\.bundle$' }) {
+    $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose(); $text = [Text.Encoding]::ASCII.GetString($ms.ToArray())
+    foreach ($w in 'api.sarvam.ai', 'api-subscription-key', 'SARVAM_API_KEY', 'private-speech') { if ($text.Contains($w)) { $bad += "'$w' in $($e.FullName)" } }
+  }
+} finally { $zip.Dispose() }
 $cert = (& "$bt\apksigner.bat" verify --print-certs $Apk) -join "`n"
 if ($LASTEXITCODE) { $bad += 'signature not valid' }
 if ($cert -match 'Android Debug') { $bad += 'signed with the debug key' }

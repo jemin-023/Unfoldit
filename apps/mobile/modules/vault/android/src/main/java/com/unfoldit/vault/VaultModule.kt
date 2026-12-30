@@ -1,8 +1,10 @@
 package com.unfoldit.vault
 
 import android.app.KeyguardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.TrafficStats
 import android.os.Build
 import android.os.Process
@@ -70,10 +72,16 @@ class VaultModule : Module() {
     Function("openVoiceSettings") { runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
 
     AsyncFunction("voiceFacts") { promise: Promise -> selfTestOnly(); voice!!.facts { promise.resolve(it) } }
+    Function("voiceChecked") { text: String, a: Map<String, Any?> -> selfTestOnly(); voice!!.checked(text, approval(a)) }
     Function("voiceTrial") { text: String, name: String -> selfTestOnly(); voice!!.trial(text, name) }
-    Function("voiceRefuse") { on: Boolean -> selfTestOnly(); voice!!.refuse(on) }
-    Function("voiceRestart") { selfTestOnly(); voice!!.restart(); Unit }
-    Function("voiceGate") { selfTestOnly(); voice!!.gateSays() }
+    /** The second speech app is only in the self-test build. It is switched on for the refusal test, and counts the lines it is given. */
+    Function("voiceOther") { on: Boolean -> selfTestOnly(); context.packageManager.setComponentEnabledSetting(ComponentName(context, "com.unfoldit.vault.OtherSpeech"), if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP) }
+    Function("voiceOtherHeard") { selfTestOnly(); context.getSharedPreferences("other-speech", 0).getInt("heard", 0) }
+    AsyncFunction("voiceOtherTalk") { text: String, promise: Promise ->
+      selfTestOnly()
+      var tts: android.speech.tts.TextToSpeech? = null
+      tts = android.speech.tts.TextToSpeech(context, { s -> val r = tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "control") ?: -9; promise.resolve("init $s speak $r") }, context.packageName)
+    }
 
     AsyncFunction("status") Coroutine { ->
       answer {

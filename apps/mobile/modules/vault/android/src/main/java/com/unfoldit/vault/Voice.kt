@@ -1,92 +1,57 @@
 package com.unfoldit.vault
 
-import android.content.ComponentName
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
-import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.IBinder
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice as SystemVoice
-import java.util.concurrent.Executor
 
 /** What exactly was tested on this phone. If any part of it is different now, the voice is not used. */
 internal data class Approval(val language: String, val voice: String, val versionCode: Long, val signer: String, val phone: String)
 
 /**
- * Android may quietly pick another speech app when the wanted one is missing or fails. It has to bind to it through this context, and here
- * every other app is refused. Each connection is looked at again when it is made, also when Android makes it anew by itself.
+ * The phone's own voice, for private lines. No text is handed over before the speech app and the voice were both checked.
+ *
+ * Android may quietly pick another speech app when the wanted one is missing or fails, and it does not say so. On Android 16 it also makes the
+ * connection in its own system service, where an app cannot watch it. So there must be nothing else to pick: private lines are spoken only
+ * while Google's app is the one and only speech app on the phone. That is asked before connecting, after connecting, and before every line.
  */
-internal class OnlyThis(base: Context, private val wanted: () -> String) : ContextWrapper(base) {
-  val refused = mutableListOf<String>()
-  @Volatile var connected: ComponentName? = null
-  @Volatile var times = 0
-  private val watched = mutableMapOf<ServiceConnection, ServiceConnection>()
-
-  override fun getApplicationContext(): Context = this
-  private fun allowed(i: Intent): Boolean {
-    val asked = i.component?.packageName ?: i.`package`
-    return (asked != null && asked == wanted()).also { if (!it) synchronized(refused) { refused += asked ?: "unnamed" } }
-  }
-  private inner class Watch(val inner: ServiceConnection) : ServiceConnection {
-    override fun onServiceConnected(name: ComponentName, binder: IBinder?) {
-      times++
-      if (name.packageName != wanted()) { synchronized(refused) { refused += name.packageName }; connected = null; return }
-      connected = name
-      inner.onServiceConnected(name, binder)
-    }
-    override fun onServiceDisconnected(name: ComponentName) { connected = null; inner.onServiceDisconnected(name) }
-    override fun onBindingDied(name: ComponentName) { connected = null; inner.onBindingDied(name) }
-    override fun onNullBinding(name: ComponentName) { connected = null; inner.onNullBinding(name) }
-  }
-  private fun watch(c: ServiceConnection) = synchronized(watched) { watched.getOrPut(c) { Watch(c) } }
-  override fun bindService(i: Intent, c: ServiceConnection, flags: Int) = allowed(i) && super.bindService(i, watch(c), flags)
-  override fun bindService(i: Intent, c: ServiceConnection, flags: BindServiceFlags) = allowed(i) && super.bindService(i, watch(c), flags)
-  override fun bindService(i: Intent, flags: Int, e: Executor, c: ServiceConnection) = allowed(i) && super.bindService(i, flags, e, watch(c))
-  override fun bindService(i: Intent, flags: BindServiceFlags, e: Executor, c: ServiceConnection) = allowed(i) && super.bindService(i, flags, e, watch(c))
-  override fun unbindService(c: ServiceConnection) { connected = null; super.unbindService(synchronized(watched) { watched.remove(c) } ?: c) }
-}
-
-/** The phone's own voice, for private lines. No text is handed over before the speech app and the voice were both checked. */
 internal class Voice(private val context: Context, private val audio: Audio) {
   companion object {
     const val APP = "com.google.android.tts"
     fun usable(v: SystemVoice) = !v.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in (v.features ?: emptySet())
   }
-  @Volatile private var only = APP
-  private var gate = OnlyThis(context) { only }
   private var engine: TextToSpeech? = null
   private var ready: Boolean? = null
   private val waiting = mutableListOf<(TextToSpeech?) -> Unit>()
 
-  /** On the main thread only. */
+  /** Every speech app that Android could connect to at this moment. */
+  fun apps(): List<String> = context.packageManager.queryIntentServices(Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE), 0).map { it.serviceInfo.packageName }.distinct().sorted()
+  private fun alone() = apps() == listOf(APP)
+
+  /** On the main thread only. A connection that was made while there was a choice is never used. */
   private fun withEngine(use: (TextToSpeech?) -> Unit) {
-    if (ready == true && gate.connected == null) close() // it went away: start over, through the same checks
-    when (ready) {
-      true -> use(engine)
-      else -> {
-        waiting += use
-        if (engine == null) {
-          val g = OnlyThis(context) { only }.also { gate = it }
-          ready = null
-          engine = TextToSpeech(g, { status -> audio.onMain { if (g === gate) began(status == TextToSpeech.SUCCESS) } }, APP)
-        }
-      }
-    }
+    if (!alone()) { close(); return use(null) }
+    if (ready == true && voices(engine).isEmpty()) close() // it went away: start over, through the same checks
+    if (ready == true) return use(engine)
+    waiting += use
+    if (engine != null) return
+    val mine = ++attempt
+    engine = TextToSpeech(context, { status -> audio.onMain { if (mine == attempt) began(status == TextToSpeech.SUCCESS) } }, APP)
   }
+  private var attempt = 0
   private fun began(ok: Boolean) {
-    val good = ok && gate.connected?.packageName == APP
-    ready = good
-    val all = waiting.toList(); waiting.clear()
+    val good = ok && alone()
     val tts = engine
-    if (!good) { runCatching { tts?.shutdown() }; engine = null; ready = null }
+    val all = waiting.toList()
+    waiting.clear()
+    if (good) ready = true else close()
     all.forEach { it(if (good) tts else null) }
   }
-  fun close() { runCatching { engine?.shutdown() }; engine = null; ready = null }
+  fun close() { attempt++; runCatching { engine?.shutdown() }; engine = null; ready = null; val left = waiting.toList(); waiting.clear(); left.forEach { it(null) } }
 
   private fun signedBy(sha256: String) = sha256.length == 64 && context.packageManager.hasSigningCertificate(APP, sha256.chunked(2).map { it.toInt(16).toByte() }.toByteArray(), PackageManager.CERT_INPUT_SHA256)
   private fun version() = runCatching { context.packageManager.getPackageInfo(APP, 0).longVersionCode }.getOrDefault(-1)
@@ -114,7 +79,7 @@ internal class Voice(private val context: Context, private val audio: Audio) {
   private fun hand(id: Int, tts: TextToSpeech?, text: String, a: Approval, speed: Float) {
     if (!audio.current(id)) return // stopped while the speech app was starting: the text never leaves
     val voice = voices(tts).firstOrNull { it.name == a.voice && usable(it) && it.locale.language == a.language }
-    if (tts == null || voice == null || gate.connected?.packageName != APP || !same(a)) return audio.failed(id, "not-verified")
+    if (tts == null || voice == null || !alone() || !same(a)) { close(); return audio.failed(id, "not-verified") }
     if (tts.setVoice(voice) != TextToSpeech.SUCCESS || tts.voice?.name != a.voice) return audio.failed(id, "not-verified")
     say(id, tts, text, speed)
   }
@@ -139,7 +104,7 @@ internal class Voice(private val context: Context, private val audio: Audio) {
     withEngine { tts ->
       val info = runCatching { context.packageManager.getPackageInfo(APP, PackageManager.GET_SIGNING_CERTIFICATES) }.getOrNull()
       answer(mapOf(
-        "app" to APP, "versionCode" to version().toDouble(), "versionName" to info?.versionName, "phone" to Build.FINGERPRINT, "connected" to gate.connected?.flattenToShortString(),
+        "app" to APP, "versionCode" to version().toDouble(), "versionName" to info?.versionName, "phone" to Build.FINGERPRINT, "apps" to apps(),
         "signers" to info?.signingInfo?.let { if (it.hasMultipleSigners()) it.apkContentsSigners else it.signingCertificateHistory }?.map { PublicFeed.sha256(it.toByteArray()) },
         "voices" to voices(tts).filter { it.locale.language in setOf("en", "hi") && it.locale.country == "IN" }.sortedBy { it.name }.map { mapOf("name" to it.name, "language" to it.locale.toLanguageTag(), "network" to it.isNetworkConnectionRequired, "installed" to (TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in (it.features ?: emptySet())), "quality" to it.quality) },
       ))
@@ -155,8 +120,6 @@ internal class Voice(private val context: Context, private val audio: Audio) {
     }
     One(id)
   }
-  /** Allows only an app that does not exist, so the real one has to be refused like any other. */
-  fun refuse(on: Boolean) { only = if (on) "com.example.no.such.app" else APP }
-  fun restart() = audio.onMain { close() }
-  fun gateSays(): Map<String, Any?> = mapOf("connected" to gate.connected?.packageName, "refused" to synchronized(gate.refused) { gate.refused.toList() }, "connections" to gate.times)
+  /** The checked way with a made-up line: everything a private line goes through, for the voice named here. */
+  fun checked(text: String, a: Approval) = speak(0, text, a, 1f)
 }

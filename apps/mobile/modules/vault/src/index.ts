@@ -8,7 +8,7 @@ export interface VaultStatus { exists: boolean; slots: Slot[]; screenLock: boole
 export interface SoundEvent { id: number; type: 'started' | 'finished' | 'stopped' | 'failed'; reason?: string | null }
 export interface VoiceApproval { language: string; voice: string; versionCode: number; signer: string; phone: string }
 export type VoiceState = 'approved' | 'unapproved' | 'no-voice';
-export interface VoiceFacts { app: string; versionCode: number; versionName: string; phone: string; connected: string | null; signers: string[]; voices: { name: string; language: string; network: boolean; installed: boolean; quality: number }[] }
+export interface VoiceFacts { app: string; versionCode: number; versionName: string; phone: string; apps: string[]; signers: string[]; voices: { name: string; language: string; network: boolean; installed: boolean; quality: number }[] }
 
 declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void }> {
   /** Each gives the playback ID, or -1. `after` is the line that just finished, or 0 for a press of a button. */
@@ -20,9 +20,12 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onS
   /** Self-test app only, with made-up text. */
   voiceFacts(): Promise<VoiceFacts>;
   voiceTrial(text: string, voice: string): number;
-  voiceRefuse(on: boolean): void;
-  voiceRestart(): void;
-  voiceGate(): { connected: string | null; refused: string[]; connections: number };
+  /** Everything a private line goes through, with a made-up line. */
+  voiceChecked(text: string, approval: VoiceApproval): number;
+  /** A second, silent speech app that is only in the self-test build. */
+  voiceOther(on: boolean): void;
+  voiceOtherHeard(): number;
+  voiceOtherTalk(text: string): Promise<string>;
   status(): Promise<Answer<VaultStatus>>;
   /** These four give the database key. */
   create(): Promise<Answer<string>>;

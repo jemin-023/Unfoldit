@@ -20,7 +20,7 @@ const open = async () => { launch(); await sleep(1500); await tap('tab-settings'
 /** Presses one button of the test screen and waits for its answer. */
 async function ask(button, seconds = 150) {
   await tap(button); const end = Date.now() + seconds * 1000;
-  while (Date.now() < end) { await sleep(1000); let n; try { n = nodes().find((x) => x.id === 'voice-result'); } catch { continue; } if (n && !/^(Running|Not run)$/.test(n.text)) return n.text; }
+  while (Date.now() < end) { await sleep(1000); let n; try { n = nodes().find((x) => x.id === 'voice-result'); } catch { continue; } if (n?.text && !/^(Running|Not run)$/.test(n.text)) return n.text; }
   return 'NO ANSWER';
 }
 const online = async () => { for (let i = 0; i < 60; i++) { if (/NetworkAgentInfo\{[^\n]*VALIDATED/.test(sh('dumpsys connectivity')) || /&VALIDATED/.test(sh('dumpsys connectivity | grep -m5 VALIDATED || true'))) return true; await sleep(1000); } return false; };
@@ -41,7 +41,7 @@ const steps = {
   async facts() { await open(); say(await ask('voice-facts', 40)); say('uid', uid, JSON.stringify(read())); },
   async refuse() { await open(); say(await ask('voice-refuse', 60)); },
   async reconnect() {
-    await open(); say(await ask('voice-hold', 60)); sh(`am force-stop ${ENGINE}`); say('the speech app was stopped; Android may connect again by itself'); await sleep(8000); say(await ask('voice-held', 60)); say(await ask('voice-refuse', 60));
+    await open(); say(await ask('voice-hold', 60)); sh(`am force-stop ${ENGINE}`); say('the speech app was stopped; Android may connect again by itself'); await sleep(4000); say(await ask("voice-held", 60));
   },
   async control() { await open(); await control('control'); },
   async test() {

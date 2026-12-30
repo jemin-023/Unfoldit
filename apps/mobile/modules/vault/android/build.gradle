@@ -16,4 +16,9 @@ android {
   sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
   // The recordings the user approved. Each is checked by its digest before it is played.
   sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/speech/audio')
+  // A second, silent speech app, to test that it is refused. It exists only in the self-test build.
+  if (rootProject.findProperty('unfoldit.variant') == 'selftest') {
+    sourceSets.main.java.srcDirs += file('src/selftest/java')
+    sourceSets.main.manifest.srcFile 'src/selftest/AndroidManifest.xml'
+  }
 }

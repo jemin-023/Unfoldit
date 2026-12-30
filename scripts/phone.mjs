@@ -18,12 +18,12 @@ function adbTry(tries, a) {
 }
 export const sh = (command) => adb('shell', command).trim();
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const unescape = (s) => s.replaceAll('&#10;', '\n').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+const unescape = (s) => s.replaceAll('&#10;', '\n').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&apos;', "'").replaceAll('&amp;', '&');
 
 export function nodes() {
   const xml = adb('exec-out', 'uiautomator dump /dev/tty');
-  return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map(([, a]) => {
-    const get = (n) => unescape(a.match(new RegExp(`(?:^| )${n}="([^"]*)"`))?.[1] ?? '');
+  return [...xml.matchAll(/<node ((?:[^>"']|"[^"]*"|'[^']*')*?)\/?>/g)].map(([, a]) => {
+    const get = (n) => { const m = a.match(new RegExp(`(?:^| )${n}=(?:"([^"]*)"|'([^']*)')`)); return unescape(m?.[1] ?? m?.[2] ?? ''); };
     const [x1, y1, x2, y2] = get('bounds').match(/\d+/g)?.map(Number) ?? [0, 0, 0, 0];
     return { id: get('resource-id'), text: get('text'), desc: get('content-desc'), pkg: get('package'), x: (x1 + x2) / 2, y: (y1 + y2) / 2, h: y2 - y1 };
   });
