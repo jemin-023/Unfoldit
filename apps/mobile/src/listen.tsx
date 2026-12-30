@@ -103,6 +103,8 @@ export function Listen({ id, what, label, about, lines, onHeard }: Props) {
           </Row>
         </>
       )}
+      {/* The line that is heard, always beside the controls. In the list below it may be out of sight. A screen reader finds it only there. */}
+      {heard !== null && line && <View testID="now" importantForAccessibility="no-hide-descendants" style={[s.line, s.now]}><Text testID="now-line" style={[s.words, s.nowWords]}>{line.shown}</Text></View>}
       {made.map((x) => (
         <View key={x.id} testID={`heard-${x.id}`} style={[s.line, heard === x.id && s.now]}>
           <Text testID={heard === x.id ? 'heard-now' : undefined} accessibilityState={{ selected: heard === x.id }} style={[s.words, heard === x.id && s.nowWords]}>{`${heard === x.id ? '▶ ' : ''}${x.shown}`}</Text>

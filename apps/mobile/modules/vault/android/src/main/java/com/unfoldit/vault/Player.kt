@@ -38,8 +38,8 @@ internal class Player(private val context: Context, private val audio: Audio) {
           if (!audio.current(id)) return@setOnPreparedListener
           synchronized(one) {
             if (one.over) return@setOnPreparedListener
-            it.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f) // this also starts it
-            if (!it.isPlaying) it.start()
+            it.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f)
+            it.start() // the speed alone makes it sound already, but only this tells Android that it does
           }
           audio.started(id)
         }
