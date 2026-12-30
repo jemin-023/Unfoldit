@@ -106,6 +106,16 @@ export const ALERT_STEP: Step = [
   'CREATE TABLE evaluated (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, at TEXT NOT NULL) STRICT',
 ];
 
+/** Phase 9: the plan of a case. Dates that a source gives are in `spec`; the user's own day is beside it. */
+export const PLAN_STEP: Step = [
+  `CREATE TABLE plan_step (
+    case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, id TEXT NOT NULL, position INTEGER NOT NULL, spec TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('open','done','stopped','wrong-date','source-gone')), target TEXT, moved_from TEXT, done_by TEXT, updated_at TEXT NOT NULL,
+    PRIMARY KEY (case_id, id)) STRICT`,
+  'CREATE TABLE plan_fact (case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, name TEXT NOT NULL, date TEXT NOT NULL, PRIMARY KEY (case_id, name)) STRICT',
+  'CREATE TABLE plan_goal (case_id TEXT PRIMARY KEY REFERENCES case_(id) ON DELETE CASCADE, achieved_at TEXT NOT NULL) STRICT',
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -210,7 +220,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP];
+], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP, PLAN_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[

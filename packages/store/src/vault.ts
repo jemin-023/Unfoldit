@@ -1,7 +1,8 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
+import { type CivilDate, type PlanStep, expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { addAlert, openAlerts, type AlertGroup } from './alerts.ts';
+import { patchStep, readPlan, writePlan, type SavedPlan, type StepPatch } from './plan.ts';
 import type { Gap } from './public.ts';
 import * as files from './files.ts';
 import type { CaptureToken, Keep, PageChange, StagedPage, StoredFile } from './files.ts';
@@ -451,6 +452,25 @@ export class Vault {
   /** On this phone only: when each update was taken in, announced and seen. */
   async delays(): Promise<{ key: string; appliedAt: string; alertAt: string | null; seenAt: string | null }[]> {
     return this.#db.all<{ key: string; appliedAt: string; alertAt: string | null; seenAt: string | null }>("SELECT e.event_id AS key, e.applied_at AS appliedAt, a.made_at AS alertAt, a.seen_at AS seenAt FROM applied_event e LEFT JOIN alert a ON a.case_id = e.case_id AND a.event_id = e.event_id WHERE e.outcome = 'reviewed' ORDER BY e.applied_at DESC LIMIT 50");
+  }
+
+  // The plan
+
+  plan(caseId: string): Promise<SavedPlan> { return this.#db.transaction((tx) => readPlan(tx, caseId)); }
+  savePlan(caseId: string, steps: readonly PlanStep[]): Promise<void> { return this.#db.transaction((tx) => writePlan(tx, caseId, steps, this.#stamp())); }
+  setStep(caseId: string, stepId: string, patch: StepPatch): Promise<boolean> { return this.#db.transaction((tx) => patchStep(tx, caseId, stepId, patch, this.#stamp())); }
+  async setPlanFact(caseId: string, name: string, date: CivilDate): Promise<void> { await this.#db.run('INSERT INTO plan_fact (case_id, name, date) VALUES (?,?,?) ON CONFLICT (case_id, name) DO UPDATE SET date = excluded.date', caseId, name, date); }
+  async achieveGoal(caseId: string, on: boolean): Promise<void> {
+    if (on) await this.#db.run('INSERT OR IGNORE INTO plan_goal (case_id, achieved_at) VALUES (?,?)', caseId, this.#stamp());
+    else await this.#db.run('DELETE FROM plan_goal WHERE case_id = ?', caseId);
+  }
+  /** Every case that has a plan, in the order the cases were made. */
+  allPlans(): Promise<(SavedPlan & { caseId: string })[]> {
+    return this.#db.transaction(async (tx) => {
+      const out: (SavedPlan & { caseId: string })[] = [];
+      for (const { id } of await tx.all<{ id: string }>('SELECT c.id FROM case_ c WHERE EXISTS (SELECT 1 FROM plan_step s WHERE s.case_id = c.id) ORDER BY c.rowid')) out.push({ caseId: id, ...(await readPlan(tx, id)) });
+      return out;
+    });
   }
 
   // Unfinished text
