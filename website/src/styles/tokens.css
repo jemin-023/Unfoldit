@@ -1,0 +1,120 @@
+/* ==========================================================================
+   UnfoldIt Design Tokens · madeinhaus.com Hero Color System
+   Exact extracted tokens from https://madeinhaus.com/:
+   - Hero background:   #efff82 (--yellow)
+   - Primary ink:       #212121 (--black)
+   - Body background:   #f3f3ef (--off-white)
+   - Footer background: #ff8743 (--orange)
+   - Neutrals:          #b1afae, #dddbd9, #efefef, #ffffff
+   - Verified green:    #0ba13b (--green)
+   ========================================================================== */
+
+:root {
+  /* Core madeinhaus.com palette */
+  --haus-yellow: #efff82;
+  --haus-yellow-soft: #f5ffab;
+  --haus-black: #212121;
+  --haus-charcoal: #2c2c2c;
+  --haus-offwhite: #f3f3ef;
+  --haus-white: #ffffff;
+  --haus-orange: #ff8743;
+  --haus-dark-gray: #b1afae;
+  --haus-gray: #dddbd9;
+  --haus-light-gray: #efefef;
+  --haus-green: #0ba13b;
+
+  /* Act I: Hero Yellow (#efff82) */
+  --mist-50: #f3f3ef;
+  --mist-100: #efff82;
+  --mist-200: #e2f268;
+  --pine-950: #212121;
+  --pine-900: #212121;
+  --pine-800: #2f2f2f;
+  --pine-600: #4c4c48;
+  --jade-400: #4ee07a;
+  --jade-glow: rgba(33, 33, 33, 0.08);
+
+  /* Act II: High-Contrast Charcoal Trap (#212121) with sharp crimson signals */
+  --trap-black: #171717;
+  --trap-crimson-deep: #212121;
+  --trap-crimson: #b42318;
+  --trap-crimson-bright: #e5484d;
+  --trap-ink: #f3f3ef;
+  --trap-muted: #c9c7c2;
+  --trap-line: rgba(243, 243, 239, 0.16);
+  --trap-line-strong: rgba(243, 243, 239, 0.34);
+
+  /* Dark planes (re-mapped to crisp #212121 charcoal) */
+  --forest-950: #1b1b1b;
+  --forest-900: #212121;
+  --forest-850: #282828;
+  --forest-800: #333333;
+  --forest-line: rgba(243, 243, 239, 0.16);
+  --forest-line-strong: rgba(243, 243, 239, 0.32);
+
+  /* Warm stone off-white planes (#f3f3ef & #ffffff) */
+  --paper-50: #ffffff;
+  --paper-100: #f3f3ef;
+  --paper-200: #e6e4de;
+  --paper-300: #dddbd9;
+  --espresso-900: #212121;
+  --espresso-muted: #4f4e4a;
+  --espresso-dim: #6e6d68;
+  --paper-line: rgba(33, 33, 33, 0.14);
+  --paper-line-strong: rgba(33, 33, 33, 0.28);
+
+  /* Ink aliases */
+  --ink-on-dark: #f3f3ef;
+  --ink-on-dark-muted: #c9c7c2;
+  --ink-on-dark-dim: #9e9c97;
+  --ink-on-paper: #212121;
+  --ink-on-paper-muted: #4f4e4a;
+  --ink-on-paper-dim: #6e6d68;
+
+  /* Semantic accents harmonized with #efff82 / #212121 / #ff8743 */
+  --emerald-600: #0ba13b;
+  --emerald-500: #0e8d36;
+  --emerald-400: #4ee07a;
+  --emerald-tint: #dff5e6;
+  --brass-500: #e6c636;
+  --brass-400: #efff82;
+  --brass-300: #efff82;
+  --amber-tint: #fff1e5;
+  --amber-text: #9c3e08;
+  --signal-red: #b42318;
+  --signal-red-soft: #ff8f87;
+  --signal-red-tint: #fde8e6;
+
+  /* Footer transition wash (#f3f3ef -> #ff8743) */
+  --wash-peach: #ffbc91;
+  --wash-tangerine: #ff8743;
+
+  /* Typography — Authentic European Neo-Grotesque + Soft Editorial Serif */
+  --font-display: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid scale */
+  --text-xs: 0.72rem;
+  --text-sm: 0.85rem;
+  --text-base: 1rem;
+  --text-md: 1.15rem;
+  --text-lg: 1.45rem;
+  --text-xl: clamp(1.75rem, 3vw, 2.5rem);
+  --text-2xl: clamp(2.25rem, 4.6vw, 3.85rem);
+  --text-3xl: clamp(3rem, 7vw, 6.2rem);
+  --text-hero: clamp(3.3rem, 8.8vw, 8.4rem);
+
+  /* Layout */
+  --max-w: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --nav-h: 72px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sharp: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-med: 380ms;
+  --dur-slow: 720ms;
+}
