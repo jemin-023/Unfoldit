@@ -2,6 +2,7 @@
  * Turns two OCR readings and any hidden PDF text into one set of lines.
  * Decisive words are compared as an ordered sequence; any disagreement keeps the line uncertain rather than guessing.
  */
+import { iou, mergeBoxes, unionBox, xOverlap, yOverlap } from './box.ts';
 import type { Doubt, Engine, PageBox, RawLine, RawPage, RawWord, ReadLine, ReadPage } from './page.ts';
 
 /** Below this on a decisive word, the line is marked low-confidence. Not a probability; tuned and frozen in Task 16. */
@@ -84,17 +85,6 @@ const tokensOf = (line: { text: string; words: readonly RawWord[]; box: PageBox 
 
 const tokensOfText = (text: string, box: PageBox | null): Token[] =>
   text.trim().split(/\s+/).filter(Boolean).map((t) => ({ text: t, box, confidence: null }));
-
-const unionBox = (a: PageBox, b: PageBox): PageBox => {
-  const left = Math.min(a[0], b[0]), top = Math.min(a[1], b[1]);
-  return [left, top, Math.max(a[0] + a[2], b[0] + b[2]) - left, Math.max(a[1] + a[3], b[1] + b[3]) - top];
-};
-
-const mergeBoxes = (boxes: readonly (PageBox | null)[], fallback: PageBox | null): PageBox | null => {
-  let out: PageBox | null = null;
-  for (const b of boxes) if (b) out = out ? unionBox(out, b) : b;
-  return out ?? fallback;
-};
 
 /** Splits money/percent signs and currency prefixes off numbers so "₹10,000" matches "₹ 10,000" and "10%" matches "10 %". */
 function expandTokens(tokens: readonly Token[]): { raw: Token; norm: string }[] {
@@ -186,25 +176,6 @@ function decisiveDiff(a: readonly DecisiveItem[], b: readonly DecisiveItem[], fa
   ];
   return mergeBoxes(diffBoxes, fallback);
 }
-
-const area = (b: PageBox) => Math.max(0, b[2]) * Math.max(0, b[3]);
-const overlapArea = (a: PageBox, b: PageBox) =>
-  Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) *
-  Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
-const iou = (a: PageBox, b: PageBox): number => {
-  const o = overlapArea(a, b), u = area(a) + area(b) - o;
-  return u > 0 ? o / u : 0;
-};
-const yOverlap = (a: PageBox, b: PageBox): number => {
-  const o = Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
-  const h = Math.min(Math.max(0, a[3]), Math.max(0, b[3]));
-  return h > 0 ? o / h : 0;
-};
-const xOverlap = (a: PageBox, b: PageBox): number => {
-  const o = Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]));
-  const w = Math.min(Math.max(0, a[2]), Math.max(0, b[2]));
-  return w > 0 ? o / w : 0;
-};
 
 /** One-to-one greedy matching by box overlap so no line is ever paired twice. */
 function pairByBox<A extends { box: PageBox }, B extends { box: PageBox }>(as: readonly A[], bs: readonly B[]): Map<number, number> {
