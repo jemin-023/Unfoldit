@@ -20,14 +20,15 @@ export const useMoment = () => { const { date } = useApp(); return (iso: string)
 
 /** One long piece of work at a time, with its own words for what went wrong. */
 function useSteps() {
-  const { t } = useApp(), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
-  const work = (f: () => Promise<string | null | void>) => { setBusy(true); setSaid(null); new Promise((r) => { setTimeout(r, 20); }).then(f).then((s) => { if (typeof s === 'string') setSaid(s); }, (e: unknown) => { if (e instanceof StoreError && e.reason === 'closed') return; const k = problemKey(e); setSaid(k ? t('backup.failed', { why: t(k) }) : t('common.failed')); }).finally(() => setBusy(false)); };
-  return { busy, said, work };
+  const { t } = useApp(), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null), [at, setAt] = useState('');
+  /** `where`: the button it came from. These pages are long, so the message is shown beside that button. */
+  const work = (f: () => Promise<string | null | void>, where = '') => { setBusy(true); setSaid(null); setAt(where); new Promise((r) => { setTimeout(r, 20); }).then(f).then((s) => { if (typeof s === 'string') setSaid(s); }, (e: unknown) => { if (e instanceof StoreError && e.reason === 'closed') return; const k = problemKey(e); setSaid(k ? t('backup.failed', { why: t(k) }) : t('common.failed')); }).finally(() => setBusy(false)); };
+  const note = (where = '') => (at !== where ? null : said ? <Notice id="backup-said">{said}</Notice> : busy ? <Notice id="backup-working">{t(where === 'first' ? 'backup.working' : 'common.working')}</Notice> : null);
+  return { busy, said, note, work };
 }
-/** Typed without suggestions, and never kept. Screenshots are blocked while it is on the screen. */
+/** Typed without suggestions, and never kept. The screen around it blocks screenshots. */
 function CodeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useApp();
-  useEffect(() => { native.secureScreen(true); return () => native.secureScreen(false); }, []);
   return <Field id="backup-code" label={t('backup.codeLabel')} value={value} onChangeText={onChange} autoCapitalize="characters" keyboardType="visible-password" maxLength={60} />;
 }
 
@@ -38,23 +39,24 @@ export function BackupScreen({ back }: { back: () => void }) {
 }
 
 function Start({ back, on }: { back: () => void; on: () => void }) {
-  const { t } = useApp(), { busy, said, work } = useSteps(), moment = useMoment();
+  const { t } = useApp(), { busy, note, work } = useSteps(), moment = useMoment();
   const [level, setLevel] = useState<Level>('evidence'), [code, setCode] = useState<string | null>(null), [typed, setTyped] = useState(''), [typing, setTyping] = useState(false), [found, setFound] = useState<Look | null>(null), [result, setResult] = useState<string | null>(null);
-  useEffect(() => { native.secureScreen(code !== null); return () => native.secureScreen(false); }, [code]);
-  const notice = said && <Notice id="backup-said">{said}</Notice>, wait = busy && <Notice id="backup-working">{t('backup.working')}</Notice>;
+  // Until the backup is found or made, there is a code on this screen or a field for one.
+  const secret = !found && !result;
+  useEffect(() => { native.secureScreen(secret); return () => native.secureScreen(false); }, [secret]);
   const lostPhones = found?.phones.filter((p) => !p.me && !p.ended) ?? [];
 
   if (result) return (
     <Page title={t('backup.title')}>
       <Card tone="good"><Strong id="backup-result">{result}</Strong></Card>
-      {notice}{wait}
+      {note()}
       {lostPhones.length > 0 && <Card id="backup-lost" tone="attention" title={t('backup.lost')}><Body>{t('backup.lostText')}</Body>{lostPhones.map((p, i) => <PhoneLine key={p.id} i={i} phone={p}><Button id={`lost-off-${i}`} label={t('backup.takeOff')} disabled={busy} onPress={() => work(async () => { await backup.takeOff(p.id, typed); setFound({ ...found!, phones: found!.phones.filter((x) => x.id !== p.id) }); return t('backup.takenOff'); })} /></PhoneLine>)}</Card>}
       <Button id="backup-continue" label={t('common.continue')} disabled={busy} onPress={on} />
     </Page>
   );
   if (found) return (
     <Page title={t('backup.restore')}>
-      {notice}{wait}
+      {note()}
       <Card id="backup-found" title={t('backup.found', { date: moment(found.made) })}>
         <Strong id="found-cases">{t('backup.foundCases', { count: found.cases })}</Strong>
         <Body id="found-level">{t(`backup.levelText.${found.level}`)}</Body>
@@ -70,12 +72,12 @@ function Start({ back, on }: { back: () => void; on: () => void }) {
   );
   if (code) return (
     <Page title={t('backup.title')}>
-      {notice}{wait}
+      {note('first')}{note()}
       {typing ? (
         <Card title={t('code.again')}>
           <CodeField value={typed} onChange={setTyped} />
           <Row>
-            <Button id="backup-first" label={t('backup.check')} disabled={busy || !typed.trim()} onPress={() => work(async () => { await session.run((v) => backup.turnOn(v, typed, level)); setCode(null); setTyped(''); setResult(t('backup.done')); })} />
+            <Button id="backup-first" label={t('backup.check')} disabled={busy || !typed.trim()} onPress={() => work(async () => { await session.run((v) => backup.turnOn(v, typed, level)); setCode(null); setTyped(''); setResult(t('backup.done')); }, 'first')} />
             <Button id="backup-show" quiet label={t('code.showAgain')} disabled={busy} onPress={() => setTyping(false)} />
           </Row>
         </Card>
@@ -93,16 +95,17 @@ function Start({ back, on }: { back: () => void; on: () => void }) {
   return (
     <Page title={t('backup.title')}>
       <BackButton back={back} />
-      {notice}{wait}
       <Card><Status id="backup-state" sign="○" words={t('backup.off')} /><Body>{t('backup.what')}</Body><Body>{t('backup.code')}</Body></Card>
       <Card title={t('backup.restore')}>
         <Body>{t('backup.restoreText')}</Body>
         <CodeField value={typed} onChange={setTyped} />
-        <Button id="backup-look" label={t('backup.look')} disabled={busy || !typed.trim()} onPress={() => work(async () => { try { setFound(await backup.look(typed)); } catch (e) { if (backup.on) await session.run((v) => backup.turnOff(v, null)).catch(() => undefined); throw e; } })} />
+        <Button id="backup-look" label={t('backup.look')} disabled={busy || !typed.trim()} onPress={() => work(async () => { try { setFound(await backup.look(typed)); } catch (e) { if (backup.on) await session.run((v) => backup.turnOff(v, null)).catch(() => undefined); throw e; } }, 'look')} />
+        {note('look')}
       </Card>
       <Card title={t('backup.turnOn')}>
         <LevelChoice level={level} choose={setLevel} />
-        <Button id="backup-on" label={t('backup.turnOn')} disabled={busy} onPress={() => work(async () => { setTyped(''); setTyping(false); setCode(await backup.prepare()); })} />
+        <Button id="backup-on" label={t('backup.turnOn')} disabled={busy} onPress={() => work(async () => { setTyped(''); setTyping(false); setCode(await backup.prepare()); }, 'on')} />
+        {note('on')}
       </Card>
       <StorageCard />
     </Page>
@@ -119,32 +122,32 @@ function PhoneLine({ i, phone, children }: { i: number; phone: Phone; children?:
 
 interface Shown { last: { number: number; made: string } | null; problem: string; level: Level; cases: CaseRow[] }
 function Running({ back, off }: { back: () => void; off: () => void }) {
-  const { t } = useApp(), { busy, said, work } = useSteps(), moment = useMoment(), title = useTitle();
+  const { t } = useApp(), { busy, said, note, work } = useSteps(), moment = useMoment(), title = useTitle();
   const [shown, setShown] = useState<Shown | null>(null), [seen, setSeen] = useState<Overview | null>(null), [choices, setChoices] = useState<Choice[]>([]), [onlyThere, setOnlyThere] = useState(0), [code, setCode] = useState(''), [asking, setAsking] = useState<string | null>(null), [ending, setEnding] = useState(false);
   const load = async () => setShown(await session.run(async (v) => { const s = await v.settings(); return { last: await v.lastBackup(), problem: s['backup-problem'] ?? '', level: levelOf(s), cases: await v.listCases() }; }));
   const look = async () => { try { setSeen(await backup.overview()); } catch { setSeen(null); } };
   /** Whatever happens, the state on the screen is the one that was written down. */
   const go = async () => { try { const r = await session.run((v) => backup.backUp(v)); setChoices(r.choices); setOnlyThere(r.onlyThere); return t('backup.nowDone', { count: r.cases }); } finally { await load(); await look(); } };
   useEffect(() => { work(async () => { await load(); await look(); }); }, []);
+  useEffect(() => { native.secureScreen(asking !== null); return () => native.secureScreen(false); }, [asking]);
   if (!shown) return <Page title={t('backup.title')}><BackButton back={back} />{said && <Notice>{said}</Notice>}</Page>;
   const shut = shown.problem === 'revoked' || shown.problem === 'gone', name = (id: string) => { const c = shown.cases.find((x) => x.id === id); return c ? title(c) : ''; };
   const withCode = (id: string, label: string, f: () => Promise<string | void>) => (asking === id
-    ? <><CodeField value={code} onChange={setCode} /><Row><Button id={`${id}-yes`} danger={id === 'off-delete'} label={label} disabled={busy || !code.trim()} onPress={() => work(async () => { const r = await f(); setCode(''); setAsking(null); return r; })} /><Button id={`${id}-no`} quiet label={t('common.cancel')} onPress={() => { setCode(''); setAsking(null); }} /></Row></>
-    : <Button id={id} quiet label={label} disabled={busy} onPress={() => { setCode(''); setAsking(id); }} />);
+    ? <><CodeField value={code} onChange={setCode} /><Row><Button id={`${id}-yes`} danger={id === 'off-delete'} label={label} disabled={busy || !code.trim()} onPress={() => work(async () => { const r = await f(); setCode(''); setAsking(null); return r; }, id)} /><Button id={`${id}-no`} quiet label={t('common.cancel')} onPress={() => { setCode(''); setAsking(null); }} /></Row>{note(id)}</>
+    : <><Button id={id} quiet label={label} disabled={busy} onPress={() => { setCode(''); setAsking(id); }} />{note(id)}</>);
   return (
     <Page title={t('backup.title')}>
       <BackButton back={back} />
-      {said && <Notice id="backup-said">{said}</Notice>}{busy && <Notice id="backup-working">{t('common.working')}</Notice>}
+      {note()}
       <Card tone={shown.last && !shown.problem ? 'good' : 'attention'}>
-        <Status id="backup-state" sign="✓" words={t('backup.on')} />
+        <Status id="backup-state" sign={shut ? '!' : '✓'} words={t(shut ? 'backup.shut' : 'backup.on')} />
         <Strong id="backup-last">{shown.last ? t('backup.last', { date: moment(shown.last.made) }) : t('backup.none')}</Strong>
         {shown.problem !== '' && <><Status id="backup-problem" sign="!" words={t('backup.failed', { why: t(`backup.no.${shown.problem}` as Key) })} />{shown.last && !shut && <Body>{t('backup.lastStays')}</Body>}</>}
         <Body>{t('backup.later')}</Body>
-        {!shut && <Button id="backup-now" label={t('backup.now')} disabled={busy} onPress={() => work(go)} />}
-        <Body>{t('backup.auto')}</Body>
+        {!shut && <><Button id="backup-now" label={t('backup.now')} disabled={busy} onPress={() => work(go)} /><Body>{t('backup.auto')}</Body></>}
         {seen && <Body id="backup-space">{t('backup.space', { used: mb(seen.bytes), limit: mb(seen.limit) })}</Body>}
       </Card>
-      {shut && <Card tone="errorCard"><Body>{t('backup.lostText')}</Body><Button id="off-here" label={t('backup.offHere')} disabled={busy} onPress={() => work(async () => { await session.run((v) => backup.turnOff(v, null)); off(); })} /></Card>}
+      {shut && <Card tone="errorCard"><Body>{t('backup.shutText')}</Body><Button id="off-here" label={t('backup.offHere')} disabled={busy} onPress={() => work(async () => { await session.run((v) => backup.turnOff(v, null)); off(); })} /></Card>}
       {choices.length > 0 && (
         <Card id="backup-choices" tone="attention" title={t('backup.choices')}>
           <Body>{t('backup.choiceText')}</Body>
@@ -166,7 +169,7 @@ function Running({ back, off }: { back: () => void; off: () => void }) {
       {seen && seen.deletions.length > 0 && <Card id="backup-deletions" title={t('backup.deletions')}>{[...seen.deletions].reverse().slice(0, 20).map((d, i) => <Body key={i} id={`deletion-${i}`}>{d.purged ? t('backup.deletionDone', { date: moment(d.at), purged: moment(d.purged) }) : t('backup.deletionWaits', { date: moment(d.at), due: moment(d.due) })}</Body>)}</Card>}
       {!shut && (
         <>
-          <Card><LevelChoice level={shown.level} choose={(l) => work(async () => { await session.run((v) => v.set('backup-level', l)); return go(); })} /></Card>
+          <Card><LevelChoice level={shown.level} choose={(l) => work(async () => { await session.run((v) => v.set('backup-level', l)); return go(); }, 'level')} />{note('level')}</Card>
           <Card title={t('backup.trial')}><Body>{t('backup.trialText')}</Body>{withCode('trial', t('backup.trial'), async () => { await backup.rehearse(code); return t('backup.trialDone'); })}</Card>
           <Card title={t('backup.turnOff')}>
             {ending ? (
