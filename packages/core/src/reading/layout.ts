@@ -38,7 +38,7 @@ const sameVisualRow = (a: PageBox, b: PageBox): boolean => {
 };
 
 /** Groups lines into visual rows using a tolerance relative to line height, independent of input order. */
-function groupRows(lines: readonly ReadLine[]): ReadLine[][] {
+export function groupRows(lines: readonly ReadLine[]): ReadLine[][] {
   const sorted = [...lines].sort((a, b) => centerY(a.box) - centerY(b.box) || a.box[0] - b.box[0]);
   const rows: ReadLine[][] = [];
   for (const line of sorted) {
@@ -491,8 +491,7 @@ function layoutSinglePage(page: ReadPage, pageIdx: number, furniture: ReadonlySe
   return tagged;
 }
 
-/** Lays out pages in the user's page order and joins paragraphs only across a column or page break. */
-export function layout(pages: readonly ReadPage[]): Block[] {
+function taggedLayout(pages: readonly ReadPage[]): TaggedBlock[] {
   const furniture = findFurniture(pages);
   const allHeights = pages.flatMap((p) => p.lines.map((l) => l.box[3]).filter((h) => h > 0));
   const medianH = median(allHeights);
@@ -501,10 +500,25 @@ export function layout(pages: readonly ReadPage[]): Block[] {
   for (let pi = 0; pi < pages.length; pi += 1) {
     raw.push(...layoutSinglePage(pages[pi]!, pi, furniture, medianH, seenRefs));
   }
+  return raw;
+}
 
+/** Keeps the page and column boundaries used by the layout pass. */
+export function layoutSections(pages: readonly ReadPage[]): { page: number; blocks: Block[] }[] {
+  const sections: { page: number; column: number; blocks: Block[] }[] = [];
+  for (const { block, pageIdx, colIdx } of taggedLayout(pages)) {
+    const last = sections.at(-1);
+    if (last?.page === pageIdx + 1 && last.column === colIdx) last.blocks.push(block);
+    else sections.push({ page: pageIdx + 1, column: colIdx, blocks: [block] });
+  }
+  return sections.map(({ page, blocks }) => ({ page, blocks }));
+}
+
+/** Lays out pages in the user's page order and joins paragraphs only across a column or page break. */
+export function layout(pages: readonly ReadPage[]): Block[] {
   // Merge a paragraph without closing punctuation only into the next column or next page, skipping furniture and footnotes.
   const out: TaggedBlock[] = [];
-  for (const item of raw) {
+  for (const item of taggedLayout(pages)) {
     if (item.block.kind === 'paragraph') {
       let prevIdx = out.length - 1;
       while (prevIdx >= 0 && (out[prevIdx]!.block.kind === 'page-furniture' || out[prevIdx]!.block.kind === 'footnote')) {

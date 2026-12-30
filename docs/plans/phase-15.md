@@ -493,6 +493,8 @@ export interface RunLimits { turns: number; research: number; questions: number;
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
 ### Task 2: Lines out, checked record in
+The local Reader input adapter is implemented for OCR pages and pasted text. The tests check visual receipt rows, separate prose columns, coverage, source references and whole-row batches. Redaction and checked model records remain part of this task.
+
 **Files:** create `packages/core/src/agent/paper.ts`, `packages/core/src/agent/hide.ts`, `packages/core/src/agent/record.ts`, `packages/core/src/reading/parse-value.ts`, tests `agent-paper.test.ts`, `agent-hide.test.ts`, `agent-record.test.ts`; change `reading/claims.ts` (`extractFromText` and what it needs move out in one piece, nothing else changes), `reading/layout.ts` (export `groupRows`), `agent/index.ts`.
 
 **Produces:**
@@ -745,7 +747,7 @@ The times are the latest useful ones, not estimates. If a time passes, cut, do n
 
 # What was measured
 
-No live model figures yet. The Task 1 probe has an offline invocation and five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The model gate, on-phone photo check and cost measurements are pending.
+No live model figures yet. All 36 requests completed with a local stand-in. The probe uses five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The model gate, on-phone photo check and cost measurements are pending.
 
 # Sources
 
