@@ -85,7 +85,7 @@ function bare(p: string, start: number, end: number, digits: string): boolean {
   return true;
 }
 
-const ABBREVIATION = /(?:\b(?:dr|mr|mrs|ms|prof|st|no|fig|figs|vs|etc|approx|dept|govt|ph|d|e\.g|i\.e|cf|al|sr|jr|vol|pp?|rs|inc|ltd|u\.k|u\.s)|\b[a-z])\.$/;
+const ABBREVIATION = /(?:\b(?:dr|mr|mrs|ms|prof|st|no|fig|figs|vs|etc|approx|dept|govt|ph|d|e\.g|i\.e|cf|al|sr|jr|vol|pp?|rs|inc|ltd|u\.k|u\.s)|(?<!')\b[a-z])\.$/;
 
 /** Splits into sentences. "3.5" and "Dr." do not end one. A citation mark after the stop still belongs to it. */
 function sentences(p: string, from: number, to: number): Statement[] {
@@ -150,7 +150,7 @@ const BELOW = /\b(?:within|below|under|beneath|short of|shy of|less than|lower t
 const ABOVE = /\b(?:above|over|beyond|more than|higher than|greater than|exceeds|exceeded|exceeding|exceed|clears|cleared|clear of|ahead of|past|beats|beat|tops|topped|passes|passed|surpasses|surpassed)\b/g;
 const CURRENT = /\b(?:currently|at present|right now|as of today|today|now|these days|at the moment|presently|the latest|this year)\b/;
 
-const TREND = /\b(?:has|have|had) (?:also |slowly |steadily |sharply )?(?:grown|risen|fallen|increased|dropped|declined|spread|climbed)\b|\b(?:also )?(?:rose|fell|grew|increased|dropped|declined|climbed)\b|\b(?:trail(?:s|ed)?|lag(?:s|ged)?|outpaced?|outnumber(?:s|ed)?) (?:behind )?[a-z]|\b(?:is|are|was|were|getting|shows?|looks?|sits?) (?:\w+ ){0,3}(?:lower|higher|longer|shorter|sharper|nearer|wider|narrower|low|high|in between|heaviest|keenest|most likely|least likely)\b|\b(?:more|less|fewer) than any other\b|\b(?:falls?|fell) (?:well |far |just )?short of\b|\bnot far (?:from|off|behind)\b|\bshort of (?:that|this|it)\b|\bwithin reach\b/g;
+const TREND = /\b(?:gains?|losses|rises?|falls?|reductions?|increases?|decreases?) in\b|\b(?:faster|slower) than\b|\b(?:shifts?|shifted|shifting) (?:towards?|away from)\b|\b(?:went|goes|gone|going|moved|edged|crept|ticked|shifted|headed) (?:steadily |sharply |slightly )?(?:up|down)\b|\b(?:decreased|slipped|jumped|surged|dipped|plunged|soared|slumped|rebounded|shrank|doubled|halved)\b|\b(?:has|have|had) (?:also |slowly |steadily |sharply )?(?:grown|risen|fallen|increased|dropped|declined|spread|climbed)\b|\b(?:also )?(?:rose|fell|grew|increased|dropped|declined|climbed)\b|\b(?:trail(?:s|ed)?|lag(?:s|ged)?|outpaced?|outnumber(?:s|ed)?) (?:behind )?[a-z]|\b(?:is|are|was|were|getting|shows?|looks?|sits?) (?:\w+ ){0,3}(?:lower|higher|longer|shorter|sharper|nearer|wider|narrower|low|high|in between|heaviest|keenest|most likely|least likely)\b|\b(?:more|less|fewer) than any other\b|\b(?:falls?|fell) (?:well |far |just )?short of\b|\bnot far (?:from|off|behind)\b|\bshort of (?:that|this|it)\b|\bwithin reach\b/g;
 
 /** The nearest phrase before the limit that says which side of it the figure is on. */
 function sideBefore(p: string, from: number, to: number): Use['comparator'] {
@@ -273,7 +273,9 @@ export function readDraft(text: unknown, revision: string): DraftResult {
       // "54%, still a majority" speaks of the figure right before it.
       const last = earlier.at(-1), direct = last && /^,? ?(?:(?:still|just|only|remaining|representing|making|which is|well|comfortably|far|that is|or) ?){0,3}$/.test(p.slice(last.end, u.start));
       const nearest = last && u.operation === 'compares' && !/\b(?:both|all|each|either|neither)\b/.test(p.slice(last.end, u.end));
-      const list = direct || nearest ? [last] : earlier.length ? earlier : later.length ? later : previous;
+      // An appositive spells out the majority before the sentence continues.
+      const detail = u.operation === 'majority' && later[0] && /^\s*(?:\(|[,;] *(?:specifically|namely|that is) )\s*$/.test(p.slice(u.end, later[0].start));
+      const list = detail ? [later[0]!] : direct || nearest ? [last] : earlier.length ? earlier : later.length ? later : previous;
       u.upstream = list.map((x) => `@${x.start}`);
     }
     uses.push(...here);

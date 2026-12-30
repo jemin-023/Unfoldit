@@ -1,0 +1,13 @@
+MARKET NOTE: HOME BROADBAND, INDIA
+
+Bottom line: demand is there, budgets are thin.
+
+Household access. HomeLink's 2024 monitor has 59% of Indian households connected at home. Average spend among connected households is ₹620 a month. Urban households pay more, at ₹710, while rural spend comes in under our ₹500 entry price. That last point should worry the pricing team. Some caution is needed, since the monitor is an online panel and may miss exactly the homes we want to reach.
+
+Individual use. The Institute for Digital Measurement reports that 62% of people aged 15 and over went online in the past three months. Much of this is presumably mobile, with smartphone ownership at 65%.
+
+Benchmarks. Our 2023 Sri Lanka study put home connections at 54%. In the Pune pilot, 11% of customers cancelled within the first quarter, mostly over price.
+
+Loose ends. Client decks keep quoting a "digital reach" of 71%. Nobody has been able to tell me where it came from, so please leave it out until we have a source.
+
+Recommendation: hold the urban price, test a cheaper rural plan, and revisit both after the next HomeLink release.

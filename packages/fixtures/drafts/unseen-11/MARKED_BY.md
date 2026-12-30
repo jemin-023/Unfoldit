@@ -1,0 +1,1 @@
+Three AIs marked this set separately (ChatGPT, signed out; DeepSeek, web search off; Claude Opus, a separate blind session in Claude Duet, as claude.ai could not be opened), chosen by the user, on 2026-12-29. All three agreed on 62 pieces and two of three on 31. 1 had no majority and count as unclear. 0 added by one marker only were left out. No person marked them.

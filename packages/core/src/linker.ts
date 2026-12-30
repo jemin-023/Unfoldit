@@ -69,7 +69,10 @@ function sourcesOf(claims: readonly Claim[], evidence: readonly EvidenceVersion[
     const groups = new Map<string, { key: GroupKey; stems: string[] }>();
     for (const c of list) {
       for (const n of c.aliases.group) { const ph = phrase({ group: c.group, plain: false }, n); groups.set(ph.stems.join(' '), ph); }
-      for (const n of c.aliases.plainGroup) { const ph = phrase({ group: c.group, plain: true }, n); if (!groups.has(ph.stems.join(' '))) groups.set(ph.stems.join(' '), ph); }
+      // Plain aliases have lower priority than named subgroups.
+      const nouns = c.aliases.group.flatMap(n => /^all (\p{L}+s)$/iu.exec(n)?.slice(1) ?? []);
+      if (/^all people aged \d+ and over$/i.test(c.group)) nouns.push('adults');
+      for (const n of [...c.aliases.plainGroup, ...nouns]) { const ph = phrase({ group: c.group, plain: true }, n); if (!groups.has(ph.stems.join(' '))) groups.set(ph.stems.join(' '), ph); }
     }
     const text = [first.method, first.period.label, first.geography, ...a.source, ...a.geography, ...a.method, ...list.flatMap((c) => [c.metric, c.group, c.denominator, ...c.aliases.metric.flat(), ...c.aliases.group, ...c.aliases.plainGroup])].join(' | ');
     const mine = new Set(list.map((c) => c.id));
@@ -78,7 +81,7 @@ function sourcesOf(claims: readonly Claim[], evidence: readonly EvidenceVersion[
       years: [...new Set([first.period.year, ...(first.period.label.match(/\b\d{4}\b/g) ?? []).map(Number)])],
       published: [...new Set(evidence.flatMap((e) => (mine.has(e.claimId) && e.times.published.state === 'known' ? [Number(e.times.published.value.slice(0, 4))] : [])))],
       names: a.source.map((n) => phrase(id, n)), methods: a.method.map((n) => phrase(id, n)), groups: [...groups.values()], topics: [...new Set(list.flatMap((c) => c.aliases.metric.flat()))].map((w) => phrase(w, w)),
-      known: new Set(tokens(plain(text), 0, text.length).map((t) => t.stem)),
+      known: new Set([...tokens(plain(text), 0, text.length).map((t) => t.stem), ...[...groups.values()].flatMap(g => g.stems)]),
     };
   });
 }
@@ -100,12 +103,13 @@ function editions(ids: string[], years: number[], sources: Source[]): string[] {
 
 const CITE = /\[(\d{1,3}(?:\s*[,-]\s*\d{1,3})*)\]|\((\d{1,3})\)|([¹²³⁴⁵⁶⁷⁸⁹]+)/g;
 const KIND = 'survey|study|poll|panel|report|census|review|monitor|audit|index|tracker|barometer|trial|paper|bulletin|dataset|data|figures|research';
+const SOURCE_KIND = new RegExp(`\\b(?:${KIND})s?\\b`);
 const ELSEWHERE = new RegExp(`\\b(?:another|a separate|a different|an unrelated|a rival|an? (?:\\w+ )?(?:local|earlier|older|internal|unpublished|private|independent)|some other|other)\\b(?: \\w+){0,4} (?:${KIND})s?\\b`, 'g');
 const BODY = /^(?:survey|study|poll|panel|report|census|review|monitor|audit|index|tracker|barometer|trial|institute|university|council|ministry|association|foundation|agency|office|bureau|trust|union|league|society|commission|department|college|group|board|authority|federation|network|observatory|centre|center|times|journal|programme|program)$/;
 const SAYS = /^(?:say|says|said|report|reports|reported|found|finds|put|puts|show|shows|showed|estimated|estimates|recorded|gave|gives|published|claims|claimed)$/;
 /** "A union leaflet repeats that ...", "one county estimate has ..." */
 const ANOTHER = new RegExp(`\\b(?:a|an|one|some|another) (?:[a-z-]+ ){0,3}(?:${KIND}|estimates?|pilot|scheme|programme|note|brief|vendor|leaflet|flyer|headline|article|blog|post|memo|colleague|friend|neighbour|website|campaign|claim|example|formula|rule)s?\\b`);
-const POINTS_BACK = new RegExp(`\\b(?:the|this|that|the same|its) (?:same )?(?:${KIND}|release|publication|source|council|institute|foundation|league|university)\\b|\\bit (?:also |then )?(?:found|finds|put|puts|reported|reports|says|said|shows|showed|gives|gave|recorded|records)\\b`);
+const KINDS = /\b(?:the|that|this|its|their) (?:same )?(?:\w+ )?(poll|panel|survey|study|monitor|council|institute|foundation|league|university|polling|diary|diaries|interviews|questionnaire)\b/;
 const OWN = /\b(?:our|we|my|i|us|in-house|ours|mine)\b/;
 /** The author's own finding, not just the author speaking: "our poll", "we counted". */
 const OWN_FINDING = /\b(?:our|my) (?!(?:sources?|notes?|reading|table|chart|summary|review|evidence|view|question|point)\b)|\b(?:ours|mine|in-house)\b|\b(?:we|i) (?:also )?(?:found|counted|count|measured|asked|surveyed|recorded|tested|polled|interviewed|spend|spent|pay|paid|had|got|estimate|estimated)\b/;
@@ -228,10 +232,23 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   draft.statements.forEach((s, index) => {
     const items = draft.uses.filter((u) => u.statementId === s.id);
     const text = p.slice(s.start, s.end), refs = refsIn(s);
+    // A method shared only by editions of one series can identify that
+    // series. Do not treat a rival's use of the method as attribution.
+    const kindsHere = new Set([...text.matchAll(new RegExp(KINDS, 'g'))].map(m => m[1]));
+    if (kindsHere.size < 2 && !refs.length && !ANOTHER.test(text) && !OWN_FINDING.test(text.replace(LIMIT_OF_OURS, ' ')) && !movesAway(s)) {
+      const words = tokens(p, s.start, s.end);
+      const owners = sources.filter(x => mentioned.includes(x.id) && find(p, words, x.methods).length).map(x => x.id);
+      if (owners.length && owners.every(id => family(id, owners[0]!))) {
+        const ids = editions(owners, yearsNear(s), sources);
+        refs.push({ start: s.start, end: s.start, ids, citation: false, exact: false });
+      }
+    }
     // A sentence that only sets a limit ("the Local Plan aims for 22%") does not change the subject.
     const onlyLimit = items.length > 0 && items.every((u) => u.operation === 'compares');
     const ourPlace = mentioned.some((id) => { const x = sources.find((y) => y.id === id)!; return x.methods.some((m) => find(p, tokens(p, s.start, s.end), [m]).length > 0) || x.claims[0]!.aliases.geography.some((g) => find(p, tokens(p, s.start, s.end), [phrase(id, g)]).length > 0); });
-    const elsewhere = (refs.length === 0 && movesAway(s) && !onlyLimit && !ourPlace) || (!onlyLimit && refs.some((r) => r.ids.length === 0)) || (own.test(text.replace(LIMIT_OF_OURS, ' ')) && !refs.length);
+    const ownClause = (onlyLimit ? p.slice(s.start, items[0]!.start) : text).replace(LIMIT_OF_OURS, ' ');
+    const opinion = !items.length && /^(?:i|we) (?:had )?(?:expected|thought|hoped|believed)\b/.test(text) && !ANOTHER.test(text) && !SOURCE_KIND.test(text);
+    const elsewhere = (refs.length === 0 && movesAway(s) && !onlyLimit && !ourPlace) || (!onlyLimit && refs.some((r) => r.ids.length === 0)) || (!opinion && !refs.length && (own.test(ownClause) || OWN_FINDING.test(ownClause)));
     // "?": another source's figure stands here. "??": the text turned to another place or to the author's own work, and what follows may still be about that.
     history.push({ statement: index, ids: new Set([...(elsewhere || (!refs.length && ANOTHER.test(text)) ? [items.some((u) => u.value !== null) ? '?' : '??'] : []), ...refs.filter((r) => r.ids.length).flatMap((r) => r.ids)]) });
     const wordy = (u: Use) => u.operation === 'majority' || (u.operation === 'compares' && u.threshold === null);
@@ -240,7 +257,11 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const hindi = letters.length > 0 && letters.filter((c) => /[\u0900-\u097f]/.test(c)).length > letters.length / 2;
     const paragraphStart = (() => { let i = index; while (i > 0 && !/\n\s*\n/.test(p.slice(draft.statements[i - 1]!.end, draft.statements[i]!.start))) i--; return i; })();
 
-    items.forEach((use, k) => {
+    // Resolve base figures (including user decisions) before dependants.
+    // Segments, occurrences and returned links remain in reading order.
+    const deferred = (u: Use) => u.operation === 'compares' || (u.operation === 'majority' && u.upstream.some(id => items.some(x => x.id === id && x.start > u.end && /^\s*(?:\(|[,;])/.test(p.slice(u.end, x.start)))));
+    const order = items.map((use, k) => ({ use, k })).sort((a, b) => Number(deferred(a.use)) - Number(deferred(b.use)));
+    order.forEach(({ use, k }) => {
       const note = draft.notes.find((n) => n.useId === use.id);
       const seg = wordy(use) ? every[k]! : parts[figures.indexOf(use)]!, segments = wordy(use) ? every : parts;
       const done = (status: Link['status'], pass: Link['pass'], reasons: string[], supportSets: Support[][] = [], candidates: string[] = []): Link => ({ useId: use.id, supportSets, status, pass, reasons, candidates });
@@ -260,11 +281,15 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         let chosen = mine;
         // A sentence without a source can carry on from the source named just before it, in the same paragraph.
         const earlier = history.filter((h) => h.statement >= paragraphStart && h.statement < index && h.ids.size > 0);
-        const KINDS = /\b(?:the|that|this|its|their) (?:same )?(?:\w+ )?(poll|panel|survey|study|monitor|council|institute|foundation|league|university|polling|diary|diaries|interviews|questionnaire)\b/;
+        const kinds = new Set([...p.slice(seg.start, seg.end).matchAll(new RegExp(KINDS, 'g'))].map(m => m[1]));
+        if (!chosen.length && kinds.size > 1) return done('not-sure', 3, ['The sentence refers to several sources or methods.'], [], byValue());
         const kind = (KINDS.exec(p.slice(seg.start, seg.end)) ?? KINDS.exec(text))?.[1]?.replace('polling', 'poll');
         const having = (words: (x: Source) => { stems: string[] }[]) => (kind ? mentioned.filter((id) => words(sources.find((x) => x.id === id)!).some((n) => n.stems.includes(stem(kind)))) : []);
         const byName = having((x) => x.names), ofKind = byName.length ? byName : having((x) => x.methods);
-        const last = ofKind.length && ofKind.every((x) => family(x, ofKind[0]!)) ? ofKind : [...(POINTS_BACK.test(text) ? (earlier.at(-1)?.ids ?? []) : new Set(earlier.flatMap((h) => [...h.ids])))];
+        // Neutral sentences add no ids. A new source replaces the old one,
+        // while a mixed or unknown attribution stops implicit carry-over.
+        const recent = earlier.at(-1)?.ids;
+        const last = ofKind.length && ofKind.every((x) => family(x, ofKind[0]!)) ? ofKind : [...(recent ?? [])];
         const carried = !chosen.length && !unclear && !OWN.test(p.slice(seg.start, seg.end).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' ')) && last.length > 0 && !last.includes('?') && !last.includes('??') && last.every((x) => family(x, last[0]!));
         
         // Which edition: the year of the figure decides, never the figure itself.
@@ -292,7 +317,12 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         }
         const settled = chosen.some((r) => r.ids.length === 1 && look(sources.find((x) => x.id === r.ids[0])!).some((j) => !j.conflicts.length && !j.missing.length));
         const lead: Span = { start: clauseStart(p, s, use), end: Math.max(seg.end, use.end) };
-        const quiet = !found.here && !settled && !chosen.some((r) => r.citation || r.ids.length === 0) && !movesAway(lead) && !ANOTHER.test(p.slice(lead.start, use.start)) && !/\b(?:there|then|elsewhere|last time|next (?:time|year|winter|month))\b/.test(clauseOf(p, s, use)) && !stillThat(paragraphStart, index) && !earlier.at(-1)?.ids.has('??') && !(earlier.at(-1)?.ids.has('?') && !namesMeasure(whole)) && !OWN.test(clauseOf(p, s, use).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' '));
+        // A new source introduction supersedes an earlier name. Do not
+        // resurrect the earlier source just because a value matches it.
+        const prior = earlier.at(-1);
+        const changedSource = carried && prior && !draft.uses.some(u => u.statementId === draft.statements[prior.statement]!.id)
+          && earlier.slice(0, -1).some(h => [...h.ids].some(id => !id.startsWith('?') && !family(id, last[0]!)));
+        const quiet = !changedSource && !found.here && !settled && !chosen.some((r) => r.citation || r.ids.length === 0) && !movesAway(lead) && !ANOTHER.test(p.slice(lead.start, use.start)) && !/\b(?:there|then|elsewhere|last time|next (?:time|year|winter|month))\b/.test(clauseOf(p, s, use)) && !stillThat(paragraphStart, index) && !earlier.at(-1)?.ids.has('??') && !recent?.has('?') && !OWN.test(clauseOf(p, s, use).replace(OWN_BUT_CITING, ' ').replace(LIMIT_OF_OURS, ' '));
         let whole1 = false;
         if (quiet) {
           const fits = mentioned.filter((id) => { const x = sources.find((y) => y.id === id)!; const editionsOf = mentioned.filter((y) => family(y, id)); return (editionsOf.length === 1 || !stated.length || (stated.length === 1 && x.years.includes(stated[0]!))) && look(x).some((j) => !j.conflicts.length && !j.missing.length); });
@@ -304,11 +334,23 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 
         if (use.operation === 'compares' && use.threshold === null) return done('not-sure', 3, (note?.doubts ?? []).map((d) => `Read as ${d}.`), [], []);
         if (use.operation === 'compares' || use.operation === 'majority') {
+          const qualifiers = tokens(p, Math.max(seg.start, clauseStart(p, s, use)), use.start);
+          if (qualifiers.some(t => NOT_REPORTING.has(t.t) || /n't$|^(?:might|may|could)$/.test(t.t))) {
+            return done('not-sure', 3, ['The comparison is qualified or negated.']);
+          }
           const rest = restsOn(use, s, seg, text, OWN_FINDING.test(ownText.replace(p.slice(use.start, use.end), ' ').replace(LIMIT_OF_OURS, ' ')) || foreign);
           if (rest) return rest;
           // A figure is being compared, but which one is not settled. That is a question, not a "no".
           if (use.operation === 'compares' && use.upstream.some((id) => { const b = draft.uses.find((x) => x.id === id)!; return b.start >= s.start || THAT_FIGURE.test(text.trim()); })) return done('not-sure', 3, ['It is not clear which figure this rests on.'], [], []);
-          if (use.operation === 'compares') return done('no-link', 2, ['This limit is your own. It is not compared with a figure from these sources.']);
+          if (use.operation === 'compares') {
+            const measured = sources.some(x => find(p, list, x.topics).length > 0);
+            if (!named.length && (!measured || OWN_FINDING.test(p.slice(seg.start, use.start)) || foreign)) return done('no-link', 2, ['No source figure is identified for this limit.']);
+            if (!use.comparator || !use.unit || !measured || finding || !found.here) {
+              return done('not-sure', 3, ['The text gives a limit without clearly identifying the measured figure.'], [], []);
+            }
+            // A bound can identify a claim only through the same source,
+            // measure, period and group checks as a stated value.
+          }
         }
         // "Our figure is 62%" and "Priya said 62%" do not say whom the number is about. If the number is in a source, that has to be asked, not dismissed.
         const dismiss = (reason: string, pass: 1 | 2): Link => {
@@ -328,7 +370,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 
         // Nothing here names the source, so a second source that fits as well leaves it open.
         const goesOn = carried && !sources.some((x) => find(p, whole, x.topics).length > 0);
-        const rival = (carried || whole1) && !goesOn && sources.some((x) => !wanted.includes(x) && look(x).some((j) => !j.conflicts.length && !j.missing.length));
+        const rival = (carried || whole1) && !goesOn && sources.some((x) => !wanted.includes(x) && !(carried && last.length === 1 && family(x.id, last[0]!)) && look(x).some((j) => !j.conflicts.length && !j.missing.length));
 
         if (!named.length && !unclear) {
           if (finding) return dismiss('It is described as your own figure.', 2);
@@ -382,11 +424,14 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
 
       /** A comparison or a majority leans on another figure in the text, so it follows that figure's link. */
       const restsOn = (u: Use, st: Span, sg: Span, whole: string, other: boolean): Link | null => {
+        if (u.operation === 'majority' && !deferred(u) && items.some(x => x.value !== null && x.start >= u.end && /^[ ,;(]*(?:specifically |namely |that is )?$/.test(p.slice(u.end, x.start)))) {
+          return done('not-sure', 3, ['The majority may refer to the figure that follows.']);
+        }
         if (!u.upstream.length || other) return null;
         const bases = u.upstream.map((id) => draft.uses.find((x) => x.id === id)!), sameSentence = bases.every((b) => b.start >= st.start && b.end <= st.end);
         if (!sameSentence && !THAT_FIGURE.test(whole.trim())) return null;
         const found = bases.map((b) => links.get(b.id) ?? null);
-        if (found.some((l) => l === null)) return null; // the figure comes later in the text; it is linked again below
+        if (found.some((l) => l === null)) return null;
         const known = bases.flatMap((b) => { const c = effective.get(b.id); return c ? [{ b, c }] : []; });
         const all = [...new Set(found.flatMap((l) => l!.candidates))].slice(0, 6);
         const said = groupsSaid(sg, u, known.map((x) => x.c));
@@ -394,6 +439,14 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         const only = new Set(fits.map((x) => x.c.id));
         if (only.size !== 1 || (!said && bases.length > 1)) return found.every((l) => l!.status === 'no-link') ? done('no-link', 2, ['The figure it rests on is not from these sources.']) : done('not-sure', 3, [bases.length > 1 ? 'It is not clear which figure this rests on.' : 'The figure it rests on is not linked yet.'], [], all);
         const { b, c } = fits[0]!;
+        // A nearby number alone does not establish the subject of a predicate.
+        if (sameSentence && u.operation === 'compares' && b.start >= u.end && !/^\s*[,;:]\s*$/.test(p.slice(u.end, b.start))) {
+          return done('not-sure', 3, ['The later figure is not directly attached to this comparison.'], [], [c.id]);
+        }
+        if (sameSentence && u.operation === 'compares' && b.end <= u.start &&
+            !attached(p.slice(b.end, u.start), p.slice(u.start, u.end))) {
+          return done('not-sure', 3, ['The comparison is separated from the figure by a possible change of subject.'], [], [c.id]);
+        }
         if ((note?.doubts.length ?? 0) > 0) return done('not-sure', 3, note!.doubts.map((d) => `Read as ${d}.`), [], [c.id]);
         if (!u.comparator || u.threshold === null || c.unit !== (u.unit ?? c.unit)) return done('not-sure', 3, ['The text does not say which side of the limit the figure is on.'], [], [c.id]);
         const order = cmp(current.get(c.id)!.value, u.threshold);
@@ -437,7 +490,12 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   function assess(src: Source, use: Use, s: Span, seg: Part, list: Token[], whole: Token[], k: number, items: Use[], segments: Part[], context: Token[][], refs: Ref[], older: Token[][]): Judged[] {
     const lead = whole.filter((t) => t.start < prefixEnd(items, s));
     const scope = k === 0 || use.operation === 'majority' || ANOTHER.test(p.slice(s.start, prefixEnd(items, s))) ? list : [...lead.filter((t) => t.start < seg.start), ...list];
-    const groupHits = respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupAfterChange(src, use, segments, items) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null, use.start, k > 0 && seg.cut === 'weak' ? whole.filter((t) => t.end <= seg.start) : null);
+    // A trailing scope can qualify the change as a whole. Require a direct
+    // endpoint group for a range of amounts, or a group in its subject.
+    const range = seg.cut === 'change' ? segments[k - 1] : segments[k + 1]?.cut === 'change' ? seg : undefined;
+    const broadRange = range && use.unit !== 'percent' && /\bfrom [^,;]+ to [^,;]+ across\b/.test(p.slice(range.start, segments[segments.indexOf(range) + 1]!.end))
+      && !groupsAt(src, tokens(p, range.start, range.end)).length;
+    const groupHits = broadRange ? { kind: 'none' as const } : respectively(src, whole, items, use) ?? groupBeside(src, use, seg) ?? groupAfterChange(src, use, segments, items) ?? groupIn(src, list, lead, k, seg.cut === 'change' ? whole : null, k > 0 ? tokens(p, segments[k - 1]!.start, segments[k - 1]!.end) : null, context[0] ?? null, use.start, k > 0 && seg.cut === 'weak' ? whole.filter((t) => t.end <= seg.start) : null);
     const years = yearsFor(s, seg, segments, refs, items);
     const fit = measureFit(src, seg, seg.cut === 'change' && k > 0 ? [...tokens(p, segments[k - 1]!.start, segments[k - 1]!.end), ...list] : list, shared(whole, seg, items, segments), context, older, list.filter((t) => t.start >= clauseStart(p, s, use)), use.start);
     const denominator = shareOf(use, src, seg);
@@ -481,6 +539,9 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
         const side = use.comparator?.side === 'below' ? cmp(e.value, use.threshold!) < 0 : cmp(e.value, use.threshold!) > 0;
         const near = use.threshold === '50' || cmp(e.value, String(Number(use.threshold) - 10) as Decimal) >= 0 && cmp(e.value, String(Number(use.threshold) + 10) as Decimal) <= 0;
         if (claim.unit !== 'percent' || !side || !near) conflicts.push('The source figure does not support this wording.'); else positives += 1;
+      } else if (use.operation === 'compares' && use.threshold !== null && use.comparator) {
+        const order = cmp(e.value, use.threshold);
+        if (!order || (order < 0) !== (use.comparator.side === 'below')) conflicts.push('The comparison does not hold for the source figure.');
       } else if (use.value !== null && cmp(use.value, e.value) !== 0) {
         const older = evidence.find((x) => x.claimId === claim.id && x.id !== e.id && cmp(x.value, use.value!) === 0);
         if (!conflicts.length) valueOnly = true;
@@ -535,7 +596,14 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   /** Group words that are not just part of the measure or of a name: "staff" in "staff management" and "tenants" in "Tenants League" are no groups, nor is "home" in "home connection". */
   function groupsAt(src: Source, list: Token[]): Hit<GroupKey>[] {
     const topics = find(p, list, src.topics), named = find(p, list, allNames);
-    return find(p, list, src.groups).filter((g) => !(g.key.plain && /^(?:home|worker|resident|tenant|renter|adult|indian)(?:'s)?$/.test(list[g.from]!.t)) && !(g.key.plain && /^ (?:at|of|from|told|tell|say|said|asked) /.test(p.slice(g.end, g.end + 7))) && !named.some((t) => t.from <= g.from && t.to >= g.to) && !topics.some((t) => t.to - t.from > 1 && t.from < g.to && t.to > g.from));
+    const ambiguousPlain = (g: Hit<GroupKey>) => {
+      if (!g.key.plain) return false;
+      const tail = p.slice(g.end, g.end + 7);
+      if (/^ (?:at|of|from) /.test(tail)) return true;
+      const denominator = /(?:%|per ?cent) of (?:the )?$/.test(p.slice(Math.max(0, g.start - 24), g.start));
+      return !denominator && /^ (?:told|tell|say|said|asked) /.test(tail);
+    };
+    return find(p, list, src.groups).filter((g) => !(g.key.plain && /^(?:home|worker|resident|tenant|renter|adult|indian)(?:'s)?$/.test(list[g.from]!.t)) && !ambiguousPlain(g) && !named.some((t) => t.from <= g.from && t.to >= g.to) && !topics.some((t) => t.to - t.from > 1 && t.from < g.to && t.to > g.from));
   }
   /** "62% of supervisors", "62% for supervisors": the group tied straight to the number. */
   function groupBeside(src: Source, use: Use, seg: Span): Groups | null {
@@ -580,7 +648,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     if (last && /\bsame group\b/.test(p.slice(list[0]?.start ?? 0, list.at(-1)?.end ?? 0))) { const before = pick(groupsAt(src, last)); if (before.kind === 'one') return before; }
     if (last && list[0]) { const hits = groupsAt(src, last), end = hits.at(-1)?.end; if (hits.length === 1 && end !== undefined && /^,? ?(?:\(|or )?[₹£]?$/.test(p.slice(end, at))) return { kind: 'one', group: hits[0]!.key.group }; }
     // "59% of households have it, spending ₹620 on average": one group so far, and the sentence simply goes on.
-    if (goesOn) { const soFar = pick(groupsAt(src, goesOn)); if (soFar.kind === 'one' && !clause) return soFar; }
+    if (goesOn?.length && !/^,? with [a-z]/.test(p.slice(goesOn.at(-1)!.end, at))) { const soFar = pick(groupsAt(src, goesOn)); if (soFar.kind === 'one' && !clause) return soFar; }
     if (clause) { const before = last ? pick(groupsAt(src, last)) : null; return before && before.kind === 'one' ? before : pick(groupsAt(src, clause)); } // "18% of residents, up from 14%" is still about residents
     const first = pick(groupsAt(src, lead));
     // "59% of households have it, and those that do pay ₹620"
@@ -663,6 +731,10 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const group = groupsAt(src, list)[0];
     if (group && group.from <= 1) {
       const next = list[group.to], last = list[group.to - 1]!;
+      // A singular modifier in "employee training time" describes time,
+      // whereas "employees rated training time" counts people.
+      const topic = find(p, list, src.topics).find(h => h.from === group.to);
+      if (topic && last.stem === last.t && list[topic.to]?.stem === 'time') return 'time';
       if (next && /^time$/.test(next.stem) || (/'s?$/.test(last.t) && list.slice(group.to, group.to + 4).some((t) => t.stem === 'time'))) return 'time';
       return src.claims[0]!.denominator === 'time' ? 'people' : list.slice(group.from, group.to).some((t) => /^(?:household|home)$/.test(t.stem)) ? 'households' : src.claims.some((c) => c.denominator === 'households') ? null : 'people';
     }
@@ -727,6 +799,14 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   }
 }
 
+/** Require direct attachment or a clause continuing the same subject.
+ * A possessive inside a limit can introduce another body's target. */
+function attached(gap: string, comparison: string): boolean {
+  if (/\b\w+'s\b/.test(comparison)) return false;
+  const tail = gap.slice(Math.max(gap.lastIndexOf(','), gap.lastIndexOf(';')) + 1).trim();
+  return /^(?:(?:which|that|it|a figure|and) )?(?:(?:is|was|sits|stands) )?(?:still |just |well |comfortably |far )?$/.test(tail ? tail + ' ' : '');
+}
+
 /** Words before a colon, a semicolon or "but" belong to another thought. */
 const clauseStart = (p: string, s: Span, use: Use) => Math.max(s.start, ...[...p.slice(s.start, use.start).matchAll(/[:;]|,? but\b|, (?:yet|since|because|as|so|which means)\b/g)].map((m) => s.start + m.index));
 /** "..., and we're supposed to clap" says nothing about the figure before it. */
@@ -769,7 +849,7 @@ function split(p: string, s: Span, items: Use[]): Part[] {
     // "14% in 2023, compared with 10% in 2021" is the same group in another year.
     if (over && /\b(?:19|20)\d\d\b/.test(after) && between.slice(over.index + over[0].length).trim() === '') { cuts.push(a + over.index); kinds.push('change'); continue; }
     if (change) { cuts.push(a + change.index); kinds.push('change'); continue; }
-    const order = [/[;:]|\. /, /,? (?:while|whereas|but|although|though|compared (?:with|to)|against|versus|vs\.?|as opposed to|rather than|than)\b/, /, and\b(?! (?:over|above|older))/, /,? and\b(?! (?:over|above|older))/, /,/, / to\b| or\b/, /\(/].map((re) => re.exec(between)?.index ?? -1), which = order.findIndex((x) => x >= 0);
+    const order = [/[;:]|\. /, /,? (?:while|whereas|but|although|though|lag(?:s|ged)? behind|trail(?:s|ed)?|compared (?:with|to)|against|versus|vs\.?|as opposed to|rather than|than)\b/, /, and\b(?! (?:over|above|older))/, /,? and\b(?! (?:over|above|older))/, /,/, / to\b| or\b/, /\(/].map((re) => re.exec(between)?.index ?? -1), which = order.findIndex((x) => x >= 0);
     // "the 34 minutes average commute for women exceeds our limit": with no break, the words go with the figure, not with the limit.
     cuts.push(which < 0 ? (items[i + 1]!.operation === 'compares' ? Math.max(a, b) : a) : a + order[which]!);
     kinds.push(which === 0 || which === 1 ? 'strong' : 'weak');
