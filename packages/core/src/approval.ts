@@ -13,6 +13,8 @@ export interface OfficeContent {
   /** The user looked at the clear page and wants it attached, although this case has it covered. */
   revealed: boolean;
   channel?: Channel;
+  /** Set on the one follow-up: the handoff it asks again about. */
+  followUpOf?: string;
   /** The subject line, with the reference in it. */
   heading?: string;
   reference?: string;

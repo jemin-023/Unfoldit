@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { newDuCase } from '../src/case/build.ts';
+import { actionOf, approvalFor, followUpContent, forChannel, newContent, officialContacts, reserveSend } from '../src/case/office.ts';
+import { handOver, type Opener } from '../src/handoff.ts';
+import { world } from './world.ts';
+
+async function phone(o: { covered?: boolean; testApp?: boolean } = {}) {
+  const w = await world(); let n = 0;
+  const digest = async () => 'd1', sent: unknown[][] = [], open: Opener = { email: (...a) => { sent.push(['email', ...a]); return 'opened'; }, dialler: (...a) => { sent.push(['dialler', ...a]); return 'opened'; } };
+  await w.vault.createDemo({ id: 's', bundle: 'demo-1', position: 0 }, [newDuCase('c', 'DU', 'check', o.covered ?? false)]);
+  await w.updates.nextForDemo(w.vault, 's');
+  const c = await w.get('c'), first = await newContent(c, digest);
+  await w.vault.saveOffice('c', forChannel(c, first, 'email', { testApp: o.testApp ?? true, reference: 'UF-TEST01' }), 'edited');
+  const state = () => w.vault.office('c');
+  const approve = async () => w.vault.approve(approvalFor(`A${++n}`, await w.get('c'), (await state()).draft!));
+  const go = (opener: Opener = open) => handOver(w.vault, w.updates, 'c', `h${++n}`, digest, opener);
+  return { ...w, state, approve, go, sent, digest };
+}
+
+test('the address is filled in only outside the test app, and only from a line of a notice', async () => {
+  const o = await phone(), c = await o.get('c');
+  assert.deepEqual(officialContacts(c).map((x) => [x.kind, x.value, x.line]), [['email', 'office@admission.du.ac.in', 6]]);
+  assert.equal((await o.state()).draft!.recipient, '');
+  assert.equal(forChannel(c, await newContent(c, o.digest), 'email', { testApp: false, reference: 'UF-1' }).recipient, 'office@admission.du.ac.in');
+  assert.match((await o.state()).draft!.heading!, /\[UF-TEST01\]$/);
+});
+test('the app is opened with exactly what was approved', async () => {
+  const o = await phone(); await o.approve();
+  const draft = (await o.state()).draft!, r = await o.go();
+  assert.ok(r.ok);
+  assert.deepEqual(o.sent, [['email', draft.recipient, draft.heading, draft.text, ['du-2026-12-15']]]);
+  assert.deepEqual((await o.vault.handoffs('c')).map((h) => [h.userSaid, h.reference]), [[null, 'UF-TEST01']]);
+});
+test('an update that waits is taken in first, and then nothing is opened', async () => {
+  const o = await phone(); await o.approve();
+  await o.vault.advance('s', 1); await o.updates.receive('demo-1');
+  assert.deepEqual(await o.go(), { ok: false, reason: 'evidence' });
+  assert.deepEqual([o.sent, await o.vault.handoffs('c')], [[], []]);
+});
+test('the record is made before the app is opened, and goes again when no app can take it', async () => {
+  const o = await phone(); await o.approve();
+  let during = 0;
+  const none: Opener = { email: () => 'no-app', dialler: () => 'no-app' };
+  assert.deepEqual(await o.go({ ...none, email: () => { during++; throw new Error('no'); } }), { ok: false, reason: 'no-app' });
+  assert.equal(during, 1);
+  await o.approve();
+  assert.deepEqual(await o.go(none), { ok: false, reason: 'no-app' });
+  assert.deepEqual(await o.vault.handoffs('c'), []);
+});
+test('a covered case never attaches the clear page by itself', async () => {
+  const o = await phone({ covered: true }); await o.approve(); await o.go();
+  assert.deepEqual(o.sent[0]!.at(-1), []);
+});
+test('the simulated send does nothing with an email draft', async () => {
+  const o = await phone(); await o.approve();
+  assert.deepEqual(await reserveSend(o.vault, o.updates, 'c', { id: 'op', reference: 'SIM' }, o.digest), { ok: false, reason: 'channel' });
+  assert.deepEqual((await o.state()).attempts, []);
+});
+test('a follow-up is its own action with its own approval', async () => {
+  const o = await phone(); await o.approve(); const r = await o.go(); assert.ok(r.ok);
+  await o.vault.saySent('c', r.handoff.id, 'sent');
+  const draft = (await o.state()).draft!, next = followUpContent(draft, r.handoff, '30 December 2026');
+  assert.equal(actionOf(next), 'follow-up');
+  assert.match(next.text, /UF-TEST01/); assert.match(next.text, /30 December 2026/);
+  await o.vault.saveOffice('c', next, 'edited');
+  assert.equal(await o.approve(), 'approved');
+  const again = await o.go(); assert.ok(again.ok);
+  assert.equal(again.handoff.action, 'follow-up');
+});
