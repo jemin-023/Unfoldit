@@ -4,7 +4,7 @@ import { timeline, type PlanStep } from './plan.ts';
 import type { ReadClaim } from './reading/claims.ts';
 import type { Finding } from './reading/checks.ts';
 import type { LineRef } from './reading/page.ts';
-import type { CivilDate } from './values.ts';
+import { daysBetween, type CivilDate } from './values.ts';
 
 export interface DateRow {
   date: CivilDate;
@@ -20,7 +20,6 @@ export interface DateRow {
   /** The weekday written beside it belongs to another date. */
   doubt: boolean;
 }
-export const daysBetween = (a: CivilDate, b: CivilDate): number => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 const ORDER = { today: 0, paper: 1, own: 2, start: 3, official: 4 } as const;
 
 export function dateLine(i: { claims: readonly ReadClaim[]; findings: readonly Finding[]; steps: readonly PlanStep[]; facts: Readonly<Record<string, CivilDate>>; today: CivilDate }): { rows: DateRow[]; unread: LineRef[] } {

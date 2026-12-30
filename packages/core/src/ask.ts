@@ -9,7 +9,7 @@ import type { Explained } from './reading/explain.ts';
 import type { Block } from './reading/layout.ts';
 import type { LineRef, ReadLine, ReadPage } from './reading/page.ts';
 
-export interface Passage {
+export interface PaperPassage {
   block: string;
   /** The line to open first. It is always one of `lines`. */
   best: LineRef;
@@ -18,11 +18,11 @@ export interface Passage {
   /** A part of it was read in two ways, or not at all. */
   doubtful: boolean;
 }
-export type Asked =
-  | { kind: 'answer'; passages: Passage[]; complete: boolean }
+export type PaperAnswer =
+  | { kind: 'answer'; passages: PaperPassage[]; complete: boolean }
   /** `unread`: the first place that was not read, or null when a whole page is missing. */
-  | { kind: 'not-verified'; near: Passage[]; unread: LineRef | null }
-  | { kind: 'not-found'; near: Passage[] }
+  | { kind: 'not-verified'; near: PaperPassage[]; unread: LineRef | null }
+  | { kind: 'not-found'; near: PaperPassage[] }
   | { kind: 'unclear'; why: 'empty' | 'too-long' | 'no-words' };
 
 export const MAX_QUESTION = 300;
@@ -97,7 +97,7 @@ function sectionsOf(view: DocumentView, byId: ReadonlyMap<LineRef, ReadLine>): S
   return out;
 }
 
-export function askPaper(view: DocumentView, pages: readonly ReadPage[], question: string): Asked {
+export function askPaper(view: DocumentView, pages: readonly ReadPage[], question: string): PaperAnswer {
   const q = question.trim();
   if (!q) return { kind: 'unclear', why: 'empty' };
   if ([...q].length > MAX_QUESTION) return { kind: 'unclear', why: 'too-long' };
@@ -107,10 +107,10 @@ export function askPaper(view: DocumentView, pages: readonly ReadPage[], questio
 
   const byId = new Map(pages.flatMap((p) => p.lines.map((l) => [l.id, l] as const))), has = (words: ReadonlySet<string>, w: string) => words.has(w) || [...words].some((x) => alike(x, w));
   const lastOnly = want?.kinds.includes('date') && soft.some((w) => ['last', 'final', 'latest', 'closing', 'due', 'deadline', 'अंतिम', 'आखिरी', 'છેલ્લી'].includes(w)) && !telling.length;
-  const answers: Passage[] = [], near: { score: number; p: Passage }[] = [];
+  const answers: PaperPassage[] = [], near: { score: number; p: PaperPassage }[] = [];
   for (const s of sectionsOf(view, byId)) {
     const claims = view.claims.filter((c) => c.block === s.block.id && (!want || want.kinds.includes(c.kind)));
-    const passage = (u: Unit): Passage => {
+    const passage = (u: Unit): PaperPassage => {
       const held = claims.find((c) => want && u.text.includes(c.raw))?.lines[0], best = [held, ...u.lines].find((id): id is LineRef => id !== undefined && s.lines.includes(id)) ?? s.lines[0]!;
       const row = s.block.table !== null, lines = row ? u.lines : s.lines;
       return { block: s.block.id, best: lines.includes(best) ? best : lines[0]!, lines, quote: row ? u.text : s.quote, how: s.explained ? 'explained' : 'found', explanation: s.explained, doubtful: lines.some((id) => byId.get(id)!.state !== 'read') };

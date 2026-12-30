@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { askPaper, readDocument, type Asked, type PageBox, type RawLine, type RawPage } from '../src/index.ts';
+import { askPaper, readDocument, type PaperAnswer, type PageBox, type RawLine, type RawPage } from '../src/index.ts';
 
 const measures = { sharpness: 1, glare: 0, dark: 0, textHeight: 20, tiles: { columns: 2, rows: 2, light: [0.9, 0.9, 0.9, 0.9], ink: [0.02, 0.02, 0.02, 0.02] } };
 const raw = (text: string, y: number, confidence = 0.95): RawLine => {
@@ -12,7 +12,7 @@ const page = (pageId: string, lines: RawLine[], other: RawLine[] = lines): RawPa
 const lay = (texts: readonly string[], pageId = 'p1') => page(pageId, texts.map((t, i) => raw(t, 0.05 + i * 0.08)));
 const read = (...pages: RawPage[]) => readDocument({ pages, typed: [], checkedOn: '2026-12-31' });
 const ask = (paper: ReturnType<typeof read>, q: string) => askPaper(paper.view, paper.pages, q);
-const quotes = (a: Asked) => (a.kind === 'answer' ? a.passages.map((p) => p.quote) : []);
+const quotes = (a: PaperAnswer) => (a.kind === 'answer' ? a.passages.map((p) => p.quote) : []);
 
 const FEES = read(lay(['Students must pay the admission fee of ₹500 by 5 May 2027.', 'The deposit is not refundable.', 'The library is open to all members from 9 in the morning until late in the evening.']));
 

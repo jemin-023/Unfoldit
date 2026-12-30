@@ -1,11 +1,12 @@
 /** The user's plan for one case: the next step and its three dates, every step, reminders, and steps of their own. */
-import { addDays, parseDate, timeline, WEEKENDS, type CivilDate, type DuView, type PlanStep, type StepSpec, type Timing } from '@unfoldit/core';
+import { addDays, parseDate, timeline, WEEKENDS, type CivilDate, type DocumentView, type DuView, type LineRef, type PlanStep, type StepSpec, type Timing } from '@unfoldit/core';
 import type { OpenCase, SavedPlan } from '@unfoldit/store';
 import { useEffect, useState } from 'react';
 import native from '../../modules/vault/src';
 import { addStep, canPlan, moveStep, ownStep, practiceSteps, savePlanOf, syncPlan } from '../case/plan';
 import { clockNow, syncReminders } from '../reminders';
 import { newId, session, useApp, useWork } from '../session';
+import { DatesCard } from './dates';
 import { Big, Body, Button, Card, Choices, Field, Notice, Row, Status, Strong } from '../ui';
 
 export const useStepWords = () => { const { t } = useApp(); return (s: Pick<PlanStep, 'key' | 'params'>) => (s.key === 'own' ? s.params['words']! : t(`steps.what.${s.key}` as 'steps.what.withdraw', s.params)); };
@@ -13,7 +14,7 @@ export const today = (): CivilDate => clockNow(new Date()).date;
 
 interface Loaded { plan: SavedPlan; moved: string[]; offered: StepSpec[] }
 
-export function PlanPart({ c, openLine }: { c: OpenCase; openLine?: (noticeId: string, lines: number[]) => void }) {
+export function PlanPart({ c, openLine, view = null, openDate }: { c: OpenCase; openLine?: (noticeId: string, lines: number[]) => void; view?: DocumentView | null; openDate?: (line: LineRef) => void }) {
   const { t, date } = useApp(), { busy, message, work } = useWork(), words = useStepWords();
   const [loaded, setLoaded] = useState<Loaded | null>(null), [adding, setAdding] = useState(false), [said, setSaid] = useState(false), [notices, setNotices] = useState(() => native.noticeState());
   const load = async () => {
@@ -46,6 +47,7 @@ export function PlanPart({ c, openLine }: { c: OpenCase; openLine?: (noticeId: s
       )}
       {next && <StepCard id="plan-next" eyebrow={t('steps.next')} step={next} timing={times.get(next.id)!} c={c} busy={busy} openLine={openLine} />}
       {plan.achievedAt && <Card tone="good"><Body id="plan-goal-done">{t('steps.goalDone')}</Body><Button id="plan-goal-undo" quiet label={t('steps.goalUndo')} disabled={busy} onPress={() => change(() => session.run((v) => v.achieveGoal(c.id, false)))} /></Card>}
+      <DatesCard view={view} steps={plan.steps} facts={plan.facts} open={openDate} />
       {plan.steps.length > 0 && <Strong>{t('steps.all')}</Strong>}
       {plan.steps.map((s, i) => {
         const at = s.target ?? times.get(s.id)!.startBy ?? times.get(s.id)!.official;
