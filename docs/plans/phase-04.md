@@ -1,6 +1,6 @@
 # UnfoldIt Phase 4: voice explanation (F21, part of F10) (revision 2)
 
-> The master plan is `docs/DEVELOPMENT_PLAN.md`. This file holds only the Phase 4 plan. When work starts it is copied to `docs/plans/phase-04.md`, and the review text to `docs/reviews/`. `UnfoldIt_Phase_4_Baseline.mjs` and `UnfoldIt_Phase_4_Inventory.json` were not on this PC.
+> Companion to [the master plan](../DEVELOPMENT_PLAN.md). These requirements apply to the six Phase 4 tasks. The build notes below include historical observations. Use the sign-off sheet for verified device outcomes.
 
 ## Context
 
@@ -18,8 +18,8 @@ Phase 3 is signed off and on GitHub (`ece1405`, tag `phase-03`). Phase 4 adds th
 
 | Your finding | Change |
 |---|---|
-| An app cannot read another app's traffic, so my Task 2 test was impossible | The **PC** watches from outside over USB. I checked: it shows exact bytes per app on your phone, with no special access (Task 2) |
-| Asking for Google's speech app does not prove it is the one that speaks | UnfoldIt refuses to connect to any other speech app, or it stays with text (Task 2) |
+| Another app's traffic is outside UnfoldIt's own UID counters | Validate the USB observer with two controls from the intended speech UID. A missing row is inconclusive, including at the first control |
+| Android can fall back to another engine | Verify the effective engine and selected installed voice before private playback. Keep text only whenever the evidence is insufficient |
 | The vault's session number does not change on every exit | A playback ID of its own, new on **every** stop, for both players (Task 3) |
 | The clear recording could play over the covered page | Each recording is tied to the exact page version and all its lines (Task 4) |
 | The Updates screen mixes public and private words | Only the fixed release note can use a recording (Tasks 1, 4) |
@@ -27,15 +27,27 @@ Phase 3 is signed off and on GitHub (`ece1405`, tag `phase-03`). Phase 4 adds th
 
 **Results are reported separately:** public recordings, private voice in Hindi, private voice in English, and the text fallback. Public recordings and text do not wait for the private voice.
 
-**Proposed amendment to the master plan. It needs its own clear yes from you, recorded before the first Sarvam call:** it asks for installation identity and limits before the first live Sarvam call, because phones would have caused those calls. Now only this PC calls Sarvam, so the **₹50 ceiling** is what must exist first. Identity and per-device limits are still built for the server routes, and are required before any phone can ever cause a paid call.
+**PC-only generation amendment accepted on 30 December 2026.** The [master plan](../DEVELOPMENT_PLAN.md) and [pre-call record](../../services/api/spend/before-first-call.json) record the owner's acceptance and separate confirmation of Model APIs “No retention”. The latter is owner-reported. Only a deliberate local operator command may start paid generation, under the ₹50 ceiling. The phone, review page and server routes cannot purchase audio. Keep installation identity and limits for the routes and require them before any future phone-triggered paid work.
 
 ## Readiness requirements (owner's review, 30 December 2026)
 
-These override anything below that differs.
+These requirements govern all later tasks and the build notes.
+
+### Code review checkpoint at `4e24d86`
+
+| Area | Evidence and outstanding work |
+|---|---|
+| Traffic observer | A synthetic missing opening row followed by a positive count produced “approved” for both languages. Fix `added()`, initial control handling and the settle timeout before relying on this run. Tests must reject missing baselines and failed settling. |
+| Engine identity | The Kotlin guard checks the visible engine list and exact voice settings. It cannot directly attest the bound component through the proposed wrapper. Keep private speech unavailable whenever engine identity is uncertain. |
+| Covered Listen | Source and late-callback tests pass. Retain the same date-free restriction across all navigation and verify on the signed app. |
+| Billing | The client stops on exhausted credits, seat budget and timeout. Synthetic HTTP 500, 502 and 503 responses each caused three attempts even though the client counts the charge as uncertain. Suspend further paid generation until that path passes the single-attempt and restart checks. |
+| Approval follow-up at `bbc1d1b` | Commit `8c0608c` records owner approval for all 48 public entries. All script references and MP3 digests matched across 34 distinct files. Both covered entries use only lines 15–16 with date-free wording. The device voice approval list was empty. Keep private narration text-only until qualified. Recheck at sign-off. |
+
+The focused Windows run passed 38 Node and 37 Python tests. The observer and 5xx tests currently expect behavior that violates this plan. Passing those tests cannot qualify a voice or authorize another purchase.
 
 **1. The traffic observer must be proven before it can approve a voice (Task 2)**
-- Identify the speech app's UID and user profile. Make a known made-up request **from that same app**, see it in the count, and measure how long it takes to appear. A control through a browser, another service or an unclear UID does not validate the observer.
-- Let that settle, then take a fresh baseline. Same boot and same UID throughout. Sent and received bytes are compared separately over: quiet baseline, speech online, speech offline, back online, delayed wait. A second control runs in its own interval at the end.
+- Confirm the speech app’s UID, active user profile, boot, engine version and fresh counters before the first control. The “from” and “to” readings must both contain the target row in every interval. A missing reading must never be converted to zero. A measured zero is valid.
+- Prove the observer sees a controlled synthetic request from the same UID before testing any language. Require successful completion and a measurable increase in both directions. If the UID first appears during a warm-up, discard that trial. Begin a new measured run only after settling and obtaining a real baseline. Stop as inconclusive on failed control or settle timeout. Repeat the control after the delayed window.
 - Missing, old, reset or unclear counts are **inconclusive**. A rise is **traffic seen**. Neither approves private speech. Unexplained background traffic is never subtracted.
 - Keep only totals and version details. A quiet test cannot prove that nothing is ever sent later.
 - Prove how the exact speech app and installed voice are checked before any case text is handed over. Test refusal during start-up and after reconnecting, with made-up text. If in doubt, text only.
@@ -51,36 +63,36 @@ These override anything below that differs.
 - Only a command typed on this PC can make a recording. No app, server route or browser page can. The listening page only plays.
 - One saved budget list. Each attempt that might cost money is reserved first, under an exclusive lock, samples included. A projected total above ₹50 is refused. The final text is counted before each call.
 - Before the first call, samples included: your recorded yes to the amendment, and your confirmation that Model APIs is set to "No retention".
-- Stop at once on `seat_budget_exhausted_error` (even though it is a 429), a wrong key, missing permission or no credit. Other documented short failures are tried again a limited number of times, waiting as long as `Retry-After` says. An attempt that may have been charged is never repeated by itself.
+- **Single retry rule.** Stop on exhausted credit, `seat_budget_exhausted_error` including HTTP 429, credential or permission failures, and every uncertain charge. Retain the reservation as unresolved, stop the job and block automatic re-entry on restart. A fresh paid attempt requires an explicit operator decision. Only documented transient failures known to be uncharged may retry. Honor Retry-After or stop if the delay exceeds policy. Allow at most three attempts total. Treat 500, 502 and 503 as uncertain while the client cannot establish billing status. [Provider error codes](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting)
 
 ## The main design choice
 
 **Sarvam is called from this PC, never because someone pressed a button on a phone.** I generate each public line once, you listen and approve it, and that exact recording ships in the app.
 
 - A recording you approved cannot change later. Sarvam can give a slightly different reading each time, so making it fresh for each listener would mean nobody had checked it.
-- It works in airplane mode, and nobody else learns what is being listened to.
-- A phone can never cost you money.
+- Approved bundled clips work in airplane mode. UnfoldIt makes no network request for playback.
+- No phone action can start paid generation.
 - Sarvam's licensing page allows this, including on free credits ([commercial licensing](https://docs.sarvam.ai/api/getting-started/commercial-licensing)).
-- **Cost:** 48 entries: 21 line explanations, one of them for the covered page, and 3 update notes, each in two languages. The lines alone cost under ₹10 before GST. Samples and retakes add to that. A **hard stop at ₹50** covers everything. The exact text is counted again before the first call. I cannot see how much credit your account has.
+- **Budget.** Count the final `spoken` fields. At the review checkpoint, 48 entries contained 3,695 characters, or 2,808 across 34 distinct language/text pairs. With the project’s 18% tax allowance, the latter would cost approximately ₹6.63 for Flash or ₹9.94 for v3 before reuse of audition files. Generating all 48 separately would be about ₹8.72 or ₹13.08 respectively. The earlier ₹9.59 estimate used unexpanded display text before tax. These are estimates, not charges or account balance. The ₹50 ceiling includes samples, retakes, uncertain charges and tax allowance. Check the local ledger before each purchase. [Pricing](https://docs.sarvam.ai/api/getting-started/pricing)
 - The licence covers the audio. Whether the DU and ONS material itself may be published stays open for Phase 14.
 
-## Sarvam facts, checked today
+## Sarvam contract to verify before generation
 
 - `POST https://api.sarvam.ai/text-to-speech`, header `api-subscription-key`, at most 2,500 characters. The answer holds the audio as base64. MP3 is supported.
 - Models `bulbul:v4-flash` (₹2 per 1,000 characters, recommended) and `bulbul:v3` (₹3), before GST. Voice names must match the model.
 - Hindi words go in Devanagari and English words in Latin letters. Pace 0.5 to 2.0.
-- 402 means credits are used up, 403 a wrong key. Retry only 429, 500, 502 and 503, and **not** a 429 whose code is `seat_budget_exhausted_error`.
+- 402 indicates exhausted credits. 403 can indicate bad credentials or forbidden access. Use the single retry rule in the readiness requirements, including the 429 budget exception.
 - The default is model v3 and WAV, so model, speaker, language, pace and MP3 are always set by name.
-- **Data is kept forever until the workspace Owner sets a period.** "No retention" is offered for Model APIs, and it only covers later requests.
+- An owner can set Model APIs to “No retention”. The setting applies prospectively. Check the effective workspace policy again if the workspace, account or key scope changes. [Retention policy](https://docs.sarvam.ai/api/platform/data-retention)
 
 ## What I need from you
 
-1. **Before the first Sarvam call:** in Sarvam, Settings, Workspace, Data policy, set **Model APIs** to **No retention**. Then type your key into `D:\UnfoldIt\services\api\.env` yourself. Never paste it into the chat.
+1. **Recorded before the first call.** The owner confirmed Model APIs “No retention” and accepted the PC-only amendment. Do not request the key in chat. Keep credentials in the ignored local API environment file.
 2. **Choose the voice:** a page on this PC plays the same three lines in about four voices per language.
 3. **Approve the recordings:** listen to every line in Hindi and English. Approve it or mark it wrong.
 4. **The phone check** at the end.
 
-Only public text goes to Sarvam. If you are not ready with a key, everything else is built first, and only the recordings wait.
+Only approved public script inputs may go to Sarvam. Without a usable key or clear billing status, continue offline work and leave generation paused.
 
 ## Global rules
 
@@ -117,27 +129,27 @@ Reused: `duCase`, `draftCase`, `du-explained.json`, the update notes in both lan
 - **Tests, in both languages:**
   - amounts, names, what each date is for, "not", "or", "only" and "if" all match;
   - 18 December: 50% goes with the 10 December date, 100% with the 20 December date, and coverage is unknown. Never "50 to 100", never one answer. The national rule stays a separate, unsettled line;
-  - covered page: no date and no percentage in speech, on-screen line, screen reader label or the "next" button;
+  - covered Listen exposes only the reviewed, date-free lines 15–16. No deadline, date or percentage may appear in its spoken text, displayed explanation, accessibility label or controls. The visible notice retains its issue date on line 9;
   - 0 to 100, years, ₹ and all sample dates.
 
 ### 2. Phone voice for private lines
 **Choosing the voice**
-- The speech app is Google's (`com.google.android.tts`), the only one on your phone. Name and signing key are checked.
-- Android can quietly switch to another speech app. UnfoldIt therefore controls the connection itself: any other app is refused and the connected one is recorded. **This is proven first.** If it cannot be proven, private lines stay as text.
+- Check the engine package, signing certificate, version, phone build, voice name, locale, local availability and installation against a per-language approval. Reject network-required and missing-data voices before selection.
+- `Voice.kt` currently requires Google to be the sole visible speech engine. Repeat checks on startup, after reconnect and immediately before handing over text. Verify the selected voice after `setVoice`. An engine request, list of visible engines or default setting alone does not prove the effective connection. If the effective engine or voice cannot be verified with supported interfaces, keep text only. Test a second engine, fallback and an in-flight stop using synthetic text. [Android TTS fallback](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/core/java/android/speech/tts/TextToSpeech.java#870)
 - Voices that are not installed or need a network are left out before one is chosen.
 - Private text is handed over only after the voice is ready and the playback ID is still current. Stopping cancels a start that is still waiting.
 
 **The traffic test, seen from the PC**
-1. Read the speech app's byte count over USB. An app that is missing from the list is **inconclusive**, not zero.
-2. Wi-Fi on. A quiet period.
-3. Made-up lines in Hindi and English, as many as in normal use.
-4. Airplane mode, more lines, then back online and wait 10 minutes, in case something is sent later.
-5. **Control:** make the speech app use the network, with a made-up line in an online voice or by opening a voice sample. The count must rise, or the test is blind.
+1. Read fresh sent and received counts for the intended engine UID. If absent, the run is inconclusive. A synthetic warm-up may establish observability for a new run.
+2. Run the first same-UID control, measure reporting delay, require successful settling, then take a fresh quiet baseline. Abort if any required evidence is missing.
+3. With Wi-Fi on, speak only synthetic lines in separate English and Hindi intervals. Record the actual voices and ensure every expected line completed.
+4. Repeat offline, reconnect and observe for at least ten minutes and long enough for measured reporting delay. Require fresh comparable readings throughout, including between intervals.
+5. Run an independent final same-UID control. Both controls must pass. Keep their traffic outside the normal measurement window.
 
-- The control runs last, so its traffic cannot be confused with the rest.
+- Require complete observations from the same boot, profile, UID and version. Never subtract unexplained traffic. Record inconclusive runs without an approval.
 - Recorded: phone, Android build, speech app version, signer, language, voice and its data version where available.
 - Unexpected traffic, a missing count or a failed control means **not approved** for that language. The app is approved only for the exact version tested. After an update of the speech app it says "not verified" until tested again.
-- It proves only what was seen in that run. If you ever want a full guarantee, the way is a voice engine inside UnfoldIt. That is a separate decision and needs a download.
+- A quiet interval establishes only the measured result. Even an embedded synthesizer would need separate validation.
 
 **What the app says**
 
@@ -156,12 +168,12 @@ Reused: `duCase`, `draftCase`, `du-explained.json`, the update notes in both lan
 - **It stops at once** when the phone locks, you leave the app (also with app lock off or in the one-minute grace period), the case changes, a source update arrives, another app takes the sound, or headphones are pulled out. It never goes on by itself: you press play again.
 - Pause in the phone voice starts the same line again, because Android has no real pause. The button's hint says so.
 - A short note before the first use: people near you can hear it.
-- **Tests:** each stop reason, including leaving with lock off and during the grace period; stopping while the voice is still starting; fast tapping; a change of case.
+- **Tests.** Stop while initializing, playing and between lines. Test lock off, the grace period, repeated taps and case changes. While clear audio is preparing, switch to covered and deliver the old callback. It must produce no sound, advance or highlight. Try Next, Previous, switching languages, pause/resume and returning from the background. Only the approved 15–16 summary for the selected language is eligible. Missing approval gives text only.
 
 ### 4. Public recordings
 - **Script:** the DU line explanations and the update notes, which already exist in both languages. Each entry names its page version (clear or covered), digest, **all** its lines, language and script version. If any of these differ, it does not play. Changing one word needs a new recording and a new approval. The two made-up updates say in the recording that they are made up.
 - `make-recordings.py` makes only missing lines. Before each call it saves the cost to a file, samples included, so a restart cannot lose count. It stops at ₹50. If it is unclear whether Sarvam finished, it stops and tells you. It never pays twice without asking.
-- **Errors:** 402, 403 and other 4xx stop with a clear reason. The retry rules are in the readiness requirements, part 3.
+- **Errors.** Apply the single retry rule under Readiness. Test 402, 403, exhausted-budget 429, ordinary confirmed uncharged rate limits, 500, 502, 503 and timeout using a fake transport. For every uncertain outcome assert exactly one attempt, a retained reservation and no implicit repurchase after restart.
 - Two entries with the same words may share one sound file, but each is approved by itself.
 - `listen.mjs` shows the text and plays the sound. Only lines you approved go into `recordings.json`, with the digest of the exact file. It also names the voice, model and speed.
 - **On the phone:** a recording needs no speech app. It plays only if everything above matches and its source has not been withdrawn. Otherwise it stays as text.
@@ -202,13 +214,13 @@ Airplane mode on, sound on.
 5. **Lock:** lock the phone while it speaks. It stops, and stays silent after you unlock.
 6. **Leave:** open another app while it speaks. It stops.
 7. **Update:** listen to the ONS update in both languages.
-8. **Covered page:** listen to the DU example with the cover. You never hear the date or a percentage.
+8. **Covered page.** Switch from clear to covered during preparation. Confirm only the date-free explanation is heard in each approved language. Test Next, Previous, language change and resume. Confirm the visible issue date remains readable and private content stays protected.
 
 After you say it passed: merge to `main`, tag `phase-04`, push. Phase 5 starts only when you ask.
 
 ## How it will be built
 
-In its own new session, like the earlier phases, working through the six tasks in order. It needs you for the key and retention setting, for choosing and approving the voice, for a short phone test in Task 2, and for the phone check.
+Continue the six tasks on `phase-04`. Keep voice selection, approval of exact recordings and final phone sign-off with the owner.
 
 ---
 
@@ -216,11 +228,11 @@ In its own new session, like the earlier phases, working through the six tasks i
 
 ## Context
 
-You reviewed the Phase 4 plan twice and said to proceed. **That plan stays the authority:** `C:\Users\TARUN\.claude\plans\ok-so-i-have-refactored-wren-of-10e81a48-82cb-4428-abac-ccff335adc68.md`, with its "Readiness requirements" first. This file changes none of its rules. It gives the working order, what I found when I compared the plan with the code and the phone today, and the choices the plan left open.
+These build notes track the original implementation sequence. Follow the readiness requirements above for current checks. A historical observation does not qualify a voice or authorize spending.
 
-**Result:** UnfoldIt explains documents aloud in Hindi and English, line by line. Public lines use recordings you approved. Your own case uses the phone's voice only if it passes the test; otherwise it stays as text.
+**Target.** Explain documents aloud in Hindi and English, line by line. Use only approved public recordings or a qualified phone voice. Keep private text readable when no voice qualifies.
 
-## Checked today (nothing changed)
+## Initial observations before implementation
 
 - `main` is clean at `ece1405`, tag `phase-03`. C has 3.5 GB free, D 132 GB. `services/api/.env` is ignored by Git and does not exist yet.
 - The five companion files are not in `docs/reviews/`. I will record them as not supplied.
@@ -243,7 +255,7 @@ You reviewed the Phase 4 plan twice and said to proceed. **That plan stays the a
 ## Choices the plan left open
 
 - **Stopping happens in Kotlin first,** then the screen is told. `Audio.kt` owns the sound, the playback ID, sound focus, the headphone event, screen lock (reusing `LockWatch`) and leaving the app. It does not depend on `Session.generation` or on app lock being on.
-- **Speech app check:** a `ContextWrapper` whose `bindService` refuses every package except `com.google.android.tts`, and a wrapped connection that records the component. Signer and version are checked again on every connection and before every private line.
+- **Speech app check.** The earlier `ContextWrapper` design was superseded. `Voice.kt` checks that Google is the only visible engine, validates its signer, version and phone build, and checks the selected installed voice. Record whether effective engine identity can be demonstrated on the target device. Apply Task 2’s text-only fallback when it cannot.
 - **Voice approval** is a small file in the repo, one entry per language: phone build, speech app version and signer, voice name. The app compares all of them, so an Android update also returns it to "not verified". Whether voice **data** changed cannot always be seen; that goes into known limits.
 - **MP3 files** ship as Android assets from `packages/fixtures/speech/audio`, the same way as the DU PDFs. The existing `digestAsset` checks the exact bytes before playing.
 - **Spending list:** `services/api/spend/ledger.jsonl`, with entry ID, characters, cost and state, but no text and no key. Costs are counted **with 18% GST**, to be on the safe side. An open attempt after a crash counts as charged. If recordings exist but the list is missing, the script refuses to run.
@@ -253,7 +265,7 @@ You reviewed the Phase 4 plan twice and said to proceed. **That plan stays the a
 
 Small commits on `phase-04`. Affected tests run as I go, each written before its code.
 
-**0. Start.** Create the branch and confirm I am on it. Copy the plan to `docs/plans/phase-04.md`. Write `docs/reviews/phase-04-inputs.md`.
+**0. Start.** The implementation branch is `phase-04`. Keep this plan under `docs/plans/` and record review inputs under `docs/reviews/`.
 
 **1. What is said** (Task 1). New `packages/core/src/spoken.ts` and `speech.ts`, built on `duCase`, `draftCase` and `parseDate`. New `packages/fixtures/speech/public-script.json`, with page version, script digest and sound digest as separate fields.
 
@@ -263,13 +275,13 @@ Small commits on `phase-04`. Affected tests run as I go, each written before its
 
 **4. Voice test on the phone** (Task 2). `scripts/voice-traffic.mjs` and a made-up-text screen in the **self-test app only**.
    1. Prove that another speech app is refused, at start-up and after reconnecting.
-   2. Control: a made-up line in an online Google voice. The count for UID 10200 must rise. Measure the delay.
-   3. Let it settle, take a fresh baseline, then: quiet, online speech, offline speech, back online, 10-minute wait.
+   2. Verify an actual starting count, then run a synthetic control through the verified engine UID. Require both counters to rise. Record the delay. A new row appearing during warm-up requires a fresh trial.
+   3. If settling fails, stop as inconclusive. Otherwise take a fresh baseline, measure quiet, online and offline speech, reconnect and complete the delayed observation.
    4. A second control in its own interval.
 
    If an online voice causes no rise, I try other actions of the **same** app, such as playing a voice sample from its own settings. If none is counted, the result is **inconclusive** and private lines stay as text. The test is never loosened.
 
-**5. STOP: two separate answers from you, before any Sarvam call.** (a) Your yes to the master plan amendment. (b) Your confirmation that Model APIs is set to "No retention". Both are recorded. You then type the key into `services/api/.env` yourself.
+**5. Pre-call decisions recorded.** See `services/api/spend/before-first-call.json`. The owner confirmed retention and approved the amendment separately. No new confirmation is implied by this review.
 
 **6. Recordings.** Samples in about four voices per language, and you choose. The 48 entries are made, and you approve or reject each one. The ₹50 stop covers everything.
 
@@ -280,7 +292,7 @@ Small commits on `phase-04`. Affected tests run as I go, each written before its
 | Step | What |
 |---|---|
 | 4 | Leave the phone alone for about 30 minutes, once I say so. I switch airplane mode, or ask you to. If a voice is missing, I ask before any download |
-| 5 | Two answers and the key |
+| 5 | Already recorded. Recheck only if configuration or scope changes |
 | 6 | Choose the voices, then listen to all 48 entries |
 | 7 | The 8-step phone check |
 

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { added, readCount, verdict, type Interval, type Reading, type Step } from '../voice-traffic-core.ts';
 
@@ -28,4 +30,14 @@ test('a control that is not seen, a missing row, a restart or an update prove no
     run(clean, (x) => x.slice(0, -1)), run(clean, (x) => [x[1]!, x[0]!, ...x.slice(2)]), run(clean, (x) => x.map((i) => (i.step === 'back-online' ? { ...i, to: at(9, { boot: 'c' }) } : i))), run(clean, (x) => x.map((i) => (i.step === 'online-hi' ? { ...i, to: at(9, { version: '2' }) } : i))), run(clean, (x) => x.map((i) => (i.step === 'control-1' ? { ...i, ok: false } : i)))]) assert.deepEqual(both(l), ['inconclusive', 'inconclusive']);
   assert.deepEqual(both(run(clean, (x) => x.map((i) => (i.step === 'online-hi' ? { ...i, ok: false } : i)))), ['approved', 'inconclusive']);
   assert.equal(added({ from: at(5), to: at(4) }), null);
+});
+test('the approvals in the app are exactly what the recorded run proved', () => {
+  const j = (p: string) => JSON.parse(readFileSync(join(import.meta.dirname, '../..', p), 'utf8'));
+  const run = j('docs/signoff/phase-04-voice-traffic.json'), { approvals } = j('packages/fixtures/speech/voice-approvals.json') as { approvals: { language: 'en' | 'hi'; voice: string; versionCode: number; signer: string; phone: string }[] };
+  assert.equal(new Set(approvals.map((a) => a.language)).size, approvals.length);
+  for (const a of approvals) {
+    assert.equal(run[a.language].verdict, 'approved');
+    for (const s of ['online', 'offline']) { const i = run.intervals.find((x: { step: string }) => x.step === `${s}-${a.language}`); assert.equal(i.said, `DONE ${a.voice} 12 of 12`); assert.deepEqual(i.added, { rx: 0, rxPackets: 0, tx: 0, txPackets: 0 }); }
+    assert.deepEqual([a.versionCode, a.signer, a.phone], [run.engine.versionCode, run.engine.signers.at(-1), run.phone]);
+  }
 });
