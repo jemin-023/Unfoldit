@@ -20,3 +20,4 @@ export * from './approval.ts';
 export * from './reading/page.ts';
 export * from './reading/fuse.ts';
 export * from './reading/quality.ts';
+export * from './reading/layout.ts';

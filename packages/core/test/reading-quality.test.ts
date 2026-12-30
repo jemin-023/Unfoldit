@@ -193,3 +193,18 @@ test('no-text is never accepted and nextStep follows retry limits', () => {
   assert.equal(nextStep(blurred, 2, 'camera'), 'manual-entry');
   assert.equal(nextStep(blurred, 0, 'file'), 'manual-entry');
 });
+
+test('crop outline: a crop through a number makes it unread; a crop clear of text changes nothing', () => {
+  const p = pageOf([line(1, 'Fee 500', [0.2, 0.2, 0.4, 0.05], [word('Fee', [0.2, 0.2, 0.12, 0.05]), word('500', [0.45, 0.2, 0.15, 0.05])])]);
+  const clear = markMissing(p, measures(), { turn: 0, corners: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]] });
+  assert.equal(clear.lines[0]!.state, 'read');
+  assert.deepEqual(clear.lines[0]!.doubts, []);
+  assert.deepEqual(clear.gaps, []);
+
+  // Right crop edge at x = 0.5 cuts straight through "500" (0.45..0.60).
+  const cropped = markMissing(p, measures(), { turn: 0, corners: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.9], [0.1, 0.9]] });
+  assert.equal(cropped.lines[0]!.state, 'unread');
+  assert.equal(cropped.lines[0]!.text, null);
+  assert.ok(cropped.lines[0]!.doubts.some((d) => d.kind === 'cut-off'));
+  assert.ok(cropped.gaps.some((g) => g.why === 'edge'));
+});

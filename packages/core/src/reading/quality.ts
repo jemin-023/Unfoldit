@@ -2,7 +2,8 @@
  * Judges whether a drawn page is good enough to trust, marks words cut by an edge, and records areas that look covered.
  * Provisional limits live in PAGE_LIMITS and are frozen in Task 16.
  */
-import type { Doubt, Gap, PageBox, PageMeasures, ReadLine, ReadPage } from './page.ts';
+import { area, boxesOverlap, mergeAll, overlapArea, sameBox, unionBox } from './box.ts';
+import type { Doubt, Gap, PageBox, PageMeasures, PageTransform, ReadLine, ReadPage } from './page.ts';
 
 /** Provisional page quality limits; tuned on development papers and frozen in Task 16. */
 export const PAGE_LIMITS = {
@@ -44,23 +45,6 @@ const edgeStripBox = (side: Side): PageBox => {
   return [0, 1 - t, 1, t];
 };
 
-const boxesOverlap = (a: PageBox, b: PageBox): boolean =>
-  a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-
-const sameBox = (a: PageBox | null, b: PageBox | null): boolean =>
-  a === b || (a !== null && b !== null && a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3]);
-
-const unionBox = (a: PageBox, b: PageBox): PageBox => {
-  const left = Math.min(a[0], b[0]), top = Math.min(a[1], b[1]);
-  return [left, top, Math.max(a[0] + a[2], b[0] + b[2]) - left, Math.max(a[1] + a[3], b[1] + b[3]) - top];
-};
-
-const mergeAll = (boxes: readonly PageBox[]): PageBox | null => {
-  let out: PageBox | null = null;
-  for (const b of boxes) out = out ? unionBox(out, b) : b;
-  return out;
-};
-
 const pushDoubt = (doubts: { kind: Doubt; at: PageBox | null }[], kind: Doubt, at: PageBox): void => {
   if (!doubts.some((d) => d.kind === kind && sameBox(d.at, at))) doubts.push({ kind, at });
 };
@@ -68,11 +52,79 @@ const pushDoubt = (doubts: { kind: Doubt; at: PageBox | null }[], kind: Doubt, a
 const hasGap = (gaps: readonly Gap[], why: Gap['why'], box: PageBox): boolean =>
   gaps.some((g) => g.why === why && sameBox(g.box, box));
 
-const overlapArea = (a: PageBox, b: PageBox): number =>
-  Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) *
-  Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+const pointToSegDist = (px: number, py: number, ax: number, ay: number, bx: number, by: number): number => {
+  const dx = bx - ax, dy = by - ay;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return Math.hypot(px - ax, py - ay);
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+};
 
-const area = (b: PageBox): number => Math.max(0, b[2]) * Math.max(0, b[3]);
+const pointInPoly = (px: number, py: number, poly: readonly (readonly [number, number])[]): boolean => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i, i += 1) {
+    const [xi, yi] = poly[i]!, [xj, yj] = poly[j]!;
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+
+const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number =>
+  (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+
+const onSeg = (ax: number, ay: number, bx: number, by: number, px: number, py: number): boolean =>
+  px >= Math.min(ax, bx) - 1e-12 && px <= Math.max(ax, bx) + 1e-12 &&
+  py >= Math.min(ay, by) - 1e-12 && py <= Math.max(ay, by) + 1e-12;
+
+const segsIntersect = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): boolean => {
+  const o1 = orient(ax, ay, bx, by, cx, cy), o2 = orient(ax, ay, bx, by, dx, dy);
+  const o3 = orient(cx, cy, dx, dy, ax, ay), o4 = orient(cx, cy, dx, dy, bx, by);
+  if (((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0))) return true;
+  return (o1 === 0 && onSeg(ax, ay, bx, by, cx, cy))
+    || (o2 === 0 && onSeg(ax, ay, bx, by, dx, dy))
+    || (o3 === 0 && onSeg(cx, cy, dx, dy, ax, ay))
+    || (o4 === 0 && onSeg(cx, cy, dx, dy, bx, by));
+};
+
+/** Returns crop edge indices (0: top, 1: right, 2: bottom, 3: left) touched or crossed by the box. */
+function touchedCropEdges(b: PageBox, corners: readonly (readonly [number, number])[]): number[] {
+  if (corners.length < 3) return [];
+  const eps = PAGE_LIMITS.edgeMargin;
+  const x0 = b[0], y0 = b[1], x1 = b[0] + b[2], y1 = b[1] + b[3];
+  const boxPts: readonly (readonly [number, number])[] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const hit = new Set<number>();
+
+  for (let e = 0; e < corners.length; e += 1) {
+    const [cx, cy] = corners[e]!, [dx, dy] = corners[(e + 1) % corners.length]!;
+    for (const [px, py] of boxPts) {
+      if (pointToSegDist(px, py, cx, cy, dx, dy) <= eps) hit.add(e);
+    }
+    for (let k = 0; k < 4; k += 1) {
+      const [ax, ay] = boxPts[k]!, [bx, by] = boxPts[(k + 1) % 4]!;
+      if (segsIntersect(ax, ay, bx, by, cx, cy, dx, dy)) hit.add(e);
+    }
+  }
+  // A box strictly outside the crop outline was cropped away too.
+  if (hit.size === 0 && boxPts.some(([px, py]) => !pointInPoly(px, py, corners))) {
+    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2;
+    let best = 0, bestD = Infinity;
+    for (let e = 0; e < corners.length; e += 1) {
+      const [cx, cy] = corners[e]!, [dx, dy] = corners[(e + 1) % corners.length]!;
+      const d = pointToSegDist(midX, midY, cx, cy, dx, dy);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    hit.add(best);
+  }
+  return [...hit];
+}
+
+const cropStripBox = (corners: readonly (readonly [number, number])[], edgeIdx: number): PageBox => {
+  const [ax, ay] = corners[edgeIdx]!, [bx, by] = corners[(edgeIdx + 1) % corners.length]!;
+  const half = PAGE_LIMITS.edgeStrip / 2;
+  const left = Math.max(0, Math.min(ax, bx) - half), top = Math.max(0, Math.min(ay, by) - half);
+  const right = Math.min(1, Math.max(ax, bx) + half), bottom = Math.min(1, Math.max(ay, by) + half);
+  return [left, top, Math.max(0, right - left), Math.max(0, bottom - top)];
+};
 
 /** Connected dark tiles with no OCR text over them become one covered gap each. */
 function darkTileGaps(page: ReadPage, m: PageMeasures): Gap[] {
@@ -173,9 +225,11 @@ function findCoveredGaps(page: ReadPage, m: PageMeasures): Gap[] {
   return [...dark, ...holes];
 }
 
-/** Marks what touches the edge, and adds a gap where something seems to be hidden. Never mutates input. */
-export function markMissing(page: ReadPage, m: PageMeasures): ReadPage {
+/** Marks what touches the edge or crop outline, and adds a gap where something seems to be hidden. Never mutates input. */
+export function markMissing(page: ReadPage, m: PageMeasures, transform?: PageTransform): ReadPage {
+  const corners = transform?.corners ?? null;
   const edgeSides = new Set<Side>();
+  const cropEdges = new Set<number>();
   const lines: ReadLine[] = page.lines.map((line) => {
     const doubts = line.doubts.map((d) => ({ ...d }));
     const words = line.words.map((w) => ({ ...w }));
@@ -183,14 +237,19 @@ export function markMissing(page: ReadPage, m: PageMeasures): ReadPage {
     let state = line.state;
     let text = line.text;
 
-    const cutWords = words.filter((w) => touchedSides(w.box).length > 0);
-    for (const w of cutWords) {
-      for (const s of touchedSides(w.box)) edgeSides.add(s);
-      pushDoubt(doubts, 'cut-off', w.box);
-    }
+    const cutWords = words.filter((w) => {
+      const pic = touchedSides(w.box);
+      const crop = corners ? touchedCropEdges(w.box, corners) : [];
+      for (const s of pic) edgeSides.add(s);
+      for (const e of crop) cropEdges.add(e);
+      return pic.length > 0 || crop.length > 0;
+    });
+    for (const w of cutWords) pushDoubt(doubts, 'cut-off', w.box);
 
     const lineSides = touchedSides(line.box);
+    const lineCrop = corners ? touchedCropEdges(line.box, corners) : [];
     for (const s of lineSides) edgeSides.add(s);
+    for (const e of lineCrop) cropEdges.add(e);
 
     if (cutWords.length > 0) {
       if (state !== 'unread') {
@@ -201,7 +260,7 @@ export function markMissing(page: ReadPage, m: PageMeasures): ReadPage {
           state = 'uncertain';
         }
       }
-    } else if (lineSides.length > 0) {
+    } else if (lineSides.length > 0 || lineCrop.length > 0) {
       pushDoubt(doubts, 'cut-off', line.box);
       if (state !== 'unread') {
         if (words.length === 0 && text !== null && hasDigit(text)) {
@@ -220,6 +279,12 @@ export function markMissing(page: ReadPage, m: PageMeasures): ReadPage {
   for (const side of edgeSides) {
     const box = edgeStripBox(side);
     if (!hasGap(gaps, 'edge', box)) gaps.push({ box, why: 'edge' });
+  }
+  if (corners) {
+    for (const e of cropEdges) {
+      const box = cropStripBox(corners, e);
+      if (!hasGap(gaps, 'edge', box)) gaps.push({ box, why: 'edge' });
+    }
   }
   const nextPage: ReadPage = { ...page, lines, gaps };
   for (const g of findCoveredGaps(nextPage, m)) {
