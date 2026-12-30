@@ -1,6 +1,6 @@
 # Phase 3 sign-off
 
-**Status: waiting for the user's phone check.** Not merged to `main`, not tagged, not pushed.
+**Status: signed off by the user on 30 December 2026.**
 
 ## Build
 
@@ -96,6 +96,6 @@ The ONS text was put in by a button of the self-test app, not pasted by hand. Pa
 
 ## User sign-off
 
-Name and date:
+Name and date: Tarun Ahuja, 30 December 2026
 
-Result:
+Result: The 9-step phone check on the pilot app passed, as reported by the user. Given in chat: "Yes, all passed", after being told the practice score, the known limit and what was not tested.
