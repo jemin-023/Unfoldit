@@ -1,6 +1,7 @@
 /** The one updates object of the app, joined to the phone and to the session. Reviewing starts by itself whenever the vault opens. */
 import { putReleases } from '@unfoldit/store';
 import { PUBLIC_BUNDLE } from '@unfoldit/core';
+import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import native from '../modules/vault/src';
 import { isDue, takeWaiting } from './background';
@@ -30,6 +31,16 @@ export function reviewAfterUnlock(done: () => void): () => void {
   };
   look();
   return session.subscribe(look);
+}
+
+/** Loads a screen again when something came in or a paper took something in while it was open. Several changes in a row count as one. */
+export function useNews(load: () => void): void {
+  const latest = useRef(load); latest.current = load;
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const off = updates.onChange(() => { clearTimeout(timer); timer = setTimeout(() => latest.current(), 400); });
+    return () => { off(); clearTimeout(timer); };
+  }, []);
 }
 
 /** The lists this phone asks for: the public one, or that of a running test in the self-test app. */

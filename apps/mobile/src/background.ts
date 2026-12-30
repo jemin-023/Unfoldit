@@ -10,8 +10,8 @@ export async function takeWaiting(source: Source, box: Box, bundle: string): Pro
   try { r = await source.takeInbox(bundle, () => box.read(bundle)); } finally { await box.clear(bundle).catch(() => undefined); }
   return !r || r.ok ? r : source.receive(bundle);
 }
-/** A look when the app is opened, if the last good one is older than this and background checks are on. */
-export const CATCH_UP_HOURS = 6;
-export const isDue = (checkedAt: string | null, now: Date) => !checkedAt || now.getTime() - Date.parse(checkedAt) >= CATCH_UP_HOURS * 3_600_000;
+/** A look when the app is opened, if background checks are on. The pause only keeps quick switching between apps from asking again and again. */
+export const PAUSE_MINUTES = 1;
+export const isDue = (checkedAt: string | null, now: Date) => !checkedAt || now.getTime() - Date.parse(checkedAt) >= PAUSE_MINUTES * 60_000;
 /** Background checks have not run for a day although they are on. Some phones stop them. */
 export const isAsleep = (lastLook: string | null, now: Date) => !lastLook || now.getTime() - Date.parse(lastLook) >= 24 * 3_600_000;

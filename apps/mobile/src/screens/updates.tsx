@@ -8,7 +8,7 @@ import { Listen } from '../listen';
 import { RECORDINGS, SCRIPT } from '../listen-lines';
 import { localDay, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Status, Strong, Tap } from '../ui';
-import { checkNow, updates } from '../updates';
+import { checkNow, updates, useNews } from '../updates';
 import { freshness, type Freshness } from '../freshness';
 import type { Listing } from '../watch';
 import { FreshnessCard } from './freshness';
@@ -21,6 +21,7 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
   const [shown, setShown] = useState<Shown | null>(null), [result, setResult] = useState<{ sign: string; words: Key; tone: 'good' | 'attention' } | null>(null);
   const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios(), listing: await updates.listing(), made: await updates.listing(DEMO_BUNDLE), fresh: freshness({ directory: (await updates.listing())?.directory ?? null, cursor: await updates.state(), evaluated: await v.evaluated(PUBLIC_BUNDLE), pausedWaiting: await updates.pausedWaiting(v) }) })));
   useEffect(() => { work(load); }, []);
+  useNews(() => work(load));
   const check = () => work(async () => {
     setResult(null);
     const r = await checkNow(), changed = await session.run((v) => updates.review(v));

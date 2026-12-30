@@ -45,6 +45,6 @@ test('nothing in the native calls for checking can take a paper, a source or a k
 });
 test('when a look is due, and when background checks seem to be stopped', () => {
   const now = new Date('2026-12-30T10:00:00Z');
-  assert.deepEqual([isDue(null, now), isDue('2026-12-30T04:00:00Z', now), isDue('2026-12-30T04:00:01Z', now)], [true, true, false]);
+  assert.deepEqual([isDue(null, now), isDue('2026-12-30T09:59:00Z', now), isDue('2026-12-30T09:59:01Z', now)], [true, true, false]);
   assert.deepEqual([isAsleep(null, now), isAsleep('2026-12-29T10:00:00Z', now), isAsleep('2026-12-29T10:00:01Z', now)], [true, true, false]);
 });

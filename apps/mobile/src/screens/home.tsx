@@ -6,7 +6,7 @@ import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../u
 import capture, { type Refused, type Waiting } from '../../modules/vault/src/capture';
 import { isPaper, sweep } from '../capture';
 import { isReplay } from '../case/text';
-import { updates } from '../updates';
+import { updates, useNews } from '../updates';
 import { Alerts } from './alerts';
 import { addDemo } from './intake';
 
@@ -30,6 +30,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
   const [cases, setCases] = useState<CaseRow[] | null>(null), [alerts, setAlerts] = useState<AlertGroup[]>([]), [missed, setMissed] = useState<string[]>([]), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false), [refused, setRefused] = useState<Refused | null>(null);
   const load = async () => { setAlerts(await session.run((v) => v.alerts())); setMissed([...new Set((await session.run((v) => updates.missed(v))).map((m) => m.caseId))]); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
   useEffect(() => { work(load); }, []);
+  useNews(() => work(load));
   // What came from the share menu, or was still on its way when the app locked.
   useEffect(() => { const look = () => { setWaiting(capture.shares()); const why = capture.shareRefused(); if (why) setRefused(why); }; setLost(capture.shareLost()); look(); const off = capture.onShare(look); return () => off.remove(); }, []);
   const drop = () => work(async () => { for (const w of capture.shares()) await capture.letGo(w.picked); setWaiting([]); });
