@@ -24,6 +24,10 @@ const wipe = async () => { await start(); await settings(); await tap('delete-al
 const own = async () => { await settings(); await tap('own-text'); check((await wait('own-result', /^Running|^Not run|^Paused/)) === 'Saved', 'the ONS draft is saved as own text'); };
 const openOwn = async () => { await tab('cases'); await tap('case-text'); await sleep(1200); };
 
+/** How many versions History has, and whether the results are anywhere on the answer page, not only where it opens. */
+const versions = async () => { await tap('view-history', { scroll: false }); await sleep(900); return nodes().filter((n) => /^version-\d+$/.test(n.id)).length; };
+const whole = async () => { await tap('view-answer', { scroll: false }); await sleep(500); return find('effect-counts', { tries: 6 }).then(() => true, () => false); };
+
 const PARTS = {
   async vault() {
     await start(); await settings();
@@ -62,8 +66,12 @@ const PARTS = {
     check((await text('approval-reason')) === 'A source changed. Check the question again.', 'the made-up update ends it');
   },
   async stage() {
-    await wipe(); await own(); await tap('pause'); await tab('updates'); await tap('check-updates'); await sleep(2500);
-    await openOwn(); await find('warning'); check(!shown(/to change/), 'received, and nothing worked out yet'); await stop(); check(true, 'the app is closed');
+    // Everything of the test app is cleared, public updates too. "Delete everything" keeps those, and then the text would be compared at once.
+    if (!/Success/.test(sh(`pm clear ${APP}`))) throw new Error('the test app could not be cleared');
+    await start(); await own(); await openOwn(); check(await versions() === 1 && !(await whole()), 'before the update: one version, and no result anywhere on the page');
+    await settings(); await tap('pause'); await tab('updates'); await tap('check-updates'); await find('last-check'); for (let i = 0; i < 10 && !shown(/Last check that worked/); i++) await sleep(500);
+    check(shown(/Last check that worked/), 'the update was received'); check(!nodes().some((n) => /^update-text/.test(n.id)), 'and no case has taken it in');
+    await openOwn(); check(await versions() === 1 && !(await whole()), 'still one version and no result'); await stop(); check(true, 'the app is closed');
   },
   async offline() {
     // Runs on the phone itself, so it goes on without the cable. It waits for both: airplane mode on, and no power from USB.
@@ -73,7 +81,8 @@ note() { echo "$(date +%H:%M:%S) airplane=$(settings get global airplane_mode_on
 grab() { uiautomator dump $D/$1.xml >/dev/null 2>&1; }
 point() { grep -o "[^<]*$1\\"[^>]*" $D/$2.xml | grep -o 'bounds="[^"]*"' | head -1 | tr -c '0-9' ' '; }
 press() { set -- $(point "$1" $2); [ -n "$4" ] && input tap $((($1+$3)/2)) $((($2+$4)/2)); }
-${process.env.UNFOLDIT_DRY ? 'i=240' : 'i=0'}; while [ $i -lt 240 ]; do [ "$(settings get global airplane_mode_on)" = 1 ] && dumpsys battery | grep -q 'USB powered: false' && break; i=$((i+1)); sleep 5; done
+${process.env.UNFOLDIT_DRY ? 'ok=1; i=720' : 'ok=0; i=0'}; while [ $i -lt 720 ]; do [ "$(settings get global airplane_mode_on)" = 1 ] && dumpsys battery | grep -q 'USB powered: false' && ok=1 && break; i=$((i+1)); sleep 5; done
+[ $ok = 1 ] || exit 0
 note "alone"; sleep 5; input keyevent KEYCODE_WAKEUP
 for turn in 1 2; do
   am force-stop ${APP}; sleep 1; note "open $turn"; am start -n ${APP}/com.unfoldit.app.MainActivity >/dev/null; sleep 8
@@ -93,7 +102,7 @@ am force-stop ${APP}; note "done"
       const xml = sh(`cat /sdcard/Download/unfoldit-offline/case${t}-*.xml`), up = sh(`cat /sdcard/Download/unfoldit-offline/updates${t}-*.xml`);
       check(xml.includes(SEVEN), `opening ${t}: the seven results`); check(new Set([...up.matchAll(/resource-id="(update-text-[^"]*)"/g)].map((m) => m[1])).size === 1, `opening ${t}: one review of this text`);
     }
-    await start(); await openOwn(); await tap('view-history', { scroll: false }); await sleep(900); check((await find('version-2')) && !nodes().some((n) => /version-3/.test(n.id)), 'History has the text and one review, nothing more');
+    await start(); await openOwn(); check((await versions()) === 2 && shown(/A source update was compared with this case/), 'History has the text and exactly one review');
   },
 };
 for (const p of process.argv.slice(2)) { say(`-- ${p}`); try { await PARTS[p](); } catch (e) { check(false, `${p} stopped: ${e.message}`); } }

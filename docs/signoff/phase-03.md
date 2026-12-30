@@ -55,13 +55,15 @@ Self-test app, Redmi Note 14 5G, Android 16, HyperOS 3, 30 December 2026. The pi
 | Publisher cut off: "Unable to check", last good check stays | Passed |
 | Accept 65%, warning about both passages, undo, decline, restart, History | Passed |
 | Demo: correction, DU 18 December, approve, one letter changed, unknown send, block, restart, "did not arrive", new approval, made-up update ends it | Passed |
-| **Disconnected:** update received with review paused, app closed. Then airplane mode on, Wi-Fi off, cable out. A script on the phone opened the app twice and wrote down the screen | Seven results worked out on the phone. One review after both openings |
+| **Disconnected:** update received with review paused, app closed. Then airplane mode on, Wi-Fi off, cable out. A script on the phone opened the app twice and wrote down the screen | **Open. The first run did not count (below), and it is being repeated** |
 
 The ONS text was put in by a button of the self-test app, not pasted by hand. Pasting is in the user's check.
 
 ## Failed on the way, and what changed
 
 - **Three phone checks stopped part way**, because the script lost its place: it did not scroll back up, its swipe was swallowed by a text field, and one tap landed on a tab. The scripts were changed, not the app, and those parts were run again and passed.
+- **The first offline run proved nothing, although it looked right.** The test app still had the update from the connected run, so the text had been compared with it before the cable came out. History showed it: one version instead of two. The set-up now clears the test app and checks the whole page and History before the cable comes out.
+- **My commits first went onto the local `main` by mistake,** because the command that makes the branch had stopped early. Nothing was pushed. They are on `phase-03` now, and local `main` is back at the signed-off `c9db2ae`.
 - One set-up was cut short because my own trial script was still running on the phone. It was done again.
 - In a test, an approval and an update that arrive together end with "a source changed". That is the safe order, so the test was corrected, not the app.
 - The planned web server package was not installed. The publisher uses Python's own server in front of the same API, so nothing was added.
