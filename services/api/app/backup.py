@@ -140,12 +140,15 @@ def _owner(db: sqlite3.Connection, code: str) -> int:
 def state(db: Db, phone: Phone) -> dict:
     purge(db)
     a = phone["account"]
+    account = db.execute("SELECT envelope FROM account WHERE id = ?", (a,)).fetchone()
+    if not account:
+        raise HTTPException(401, "unknown")
     head = db.execute("SELECT g.number, g.manifest, g.device, g.made FROM generation g JOIN account a ON a.id = g.account AND a.head = g.number WHERE g.account = ?", (a,)).fetchone()
     return {
         "head": dict(head) if head else None,
         "devices": [{"id": d["id"], "label": d["label"], "added": d["added"], "seen": d["seen"], "ended": d["ended"], "me": d["id"] == phone["id"]} for d in db.execute("SELECT * FROM device WHERE account = ? ORDER BY rowid", (a,))],
         "deletions": [{"token": d["token"], "at": d["at"], "due": stamp(when(d["at"]) + timedelta(days=DAYS)), "purged": d["purged"]} for d in db.execute("SELECT * FROM deletion WHERE account = ? ORDER BY at, token", (a,))],
-        "envelope": db.execute("SELECT envelope FROM account WHERE id = ?", (a,)).fetchone()[0], "bytes": _used(db, a), "limit": TOTAL, "now": _now(),
+        "envelope": account["envelope"], "bytes": _used(db, a), "limit": TOTAL, "now": _now(),
     }
 
 

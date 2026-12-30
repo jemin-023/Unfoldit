@@ -1,5 +1,5 @@
 /** Saving a copy outside the app. While Android's window is open the app may lock, so nothing of the text waits here: only which case and version, and that a place was chosen. */
-import type { OpenCase, SavedDocument } from '@unfoldit/store';
+import { StoreError, type OpenCase, type SavedDocument } from '@unfoldit/store';
 import native from '../modules/vault/src';
 import { textOf } from './case/build';
 import { copyName, isAsMeant, planCopy, type Copy } from './case/files';
@@ -71,7 +71,7 @@ export async function finishAll(): Promise<ExportResult> {
   if (!all) return 'cancelled';
   if (session.phase.at !== 'open' || session.phase.mustProtect) return 'locked';
   let whole: string;
-  try { whole = JSON.stringify(await session.run((v) => readable(v, new Date().toISOString(), async (t) => (await native.digestText(t)).sha256)), null, 1); } catch { return 'locked'; }
+  try { whole = JSON.stringify(await session.run((v) => readable(v, new Date().toISOString(), async (t) => (await native.digestText(t)).sha256)), null, 1); } catch (e) { if (e instanceof StoreError && e.reason === 'closed') return 'locked'; all = null; await dropExport(); return 'failed'; }
   all = null;
   const r = await native.writeCopy(whole);
   return r === 'no-place' ? 'failed' : r;

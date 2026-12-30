@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Vault } from '@unfoldit/store';
-import { BackupError, type Problem } from '../src/backup-core.ts';
+import { DatabaseSync } from 'node:sqlite';
+import { BackupError, openOf, type Problem } from '../src/backup-core.ts';
 import { acceptChange, declineChange, newDuCase, newTextCase, onsText, textOf } from '../src/case/build.ts';
 import { readable } from '../src/case/readable.ts';
 import { approvalFor, newContent } from '../src/case/office.ts';
@@ -135,4 +136,48 @@ test('the readable copy holds every case, its text and its records, and names th
   const r = JSON.parse(JSON.stringify(await readable(a.vault, 'now', a.tools.digest))) as Awaited<ReturnType<typeof readable>>;
   assert.deepEqual(r.cases.map((c) => c.title).sort(), ['DU', 'Title of t1']); const t = r.cases.find((c) => c.title === 'Title of t1')!;
   assert.equal(t.texts[0]!.text, onsText); assert.equal(typeof t.data['evaluation']![0]!['result'], 'object'); assert.ok(t.data['statement_use']!.length > 3);
+});
+const later = (sql: string) => { const d = new DatabaseSync(join(server.folder, 'backup.db')); d.exec('PRAGMA busy_timeout = 5000'); d.exec(sql); d.close(); };
+test('cut off after the server took it, then changed again: the phone knows its own backup', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); await on(a); await a.vault.pin('t1', true);
+  a.fail = (c) => (c === 'POST /v1/backup/commit' ? 'after' : null); await assert.rejects(a.backup.backUp(a.vault), problem('unavailable')); a.fail = null;
+  await a.vault.watch('t1', 'x', 'exact'); assert.deepEqual((await a.backup.backUp(a.vault)).choices, []);
+});
+test('what waits for a choice is kept, not only shown once', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); const code = await on(a), b = await phone(); await b.backup.look(code); await b.backup.restore(b.vault);
+  await b.vault.pin('t1', true); await b.vault.createCase(own('new')); await b.backup.backUp(b.vault); await a.backup.backUp(a.vault);
+  assert.deepEqual(openOf(await a.vault.settings()), { choices: [{ id: 't1', kind: 'newer-there' }], onlyThere: 1 });
+  await a.backup.resolve(a.vault, 't1', 'there'); assert.deepEqual(openOf(await a.vault.settings()).choices, []); await a.backup.restore(a.vault); assert.equal(openOf(await a.vault.settings()).onlyThere, 0);
+});
+test('the code of another backup deletes neither', async () => {
+  const old = await phone(); await old.vault.createCase(own('t1')); const first = await on(old), a = await phone(); await a.vault.createCase(own('t2')); await on(a);
+  await assert.rejects(a.backup.turnOff(a.vault, first), problem('wrong-code')); assert.equal(a.backup.on, true); assert.equal((await old.backup.overview()).head!.number, 1);
+});
+test('another backup under the same number is refused, also when bringing back; and a commit that is not there afterwards is no backup', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); await on(a); const call = a.tools.call, state = JSON.parse(Buffer.from((await call('GET', '/v1/backup/state')).body).toString()) as { head: { manifest: string } };
+  a.tools.call = async (...x) => (x[1].endsWith('/state') ? { status: 200, body: Buffer.from(JSON.stringify({ ...state, head: { ...state.head, manifest: 'a'.repeat(64) } })) } : call(...x));
+  await assert.rejects(a.backup.restore(a.vault), problem('rolled-back'));
+  await a.vault.pin('t1', true); a.tools.call = async (...x) => (x[1].endsWith('/state') ? { status: 200, body: Buffer.from(JSON.stringify(state)) } : call(...x));
+  await assert.rejects(a.backup.backUp(a.vault), problem('rolled-back')); assert.equal((await a.vault.lastBackup())!.number, 1);
+});
+test('a case that was deleted here and not told yet leaves no picture behind', async () => {
+  const a = await phone(), file = new Uint8Array(500).fill(7); await a.vault.createCase(own('t1')); a.disk.set('photo-0002', file);
+  await a.db.run("INSERT INTO stored_file (id, case_id, kind, mime, bytes, sha256, state, created_at) VALUES ('photo-0002','t1','original','image/jpeg',500,?,'ready','now')", await a.tools.digestBytes(file));
+  await on(a); await a.vault.deleteCase('t1'); a.disk.clear(); assert.equal((await a.backup.restore(a.vault)).added, 0); assert.deepEqual([...a.disk.keys()], []);
+});
+test('a phone follows the level that was chosen on the other one, without a false conflict', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); const code = await on(a), b = await phone(); await b.backup.look(code); await b.backup.restore(b.vault);
+  await b.backup.setLevel(b.vault, 'index'); await b.backup.backUp(b.vault); assert.deepEqual((await a.backup.backUp(a.vault)).choices, []); assert.equal((await a.vault.settings())['backup-level'], 'index'); assert.equal((await a.get('t1')).missing, 0);
+  await a.backup.setLevel(a.vault, 'evidence'); assert.deepEqual((await a.backup.backUp(a.vault)).choices, []); assert.equal((await (await phone()).backup.look(code)).level, 'evidence');
+});
+test('the trial still works after a deleted case is gone from the server', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); await a.vault.createCase(own('t2')); const code = await on(a); await a.vault.deleteCase('t2'); await a.backup.tellDeletions(a.vault);
+  later("UPDATE deletion SET at = '2020-01-01T00:00:00Z'"); assert.ok((await a.backup.overview()).deletions[0]!.purged); await a.backup.rehearse(code);
+});
+test('turning on: a lost answer can be tried again with the same code, and a trial that failed is not called good', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); const code = await a.backup.prepare();
+  a.fail = (c) => (c === 'POST /v1/backup/accounts' ? 'after' : null); await assert.rejects(a.backup.turnOn(a.vault, code, 'evidence'), problem('unavailable')); a.fail = null; assert.equal(a.backup.on, false);
+  assert.equal((await a.backup.turnOn(a.vault, code, 'evidence')).cases, 1); assert.equal((await (await phone()).backup.look(code)).cases, 1);
+  const b = await phone(); await b.vault.createCase(own('t1')); const second = await b.backup.prepare(); let states = 0; b.fail = (c) => (c.endsWith('/state') && ++states === 3 ? 'before' : null);
+  await assert.rejects(b.backup.turnOn(b.vault, second, 'evidence'), problem('unavailable')); assert.equal((await b.vault.settings())['backup-problem'], 'unavailable');
 });

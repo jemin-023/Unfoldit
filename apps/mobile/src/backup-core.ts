@@ -62,6 +62,10 @@ export const base64 = (b: Uint8Array): string => { let s = ''; for (const x of b
 export const unbase64 = (s: string): Uint8Array => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 export const levelOf = (s: Readonly<Record<string, string>>): Level => LEVELS.find((l) => l === s['backup-level']) ?? 'evidence';
 
+export interface Open { choices: Choice[]; onlyThere: number }
+/** What the last backup left for the user. Kept in the vault, because most backups run while nobody looks. */
+export const openOf = (s: Readonly<Record<string, string>>): Open => (s['backup-open'] ? (JSON.parse(s['backup-open']) as Open) : { choices: [], onlyThere: 0 });
+
 export class Backup {
   readonly #t: BackupTools;
   #last: Promise<unknown> = Promise.resolve();
@@ -116,20 +120,20 @@ export class Backup {
     return this.#alone(async () => {
       const made = await this.#t.keys.confirm(code);
       if (!made) throw new BackupError('wrong-code');
-      const { token } = JSON.parse(text((await this.#call('POST', '/accounts', JSON.stringify({ auth: made.auth, envelope: made.envelope, label: '' }))).body)) as { token: string };
+      let r = await this.#call('POST', '/accounts', JSON.stringify({ auth: made.auth, envelope: made.envelope, label: '' }), undefined, [409]);
+      if (r.status === 409) r = await this.#call('POST', '/signin', JSON.stringify({ auth: made.auth, label: '' })); // made at the last try, and only the answer was lost
+      const { token } = JSON.parse(text(r.body)) as { token: string };
       await this.#t.keys.keep(token);
-      await vault.forgetBackup(); await vault.set('backup-level', level);
+      await this.#forget(vault); await vault.set('backup-level', level);
       await this.#name();
-      const done = await this.#backUp(vault);
-      await this.#rehearse(code);
-      return done;
+      return this.#noted(vault, async () => { const done = await this.#tried(vault); await this.#rehearse(code); return done; });
     });
   }
   async #name(): Promise<void> { await this.#call('POST', '/label', JSON.stringify({ label: base64((await this.#t.keys.seal('label', 'phone', bytesOf(this.#t.phoneName().slice(0, 80)))).bytes) })); }
   async #rehearse(code: string): Promise<void> {
-    const s = await this.#state();
+    const s = await this.#state(), deleted = new Set(s.deletions.map((d) => d.token));
     if (!s.head || !(await this.#t.keys.proves(code, s.envelope))) throw new BackupError('damaged');
-    for (const e of (await this.#manifest(s.head)).cases) { await this.#case(e); for (const f of e.files) await this.#file(f); }
+    for (const e of (await this.#manifest(s.head)).cases) if (!deleted.has(e.token)) { await this.#case(e); for (const f of e.files) await this.#file(f); }
   }
   /** Whether this code really brings back what the server has now. Changes nothing. */
   rehearse(code: string): Promise<void> { return this.#alone(() => this.#rehearse(code)); }
@@ -145,9 +149,9 @@ export class Backup {
   }
   tellDeletions(vault: Vault): Promise<void> { return this.#alone(async () => { if (this.on) await this.#tellDeletions(vault); }); }
   /** Notes the result, good or bad. A failure takes nothing away from the last good backup. */
-  backUp(vault: Vault): Promise<Done> { return this.#alone(() => this.#backUp(vault)); }
-  async #backUp(vault: Vault): Promise<Done> {
-    try { const done = await this.#tried(vault); await vault.set('backup-problem', ''); await vault.set('backup-failed-at', ''); return done; } catch (e) {
+  backUp(vault: Vault): Promise<Done> { return this.#alone(() => this.#noted(vault, () => this.#tried(vault))); }
+  async #noted(vault: Vault, work: () => Promise<Done>): Promise<Done> {
+    try { const done = await work(); await vault.set('backup-open', JSON.stringify({ choices: done.choices, onlyThere: done.onlyThere } satisfies Open)); await vault.set('backup-problem', ''); await vault.set('backup-failed-at', ''); return done; } catch (e) {
       await vault.set('backup-problem', e instanceof BackupError ? e.problem : 'failed').catch(() => undefined);
       await vault.set('backup-failed-at', new Date().toISOString()).catch(() => undefined);
       throw e;
@@ -161,10 +165,15 @@ export class Backup {
   async #once(vault: Vault): Promise<Done | null> {
     const { keys, digest } = this.#t;
     await this.#tellDeletions(vault);
-    const s = await this.#state(), last = await vault.lastBackup(), level = levelOf(await vault.settings());
-    if (last && (!s.head || s.head.number < last.number || (s.head.number === last.number && s.head.manifest !== last.digest))) throw new BackupError('rolled-back');
-    const head = s.head ? await this.#manifest(s.head) : null, deleted = new Set(s.deletions.map((d) => d.token)), agreed = await vault.backedUp();
+    const s = await this.#state(), last = await vault.lastBackup(), set = await vault.settings();
+    this.#notOlder(last, s);
+    const head = s.head ? await this.#manifest(s.head) : null, deleted = new Set(s.deletions.map((d) => d.token)), agreed = await vault.backedUp(), fresh = set['backup-level-new'] === '1';
+    // The level belongs to the backup. Without a choice of its own, this phone follows the one that is there.
+    const level = head && !fresh ? head.level : levelOf(set);
+    if (level !== set['backup-level']) await vault.set('backup-level', level);
     const there = new Map((head?.cases ?? []).filter((e) => !deleted.has(e.token)).map((e) => [e.id, e]));
+    // Sent last time and never confirmed. What the server has of it is this phone's own version and not another phone's.
+    for (const [id, a] of JSON.parse(set['backup-pending'] || '[]') as [string, Agreed][]) if (there.get(id)?.digest === a.there) agreed.set(id, a);
     const cases: Entry[] = [], choices: Choice[] = [], bases = new Map<string, Agreed>(), here = new Set<string>();
     let changed = there.size !== (head?.cases.length ?? 0) || head === null || head.level !== level;
     for (const { id } of await vault.listCases()) {
@@ -197,32 +206,42 @@ export class Backup {
     const base = s.head?.number ?? 0, number = base + 1, manifest: Manifest = { schema: 1, number, base, made: s.now, vault: VAULT_STEPS.length, level, cases };
     const address = await this.#put('manifest', String(number), bytesOf(JSON.stringify(manifest)));
     const objects = cases.flatMap((e) => [{ sha256: e.object, token: e.token }, ...e.files.map((f) => ({ sha256: f.object, token: e.token }))]);
+    await vault.set('backup-pending', JSON.stringify([...bases]));
     const r = await this.#call('POST', '/commit', JSON.stringify({ base, manifest: address, objects }), undefined, [409, 410, 422]);
     if (r.status !== 200) return null;
     // Only what the server gives back again counts as a backup.
     const after = await this.#state();
-    if (after.head?.number === number) { if (after.head.manifest !== address) throw new BackupError('damaged'); await this.#manifest(after.head); }
+    if (!after.head || after.head.number < number) throw new BackupError('rolled-back');
+    if (after.head.number === number) { if (after.head.manifest !== address) throw new BackupError('damaged'); await this.#manifest(after.head); }
     const { made } = JSON.parse(text(r.body)) as { made: string };
-    await vault.noteBackup({ number, digest: address, made, cases: bases });
+    await vault.noteBackup({ number, digest: address, made, cases: bases }); await vault.set('backup-pending', ''); await vault.set('backup-level-new', '');
     return { number, made, cases: cases.length, choices, onlyThere: onlyThere.length };
   }
 
+  /** It counts for the whole backup, so the other phones follow it. */
+  async setLevel(vault: Vault, level: Level): Promise<void> { await vault.set('backup-level', level); await vault.set('backup-level-new', '1'); }
+  async #forget(vault: Vault): Promise<void> { await vault.forgetBackup(); for (const k of ['backup-open', 'backup-pending', 'backup-level-new', 'backup-problem', 'backup-failed-at']) await vault.set(k, ''); }
+
+  /** The server may not offer an older backup than this phone saw, or another one under the same number. */
+  #notOlder(last: { number: number; digest: string } | null, s: State): void { if (last && (!s.head || s.head.number < last.number || (s.head.number === last.number && s.head.manifest !== last.digest))) throw new BackupError('rolled-back'); }
+
   /** The user's choice for one case. The version that is not chosen stays in the older backups for as long as those are kept. */
   resolve(vault: Vault, id: string, choice: 'here' | 'there'): Promise<void> {
-    return this.#alone(async () => {
-      const s = await this.#state(), token = await this.#t.keys.token(id), level = levelOf(await vault.settings());
-      const now = async () => { const d = await vault.exportCase(id, level, this.#t.digest); return d ? this.#t.digest(JSON.stringify(d)) : null; };
-      if (s.deletions.some((d) => d.token === token)) {
-        if (choice === 'there') { await vault.deleteCase(id); await vault.deletionsTold([id]); } else await vault.noteAgreed(id, { here: (await now()) ?? '', there: KEPT_HERE });
-        return;
-      }
-      const e = s.head && (await this.#manifest(s.head)).cases.find((x) => x.id === id);
-      if (!e) return;
-      if (choice === 'here') return vault.noteAgreed(id, { here: '', there: e.digest }); // the next backup writes this phone's version
-      const { dump, office } = await this.#bring(e);
-      await vault.replaceCase(dump, { cutoff: s.head!.made, files: office });
-      await vault.noteAgreed(id, { here: (await now())!, there: e.digest });
-    });
+    return this.#alone(async () => { await this.#resolve(vault, id, choice); const open = openOf(await vault.settings()); await vault.set('backup-open', JSON.stringify({ ...open, choices: open.choices.filter((c) => c.id !== id) } satisfies Open)); });
+  }
+  async #resolve(vault: Vault, id: string, choice: 'here' | 'there'): Promise<void> {
+    const s = await this.#state(), token = await this.#t.keys.token(id), level = levelOf(await vault.settings());
+    const now = async () => { const d = await vault.exportCase(id, level, this.#t.digest); return d ? this.#t.digest(JSON.stringify(d)) : null; };
+    if (s.deletions.some((d) => d.token === token)) {
+      if (choice === 'there') { await vault.deleteCase(id); await vault.deletionsTold([id]); } else await vault.noteAgreed(id, { here: (await now()) ?? '', there: KEPT_HERE });
+      return;
+    }
+    const e = s.head && (await this.#manifest(s.head)).cases.find((x) => x.id === id);
+    if (!e) return;
+    if (choice === 'here') return vault.noteAgreed(id, { here: '', there: e.digest }); // the next backup writes this phone's version
+    const { dump, office } = await this.#bring(e);
+    await vault.replaceCase(dump, { cutoff: s.head!.made, files: office });
+    await vault.noteAgreed(id, { here: (await now())!, there: e.digest });
   }
 
   // Coming back
@@ -260,9 +279,9 @@ export class Backup {
       const s = await this.#state();
       if (!s.head) throw new BackupError('nothing-there');
       const last = await vault.lastBackup();
-      if (last && s.head.number < last.number) throw new BackupError('rolled-back');
-      const m = await this.#manifest(s.head), deleted = new Set(s.deletions.map((d) => d.token)), known = new Set((await vault.listCases()).map((c) => c.id)), dumps: CaseDump[] = [], files = new Map<string, Uint8Array>(), entries = new Map<string, Entry>();
-      const wanted = m.cases.filter((e) => !deleted.has(e.token) && !known.has(e.id)), sealed = wanted.flatMap((e) => e.files.filter((f) => f.place === 'sealed').map((f) => f.id));
+      this.#notOlder(last, s);
+      const m = await this.#manifest(s.head), deleted = new Set(s.deletions.map((d) => d.token)), known = new Set((await vault.listCases()).map((c) => c.id)), gone = new Set(await vault.deletedCases()), dumps: CaseDump[] = [], files = new Map<string, Uint8Array>(), entries = new Map<string, Entry>();
+      const wanted = m.cases.filter((e) => !deleted.has(e.token) && !known.has(e.id) && !gone.has(e.id)), sealed = wanted.flatMap((e) => e.files.filter((f) => f.place === 'sealed').map((f) => f.id));
       let r: Awaited<ReturnType<Vault['restore']>>;
       try {
         for (const e of wanted) {
@@ -276,6 +295,7 @@ export class Backup {
       const level = levelOf(await vault.settings());
       for (const id of r.added) bases.set(id, { here: await this.#t.digest(JSON.stringify(await vault.exportCase(id, level, this.#t.digest))), there: entries.get(id)!.digest });
       await vault.noteBackup({ number: s.head.number, digest: s.head.manifest, made: s.head.made, cases: bases });
+      await vault.set('backup-open', JSON.stringify({ ...openOf(await vault.settings()), onlyThere: 0 } satisfies Open));
       if (r.added.length) await vault.set('restored', s.head.made);
       return { added: r.added.length, here: known.size, made: s.head.made };
     });
@@ -289,9 +309,12 @@ export class Backup {
   /** `code`: also delete the backup now. Without it the backup stays on the server, for a month if no other phone uses it. */
   turnOff(vault: Vault, code: string | null): Promise<void> {
     return this.#alone(async () => {
-      if (code !== null) { const auth = await this.#t.keys.signIn(code); if (!auth) throw new BackupError('wrong-code'); await this.#call('DELETE', '/account', undefined, auth); }
-      else try { await this.#call('DELETE', '/devices/me'); } catch (e) { if (!(e instanceof BackupError && (e.problem === 'revoked' || e.problem === 'gone'))) throw e; }
-      await this.#t.keys.forget(); await vault.forgetBackup();
+      if (code !== null) {
+        // The code of another backup would delete that one.
+        const auth = await this.#t.keys.signIn(code); if (!auth || !(await this.#t.keys.proves(code, (await this.#state()).envelope))) throw new BackupError('wrong-code');
+        await this.#call('DELETE', '/account', undefined, auth);
+      } else try { await this.#call('DELETE', '/devices/me'); } catch (e) { if (!(e instanceof BackupError && (e.problem === 'revoked' || e.problem === 'gone'))) throw e; }
+      await this.#t.keys.forget(); await this.#forget(vault);
     });
   }
 }

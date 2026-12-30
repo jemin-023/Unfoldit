@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import native from '../../modules/vault/src';
 import { backup, dropCode, problemKey, storage } from '../backup';
-import { levelOf, type Choice, type Look, type Overview, type Phone } from '../backup-core';
+import { BackupError, levelOf, openOf, type Choice, type Look, type Overview, type Phone } from '../backup-core';
 import { exportAll, finishAll, waitingAll } from '../export';
 import type { Key } from '../i18n';
 import { lowSpace, localDay, session, useApp } from '../session';
@@ -124,10 +124,10 @@ interface Shown { last: { number: number; made: string } | null; problem: string
 function Running({ back, off }: { back: () => void; off: () => void }) {
   const { t } = useApp(), { busy, said, note, work } = useSteps(), moment = useMoment(), title = useTitle();
   const [shown, setShown] = useState<Shown | null>(null), [seen, setSeen] = useState<Overview | null>(null), [choices, setChoices] = useState<Choice[]>([]), [onlyThere, setOnlyThere] = useState(0), [code, setCode] = useState(''), [asking, setAsking] = useState<string | null>(null), [ending, setEnding] = useState(false);
-  const load = async () => setShown(await session.run(async (v) => { const s = await v.settings(); return { last: await v.lastBackup(), problem: s['backup-problem'] ?? '', level: levelOf(s), cases: await v.listCases() }; }));
-  const look = async () => { try { setSeen(await backup.overview()); } catch { setSeen(null); } };
+  const load = async () => setShown(await session.run(async (v) => { const s = await v.settings(), open = openOf(s); setChoices(open.choices); setOnlyThere(open.onlyThere); return { last: await v.lastBackup(), problem: s['backup-problem'] ?? '', level: levelOf(s), cases: await v.listCases() }; }));
+  const look = async () => { try { setSeen(await backup.overview()); } catch (e) { setSeen(null); if (e instanceof BackupError && (e.problem === 'revoked' || e.problem === 'gone')) { await session.run((v) => v.set('backup-problem', e.problem)); await load(); } } };
   /** Whatever happens, the state on the screen is the one that was written down. */
-  const go = async () => { try { const r = await session.run((v) => backup.backUp(v)); setChoices(r.choices); setOnlyThere(r.onlyThere); return t('backup.nowDone', { count: r.cases }); } finally { await load(); await look(); } };
+  const go = async () => { try { const r = await session.run((v) => backup.backUp(v)); return t('backup.nowDone', { count: r.cases }); } finally { await load(); await look(); } };
   useEffect(() => { work(async () => { await load(); await look(); }); }, []);
   useEffect(() => { native.secureScreen(asking !== null); return () => native.secureScreen(false); }, [asking]);
   if (!shown) return <Page title={t('backup.title')}><BackButton back={back} />{said && <Notice>{said}</Notice>}</Page>;
@@ -139,7 +139,7 @@ function Running({ back, off }: { back: () => void; off: () => void }) {
     <Page title={t('backup.title')}>
       <BackButton back={back} />
       {note()}
-      <Card tone={shown.last && !shown.problem ? 'good' : 'attention'}>
+      <Card tone={shown.last && !shown.problem && !choices.length ? 'good' : 'attention'}>
         <Status id="backup-state" sign={shut ? '!' : '✓'} words={t(shut ? 'backup.shut' : 'backup.on')} />
         <Strong id="backup-last">{shown.last ? t('backup.last', { date: moment(shown.last.made) }) : t('backup.none')}</Strong>
         {shown.problem !== '' && <><Status id="backup-problem" sign="!" words={t('backup.failed', { why: t(`backup.no.${shown.problem}` as Key) })} />{shown.last && !shut && <Body>{t('backup.lastStays')}</Body>}</>}
@@ -159,7 +159,7 @@ function Running({ back, off }: { back: () => void; off: () => void }) {
           ))}
         </Card>
       )}
-      {onlyThere > 0 && <Card><Body id="only-there">{t('backup.onlyThere', { count: onlyThere })}</Body><Button id="bring-rest" quiet label={t('backup.bring')} disabled={busy} onPress={() => work(async () => { const r = await session.run((v) => backup.restore(v)); setOnlyThere(0); await load(); return t('backup.back', { count: r.added }); })} /></Card>}
+      {onlyThere > 0 && <Card><Body id="only-there">{t('backup.onlyThere', { count: onlyThere })}</Body><Button id="bring-rest" quiet label={t('backup.bring')} disabled={busy} onPress={() => work(async () => { const r = await session.run((v) => backup.restore(v)); await load(); return t('backup.back', { count: r.added }); })} /></Card>}
       {seen && !shut && (
         <Card id="backup-phones" title={t('backup.phones')}>
           {seen.phones.map((p, i) => <PhoneLine key={p.id} i={i} phone={p}>{!p.me && !p.ended && withCode(`phone-${i}-off`, t('backup.takeOff'), async () => { await backup.takeOff(p.id, code); await look(); return t('backup.takenOff'); })}</PhoneLine>)}
@@ -169,7 +169,7 @@ function Running({ back, off }: { back: () => void; off: () => void }) {
       {seen && seen.deletions.length > 0 && <Card id="backup-deletions" title={t('backup.deletions')}>{[...seen.deletions].reverse().slice(0, 20).map((d, i) => <Body key={i} id={`deletion-${i}`}>{d.purged ? t('backup.deletionDone', { date: moment(d.at), purged: moment(d.purged) }) : t('backup.deletionWaits', { date: moment(d.at), due: moment(d.due) })}</Body>)}</Card>}
       {!shut && (
         <>
-          <Card><LevelChoice level={shown.level} choose={(l) => work(async () => { await session.run((v) => v.set('backup-level', l)); return go(); }, 'level')} />{note('level')}</Card>
+          <Card><LevelChoice level={shown.level} choose={(l) => work(async () => { await session.run((v) => backup.setLevel(v, l)); return go(); }, 'level')} />{note('level')}</Card>
           <Card title={t('backup.trial')}><Body>{t('backup.trialText')}</Body>{withCode('trial', t('backup.trial'), async () => { await backup.rehearse(code); return t('backup.trialDone'); })}</Card>
           <Card title={t('backup.turnOff')}>
             {ending ? (

@@ -198,3 +198,9 @@ def test_what_the_server_keeps_names_nobody(web, tmp_path):
 def test_a_large_backup_is_not_taken_for_an_attack(web):
     p = Phone(web, A)
     assert all(p.put(b"%d" % n).status_code == 204 for n in range(120))
+
+
+def test_an_unused_account_that_goes_while_its_phone_asks(web, clock):
+    p = Phone(web, A)
+    clock(days=31)
+    assert p.call("GET", "/state").status_code == 401
