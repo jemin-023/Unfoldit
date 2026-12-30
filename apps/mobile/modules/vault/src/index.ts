@@ -69,6 +69,7 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onS
   /** Checks while the app is closed, about every six hours. List names and settings only: nothing here can take a case, a source or a key. */
   scheduleChecks(o: { on: boolean; unmeteredOnly: boolean; bundles: string[]; words: string }): void;
   checks(): { decided: boolean; on: boolean; unmeteredOnly: boolean; bundles: string[]; announced: number };
+  listenTo(bundles: string[]): void;
   checkSoon(delaySeconds: number): void;
   /** Public path and body, exactly what the server sent. */
   readInbox(bundle: string): Promise<Record<string, string> | null>;

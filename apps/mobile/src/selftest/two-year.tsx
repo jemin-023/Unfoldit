@@ -5,21 +5,21 @@ import vault from '../../modules/vault/src';
 import { newTextCase } from '../case/build';
 import { session } from '../session';
 import { Body, Button, Card } from '../ui';
-import { setBackground, updates } from '../updates';
+import { updates } from '../updates';
 import { DRAFTS, TEST_BUNDLE, TEST_CASES } from './two-year-drafts';
 
 updates.testBundle = TEST_BUNDLE;
-const listen = (on: boolean, bundle: string) => { const c = vault.checks(); setBackground(on && c.on, c.unmeteredOnly, 'Updates available to check.', [bundle]); };
+const listen = (bundle: string) => { vault.listenTo([bundle]); vault.checkSoon(0); };
 
 export async function startTest(v: Vault): Promise<string> {
   if ((await v.scenarios()).some((s) => s.id === TEST_CASES)) return 'It is running already';
   await v.createDemo({ id: TEST_CASES, bundle: TEST_BUNDLE, position: 0 }, Object.entries(DRAFTS).map(([id, text]) => newTextCase(`two-year-${id}`, 'text', 'check', `Two Year Test, draft ${id}`, 'Your text', text, undefined, [], TEST_CASES)));
-  listen(true, TEST_BUNDLE);
+  listen(TEST_BUNDLE);
   return 'Two drafts are saved. This phone now listens to the test publisher only.';
 }
 export async function clearTest(v: Vault): Promise<string> {
   await updates.clearTest(v, TEST_CASES); await vault.clearInbox(TEST_BUNDLE); vault.noteKept(TEST_BUNDLE, 0, '', []);
-  listen(true, 'public-1');
+  listen('public-1');
   return 'Cleared. This phone listens to the public list again.';
 }
 /** Five waits. The first two are measured on the PC, by `worker status`. */

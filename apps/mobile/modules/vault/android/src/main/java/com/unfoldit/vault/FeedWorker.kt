@@ -89,6 +89,11 @@ internal class Checks(private val context: Context) {
     work.enqueueUniquePeriodicWork(EVERY, ExistingPeriodicWorkPolicy.UPDATE, PeriodicWorkRequest.Builder(FeedWorker::class.java, 6, TimeUnit.HOURS)
       .setConstraints(needs()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES).build())
   }
+  /** Which lists, without deciding anything about checks in the background. */
+  fun listenTo(bundles: List<String>) {
+    require(bundles.isNotEmpty() && bundles.all(Inbox.BUNDLE::matches)) { "not a list name" }
+    store.edit().putString("bundles", bundles.joinToString(" ")).commit()
+  }
   private fun needs() = Constraints.Builder().setRequiredNetworkType(if (unmeteredOnly) NetworkType.UNMETERED else NetworkType.CONNECTED).build()
   fun soon(seconds: Long) {
     if (!on) return

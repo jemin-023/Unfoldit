@@ -41,7 +41,7 @@ test('an inbox that ran out, or is older than what the phone has, changes nothin
 });
 test('nothing in the native calls for checking can take a paper, a source or a key', () => {
   const kotlin = readFileSync(join(import.meta.dirname, '../modules/vault/android/src/main/java/com/unfoldit/vault/VaultModule.kt'), 'utf8'), part = kotlin.slice(kotlin.indexOf('// Checks while the app is closed'), kotlin.indexOf('/** True once after the notification'));
-  assert.deepEqual([...part.matchAll(/Function\("(\w+)"\) \{(?: ([^{]*?) ->)?/g)].map((m) => `${m[1]}(${m[2] ?? ''})`), ['scheduleChecks(o: Map<String, Any?>)', 'checks()', 'checkSoon(delaySeconds: Int)', 'readInbox(bundle: String)', 'clearInbox(bundle: String)', 'noteKept(bundle: String, seq: Int, made: String, revoked: List<String>)', 'lastLook()', 'forgetChecks()', 'noticeState()', 'askNotice(promise: Promise)', 'openAppSettings()']);
+  assert.deepEqual([...part.matchAll(/Function\("(\w+)"\) \{(?: ([^{]*?) ->)?/g)].map((m) => `${m[1]}(${m[2] ?? ''})`), ['scheduleChecks(o: Map<String, Any?>)', 'listenTo(bundles: List<String>)', 'checks()', 'checkSoon(delaySeconds: Int)', 'readInbox(bundle: String)', 'clearInbox(bundle: String)', 'noteKept(bundle: String, seq: Int, made: String, revoked: List<String>)', 'lastLook()', 'forgetChecks()', 'noticeState()', 'askNotice(promise: Promise)', 'openAppSettings()']);
 });
 test('when a look is due, and when background checks seem to be stopped', () => {
   const now = new Date('2026-12-30T10:00:00Z');

@@ -5,11 +5,12 @@ import { localDay, lowSpace, newId, session, useApp, useWork } from '../session'
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import capture, { type Refused, type Waiting } from '../../modules/vault/src/capture';
 import { isPaper, sweep } from '../capture';
+import { isReplay } from '../case/text';
 import { updates } from '../updates';
 import { Alerts } from './alerts';
 import { addDemo } from './intake';
 
-export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow, 'kind' | 'title' | 'scenarioId'>) => (c.kind === 'text' && c.scenarioId ? t('demo.survey') : c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
+export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow, 'kind' | 'title' | 'scenarioId'>) => (c.kind === 'text' && c.scenarioId && !isReplay(c) ? t('demo.survey') : c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
 
 export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => void; eyebrow?: string }) {
   const { t, date } = useApp(), title = useTitle()(c);
