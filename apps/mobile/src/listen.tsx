@@ -91,13 +91,6 @@ export function Listen({ id, what, label, about, lines, onHeard }: Props) {
       {missing.length > 0 && <Notice id="listen-not-verified">{none.length ? t('listen.noVoice', { language: none.map((x) => t(x === 'en' ? 'listen.english' : 'listen.hindi')).join(', ') }) : t('listen.notVerified')}</Notice>}
       {none.length > 0 && <Button id="listen-voices" quiet label={t('listen.openVoices')} onPress={() => { native.openVoiceSettings(); }} />}
       {ready && about === 'public' && !sound && <Notice id="listen-no-recording">{t('listen.noRecording')}</Notice>}
-      {made.map((x) => (
-        <View key={x.id} testID={`heard-${x.id}`} style={[s.line, heard === x.id && s.now]}>
-          <Text testID={heard === x.id ? 'heard-now' : undefined} accessibilityState={{ selected: heard === x.id }} style={[s.words, heard === x.id && s.nowWords]}>{`${heard === x.id ? '▶ ' : ''}${x.shown}`}</Text>
-          {x.way === 'not-spoken' && <Status sign="–" words={t('listen.notSpoken')} />}
-          {sound && x.way === 'no-recording' && <Status sign="–" words={t('listen.noRecording')} />}
-        </View>
-      ))}
       {ask && <View style={s.ask}><Strong id="listen-first">{t('listen.first')}</Strong><Row><Button id="listen-first-ok" label={t('listen.firstOk')} onPress={() => { keep(NOTED, 'yes'); setAsk(false); listener.play(); }} /><Button id="listen-first-no" quiet label={t('common.cancel')} onPress={() => setAsk(false)} /></Row></View>}
       {sound && mine && !ask && (
         <>
@@ -108,9 +101,16 @@ export function Listen({ id, what, label, about, lines, onHeard }: Props) {
             {busy ? <Button id="listen-pause" label={t('listen.pause')} hint={t('listen.pauseHint')} onPress={() => listener.pause()} /> : <Button id="listen-play" label={t('listen.play')} onPress={play} />}
             <Button id="listen-next" quiet label={`${t('listen.next')} ›`} disabled={!l.canStep(1)} onPress={() => listener.next()} />
           </Row>
-          <SpeedChoice />
         </>
       )}
+      {made.map((x) => (
+        <View key={x.id} testID={`heard-${x.id}`} style={[s.line, heard === x.id && s.now]}>
+          <Text testID={heard === x.id ? 'heard-now' : undefined} accessibilityState={{ selected: heard === x.id }} style={[s.words, heard === x.id && s.nowWords]}>{`${heard === x.id ? '▶ ' : ''}${x.shown}`}</Text>
+          {x.way === 'not-spoken' && <Status sign="–" words={t('listen.notSpoken')} />}
+          {sound && x.way === 'no-recording' && <Status sign="–" words={t('listen.noRecording')} />}
+        </View>
+      ))}
+      {sound && <SpeedChoice />}
       <Button id="listen-close" quiet label={t('listen.stop')} onPress={() => take('')} />
     </Card>
   );
