@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+  <!-- Photos are taken inside the app and stay in memory. The camera is optional: the app still works without one. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <queries>
+    <package android:name="com.google.android.tts" />
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+  </queries>
+  <application>
+    <!-- Draws pages and reads them. An isolated process has no permissions, no network and no access to the app's files or keys. -->
+    <service android:name=".reader.ReaderService" android:process=":reader" android:isolatedProcess="true" android:exported="false" />
+    <!-- A second lock, not the proof: ML Kit does not start itself, and Google's upload library has no backend to send to. The reader starts ML Kit by hand. -->
+    <provider android:name="com.google.mlkit.common.internal.MlKitInitProvider" tools:node="remove" />
+    <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="merge">
+      <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" tools:node="remove" />
+    </service>
+    <!-- Everything above is the same as in src/main. A test compares them. -->
+    <service android:name="com.unfoldit.vault.OtherSpeech" android:enabled="false" android:exported="true" android:label="UnfoldIt silent test speech">
+      <intent-filter><action android:name="android.intent.action.TTS_SERVICE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+    </service>
+  </application>
+</manifest>

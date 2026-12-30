@@ -26,3 +26,5 @@ export * from './reading/checks.ts';
 export * from './reading/explain.ts';
 export * from './reading/document.ts';
 export { iou, mergeAll } from './reading/box.ts';
+export * from './spoken.ts';
+export * from './speech.ts';

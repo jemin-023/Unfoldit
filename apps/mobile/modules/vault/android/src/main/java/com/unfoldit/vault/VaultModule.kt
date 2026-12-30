@@ -1,7 +1,10 @@
 package com.unfoldit.vault
 
 import android.app.KeyguardManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.TrafficStats
 import android.os.Build
 import android.os.Process
@@ -28,6 +31,10 @@ class VaultModule : Module() {
   private var lastUnlock = "none"
   private var trial = false
   private val copy = SaveCopy()
+  private var audio: Audio? = null
+  private var voice: Voice? = null
+  private var player: Player? = null
+  private fun approval(m: Map<String, Any?>) = Approval(m["language"] as String, m["voice"] as String, (m["versionCode"] as Number).toLong(), m["signer"] as String, m["phone"] as String)
   private fun place(folder: String, prefix: String) = VaultKeys(File(context.noBackupFilesDir, folder), prefix, true, SystemPrompt({ appContext.currentActivity }, { words }, { lastUnlock = it })).apply { tidy() }
   private val mine by lazy { place("vault", "unfoldit.vault.").also { it.opened = FileKey::set } }
   private val practice by lazy { place("vault-trial", "unfoldit.trial.") }
@@ -47,10 +54,34 @@ class VaultModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("Vault")
-    Events("onDeviceLocked")
+    Events("onDeviceLocked", "onSound")
 
-    OnCreate { watch = LockWatch(context) { sendEvent("onDeviceLocked", emptyMap<String, Any>()) }.also { it.start() } }
-    OnDestroy { watch?.stop(); watch = null }
+    OnCreate {
+      // Older phones cannot check who signed the speech app. There, everything stays as text.
+      if (Build.VERSION.SDK_INT >= 28) audio = Audio(context) { id, what, why -> sendEvent("onSound", mapOf("id" to id, "type" to what, "reason" to why)) }.also { it.open(); voice = Voice(context, it); player = Player(context, it) }
+      watch = LockWatch(context) { audio?.stop("locked"); sendEvent("onDeviceLocked", emptyMap<String, Any>()) }.also { it.start() }
+    }
+    OnDestroy { audio?.close(); voice?.close(); audio = null; voice = null; player = null; watch?.stop(); watch = null }
+
+    // Sound. Each call gives the playback ID, or -1 when nothing was started.
+    Function("playRecording") { after: Int, file: String, sha256: String, speed: Double -> player?.play(after, file, sha256, speed.toFloat()) ?: -1 }
+    /** Private text goes only to the speech app and the voice named here, and only if both are still what was tested. */
+    Function("playPhone") { after: Int, text: String, a: Map<String, Any?>, speed: Double -> voice?.speak(after, text, approval(a), speed.toFloat()) ?: -1 }
+    Function("silence") { audio?.stop("asked"); Unit }
+    AsyncFunction("voiceStates") { approvals: List<Map<String, Any?>>, promise: Promise -> voice?.states(approvals.map(::approval)) { promise.resolve(it) } ?: promise.resolve(emptyMap<String, String>()) }
+    Function("openVoiceSettings") { runCatching { context.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+
+    AsyncFunction("voiceFacts") { promise: Promise -> selfTestOnly(); voice!!.facts { promise.resolve(it) } }
+    Function("voiceChecked") { text: String, a: Map<String, Any?> -> selfTestOnly(); voice!!.checked(text, approval(a)) }
+    Function("voiceTrial") { text: String, name: String -> selfTestOnly(); voice!!.trial(text, name) }
+    /** The second speech app is only in the self-test build. It is switched on for the refusal test, and counts the lines it is given. */
+    Function("voiceOther") { on: Boolean -> selfTestOnly(); context.packageManager.setComponentEnabledSetting(ComponentName(context, "com.unfoldit.vault.OtherSpeech"), if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP) }
+    Function("voiceOtherHeard") { selfTestOnly(); context.getSharedPreferences("other-speech", 0).getInt("heard", 0) }
+    AsyncFunction("voiceOtherTalk") { text: String, promise: Promise ->
+      selfTestOnly()
+      var tts: android.speech.tts.TextToSpeech? = null
+      tts = android.speech.tts.TextToSpeech(context, { s -> val r = tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "control") ?: -9; promise.resolve("init $s speak $r") }, context.packageName)
+    }
 
     AsyncFunction("status") Coroutine { ->
       answer {

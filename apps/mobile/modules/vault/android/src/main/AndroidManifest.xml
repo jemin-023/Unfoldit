@@ -3,6 +3,10 @@
   <!-- Photos are taken inside the app and stay in memory. The camera is optional: the app still works without one. -->
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <queries>
+    <package android:name="com.google.android.tts" />
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+  </queries>
   <application>
     <!-- Draws pages and reads them. An isolated process has no permissions, no network and no access to the app's files or keys. -->
     <service android:name=".reader.ReaderService" android:process=":reader" android:isolatedProcess="true" android:exported="false" />

@@ -1,0 +1,19 @@
+{
+ "note": "Phone voices that passed the traffic test (docs/signoff/phase-04-voice-traffic.json), for exactly this phone build, speech app version, signer and voice. A language that is not here stays as text.",
+ "approvals": [
+  {
+   "language": "en",
+   "voice": "en-in-x-ena-local",
+   "versionCode": 210704080,
+   "signer": "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+   "phone": "Redmi/beryl_in_global/beryl:16/BP2A.250605.031.A3/OS3.0.303.0.WOQINXM:user/release-keys"
+  },
+  {
+   "language": "hi",
+   "voice": "hi-in-x-hia-local",
+   "versionCode": 210704080,
+   "signer": "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+   "phone": "Redmi/beryl_in_global/beryl:16/BP2A.250605.031.A3/OS3.0.303.0.WOQINXM:user/release-keys"
+  }
+ ]
+}

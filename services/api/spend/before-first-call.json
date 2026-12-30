@@ -1,0 +1,14 @@
+{
+ "amendment": {
+  "answer": "yes",
+  "on": "2026-12-30",
+  "words": "Yes, I accept it",
+  "about": "In Phase 4 only this PC calls Sarvam, so the 50 rupee ceiling must exist first. Installation identity and per-device limits are built for the server routes, and are required before any phone can ever cause a paid call."
+ },
+ "retention": {
+  "answer": "yes",
+  "on": "2026-12-30",
+  "words": "Yes, it is set",
+  "about": "The user confirmed that Model APIs is set to No retention in Sarvam. Claude did not see the setting."
+ }
+}

@@ -223,3 +223,9 @@ test('a failing linker is not a reason to record anything', async () => {
 });
 test.todo('Phase 6: a link the user rejected stays rejected when an update comes for a paper, and one later yes opens exactly one review');
 test.todo('Phase 6: a paper that quotes the old edition gets no new number, and a paper that already has the corrected figure is only told to keep it');
+test('whoever is reading aloud is told when something new was kept or taken in, and not otherwise', async () => {
+  const w = await world(); let told = 0; const off = w.updates.onChange(() => { told++; });
+  await w.updates.check(); assert.equal(told, 1);
+  await w.updates.check(); assert.equal(told, 1);
+  off();
+});

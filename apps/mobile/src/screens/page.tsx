@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import native from '../../modules/vault/src';
 import type { PageRecord } from '../case/example';
+import { pageLines } from '@unfoldit/core';
+import { Listen } from '../listen';
+import { RECORDINGS, SCRIPT, asked } from '../listen-lines';
 import { useApp } from '../session';
 import { colour } from '../theme';
 import { Body, Button, Card, Choices, Notice, Quote, Status, Strong, Tap } from '../ui';
@@ -32,12 +35,14 @@ export function PagePicture({ page, lines, wide = false }: { page: PageRecord; l
 }
 
 export function PageCards({ page, selected, select }: { page: PageRecord; selected: number[]; select: (lines: number[]) => void }) {
-  const { t, language } = useApp(), [wide, setWide] = useState(false);
+  const { t, language } = useApp(), [wide, setWide] = useState(false), [heard, setHeard] = useState<string | null>(null);
   const at = page.lines.filter((l) => selected.includes(l.line)), meaning = page.meanings.find((m) => selected.some((n) => m.lines.includes(n))), unread = at.some((l) => l.text === null);
   return (
     <>
       {page.covered && <Notice id="made-up-cover">{t('add.madeUp')}</Notice>}
-      <PagePicture page={page} lines={selected} wide={wide} />
+      {/* While a line is heard, the picture shows that line. A made-up page has no recording and no bar. */}
+      {page.asset !== '' && <Listen key={page.digest} id="listen" about="public" what={`page/${page.id}/${page.digest}`} lines={(l) => pageLines(asked(page), l, SCRIPT, RECORDINGS)} onHeard={setHeard} />}
+      <PagePicture page={page} lines={SCRIPT.find((e) => e.id === heard)?.lines ?? selected} wide={wide} />
       <Choices id="zoom" chosen={wide ? 'bigger' : 'smaller'} onChoose={(k) => setWide(k === 'bigger')} items={[{ key: 'smaller', label: t('page.smaller') }, { key: 'bigger', label: t('page.bigger') }]} />
       {at.length > 0 && (
         <Card id="selected-line" tone={unread ? 'attention' : 'good'} eyebrow={t('page.selected', { number: at.map((l) => l.line).join(', ') })}>

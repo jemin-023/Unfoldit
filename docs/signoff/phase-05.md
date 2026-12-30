@@ -25,7 +25,7 @@ It failed three times in the isolated process, each for another reason: its part
 - Measured network traffic. What is shown is that the reader process cannot open a connection.
 - Hidden PDF text: this phone gave none for the DU notices, so the app says "Read from the picture only".
 - Accuracy on unseen papers. **No accuracy figure may be claimed.**
-- The Phase 4 merge, and an install over the pilot app.
+- An install over the pilot app, and listening to a recording in the merged build. Phase 4 was merged on 30 December 2026: all tests pass, and on the phone the reader check, a saved paper and the demo case with its Listen button open.
 
 ## Known limits
 - The Latin reader does not know "₹" (it read ₹500 as 7500). Where the Hindi reader is sure and the rest of the number is the same, its reading is used.

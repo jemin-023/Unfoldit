@@ -1,0 +1,114 @@
+{
+ "on": "2026-12-30T08:27:00.480Z",
+ "phone": "Redmi/beryl_in_global/beryl:16/BP2A.250605.031.A3/OS3.0.303.0.WOQINXM:user/release-keys",
+ "engine": {
+  "app": "com.google.android.tts",
+  "versionCode": 210704080,
+  "versionName": "googletts.google-speech-apk_20261123.02_p0.1028560934",
+  "signers": [
+   "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+   "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053"
+  ]
+ },
+ "uid": 10200,
+ "intervals": [
+  {
+   "step": "control-1",
+   "ok": true,
+   "said": "DONE en-in-x-ena-network 3 of 3",
+   "added": {
+    "rx": 46945,
+    "rxPackets": 57,
+    "tx": 5938,
+    "txPackets": 42
+   },
+   "firstSeenMs": 3361
+  },
+  {
+   "step": "quiet",
+   "ok": true,
+   "said": null,
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "online-en",
+   "ok": true,
+   "said": "DONE en-in-x-ena-local 12 of 12",
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "online-hi",
+   "ok": true,
+   "said": "DONE hi-in-x-hia-local 12 of 12",
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "offline-en",
+   "ok": true,
+   "said": "DONE en-in-x-ena-local 12 of 12",
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "offline-hi",
+   "ok": true,
+   "said": "DONE hi-in-x-hia-local 12 of 12",
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "back-online",
+   "ok": true,
+   "said": null,
+   "added": {
+    "rx": 0,
+    "rxPackets": 0,
+    "tx": 0,
+    "txPackets": 0
+   }
+  },
+  {
+   "step": "control-2",
+   "ok": true,
+   "said": "DONE en-in-x-ena-network 3 of 3",
+   "added": {
+    "rx": 63137,
+    "rxPackets": 85,
+    "tx": 9223,
+    "txPackets": 66
+   },
+   "firstSeenMs": 3835
+  }
+ ],
+ "en": {
+  "verdict": "approved",
+  "why": "no byte was added, and both controls were seen"
+ },
+ "hi": {
+  "verdict": "approved",
+  "why": "no byte was added, and both controls were seen"
+ }
+}

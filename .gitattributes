@@ -6,3 +6,6 @@ packages/fixtures/raw/** -text
 
 # The sample vault is checked by SHA-256.
 packages/fixtures/vaults/*.db binary
+
+# Sound files are checked by SHA-256.
+packages/fixtures/speech/audio/*.mp3 binary

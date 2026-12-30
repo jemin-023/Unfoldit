@@ -1,11 +1,13 @@
 /** One case: Answer, Evidence, Plan and History. What is shown is what was saved; nothing is worked out for the screen alone, except "what if". */
-import { whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type DuView, type LinkChoice, type Offer } from '@unfoldit/core';
+import { draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type DuView, type LinkChoice, type Offer } from '@unfoldit/core';
 import type { Change, OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { acceptChange, answerCoverage, askedNow, changeDate, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
 import { DU, madeUpPage, page as realPage } from '../case/example';
 import type { Key } from '../i18n';
+import { Listen } from '../listen';
+import { wording } from '../listen-lines';
 import { sayReason } from '../i18n/reasons';
 import { localDay, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
@@ -79,6 +81,11 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
+      {(tab === 'answer' || tab === 'evidence') && (
+        <Listen id="listen" about="private" what={`case/${c.id}/${shown.old ?? c.revision}/${tab}`} lines={(l) => (view.kind === 'du'
+          ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).map((n) => n.id)))
+          : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
+      )}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}

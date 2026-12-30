@@ -13,7 +13,8 @@ class VaultPackage : Package {
     object : ReactActivityLifecycleListener {
       override fun onCreate(activity: Activity, savedInstanceState: Bundle?) { Shield.start(activity); if (savedInstanceState == null) Waiting.fromShare(activity.applicationContext, activity.intent) }
       override fun onNewIntent(intent: Intent?): Boolean { Waiting.fromShare(activityContext.applicationContext, intent); return false }
-      override fun onPause(activity: Activity) = Shield.cover(activity)
+      override fun onPause(activity: Activity) { Audio.left(); Shield.cover(activity) }
+      override fun onResume(activity: Activity) = Audio.back()
     }
   )
 }

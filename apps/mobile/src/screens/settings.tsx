@@ -4,6 +4,7 @@ import { useState } from 'react';
 import native from '../../modules/vault/src';
 import type { Route } from '../App';
 import type { Key } from '../i18n';
+import { ListenSettings } from '../listen';
 import { deleteAll, session, useApp, useSession, useWork } from '../session';
 import { VAULT_FILE } from '../store/expo-db';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
@@ -24,6 +25,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
         <Choices id="language" chosen={language} onChoose={setLanguage} items={[{ key: 'en', label: 'English' }, { key: 'hi', label: 'हिन्दी' }]} />
         <Body>{t('set.languageText')}</Body>
       </Card>
+      <ListenSettings />
       <Card title={t('set.lock')}>
         <Status id="lock-state" sign={lockOn ? '✓' : '○'} words={t(lockOn ? 'set.lockOn' : 'set.lockOff')} />
         {!lockOn && (cannot ? <Notice>{t(cannot)}</Notice> : <Button id="lock-on" label={t('set.turnOn')} onPress={() => setSetup('lock')} />)}
