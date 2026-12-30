@@ -23,7 +23,7 @@ export function handOver(vault: Vault, updates: Updates, caseId: string, id: str
     if (!r.ok) return r;
     const d = approved! as NonNullable<OfficeState['draft']>;
     let opened: 'opened' | 'no-app';
-    try { opened = r.handoff.channel === 'email' ? open.email(d.recipient, d.heading ?? '', d.text, d.attachments.map((a) => a.id)) : open.dialler(d.recipient); } catch { opened = 'no-app'; }
+    try { opened = r.handoff.channel === 'email' ? open.email(d.recipient, d.heading ?? '', d.text, d.attachments.map((a) => a.id)) : open.dialler(d.recipient); } catch (e) { console.warn(`no app opened: ${e instanceof Error ? e.name : 'error'}`); opened = 'no-app'; }
     if (opened === 'opened') return r;
     await vault.neverLeft(caseId, id);
     return { ok: false, reason: 'no-app' };

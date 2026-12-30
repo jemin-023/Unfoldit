@@ -25,6 +25,14 @@ class PublicAssets : ContentProvider() {
       require(id in FILES) { "not a public notice" }
       return Uri.Builder().scheme("content").authority("${context.packageName}.public").appendPath(id).build()
     }
+    /** For the self-test: what an email app would be given is the packed file, byte for byte. */
+    fun check(context: Context): String = runCatching {
+      FILES.forEach { (id, file) ->
+        val packed = context.assets.open(file.first).use { it.readBytes() }
+        val given = context.contentResolver.openInputStream(uri(context, id))!!.use { it.readBytes() }
+        check(packed.contentEquals(given)) { "$id differs" }
+      }
+    }.fold({ "ok" }, { "FAIL ${it.javaClass.simpleName}: ${it.message}" })
   }
 
   private fun file(uri: Uri) = uri.pathSegments.singleOrNull()?.let { FILES[it] } ?: throw FileNotFoundException("not a public notice")

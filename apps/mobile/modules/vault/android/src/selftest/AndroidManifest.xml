@@ -10,6 +10,8 @@
   <queries>
     <package android:name="com.google.android.tts" />
     <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    <!-- To know which apps take email, so that a notice is handed only to those. -->
+    <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="mailto" /></intent>
   </queries>
   <application>
     <!-- Draws pages and reads them. An isolated process has no permissions, no network and no access to the app's files or keys. -->

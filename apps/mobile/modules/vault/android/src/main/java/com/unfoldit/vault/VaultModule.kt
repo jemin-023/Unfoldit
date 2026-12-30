@@ -188,7 +188,7 @@ class VaultModule : Module() {
     AsyncFunction("dropPlace") { -> copy.drop(context) }
     OnActivityResult { _, result -> if (result.requestCode == SaveCopy.REQUEST) copy.chosen(result.resultCode, result.data?.data) }
 
-    AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
+    AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() + ("an email app is given the packed notice" to PublicAssets.check(context)) } }
     /** What Android counted for this app since the phone started. Negative when it does not say. */
     Function("traffic") { selfTestOnly(); listOf(TrafficStats.getUidRxBytes(Process.myUid()).toDouble(), TrafficStats.getUidTxBytes(Process.myUid()).toDouble()) }
     /** One request with nothing in it, to show that the counters would notice traffic. */

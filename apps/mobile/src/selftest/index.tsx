@@ -59,7 +59,9 @@ export const TEST_APP = true;
 
 /** An alarm a short time from now. Its ID starts with "trial", so the plans' own list does not replace it, and it may come at night. */
 function ReminderTrialCard() {
-  const [shown, setShown] = useState('Not set');
+  const [shown, setShown] = useState('Not set'), [opened, setOpened] = useState('Not tried');
+  /** Made-up words only, so the whole failure may be shown. */
+  const tried = (f: () => string) => { try { return f(); } catch (e) { return `FAILED: ${e instanceof Error ? e.message : String(e)}`; } };
   const look = () => { const r = vault.reminderState(); setShown(`Set: ${r.count}. Next: ${r.next ? new Date(r.next).toLocaleTimeString() : 'none'}. Last shown: ${r.lastShown ? new Date(r.lastShown).toLocaleString() : 'never'}. Notifications: ${vault.noticeState()}`); };
   const set = async () => {
     if (vault.noticeState() !== 'allowed') await vault.askNotice();
@@ -73,6 +75,9 @@ function ReminderTrialCard() {
       <Button id="reminder-state" quiet label="Show what is set" onPress={look} />
       <Body id="reminder-result">{shown}</Body>
       <Button id="dialler-trial" quiet label="Open the dialler, no number" onPress={() => { vault.openDialler(''); }} />
+      <Button id="mail-trial" quiet label="Open email, made-up words and a notice" onPress={() => { setOpened(tried(() => vault.openEmail('', 'UnfoldIt self-test', 'Made-up words. Do not send.', ['du-2026-12-15']))); }} />
+      <Button id="mail-plain" quiet label="Open email, made-up words only" onPress={() => { setOpened(tried(() => vault.openEmail('', 'UnfoldIt self-test', 'Made-up words. Do not send.', []))); }} />
+      <Body id="mail-result">{opened}</Body>
     </Card>
   );
 }
