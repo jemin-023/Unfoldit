@@ -5,6 +5,7 @@ export function forbidden(path: string): string | null {
   if (path.startsWith('UnfoldIt_Final/Sources/')) return null;
   if (/^\.env(\.|$)/.test(name) && name !== '.env.example') return 'environment file';
   if (/\.(keystore|jks|p12|pfx|pem|key)$/i.test(name) || name === 'keystore.properties') return 'signing key';
+  if (/^(google-services|firebase-(app|sender)).*\.json$/i.test(name)) return 'push key or settings';
   if (/(^|\/)(node_modules|\.venv)\//.test(path)) return 'installed packages';
   if (/\.(apk|aab)$/i.test(name)) return 'app package';
   return null;

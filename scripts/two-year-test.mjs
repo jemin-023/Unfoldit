@@ -20,7 +20,7 @@ const wait = async (url) => { for (let n = 0; n < 200; n++) { try { await fetch(
 
 async function run(method) {
   const said = (n, text) => console.log(`  ${n}. ${text}`), folder = mkdtempSync(join(tmpdir(), 'unfoldit-two-year-'));
-  const env = { ...process.env, UNFOLDIT_API_DATA: folder, UNFOLDIT_TEST_SOURCE: '1', UNFOLDIT_REGISTRY: join(api, 'registry.two-year.json'), UNFOLDIT_BUNDLES: BUNDLE, UNFOLDIT_FEED_KEY: join(folder, 'feed-k1.pem'), UNFOLDIT_PUBLISHER_CLOCK: START };
+  const env = { ...process.env, UNFOLDIT_API_DATA: folder, UNFOLDIT_TEST_SOURCE: '1', UNFOLDIT_REGISTRY: join(api, 'registry.two-year.json'), UNFOLDIT_BUNDLES: BUNDLE, UNFOLDIT_FEED_KEY: join(folder, 'feed-k1.pem'), UNFOLDIT_PUBLISHER_CLOCK: START, UNFOLDIT_PUSH_KEY: join(folder, 'none.json') };
   const py = (...a) => execFileSync('uv', ['run', '--no-sync', 'python', ...a], { cwd: api, env, encoding: 'utf8' }).trim(), site = (c) => execFileSync(process.execPath, [join(root, 'scripts/test-source.mjs'), c], { env });
   const started = [], start = (cmd, args, cwd) => { const p = spawn(cmd, args, { cwd, env: { ...env }, stdio: ['ignore', 'ignore', 'inherit'] }); started.push(p); return p; };
   const stop = (p) => new Promise((r) => { if (p.exitCode !== null || p.signalCode) return r(); p.once('exit', r); p.kill('SIGINT'); });

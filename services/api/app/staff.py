@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import publisher
 from .db import open_db, stamp, writing
 from .publisher import Db
+from .hints import queue_hint
 from .registry import source_of
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -266,6 +267,7 @@ def review(db: sqlite3.Connection, who: Person, b: Review, sign: Callable[[sqlit
             if (found := accepts(event, p["release"])) != "ok" or event["digest"] != p["release_digest"]:
                 raise HTTPException(422, f"a phone would refuse this: {found}")
             db.execute("INSERT INTO event VALUES (?,?,?,?,?,?,?)", (bundle, event["seq"], event["id"], json.dumps(event, ensure_ascii=False), event["release"], p["release"], at))
+            queue_hint(db, bundle, event["seq"])
         if b.action in ("publish", "close"):
             db.execute("UPDATE proposal SET state = ?, ended_at = ? WHERE id = ?", ("published" if b.action == "publish" else "closed", at, p["id"]))
             db.execute("UPDATE version SET accepted = 1 WHERE id = ?", (p["new"],))
