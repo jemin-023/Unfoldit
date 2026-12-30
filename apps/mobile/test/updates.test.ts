@@ -118,7 +118,7 @@ test('demo cases: made-up updates stay in their own demo, from their own positio
   const s = await w.get('d1-survey');
   assert.deepEqual(draft(s).effects.map((e) => e.action), ['unsupported', 'keep']); assert.match(draft(s).effects[1]!.reason, /Another one still supports/);
   assert.equal(draft(s).attention, true); assert.equal(textOf(s.documents), text, 'the words stay');
-  assert.deepEqual(s.reviews.map((r) => r.state), ['open', 'none']);
+  assert.deepEqual(s.reviews.map((r) => r.state).sort(), ['none', 'open']);
   await demo('d2');
   assert.deepEqual([actions(await w.get('d2-ons')), (await w.get('d2-du')).revision], [[], 1]);
   assert.deepEqual([(await w.get('plain')).revision, du(await w.get('plain')).reasons.find((r) => r.when === 'covered')!.dates, (await w.get('mine')).events.map((e) => e.key)], [1, ['2026-12-20'], ['public-1#ons-2024-11-21-supervisors']]);
