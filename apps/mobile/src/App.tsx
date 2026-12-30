@@ -7,6 +7,7 @@ import type { Key } from './i18n';
 import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
 import { waitingExport } from './export';
+import { waitingFile } from './office';
 import { Home } from './screens/home';
 import { Intake } from './screens/intake';
 import { Settings } from './screens/settings';
@@ -19,7 +20,7 @@ import { reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
+export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; file?: true } | { at: 'proof' } | { at: 'engine' };
 
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
@@ -45,7 +46,7 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(); return id ? { at: 'case', id } : null; });
+  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
   // A shared file opens the proof screen, where the user accepts or cancels it. While locked, this screen does not exist.
@@ -70,7 +71,7 @@ function Open() {
     <>
       <View style={s.fill}>
         {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
-          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
+          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} {...(route.file ? { file: true } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
               : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <UpdatesScreen go={setRoute} /> : <Settings go={setRoute} />}
       </View>

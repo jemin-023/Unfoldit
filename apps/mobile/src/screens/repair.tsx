@@ -4,7 +4,8 @@ import type { OpenCase } from '@unfoldit/store';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { textOf, type Edited } from '../case/build';
-import { dropExport, finishExport, saveCopy, waitingExport, type ExportResult } from '../export';
+import type { Copy } from '../case/files';
+import { dropExport, finishExport, prepareCopy, saveCopy, waitingExport, type ExportKind, type ExportResult } from '../export';
 import type { Key } from '../i18n';
 import { useApp } from '../session';
 import { colour } from '../theme';
@@ -102,16 +103,26 @@ export function EditText({ c, busy, message, save, back }: { c: OpenCase; busy: 
 }
 
 export function ExportCard({ c, busy, work }: { c: OpenCase; busy: boolean; work: (f: () => Promise<void>) => void }) {
-  const { t } = useApp(), [asked, setAsked] = useState(false), [result, setResult] = useState<ExportResult | null>(null), waits = waitingExport() === c.id;
-  const run = (f: () => Promise<ExportResult>) => work(async () => { setAsked(false); setResult(null); setResult(await f()); });
+  const { t, language } = useApp(), [asked, setAsked] = useState<ExportKind | null>(null), [plan, setPlan] = useState<Copy | null>(null), file = c.files.find((f) => f.id === c.documents[0]?.fileId), [result, setResult] = useState<ExportResult | null>(null), waits = waitingExport() === c.id;
+  const run = (f: () => Promise<ExportResult>) => work(async () => { setAsked(null); setResult(null); setResult(await f()); });
+  const look = () => work(async () => { setResult(null); setPlan((await prepareCopy(c))?.copy ?? null); }), nothing = plan && !plan.done.length && !plan.left.length;
+  const change = (x: Copy['done'][number]) => (x.old && x.text ? t('copy.change', { from: x.old, to: x.text }) : x.old ? t('copy.remove', { from: x.old }) : `+ “${x.text}”`);
   return (
-    <Card id="export" title={t('export.title')}>
+    <Card id="export" title={t(file ? 'copy.title' : 'export.title')}>
       {result && <Notice id="export-result">{t(`export.${result}`)}</Notice>}
       {waits ? (
         <><Body>{t('export.waits')}</Body><Row><Button id="export-finish" label={t('export.finish')} disabled={busy} onPress={() => run(finishExport)} /><Button id="export-drop" quiet label={t('common.cancel')} disabled={busy} onPress={() => run(async () => { await dropExport(); return 'cancelled'; })} /></Row></>
       ) : asked ? (
-        <><Strong id="export-warning">{t('export.warning')}</Strong><Row><Button id="export-choose" label={t('export.choose')} disabled={busy} onPress={() => run(() => saveCopy(c.id, c.revision))} /><Button id="export-no" quiet label={t('common.cancel')} onPress={() => setAsked(false)} /></Row></>
-      ) : <Button id="export-start" quiet label={t('export.start')} disabled={busy} onPress={() => { setResult(null); setAsked(true); }} />}
+        <><Strong id="export-warning">{t('export.warning')}</Strong><Row><Button id="export-choose" label={t('export.choose')} disabled={busy} onPress={() => run(() => saveCopy(c, asked, language))} /><Button id="export-no" quiet label={t('common.cancel')} onPress={() => setAsked(null)} /></Row></>
+      ) : file ? (
+        <>
+          {file.format !== 'docx' && <Body>{t('copy.noWriter')}</Body>}
+          {!plan && <Button id="copy-look" quiet label={t('copy.look')} disabled={busy} onPress={look} />}
+          {nothing && <Body id="copy-none">{t('copy.none')}</Body>}
+          {plan && plan.done.length > 0 && <><Strong id="copy-word">{t('copy.word', { count: plan.done.length })}</Strong>{plan.done.map((x, i) => <Body key={i}>{change(x)}</Body>)}<Button id="copy-file" label={t('copy.saveFile')} disabled={busy} onPress={() => { setResult(null); setAsked('file'); }} /></>}
+          {plan && plan.left.length > 0 && <>{file.format === 'docx' && <Strong id="copy-left">{t('copy.left', { count: plan.left.length })}</Strong>}{plan.left.map((x, i) => <Body key={i}>{`${change(x)} ${t(`left.${x.reason!}`)}`}</Body>)}<Button id="copy-list" quiet label={t('copy.saveList')} disabled={busy} onPress={() => { setResult(null); setAsked('list'); }} /></>}
+        </>
+      ) : <Button id="export-start" quiet label={t('export.start')} disabled={busy} onPress={() => { setResult(null); setAsked('text'); }} />}
     </Card>
   );
 }

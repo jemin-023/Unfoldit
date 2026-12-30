@@ -1,18 +1,25 @@
 /** One case: Answer, Evidence, Plan and History. What is shown is what was saved; nothing is worked out for the screen alone, except "what if". */
 import { draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswerChanges, type CaseView, type DraftRow, type DraftView, type DuView, type LinkChoice, type Offer } from '@unfoldit/core';
-import type { Change, OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
+import type { Change, OpenCase, RevisionRow, SavedDocument, SuppliedSource } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
-import { acceptChange, answerCoverage, askedNow, changeDate, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
+import { acceptChange, answerCoverage, askedNow, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
 import { DU, madeUpPage, page as realPage } from '../case/example';
+import type { Paper } from '../case/compare';
+import { placeIn } from '../case/files';
 import type { Key } from '../i18n';
 import { Listen } from '../listen';
 import { wording } from '../listen-lines';
 import { sayReason } from '../i18n/reasons';
-import { localDay, session, useApp, useWork } from '../session';
+import { localDay, newId, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
+import { waitingFile } from '../office';
+import { sayPlace } from '../place';
+import { CompareScreen } from './compare';
+import { OtherOffers, OwnOffer, OwnSources } from './own';
+import { AddPaper, FileCard } from './paper';
 import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
@@ -21,6 +28,7 @@ import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from '.
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
 interface Shown { view: CaseView; documents: SavedDocument[]; old: number | null }
 type Save = (f: (c: OpenCase) => Change | null) => void;
+interface OwnActs { add: (s?: SuppliedSource) => void; remove: (s: SuppliedSource) => void }
 interface Parts { ask: () => void; c: OpenCase; shown: Shown; busy: boolean; save: Save; openLine: (noticeId: string, lines: number[]) => void }
 
 /** A notice of this case: one of the three real ones, or a made-up one from a demo update. */
@@ -30,7 +38,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   const { t, date } = useApp(), { busy, message, say, work } = useWork(), titleOf = useTitle();
   const [c, setCase] = useState<OpenCase | null>(null), [tab, setTab] = useState<View4 | null>(null), [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
   const [line, setLine] = useState<{ notice: string; lines: number[] } | null>(null), [sure, setSure] = useState(false);
-  const [at, setAt] = useState<'case' | 'edit' | 'office'>('case'), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
+  const [at, setAt] = useState<'case' | 'edit' | 'office' | 'source'>(waitingFile()?.for === 'source' ? 'source' : 'case'), [newer, setNewer] = useState<string | null>(() => { const w = waitingFile(); return w?.for === 'source' ? w.sourceId ?? null : null; }), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
   const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return back(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
   useEffect(() => { work(load); }, [id]);
   useEffect(() => {
@@ -55,6 +63,17 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   };
   const parts: Parts = { ask: () => setAt('office'), c, shown, busy, save, openLine: (notice, lines) => setLine({ notice, lines }) };
 
+  /** A source of the user's own, new or a newer version of one. Only this case is compared with it. */
+  const addSource = async (p: Paper) => {
+    const known = c.supplied.find((s) => s.id === newer), change = changeSource(c, { id: known?.id ?? newId(), title: known?.title ?? p.title, text: p.text, addedOn: localDay(Date.now()), ...(p.from ? { fileId: p.from.file.id } : {}) }, p.from ? [p.from.file] : []);
+    if (!change) return;
+    const r = await session.run((v) => v.saveRevision(c.id, c.revision, change));
+    setAt('case'); await after(r);
+  };
+  const own: OwnActs = { add: (s) => { setNewer(s?.id ?? null); setAt('source'); }, remove: (s) => save((x) => changeSource(x, { id: s.id, remove: true })) };
+
+  if (c.kind === 'compare') return <CompareScreen c={c} title={titleOf(c)} reload={load} back={back} />;
+  if (at === 'source') { const known = c.supplied.find((s) => s.id === newer); return <AddPaper key="source" title={known ? known.title : t('own.add')} intro={<Body>{t(known ? 'own.newerText' : 'own.text')}</Body>} purpose={{ for: 'source', caseId: c.id, ...(known ? { sourceId: known.id } : {}) }} paste {...(known ? {} : { naming: t('own.nameLabel') })} saveLabel={t(known ? 'own.saveNewer' : 'own.save')} save={addSource} back={() => setAt('case')} />; }
   if (at === 'office') return <Office id={c.id} back={() => { setAt('case'); work(load); }} />;
   if (at === 'edit') return <EditText c={c} busy={busy} message={message} back={() => setAt('case')} save={(text) => rewrite(0, editText(c, text), () => setAt('case'))} />;
   if (line) {
@@ -80,7 +99,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
           ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).map((n) => n.id)))
           : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
       )}
-      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
+      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
@@ -217,10 +236,12 @@ const useOffer = () => {
   const { t } = useApp();
   return (o: Offer) => { const k = claims.find((x) => x.id === o.claimId), e = entries.find((x) => x.id === k?.sourceId); return { figure: t(`unit.${o.unit}`, { value: o.value }), group: k?.group ?? '', metric: k?.metric ?? '', source: e?.title ?? '', madeUp: !!e?.synthetic }; };
 };
-function Linked({ offer }: { offer: Offer }) {
+function Linked({ offer, c }: { offer: Offer; c: OpenCase }) {
   const { t } = useApp(), o = useOffer()(offer);
+  if (offer.own) return <OwnOffer offer={offer} c={c} />;
   return <View><Strong>{`${o.figure} · ${o.group}`}</Strong><Body>{o.metric}</Body><Body>{`${o.source}${o.madeUp ? ` · ${t('draft.madeUp')}` : ''}`}</Body></View>;
 }
+function Place({ d, at }: { d: SavedDocument | undefined; at: number }) { const { t } = useApp(), p = useMemo(() => placeIn(d, at), [d, at]); return p && <Body>{sayPlace(t, p)}</Body>; }
 /** In the user's language, or openly not. */
 function Reason({ text }: { text: string }) {
   const { t, language } = useApp(), said = sayReason(language, text);
@@ -228,8 +249,8 @@ function Reason({ text }: { text: string }) {
 }
 const SIGNS: Record<DraftRow['status'], string> = { automatic: '✓', confirmed: '✓', rejected: '✕', 'not-sure': '?', 'no-link': '○' };
 
-function DraftAnswer({ c, shown, view, busy, decide, acts, three, work, edit }: Parts & { view: DraftView; decide: (useId: string, choice: LinkChoice) => void; acts: Acts; three: { seq: number; e: Extract<Edited, { ok: false }> } | null; work: (f: () => Promise<void>) => void; edit: () => void }) {
-  const { t, date } = useApp(), text = textOf(shown.documents), live = shown.old === null;
+function DraftAnswer({ c, shown, view, busy, decide, acts, three, work, edit, own }: Parts & { view: DraftView; decide: (useId: string, choice: LinkChoice) => void; acts: Acts; three: { seq: number; e: Extract<Edited, { ok: false }> } | null; work: (f: () => Promise<void>) => void; edit: () => void; own: OwnActs }) {
+  const { t, date } = useApp(), text = textOf(shown.documents), live = shown.old === null, d = shown.documents[0];
   return (
     <>
       <Card id="answer" tone={view.attention ? 'attention' : 'good'} eyebrow={t(c.kind === 'ons' ? 'draft.onsTitle' : 'draft.title')}>
@@ -239,24 +260,28 @@ function DraftAnswer({ c, shown, view, busy, decide, acts, three, work, edit }: 
         <Body id="as-of">{t('draft.asOf', { date: date(view.asOf) })}</Body>
       </Card>
       <Card tone="attention" eyebrow={t('du.warn')}><Body id="warning">{t(`draft.warning.${view.warning}`)}</Body></Card>
+      {d?.fileId && <FileCard d={d} name={c.files.find((f) => f.id === d.fileId)?.name} />}
+      {live && c.kind === 'text' && !c.scenarioId && <OwnSources c={c} busy={busy} add={own.add} remove={own.remove} />}
       <Proposals c={c} view={view} text={text} live={live} busy={busy} acts={acts} reason={(x) => <Reason key={x} text={x} />} />
       {live && <Accepted c={c} busy={busy} undo={acts.undo} three={three} />}
-      {live && <><Button id="edit" quiet label={t('edit.open')} disabled={busy} onPress={edit} /><ExportCard c={c} busy={busy} work={work} /></>}
+      {live && <>{text.length > 20_000 ? <Body id="no-edit">{t('file.noEdit')}</Body> : <Button id="edit" quiet label={t('edit.open')} disabled={busy} onPress={edit} />}<ExportCard key={c.revision} c={c} busy={busy} work={work} /></>}
       {view.effects.length > 0 && <Strong>{t('draft.figures')}</Strong>}
       {view.rows.map((r, i) => (
         <Card key={r.useId} id={`row-${i}`}>
           <Passage text={text} row={r} />
+          <Place d={d} at={r.start} />
           <Status id={`row-${i}-state`} sign={SIGNS[r.status]} words={t(`draft.status.${r.status}`)} />
-          {r.linked && <Linked offer={r.linked} />}
+          {r.linked && <Linked offer={r.linked} c={c} />}
           {r.reasons.map((x) => <Reason key={x} text={x} />)}
           {r.offer && (
             <View style={s.trial}>
               <Strong id={`row-${i}-ask`}>{t('draft.offer')}</Strong>
-              <Linked offer={r.offer} />
+              <Linked offer={r.offer} c={c} />
               {live && <Row>
                 <Button id={`row-${i}-yes`} label={t('common.yes')} disabled={busy} onPress={() => decide(r.useId, { choice: 'confirm', claimId: r.offer!.claimId, evidenceVersionId: r.offer!.evidenceVersionId })} />
                 <Button id={`row-${i}-no`} quiet label={t('common.no')} disabled={busy} onPress={() => decide(r.useId, { choice: 'reject', claimId: r.offer!.claimId, evidenceVersionId: r.offer!.evidenceVersionId })} />
               </Row>}
+              {live && <OtherOffers row={r} index={i} busy={busy} decide={decide} show={(o) => <Linked offer={o} c={c} />} />}
             </View>
           )}
           {live && r.linked && r.status === 'automatic' && <Button id={`row-${i}-not-this`} quiet label={t('draft.notMine')} disabled={busy} onPress={() => decide(r.useId, { choice: 'reject', claimId: r.linked!.claimId, evidenceVersionId: r.linked!.evidenceVersionId })} />}
@@ -287,6 +312,7 @@ function History({ c, openOld }: { c: OpenCase; openOld: (row: RevisionRow) => v
     if (n.kind === 'pages') return t('history.pages');
     if (n.kind === 'update') return t(n['simulated'] ? 'history.updateMadeUp' : 'history.update');
     if (n.kind === 'edit') return t('history.edit');
+    if (n.kind === 'source-added' || n.kind === 'source-newer' || n.kind === 'source-removed') return t(`history.${n.kind}`, { title: String(n['title']) });
     if (n.kind === 'accept' || n.kind === 'decline' || n.kind === 'undo') return t(`history.${n.kind}`, { from: String(n['from']), to: String(n['to']) });
     if (n.kind === 'link') return t(`history.${String(n['choice'])}` as Key, { words: String(n['words']) });
     return n['name'] === 'withdrawalDate' ? t('history.date', { from: date(String(n['from'])), to: date(String(n['to'])) }) : t('history.coverage', { answer: t(`du.answer.${String(n['to'])}` as Key) });

@@ -1,6 +1,7 @@
 /** Writes the made-up Office files in packages/fixtures/office. They hold nothing of the user's. Run: node scripts/make-office.ts */
-import { writeFileSync } from 'node:fs';
-import { BOLD, RED, BIG, deleted, field, footnotes, inserted, link, note, par, r, t, table, textBox, wordFile, zip, type Files } from '../packages/fixtures/src/office.ts';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { readDocx } from '../packages/core/src/index.ts';
+import { BOLD, RED, BIG, deleted, field, footnotes, inserted, link, note, par, r, table, textBox, toPackage, unzip, wordFile, zip, type Files } from '../packages/fixtures/src/office.ts';
 
 const ONS = 'Office for National Statistics, Time use in the public sector, Great Britain: further analysis, February 2024.';
 const save = (name: string, f: Files) => { writeFileSync(new URL(`../packages/fixtures/office/${name}`, import.meta.url), zip(f)); console.log(name); };
@@ -29,4 +30,8 @@ save('library-survey.docx', wordFile({ body: [
 ].join('') }));
 save('promise.docx', wordFile({ body: [par(r('Offer of 3 March 2026')), par(r('The monthly fee is ₹1,200.')), par(r('You can cancel at any time without a fee.')), par(r('Delivery is included.')), par(r('The first month is free of charge.'))].join('') }));
 save('contract.docx', wordFile({ body: [par(r('Agreement')), par(r('1. The monthly fee is ₹1,350.')), par(r('2. The customer may cancel at any time without a fee, except in the first three months.')), par(r('3. Delivery is included.')), par(r('4. The agreement starts on 1 April 2026.'))].join('') }));
-void t;
+
+/** The same files for the self-test app, with the text that the PC reads from them. */
+const names = ['staff-report.docx', 'library-survey.docx', 'promise.docx', 'contract.docx'], from = (n: string) => readFileSync(new URL(`../packages/fixtures/office/${n}`, import.meta.url));
+const textIn = (n: string) => { const d = readDocx(toPackage(unzip(from(n)))); if (d.kind !== 'read') throw new Error(d.reason); return d.text; };
+writeFileSync(new URL('../apps/mobile/src/selftest/office-samples.json', import.meta.url), `${JSON.stringify({ files: Object.fromEntries(names.map((n) => [n, from(n).toString('base64')])), texts: Object.fromEntries(names.map((n) => [n, textIn(n)])) }, null, 1)}\n`);

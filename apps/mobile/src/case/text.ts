@@ -26,7 +26,7 @@ export const plainText = (t: string) => t.replaceAll('\r\n', '\n').replaceAll('\
 export const textOf = (documents: readonly SavedDocument[]) => documents[0]?.lines.map((l) => l.text ?? '').join('\n') ?? '';
 /** What belongs to a text that was read from a file: the original, where each line stands in it, and what was not read. */
 export interface FromFile { file: StoredFile; boxes: (string | null)[]; unread: string[] }
-const document = (id: string, title: string, text: string, of?: { fileId: string; boxes: readonly (string | null)[]; unread: string[] }): SavedDocument => {
+export const document = (id: string, title: string, text: string, of?: { fileId: string; boxes: readonly (string | null)[]; unread: string[] }): SavedDocument => {
   const lines = text.split('\n'), same = of?.boxes.length === lines.length;
   return { id, kind: 'text', sourceId: null, sourceDigest: null, title, ...(of ? { fileId: of.fileId, ...(of.unread.length ? { unread: of.unread } : {}) } : {}), lines: lines.map((t, i) => ({ line: i + 1, text: t, box: same ? of.boxes[i]! : null })) };
 };

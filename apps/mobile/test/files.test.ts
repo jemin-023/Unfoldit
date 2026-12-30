@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { readDocx, type DraftView, type OfficePackage } from '@unfoldit/core';
+import { readDocx, type DraftView } from '@unfoldit/core';
 import { deleted, footnotes, inserted, link, note, officeFile, par, r, table, toPackage, unzip, withParts, wordFile, zip } from '@unfoldit/fixtures/office';
 import type { NewCase, OpenCase, StoredFile } from '@unfoldit/store';
-import { acceptChange, changeSource, declineChange, editText, newTextCase, relinkFor, textOf, undoChange, type FromFile } from '../src/case/text.ts';
-import { copyName, isAsMeant, placeIn, planCopy, readFile, type Unpack } from '../src/case/files.ts';
-import { draft, upgraded, world } from './world.ts';
+import { acceptChange, changeSource, declineChange, editText, newTextCase, relinkFor, textOf, undoChange } from '../src/case/text.ts';
+import { copyName, isAsMeant, placeIn, planCopy, readFile } from '../src/case/files.ts';
+import { draft, given, unpack, upgraded, world } from './world.ts';
 
-const unpack: Unpack = async (b) => { try { return { ok: true, value: toPackage(unzip(Buffer.from(b))) }; } catch { return { ok: false, failure: 'damaged' }; } };
 const DAY = '2026-12-30', WHEN = '2026-12-30T10:00:00Z', digest = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
-export async function given(name: string, bytes: Uint8Array): Promise<{ text: string; from: FromFile }> { const f = await readFile(name, bytes, unpack); if (!f.ok) throw new Error(f.problem); const file: StoredFile = { id: `file-${name}`, name, format: f.file.format, bytes, sha256: digest(bytes) }; return { text: f.file.text, from: { file, boxes: f.file.boxes, unread: f.file.unread } }; }
 const caseOf = async (id: string, name: string, bytes: Uint8Array, here: Parameters<typeof newTextCase>[7] = []): Promise<NewCase> => { const g = await given(name, bytes); return newTextCase(id, 'text', 'check', name, name, g.text, undefined, here, undefined, g.from); };
 const offers = (c: OpenCase) => draft(c).rows.filter((x) => x.offer?.own).map((x) => [x.words, x.offer!.own!.sentence]);
 
@@ -131,7 +129,6 @@ function sheet(): Buffer {
   };
   return zip(new Map(Object.entries(f).map(([n, x]) => [n, Buffer.from(H + x)])));
 }
-void ({} as OfficePackage);
 test('a vault written by the Phase 4 code opens as it was, and takes in a source', async () => {
   const { vault, db } = await upgraded('phase-04.json', 2), get = async (id: string) => (await vault.openCase(id))!;
   assert.equal((await db.all<{ user_version: number }>('PRAGMA user_version'))[0]!.user_version, 3);

@@ -85,6 +85,11 @@ export const REASONS: readonly (readonly [english: string, hindi: string])[] = [
   ['You changed the words around this figure. Say again whether it is still this one.', 'आपने इस आँकड़े के आसपास के शब्द बदले हैं। फिर बताएँ कि क्या यह वही आँकड़ा है।'],
   ['This passage looks like another one, and the text around them changed. Say which figure it is.', 'यह अंश किसी दूसरे अंश जैसा है, और उनके आसपास का लेख बदल गया है। बताएँ कि यह कौन सा आँकड़ा है।'],
   ['The earlier and the corrected edition point to different figures here.', 'यहाँ पुराना और सुधरा हुआ संस्करण अलग-अलग आँकड़ों की ओर इशारा करते हैं।'],
+  // supplied.ts
+  ['A source you added has this figure in a sentence like it. Say whether it is this one.', 'आपके जोड़े एक स्रोत में यह आँकड़ा ऐसे ही वाक्य में है। बताएँ कि क्या यह वही है।'],
+  ['The newer version of your source gives another figure.', 'आपके स्रोत का नया संस्करण दूसरा आँकड़ा देता है।'],
+  ['The newer version of your source no longer says this, and nothing else supports it.', 'आपके स्रोत का नया संस्करण अब यह नहीं कहता, और कोई दूसरा इसका समर्थन नहीं करता।'],
+  ['You removed this source, and nothing else supports this.', 'आपने यह स्रोत हटा दिया, और कोई दूसरा इसका समर्थन नहीं करता।'],
   // propagate.ts
   ['This may be the figure that changed. Say what it measures and for whom.', 'हो सकता है यही आँकड़ा बदला हो। बताएँ कि यह क्या मापता है और किसके लिए।'],
   ['You said this source is not yours.', 'आपने कहा कि यह स्रोत आपका नहीं है।'],

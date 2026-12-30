@@ -4,12 +4,16 @@ import type { Goal } from '@unfoldit/store';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { acceptResult, newDuCase, newTextCase, onsText, readingState, startJob, surveyText, textProblem, titleFrom, type Choice } from '../case/build';
+import type { Paper } from '../case/compare';
 import { pages } from '../case/example';
 import { tables } from '../i18n';
 import { lowSpace, newId, session, useApp, useWork } from '../session';
 import { Draft, createUnlessCancelled } from '../session-core';
 import { Body, Button, Card, Choices, Field, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
+import { waitingFile } from '../office';
+import { NewCompare } from './compare';
+import { AddPaper } from './paper';
 import { BackButton, PagePicture } from './page';
 import { LockOffer } from './unlock';
 
@@ -22,10 +26,10 @@ export async function addDemo(goal: Goal, covered: boolean): Promise<{ ons: stri
   return { ons, du };
 }
 
-type Step = 'source' | 'lock' | 'before' | 'text' | 'goal' | 'pages';
-export function Intake({ back, open, draftId }: { back: () => void; open: (id: string) => void; draftId?: string }) {
+type Step = 'source' | 'lock' | 'before' | 'text' | 'goal' | 'pages' | 'file' | 'compare';
+export function Intake({ back, open, draftId, file }: { back: () => void; open: (id: string) => void; draftId?: string; file?: boolean }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
-  const [step, setStep] = useState<Step>('source'), [choice, setChoice] = useState<Choice | null>(null), [goal, setGoal] = useState<Goal | null>(null);
+  const [step, setStep] = useState<Step>(!file ? 'source' : waitingFile()?.for === 'pair' ? 'compare' : 'file'), [after, setAfter] = useState<'text' | 'file' | 'compare'>('text'), [choice, setChoice] = useState<Choice | null>(null), [goal, setGoal] = useState<Goal | null>(null);
   const [text, setText] = useState(''), [keep, setKeep] = useState(false), [at, setAt] = useState(0), [clear, setClear] = useState(false);
   const draft = useRef<Draft | null>(null), job = useRef<Job | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -53,11 +57,20 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
   useEffect(() => { const press = BackHandler.addEventListener('hardwareBackPress', () => { stop(); return true; }); return () => press.remove(); }, []);
 
   const begin = (c: Choice) => { const j = startJob(newId(), c); if ('error' in j) return; job.current = j; setChoice(c); setStep('goal'); };
-  const paste = () => work(async () => {
+  /** The lock is offered once, before the first private paper. */
+  const enter = (to: 'text' | 'file' | 'compare') => work(async () => {
+    setAfter(to);
     const seen = await session.run((v) => v.settings());
     if (!seen['lockOffered'] && !session.lockOn) return setStep('lock');
-    beforeText(seen);
+    if (to === 'text') beforeText(seen); else setStep(to);
   });
+  const saveFile = async (p: Paper) => {
+    if (!goal || !p.from) return;
+    const id = newId();
+    await session.run(async (v) => v.createCase(newTextCase(id, 'text', goal, p.title, p.title, p.text, undefined, await updates.here(), undefined, p.from)));
+    await session.run((v) => updates.review(v));
+    open(id);
+  };
   const beforeText = (seen: Record<string, string>) => {
     if (!seen['keepDrafts']) return setStep('before');
     startText(seen['keepDrafts'] === 'yes');
@@ -94,7 +107,13 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
   const cancelButton = <Button id="cancel" quiet label={t('common.cancel')} onPress={stop} />;
   const warn = <>{busy && <Body id="working">{t('common.working')}</Body>}{message && <Notice>{t(message)}</Notice>}{lowSpace() && <Notice id="low-space">{t('add.lowSpace')}</Notice>}</>;
 
-  if (step === 'lock') return <LockOffer done={() => work(async () => { await session.run((v) => v.set('lockOffered', '1')); beforeText(await session.run((v) => v.settings())); })} />;
+  if (step === 'lock') return <LockOffer done={() => work(async () => { await session.run((v) => v.set('lockOffered', '1')); if (after === 'text') beforeText(await session.run((v) => v.settings())); else setStep(after); })} />;
+  if (step === 'compare') return <NewCompare back={stop} open={open} />;
+  if (step === 'file') return (
+    <AddPaper eyebrow={t('add.eyebrow')} title={t('file.title')} purpose={{ for: 'case' }} paste={false} saveLabel={t('add.save')} canSave={!!goal} back={stop} save={saveFile}
+      intro={<>{warn}<Card id="lost-warning" tone="attention" title={t('lost.title')}><Body>{t('lost.text')}</Body></Card></>}
+      extra={<><Strong>{t('add.goal')}</Strong><Body>{t('add.goalText')}</Body><Choices id="goal" chosen={goal} onChoose={setGoal} items={[{ key: 'explain', label: t('add.explain') }, { key: 'check', label: t('add.check') }]} /></>} />
+  );
   if (step === 'before') return (
     <Page eyebrow={t('add.eyebrow')} title={t('add.textTitle')}>
       {warn}
@@ -121,7 +140,7 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     <Page eyebrow={t('add.eyebrow')} title={t('add.goal')}>
       {warn}
       <Body>{t('add.goalText')}</Body>
-      <Choices id="goal" chosen={goal} onChoose={(k) => { if (k === 'explain' || k === 'check') setGoal(k); }} items={[{ key: 'explain', label: t('add.explain') }, { key: 'check', label: t('add.check') }, { key: 'compare', label: t('add.compare'), disabled: t('add.notYet') }, { key: 'track', label: t('add.track'), disabled: t('add.notYet') }]} />
+      <Choices id="goal" chosen={goal} onChoose={(k) => { if (k === 'explain' || k === 'check') setGoal(k); }} items={[{ key: 'explain', label: t('add.explain') }, { key: 'check', label: t('add.check') }, { key: 'track', label: t('add.track'), disabled: t('add.notYet') }]} />
       {goal && <Body>{t(goal === 'explain' ? 'add.explainText' : 'add.checkText')}</Body>}
       {choice.from === 'du' ? <Button id="review" label={t('add.review')} disabled={!goal} onPress={() => setStep('pages')} /> : <Button id="save" label={t('add.save')} disabled={!goal || busy} onPress={() => save(false)} />}
       {cancelButton}
@@ -148,7 +167,7 @@ export function Intake({ back, open, draftId }: { back: () => void; open: (id: s
     <Page eyebrow={t('add.eyebrow')} title={t('add.title')}>
       {warn}
       <Strong>{t('add.source')}</Strong>
-      {([['paste', 'add.paste', 'add.pasteText', paste], ['du', 'add.du', 'add.duText', () => begin({ from: 'du', covered: false })], ['covered', 'add.duCovered', 'add.duCoveredText', () => begin({ from: 'du', covered: true })], ['ons', 'add.ons', 'add.onsText', () => begin({ from: 'ons' })]] as const).map(([id, name, more, go]) => (
+      {([['file', 'file.source', 'file.sourceText', () => enter('file')], ['paste', 'add.paste', 'add.pasteText', () => enter('text')], ['compare', 'compare.source', 'compare.sourceText', () => enter('compare')], ['du', 'add.du', 'add.duText', () => begin({ from: 'du', covered: false })], ['covered', 'add.duCovered', 'add.duCoveredText', () => begin({ from: 'du', covered: true })], ['ons', 'add.ons', 'add.onsText', () => begin({ from: 'ons' })]] as const).map(([id, name, more, go]) => (
         <Tap key={id} id={`source-${id}`} label={`${t(name)}. ${t(more)}`} onPress={go}><Strong>{t(name)}</Strong><Body>{t(more)}</Body></Tap>
       ))}
       <Body>{t('add.later')}</Body>
