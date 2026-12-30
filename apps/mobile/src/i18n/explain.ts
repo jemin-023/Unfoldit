@@ -46,7 +46,7 @@ export function sayExplanation(language: Language, e: Explained): { text: string
     });
     const sentences = [translate(language, part.move === 'must-not' && SAYS_NOT.test(part.what) ? 'ex.move.ruleNot' : MOVE_KEYS[part.move], { words: partWords(part) })];
     for (const l of attached) sentences.push(sayLimit(language, l));
-    if (e.missing.includes('who') && (part.move === 'must' || part.move === 'must-not' || part.move === 'may') && !part.who) {
+    if (e.missing.includes('who') && (part.move === 'must' || part.move === 'must-not' || part.move === 'may') && !part.who && !SAYS_NOT.test(part.what)) {
       sentences.push(translate(language, 'ex.missingWho'));
     }
     out.push({

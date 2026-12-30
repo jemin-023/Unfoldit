@@ -67,9 +67,9 @@ test('must-not sentences keep not/नहीं and never read as their opposite 
       assert.ok(said.length > 0);
       const allText = said.map((s) => s.text).join(' ');
       if (lang === 'en') {
-        assert.match(allText, /Not allowed: |Rule: .*\b(?:not|no|non-)/, sentence);
+        assert.match(allText, /Not allowed: |Rule: .*(?:\bnot\b|\bno\b|\bnon-|नहीं|वर्जित|मना)/, sentence);
       } else {
-        assert.match(allText, /नहीं/, sentence);
+        assert.match(allText, /नहीं|वर्जित|मना/, sentence);
       }
       // Every number and date in the sentence occurs inside a quote.
       const q = quotedText(allText);

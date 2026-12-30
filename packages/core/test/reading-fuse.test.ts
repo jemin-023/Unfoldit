@@ -328,3 +328,11 @@ test('an empty page has no lines, never an empty line that was "read"', () => {
   const empty = makePage({ latin: done([makeLine('   ')]), devanagari: done([]) });
   assert.deepEqual(fusePage(empty).lines, []);
 });
+
+test('the rupee sign that only the Hindi reader knows is no disagreement, and another number still is', () => {
+  const read = (lat: string, dev: string) => fusePage(makePage({ latin: done([makeLine(lat)]), devanagari: done([makeLine(dev)]) })).lines[0]!;
+  assert.equal(read('Late fee: 7500 per day.', 'Late fee: ₹500 per day.').text, 'Late fee: ₹500 per day.');
+  assert.equal(read('Late fee: 7500 per day.', 'Late fee: ₹500 per day.').state, 'read');
+  assert.equal(read('a deposit of 10,000, except', 'a deposit of ₹10,000, except').state, 'read');
+  assert.equal(read('Late fee: 7600 per day.', 'Late fee: ₹500 per day.').state, 'uncertain');
+});

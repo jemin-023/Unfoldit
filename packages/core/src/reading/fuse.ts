@@ -390,7 +390,32 @@ function compareHiddenSpans(lines: ReadLine[], spans: readonly { text: string; b
   }
 }
 
-export function fusePage(raw: RawPage): ReadPage {
+/** ₹500 is what the Hindi reader sees. The Latin one does not know the sign, and gives 500, 7500 or F500 for the same word. */
+const RUPEE_RE = /^([("']*)₹\s?([\d,.]*\d)(\D*)$/u;
+const RUPEE_SURE = 0.7;
+/** Where the two readings of one word differ only by the rupee sign, the Latin line takes the word of the reader that knows the sign. */
+function withRupees(latin: readonly RawLine[], devanagari: readonly RawLine[]): RawLine[] {
+  const signs = devanagari.flatMap((l) => l.words).filter((w) => RUPEE_RE.test(w.text) && w.confidence !== null && w.confidence >= RUPEE_SURE);
+  if (signs.length === 0) return [...latin];
+  return latin.map((line) => {
+    let text = line.text, changed = false;
+    const words = line.words.map((w) => {
+      const sign = signs.find((s) => iou(s.box, w.box) > 0.4), m = sign ? RUPEE_RE.exec(sign.text) : null;
+      if (!sign || !m) return w;
+      const bare = w.text.replace(/^[("']+/, '').replace(/[^\d]+$/u, '');
+      // The same number, or the same number with one wrong character where the sign stands.
+      if (bare !== m[2] && !([...bare].length === m[2]!.length + 1 && bare.endsWith(m[2]!))) return w;
+      const at = text.indexOf(w.text);
+      if (at < 0) return w;
+      text = text.slice(0, at) + sign.text + text.slice(at + w.text.length); changed = true;
+      return { ...w, text: sign.text, confidence: sign.confidence };
+    });
+    return changed ? { ...line, text, words } : line;
+  });
+}
+
+export function fusePage(input: RawPage): ReadPage {
+  const raw: RawPage = input.latin.state === 'done' && input.devanagari.state === 'done' ? { ...input, latin: { state: 'done', lines: withRupees(input.latin.lines, input.devanagari.lines) } } : input;
   const latLines = raw.latin.state === 'done' ? cleanLines(raw.latin.lines) : [];
   const devLines = raw.devanagari.state === 'done' ? cleanLines(raw.devanagari.lines) : [];
   const latFailed = raw.latin.state !== 'done';

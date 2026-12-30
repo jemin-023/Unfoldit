@@ -201,6 +201,15 @@ export function DocumentCase({
             <Body id="doc-as-of">{t('doc.asOf', { date: date(view.asOf) })}</Body>
           </Card>
 
+          {view.findings.filter((f) => f.kind !== 'hidden-text-not-compared').map((f, i) => {
+            const said = findingText(f, t, date);
+            return (
+              <Card key={`${f.kind}-${i}`} id={`doc-finding-${i}`} tone="attention">
+                <Status sign={said.sign} words={said.text} />
+              </Card>
+            );
+          })}
+
           {meaning.length > 0 && (
             <Card id="doc-meaning" eyebrow={t('doc.meaning')}>
               {meaning.slice(0, 6).map((m, i) => <Pressable key={i} testID={`doc-meaning-${i + 1}`} accessibilityRole="button" accessibilityHint={t('doc.openEvidence')} onPress={() => jumpToLine(m.lines[0] ?? null)}><Body>{`${i + 1}. ${m.text}`}</Body></Pressable>)}
@@ -249,15 +258,6 @@ export function DocumentCase({
           {view.warning !== 'not-a-decision' && <Card id="doc-warning-card" tone="attention" eyebrow={t('doc.warnings')}>
             <Status id="doc-warning" sign="!" words={t(`doc.warning.${view.warning}` as Key)} />
           </Card>}
-
-          {view.findings.filter((f) => f.kind !== 'hidden-text-not-compared').map((f, i) => {
-            const said = findingText(f, t, date);
-            return (
-              <Card key={`${f.kind}-${i}`} id={`doc-finding-${i}`} tone="attention">
-                <Status sign={said.sign} words={said.text} />
-              </Card>
-            );
-          })}
 
           {live && (
             <>
