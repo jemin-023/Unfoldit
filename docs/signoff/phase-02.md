@@ -1,6 +1,6 @@
 # Phase 2 sign-off
 
-**Status: waiting for the user's phone check. Not merged, tagged or pushed.**
+**Status: signed off by the user on 30 December 2026.**
 
 ## Build
 
@@ -91,6 +91,6 @@ Zero bytes supports only "no traffic seen in that time".
 
 ## User sign-off
 
-Name and date:
+Name and date: Tarun Ahuja, 30 December 2026
 
-Result:
+Result: The 13-step phone check on the pilot app passed, as reported by the user. Given in chat: "Yes, all passed", after being told what was not tested and the known limits.
