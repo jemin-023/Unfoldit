@@ -493,7 +493,7 @@ export interface RunLimits { turns: number; research: number; questions: number;
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
 ### Task 2: Lines out, checked record in
-The local Reader adapter, redaction preview, value parser and record checker are implemented. The tests cover receipt rows, prose columns, source references, hidden lines, invented values, ambiguous dates and exact receipt sums across batches. Model label review belongs to Task 4, and consent and phone integration belong to Task 7.
+The local Reader adapter, redaction logic, value parser and record checker are implemented. The tests cover receipt rows, prose columns, source references, hidden lines, invented values, ambiguous dates and exact receipt sums across batches. Model label review belongs to Task 4, and consent and phone integration belong to Task 7.
 
 **Files:** create `packages/core/src/agent/paper.ts`, `packages/core/src/agent/hide.ts`, `packages/core/src/agent/record.ts`, `packages/core/src/reading/parse-value.ts`, tests `agent-paper.test.ts`, `agent-hide.test.ts`, `agent-record.test.ts`; change `reading/claims.ts` (`extractFromText` and what it needs move out in one piece, nothing else changes), `reading/layout.ts` (export `groupRows`), `agent/index.ts`.
 
@@ -747,7 +747,13 @@ The times are the latest useful ones, not estimates. If a time passes, cut, do n
 
 # What was measured
 
-No live model figures yet. All 36 requests completed with a local stand-in. The probe uses five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The model gate, on-phone photo check and cost measurements are pending.
+No live model figures yet. All 36 requests completed with a local stand-in. The probe uses five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The live model gate and cost measurements are pending.
+
+An isolated build named `phase15-phone-check` opened a fresh vault on Android 16. The installed Phase 11 self-test app still showed its vault error. The first photo of the synthetic receipt included surrounding screen text and produced 11 readable lines, 11 uncertain lines, and five gaps. The receipt evidence included 80.00 and 140.00 and read 40.00 as 4.00.
+
+Importing the original receipt image through the file picker produced six readable lines, three uncertain lines, and zero gaps. All three printed amounts were marked uncertain. The selected reading showed 8.00, 40.00 and 140.00. The source values were 80.00, 40.00 and 140.00. For the first amount, the Latin engine returned `INR 8.00` and the Devanagari engine returned `INR ৪8.৪`.
+
+In a separate replay with the three uncertain OCR readings, the local Phase 15 checker marked INR 48 against the printed INR 140 as a possible discrepancy. With the intended text it reported INR 120 against the printed INR 140 as a discrepancy. These are local checker results. The receipt fixture needs an OCR retest before it is used in the demo.
 
 # Sources
 
