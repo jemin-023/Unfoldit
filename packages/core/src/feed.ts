@@ -110,7 +110,9 @@ export function sourceEvents(event: FeedEvent, release: FeedRelease, evidence: r
     if (change.kind === 'new-edition' && !old) return [];
     // A newer figure is a figure of its own, so it never becomes the current one of the earlier edition.
     const [source, ...rest] = change.claimId.split('/'), claimId = change.kind === 'new-edition' ? [`${source}-${change.period.year}${change.period.month ? `-${String(change.period.month).padStart(2, '0')}` : ''}`, ...rest].join('/') : change.claimId;
-    const version: EvidenceVersion = { id: `${claimId}@${published}`, claimId, value: dec(change.value), anchor: change.anchor, origin: release.simulated ? 'synthetic' : 'archived', times: { published: known(published), observed: known(seen), effective: { state: 'inapplicable' }, known: known(seen), action: { state: 'absent' } } };
+    // The second change of one day has a version like 2026-05-01.2. Without the ".2" it would pass for the first one and nobody would hear of it.
+    const sameDay = release.version.startsWith(`${published}.`) ? release.version.slice(published.length) : '';
+    const version: EvidenceVersion = { id: `${claimId}@${published}${sameDay}`, claimId, value: dec(change.value), anchor: change.anchor, origin: release.simulated ? 'synthetic' : 'archived', times: { published: known(published), observed: known(seen), effective: { state: 'inapplicable' }, known: known(seen), action: { state: 'absent' } } };
     if (change.kind === 'correction') return [{ id: event.id, kind: 'correction', claimId: change.claimId, version }];
     return [{ id: event.id, kind: 'later-release', claimId: change.claimId, claim: { ...old!, id: claimId, sourceId: claimId.split('/')[0]!, period: change.period }, version, comparable: change.comparable, difference: change.difference.replace(/\s+/g, ' ') || (change.comparable === null ? 'Nobody has checked if both were measured the same way.' : '') }];
   }
