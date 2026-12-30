@@ -3,8 +3,8 @@
  * It never decides anything: the level stops at "explained", and what it cannot read it asks about.
  */
 import { iou, mergeAll } from './box.ts';
-import { carryClaims, readClaims, type ReadClaim } from './claims.ts';
-import { checkPages, coverageOf, type Finding, type ReadCoverage } from './checks.ts';
+import { carryClaims, readClaims, withoutPlaces, type ReadClaim } from './claims.ts';
+import { checkPages, coverageOf, isLogo, type Finding, type ReadCoverage } from './checks.ts';
 import { explainBlock, type Explanation } from './explain.ts';
 import { carryLines, fusePage } from './fuse.ts';
 import { layout, type Block } from './layout.ts';
@@ -32,7 +32,7 @@ const digits = (s: string): string => s.replace(/[\u0966-\u096F]/g, (c) => Strin
 /** Telephone and reference numbers are long runs of digits; an unread one is not what the paper's meaning rests on. */
 const PHONE_RE = /(?:\+?\d[\d\s()-]{6,}\d)/g;
 const MATERIAL_RE = /[₹$£€%]|\b(?:rs|inr|rupees?|lakh|crore|fee|fees|amount|total|penalty|deposit|date|deadline|must|shall|unless|except|only|if|due|refund|payable)\b|रुपये|शुल्क|राशि|जुर्माना|तिथि|दिनांक|प्रतिशत|\d/iu;
-const isMaterial = (t: string | null): boolean => t !== null && MATERIAL_RE.test(t.replace(PHONE_RE, (m) => (digits(m).length >= 7 ? ' ' : m)));
+const isMaterial = (t: string | null): boolean => t !== null && MATERIAL_RE.test(withoutPlaces(t).replace(PHONE_RE, (m) => (digits(m).length >= 7 ? ' ' : m)));
 
 /** A line that was typed in place of a doubtful or missing one. */
 function applyTyped(page: ReadPage, typed: readonly TypedLine[]): ReadPage {
@@ -128,8 +128,8 @@ export function readDocument(input: { pages: readonly RawPage[]; typed: readonly
   let attention = findings.some((f) => f.kind === 'weekday-mismatch' || f.kind === 'hidden-text-differs') || ask !== null && ask.why === 'value';
   for (const p of pages) {
     p.lines.forEach((l, i) => {
-      if (l.state === 'read') return;
-      if (isMaterial(l.text) || l.words.some((w) => isMaterial(w.text)) || isMaterial(p.lines[i - 1]?.text ?? null) || isMaterial(p.lines[i + 1]?.text ?? null)) attention = true;
+      if (l.state === 'read' || isLogo(l)) return;
+      if (l.text !== null ? isMaterial(l.text) : l.words.some((w) => isMaterial(w.text)) || isMaterial(p.lines[i - 1]?.text ?? null) || isMaterial(p.lines[i + 1]?.text ?? null)) attention = true;
     });
     // A strip along the page edge is judged through the cut lines themselves; a covered or failed area by what is around it.
     for (const g of p.gaps.filter((x) => x.why !== 'edge')) {

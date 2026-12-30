@@ -97,6 +97,12 @@ const CUR_SRC = '₹|Rs\\.?|INR|रु\\.?|£|\\$|€';
 const CURW_SRC = 'rupees?|रुपए|रुपये|रुपया|pounds?|dollars?|euros?';
 const QTY_SRC = `(?:(${CUR_SRC})\\s*)?(${NUM_SRC})(?:\\s*(${SCALE_SRC}))?(?:\\s*(%|(?:${UNIT_WORD_SRC}|${CURW_SRC})(?![\\p{L}])))?`;
 const CURW_RE = new RegExp(`^(?:${CURW_SRC})$`, 'iu');
+/** 011-27666073, DELHI -110007 and Gate No.4 say where something is. They are never an amount or a count. */
+const LANDLINE_RE = /(?<!\d)0\d{2,4}[\s-]{1,2}\d{6,8}(?!\d)/gu;
+const PIN_RE = /(?<=\p{L}\p{M}*\s?-\s?)[1-9]\d{5}(?![\d,.]\d|\d)/gu;
+const PLACE_NUMBER_RE = /(?<![\p{L}\p{M}])(?:gate|room|phase|floor|sector|ward|गेट|कमरा)\s*(?:no\.?|number|नं\.?|न\.?)?\s*\d+(?![\d,.]\d)/giu;
+/** The text without telephone, postcode and gate numbers. */
+export const withoutPlaces = (text: string): string => text.replace(LANDLINE_RE, ' ').replace(PIN_RE, ' ').replace(PLACE_NUMBER_RE, ' ');
 const pairRe = (head: string, joiner: string): RegExp => new RegExp(`${head}${QTY_SRC}\\s*${joiner}\\s*${QTY_SRC}`, 'giu');
 const boundRe = (words: string, symbols: string): RegExp => new RegExp(`(?:\\b(?:${words})|${symbols})\\s*${QTY_SRC}`, 'giu');
 const BETWEEN_RE = pairRe('\\bbetween\\s+', 'and');
@@ -623,6 +629,9 @@ function extractFromText(rawText: string, evidence: LineRef[], docOrder: 'dmy' |
 
   // Exclude non-claim numbers first so dates, refs, phones, postcodes, pages and clauses never become counts/money.
   blockWith(EMAIL_RE);
+  blockWith(LANDLINE_RE);
+  blockWith(PIN_RE);
+  blockWith(PLACE_NUMBER_RE);
   blockWith(URL_RE);
   takeIdent(REF_RE);
   takeIdent(CODE_RE);

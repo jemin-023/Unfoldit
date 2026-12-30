@@ -325,8 +325,12 @@ function buildSingleLine(from: Engine, line: RawLine, otherFailed: boolean): Omi
     doubts.push({ kind: 'one-reading-only', at: line.box });
   } else {
     // When both finished, a missed line with words the other reader can read is uncertain.
-    const sharedDecisive = decisiveOf(tokens, from === 'latin').items.length > 0;
-    if (sharedDecisive) {
+    const decisive = decisiveOf(tokens, from === 'latin');
+    const sharedDecisive = decisive.items.length > 0;
+    // The Latin reader often skips a whole Hindi line, numbers included. That is no disagreement, as long as the Hindi reader is sure of every word that decides something.
+    if (sharedDecisive && from === 'devanagari' && hasDevanagari(line.text) && decisive.sourceTokens.every(isGroupConfident)) {
+      doubts.push({ kind: 'one-reading-only', at: null });
+    } else if (sharedDecisive) {
       doubts.push({ kind: 'one-reading-only', at: line.box });
       uncertain = true;
     } else if (!hasDevanagari(line.text)) {

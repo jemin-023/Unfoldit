@@ -3,7 +3,7 @@
  * printed page order/repeats, hidden text findings, misaligned tables and reading coverage.
  */
 import { xOverlap } from './box.ts';
-import type { ReadClaim } from './claims.ts';
+import { withoutPlaces, type ReadClaim } from './claims.ts';
 import type { Block } from './layout.ts';
 import type { LineRef, ReadLine, ReadPage } from './page.ts';
 
@@ -117,7 +117,9 @@ const normAnnex = (name: string): string =>
 
 const MATERIAL_RE = /[\d\u0966-\u096F%₹$£€¥]|\b(?:rs|inr|rupees?|january|february|march|april|may|june|july|august|september|october|november|december|not|no|never|without|must|shall|should|before|after|by|until|till|from|if|unless|except|only|all|any|none|at least|at most|more|less|up to)\b|(?:नहीं|बिना|अनिवार्य|चाहिए|सकता|सकते|पहले|बाद|तक|यदि|अगर|केवल|सिवाय|अलावा|सभी|कोई|कम|अधिक|जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|सितम्बर|अक्टूबर|अक्तूबर|नवंबर|नवम्बर|दिसंबर|दिसम्बर|रुपए|रुपये)/i;
 
-const isMaterialText = (text: string | null): boolean => text !== null && MATERIAL_RE.test(text);
+const isMaterialText = (text: string | null): boolean => text !== null && MATERIAL_RE.test(withoutPlaces(text));
+/** A word or two in the top corner that is no writing the app knows is a logo. */
+export const isLogo = (l: ReadLine): boolean => l.state === 'uncertain' && l.box[1] < 0.15 && l.words.length <= 2 && l.doubts.every((d) => d.kind === 'unknown-script') && !/[\d\u0966-\u096F]/.test(l.text ?? '1');
 
 export function checkPages(pages: readonly ReadPage[], blocks: readonly Block[], claims: readonly ReadClaim[]): Finding[] {
   const findings: Finding[] = [];
@@ -257,10 +259,11 @@ export function coverageOf(pages: readonly ReadPage[], blocks: readonly Block[])
       else { unread += 1; pageUnread += 1; }
 
       if (l.state === 'uncertain' || l.state === 'unread') {
-        const ownMat = isMaterialText(l.text) || l.words.some((w) => isMaterialText(w.text));
-        const prevMat = i > 0 && isMaterialText(lines[i - 1]!.text);
-        const nextMat = i + 1 < lines.length && isMaterialText(lines[i + 1]!.text);
-        if (ownMat || prevMat || nextMat) material += 1;
+        const ownMat = l.text !== null ? isMaterialText(l.text) : l.words.some((w) => isMaterialText(w.text));
+        // Words that were read, if doubtfully, speak for themselves. Only where nothing was read do the lines around it decide.
+        const prevMat = l.text === null && i > 0 && isMaterialText(lines[i - 1]!.text);
+        const nextMat = l.text === null && i + 1 < lines.length && isMaterialText(lines[i + 1]!.text);
+        if (!isLogo(l) && (ownMat || prevMat || nextMat)) material += 1;
       }
     }
 

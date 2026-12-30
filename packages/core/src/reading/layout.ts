@@ -394,6 +394,10 @@ function layoutSinglePage(page: ReadPage, pageIdx: number, furniture: ReadonlySe
 
   const emitColumnLines = (ordered: ReadLine[], colIdx: number) => {
     let i = 0;
+    const edge = Math.max(0, ...ordered.map((l) => l.box[0] + l.box[2])), widest = Math.max(0, ...ordered.map((l) => l.box[2]));
+    /** A title, or the last line of a paragraph: it stops well before the edge, and what follows starts like something new. A limit is never cut off from its rule. */
+    const endsShort = (a: ReadLine, b: ReadLine) => widest > 0.4 && a.box[0] + a.box[2] < edge - 0.12 && a.box[2] < widest * 0.75 && b.text !== null && /^[\p{Lu}\p{Script=Devanagari}]/u.test(b.text.trim())
+      && !/^(?:except|unless|provided|if|subject|but|however|and|or|only|सिवाय|यदि|अगर|जब तक|बशर्ते|लेकिन|परंतु|किंतु|और|या|केवल|नहीं)/iu.test(b.text.trim());
     while (i < ordered.length) {
       const line = ordered[i]!;
       const txt = lineText(line);
@@ -423,7 +427,7 @@ function layoutSinglePage(page: ReadPage, pageIdx: number, furniture: ReadonlySe
         const next = ordered[i]!;
         const prev = para.at(-1)!;
         const vGap = next.box[1] - (prev.box[1] + prev.box[3]);
-        if (vGap > medianH * 1.8) break;
+        if (vGap > medianH * 1.8 || endsShort(prev, next)) break;
         if (next.text !== null && (parseFootnoteMark(next.text, seenRefs) || isHeading(next, medianH) || LIST_RE.test(next.text.trim()))) break;
         if (prev.text !== null && CLOSING_RE.test(prev.text.trim()) && vGap > medianH * 0.9) break;
         para.push(next);
@@ -460,23 +464,26 @@ function layoutSinglePage(page: ReadPage, pageIdx: number, furniture: ReadonlySe
     while (end < rows.length && !isTableRow[end]) end += 1;
     const region = rows.slice(r, end);
     const split = findColumnSplit(region);
-    if (split !== null) {
-      const left: ReadLine[] = [], right: ReadLine[] = [];
-      for (const row of region) {
-        for (const l of row) {
-          if (l.box[0] + l.box[2] / 2 < split) left.push(l);
-          else right.push(l);
-        }
+    const inOrder = (a: ReadLine, b: ReadLine) => a.box[1] - b.box[1] || a.box[0] - b.box[0];
+    // A line that runs across the gutter belongs to neither column. The columns above it end there, as below a letterhead.
+    const crosses = (row: readonly ReadLine[]) => split === null || row.some((l) => l.box[0] < split - 0.03 && l.box[0] + l.box[2] > split + 0.03);
+    // Short lines go with the full-width text around them, unless there really is something on both sides.
+    const wide = region.map(crosses);
+    let k = 0;
+    while (k < region.length) {
+      let stop = k + 1;
+      if (wide[k]) {
+        while (stop < region.length && (wide[stop] || !region.slice(stop, region.length).some((row, n) => row.length > 1 && !region.slice(stop, stop + n).some(crosses)))) stop += 1;
+        emitColumnLines(region.slice(k, stop).flat().sort(inOrder), nextCol);
+        nextCol += 1;
+      } else {
+        while (stop < region.length && !wide[stop]) stop += 1;
+        const part = region.slice(k, stop).flat(), at = split ?? 1;
+        emitColumnLines(part.filter((l) => l.box[0] + l.box[2] / 2 < at).sort(inOrder), nextCol);
+        emitColumnLines(part.filter((l) => l.box[0] + l.box[2] / 2 >= at).sort(inOrder), nextCol + 1);
+        nextCol += 2;
       }
-      left.sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
-      right.sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
-      emitColumnLines(left, nextCol);
-      emitColumnLines(right, nextCol + 1);
-      nextCol += 2;
-    } else {
-      const flat = region.flat().sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
-      emitColumnLines(flat, nextCol);
-      nextCol += 1;
+      k = stop;
     }
     r = end;
   }

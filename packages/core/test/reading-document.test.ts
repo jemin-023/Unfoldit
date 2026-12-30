@@ -124,15 +124,16 @@ test('documentText maps every character back to its line, and joining characters
   assert.equal(doc.at(doc.text.length), null);
 });
 
-// The real OCR pages come from another worker. Until they are in packages/fixtures/reading/ocr this stays a todo.
+// What the reader process on the test phone gave for the public DU notices and the made-up Hindi page.
 const ocrDir = new URL('../../fixtures/reading/ocr/', import.meta.url);
 const ocrFiles = existsSync(ocrDir) ? readdirSync(ocrDir).filter((f) => f.endsWith('.json')) : [];
 if (ocrFiles.length === 0) test.todo('real OCR pages: the last dates of the three DU notices are read as known dates (waiting for packages/fixtures/reading/ocr/*.json)');
 else {
   for (const f of ocrFiles) {
     test(`real OCR page ${f}: the last date is a known date`, () => {
-      const file = JSON.parse(readFileSync(new URL(f, ocrDir), 'utf8')) as { pages: RawPage[]; lastDate: string };
+      const file = JSON.parse(readFileSync(new URL(f, ocrDir), 'utf8')) as { pages: RawPage[]; lastDate: string | null };
       const { view } = read(file.pages);
+      if (file.lastDate === null) return void assert.ok(view.claims.some((c) => c.kind === 'date' && c.value.state === 'known'));
       assert.ok(view.claims.some((c) => c.kind === 'date' && c.value.state === 'known' && c.value.value.type === 'date' && c.value.value.value === file.lastDate), `no known date ${file.lastDate}`);
     });
   }

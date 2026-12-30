@@ -212,8 +212,11 @@ test('a line seen by only one reader when both finished is uncertain if the othe
   assert.deepEqual(devHindi.doubts, []);
 
   const devHindiDigits = fusePage(makePage({ latin: done([]), devanagari: done([makeLine('अंतिम तिथि 20 दिसंबर 2026')]) })).lines[0]!;
-  assert.equal(devHindiDigits.state, 'uncertain');
+  // The Latin reader skips whole Hindi lines on real pages. The doubt is noted, and only a word the Hindi reader is unsure of makes the line uncertain.
+  assert.equal(devHindiDigits.state, 'read');
   assert.deepEqual(devHindiDigits.doubts.map((d) => d.kind), ['one-reading-only']);
+  const unsure = makeLine('अंतिम तिथि 20 दिसंबर 2026');
+  assert.equal(fusePage(makePage({ latin: done([]), devanagari: done([{ ...unsure, words: unsure.words.map((w) => ({ ...w, confidence: 0.3 })) }]) })).lines[0]!.state, 'uncertain');
 });
 
 test('hidden text never replaces a word', () => {
