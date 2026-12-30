@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { PAGE_IDS, page } from '../src/case/example.ts';
 import { newDuCase } from '../src/case/build.ts';
 import { actionOf, approvalFor, followUpContent, forChannel, newContent, officialContacts, reserveSend } from '../src/case/office.ts';
 import { handOver, type Opener } from '../src/handoff.ts';
@@ -67,4 +70,10 @@ test('a follow-up is its own action with its own approval', async () => {
   assert.equal(await o.approve(), 'approved');
   const again = await o.go(); assert.ok(again.ok);
   assert.equal(again.handoff.action, 'follow-up');
+});
+
+test('the files the app can hand over are exactly the packed public notices', () => {
+  const kotlin = readFileSync(join(import.meta.dirname, '../modules/vault/android/src/main/java/com/unfoldit/vault/PublicAssets.kt'), 'utf8');
+  assert.deepEqual([...kotlin.matchAll(/to \("([^"]+\.pdf)" to/g)].map((m) => m[1]).sort(), readdirSync(join(import.meta.dirname, '../../../packages/fixtures/raw/du')).filter((f) => f.endsWith('.pdf')).sort());
+  for (const id of PAGE_IDS) assert.ok(kotlin.includes(`"${id}" to ("${page(id, false).asset}"`), id);
 });

@@ -54,6 +54,9 @@ async function lockTrial(say: (line: string) => void, next: (what: string) => Pr
   } finally { await vault.destroy(); vault.useTrial(false); }
 }
 
+/** True in the self-test app: no real address is ever filled in there. */
+export const TEST_APP = true;
+
 export function SelfTestCard() {
   const [keys, setKeys] = useState('Not run');
   const [trial, setTrial] = useState('Not run');

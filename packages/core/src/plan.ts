@@ -96,5 +96,9 @@ export function duPlan(turns: readonly Turn[], asksCoverage: boolean, source: (l
     id: `withdraw-${x.percents[0]}${x.conditional ? '-covered' : ''}`, key: x.conditional ? 'withdraw-covered' : 'withdraw', params: { percent: x.percents[0]! }, owner: 'you', proof: 'own-mark',
     due: { kind: 'fixed', date: x.last, zone: INDIA, source: source(x.last) }, lead: 1, after: x.conditional && asksCoverage ? ['ask-coverage'] : [],
   }));
-  return asksCoverage ? [{ id: 'ask-coverage', key: 'ask-coverage', params: {}, owner: 'office', proof: 'answer', due: { kind: 'none' }, lead: null, after: [] }, ...withdraw] : withdraw;
+  return asksCoverage ? [
+    { id: 'send-question', key: 'send-question', params: {}, owner: 'you', proof: 'proof-of-sending', due: { kind: 'none' }, lead: 1, after: [] },
+    { id: 'ask-coverage', key: 'ask-coverage', params: {}, owner: 'office', proof: 'answer', due: { kind: 'none' }, lead: null, after: ['send-question'] },
+    ...withdraw,
+  ] : withdraw;
 }

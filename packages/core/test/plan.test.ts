@@ -22,8 +22,10 @@ test('on 30 December only the last DU day is still open', () => {
 });
 test('an answer with an unknown waiting time is said on the whole chain, and passed steps do not pull it back', () => {
   const t = at(duPlan(turns, true, source).map((s) => saved(s)), '2026-12-30');
-  assert.deepEqual([t.get('ask-coverage')!.unknownWait, t.get('withdraw-50-covered')!.unknownWait, t.get('withdraw-50')!.unknownWait], [true, true, false]);
+  assert.deepEqual([t.get('send-question')!.unknownWait, t.get('ask-coverage')!.unknownWait, t.get('withdraw-50-covered')!.unknownWait, t.get('withdraw-50')!.unknownWait], [true, true, true, false]);
   assert.deepEqual([t.get('ask-coverage')!.startBy, t.get('ask-coverage')!.status], ['2027-01-01', 'open']);
+  // Writing has to happen a working day before the answer is needed, and the wait for it is on top of that.
+  assert.deepEqual([t.get('send-question')!.startBy, t.get('send-question')!.status], ['2026-12-31', 'open']);
 });
 test('late to start, last day, passed', () => {
   const s = [step('a', '2027-01-04')];
@@ -61,4 +63,7 @@ test('a flag on a wrong date stays until the date changes; done stays done', () 
 test('steps that wait for each other give no date instead of a loop', () => {
   const t = at([step('a', null, { after: ['b'] }), step('b', null, { after: ['a'] })], '2026-12-30');
   assert.deepEqual([t.get('a')!.status, t.get('b')!.status], ['no-date', 'no-date']);
+});
+test('a plan that needs no list from the office has no question to send', () => {
+  assert.deepEqual(duPlan(turns, false, source).map((s) => [s.id, s.after]), [['withdraw-100', []], ['withdraw-100-covered', []], ['withdraw-50', []], ['withdraw-50-covered', []]]);
 });
