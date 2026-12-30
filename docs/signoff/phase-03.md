@@ -55,7 +55,7 @@ Self-test app, Redmi Note 14 5G, Android 16, HyperOS 3, 30 December 2026. The pi
 | Publisher cut off: "Unable to check", last good check stays | Passed |
 | Accept 65%, warning about both passages, undo, decline, restart, History | Passed |
 | Demo: correction, DU 18 December, approve, one letter changed, unknown send, block, restart, "did not arrive", new approval, made-up update ends it | Passed |
-| **Disconnected:** update received with review paused, app closed. Then airplane mode on, Wi-Fi off, cable out. A script on the phone opened the app twice and wrote down the screen | **Open. The first run did not count (below), and it is being repeated** |
+| **Disconnected:** update received with review paused, app closed. Then airplane mode on, Wi-Fi off, cable out. A script on the phone opened the app twice and wrote down the screen | Passed on the second run. **Before the cable came out:** one version, no result anywhere on the page. **Alone, 07:04:30 to 07:06:34:** first opening, Updates says "Looked at for this case"; second opening, the seven results. **Afterwards:** History has the text and exactly one review |
 
 The ONS text was put in by a button of the self-test app, not pasted by hand. Pasting is in the user's check.
 
@@ -64,6 +64,7 @@ The ONS text was put in by a button of the self-test app, not pasted by hand. Pa
 - **Three phone checks stopped part way**, because the script lost its place: it did not scroll back up, its swipe was swallowed by a text field, and one tap landed on a tab. The scripts were changed, not the app, and those parts were run again and passed.
 - **The first offline run proved nothing, although it looked right.** The test app still had the update from the connected run, so the text had been compared with it before the cable came out. History showed it: one version instead of two. The set-up now clears the test app and checks the whole page and History before the cable comes out.
 - **My commits first went onto the local `main` by mistake,** because the command that makes the branch had stopped early. Nothing was pushed. They are on `phase-03` now, and local `main` is back at the signed-off `c9db2ae`.
+- In the counted offline run, the first opening landed on Updates and not on the case page, through a stray tap by the script or a touch. So the seven results were seen on the second opening only.
 - One set-up was cut short because my own trial script was still running on the phone. It was done again.
 - In a test, an approval and an update that arrive together end with "a source changed". That is the safe order, so the test was corrected, not the app.
 - The planned web server package was not installed. The publisher uses Python's own server in front of the same API, so nothing was added.
@@ -78,6 +79,7 @@ The ONS text was put in by a button of the self-test app, not pasted by hand. Pa
 - A bare number such as "62%" may bring a question after an update, but never a new number.
 - If the phone stops the app after a place for a copy was chosen, an empty file can be left there.
 - The update reaches the phone only while `scripts/publisher.ps1` runs on the PC and the cable is in.
+- **A case that is opened in the first moment after the app starts may still show the state before a waiting update.** Opening it again shows the update. Accepting from such a page is refused, never done wrongly.
 - The keyboard, the clipboard, and the place chosen for a copy are outside the app's protection.
 - Everything about sending is simulated. The app has no code that can send.
 
