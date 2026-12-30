@@ -10,21 +10,28 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
 
 /**
  * The reminders of the plans, as far as a locked phone may know them: a random ID and a time each, and one general sentence.
- * Alarms are the ordinary ones, so Android may bring them late. Nothing here can name a case, because it has no name.
+ * Alarms are the ordinary ones, so Android may bring them late. Each has a background job beside it for phones that drop alarms.
+ * Nothing here can name a case, because it has no name.
  */
 internal object Reminders {
   private const val FILE = "unfoldit-reminders"
   private const val CHANNEL = "reminders"
   private const val NOTICE = 2
+  private const val JOBS = "unfoldit-reminder"
   const val FIRE = "com.unfoldit.vault.REMIND"
   const val TAPPED = "com.unfoldit.OPEN_REMINDER"
   private const val LATE = 24 * 3_600_000L
@@ -54,10 +61,14 @@ internal object Reminders {
     Intent(context, ReminderReceiver::class.java).setAction(FIRE).setData(Uri.parse("unfoldit://reminder/${Uri.encode(id)}")), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   private val manager: (Context) -> AlarmManager = { it.getSystemService(AlarmManager::class.java) }
 
+  private fun job(context: Context, id: String, wait: Long) = WorkManager.getInstance(context).enqueueUniqueWork("$JOBS-$id", ExistingWorkPolicy.REPLACE,
+    OneTimeWorkRequest.Builder(ReminderWorker::class.java).setInitialDelay(wait, TimeUnit.MILLISECONDS).setInputData(Data.Builder().putString("id", id).build()).addTag(JOBS).build())
+
   /** Replaces all. A time that has already gone is left out: the user is in the app and sees it there. */
   @Synchronized fun set(context: Context, items: List<Map<String, Any?>>, words: String) {
     val old = list(context)
     old.forEach { manager(context).cancel(alarm(context, it.id)) }
+    WorkManager.getInstance(context).cancelAllWorkByTag(JOBS)
     val new = items.map { One(it["id"] as String, it["at"] as String, (it["notAfter"] as Number?)?.toLong()) }
     // The self-test app's trial stays when the plans' list is replaced. Deleting everything (no words) removes it too.
     val trial = if (words.isEmpty() || new.any { it.id.startsWith("trial") }) emptyList() else old.filter { it.id.startsWith("trial") }
@@ -71,7 +82,7 @@ internal object Reminders {
     var due = false
     val left = list(context).filter { one ->
       val at = time(one)
-      if (at > now) { manager(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, one.id)); true }
+      if (at > now) { manager(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm(context, one.id)); job(context, one.id, at - now); true }
       else { if (missed && now - at <= LATE) due = true; false }
     }
     keep(context, left)
