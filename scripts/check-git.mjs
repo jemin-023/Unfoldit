@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { forbidden, isReadingFixture, readingProblems, secretIn } from './git-rules.ts';
+import { digestsOfFile } from './evaluate.ts';
+import { forbidden, holdoutLeaks, isReadingFixture, readingProblems, secretIn } from './git-rules.ts';
 
 const cwd = join(import.meta.dirname, '..');
 const git = (...a) => execFileSync('git', a, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
@@ -20,6 +21,9 @@ for (const p of ours) {
 const reading = [...new Set([...tracked, ...staged])].flatMap((p) => { const rel = isReadingFixture(p); return rel && existsSync(join(cwd, p)) ? [{ path: rel, sha256: createHash('sha256').update(readFileSync(join(cwd, p))).digest('hex') }] : []; });
 let sources = null; try { sources = JSON.parse(readFileSync(join(cwd, 'packages/fixtures/reading/papers/sources.json'), 'utf8')); } catch { /* absent or unreadable: every file then lacks an entry */ }
 errors.push(...readingProblems(reading, sources));
+// The unseen cases of the studies stay outside the repository.
+const { holdout } = JSON.parse(readFileSync(join(cwd, 'packages/evaluation/register.json'), 'utf8'));
+if (holdout) errors.push(...holdoutLeaks([...new Set([...tracked, ...staged])].filter((p) => existsSync(join(cwd, p))).map((path) => ({ path, digests: digestsOfFile(readFileSync(join(cwd, path))) })), holdout.files));
 const base = '05c1b0927702a2ec562ed87c6c46ab8e84613bb4';
 const changed = git('diff', '--name-only', '-z', base, '--', 'UnfoldIt_Final/Sources');
 if (changed.length) errors.push(`archived originals changed: ${changed.join(', ')}`);

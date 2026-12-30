@@ -298,11 +298,15 @@ Each expansion in Phases 11 to 13 declares its supported source, language, forma
 - **Your phone check:** a) an unanswerable question on a partly unread paper gives the wording above; b) another phone scans the QR and sees status, never your result; c) a reviewer approves text and speech; d) disconnect Drive and access stops.
 
 ### Phase 13 · iPhone
+*Skipped on the owner's word, 31 December 2026: the build is for the hackathon and Android is enough. No Swift was written, and nothing below was done.*
+
 - Swift modules with the same `core` and tests, plus iOS tests for lifecycle, storage, repair in each format, calendar, privacy and recovery.
 - **You provide:** Apple Developer account, iPhone, and a Mac or cloud build. If these are missing, the Android release continues without it.
 - **Your phone check:** repeat every applicable check from Phases 1 to 12.
 
 ### Phase 14 · Evaluation and release (chapter 17)
+*Android only. The definitions, tools and materials are built, the studies that need people are not run: [phase-14.md](signoff/phase-14.md).*
+
 Definitions, the six comparators, safety stops, scoring and thresholds are locked **before** collecting data. The final holdout stays outside the repo, app package and CI logs. Any case used for debugging becomes development data. All failed and abstained cases are reported. People run these studies; I prepare materials and calculate results.
 
 | Study | Size and threshold |

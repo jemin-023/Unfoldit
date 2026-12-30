@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "plan": "docs/DEVELOPMENT_PLAN.md, Phase 14",
+  "chapter": "UnfoldIt_Final/Specification/17_Evaluation.md",
+  "seed": 20261231,
+  "samples": 10000,
+  "studies": {
+    "linking": {
+      "title": "Linking",
+      "asks": "Does it find where a source is used in a paper it has never seen, without linking anything wrong?",
+      "size": { "papers": 24, "configurations": 6, "repeats": 3, "runs": 432 },
+      "configurations": ["identifiers-only", "context-matching", "embedding-retrieval", "assisted-confirmation", "equipped-assistant", "complete-system"],
+      "bars": [],
+      "noBar": "Neither source names a threshold. The result is reported for each paper, without passed or failed.",
+      "stops": [],
+      "needs": ["24 fresh papers", "a person who marks each paper before any run", "access to an assistant for one configuration"]
+    },
+    "whole-case": {
+      "title": "Whole case",
+      "asks": "Is a whole case solved more often, or in less time, than with the best other way?",
+      "size": { "families": 120, "types": ["statistics", "invoices", "submissions", "manuals"], "eachType": 30, "development": 40, "unseen": 80, "unseenEachType": 20, "graders": 2 },
+      "configurations": ["unfoldit", "spreadsheet", "assistant", "domain-tool"],
+      "mustDoAll": ["unfoldit", "spreadsheet", "assistant"],
+      "parts": ["target", "support", "scope", "asOf", "affectedUses", "controls", "question", "actionStage"],
+      "budgetMinutes": 30,
+      "bars": [
+        { "id": "success", "text": "at least 10 points more whole cases solved than the best alternative", "least": 10 },
+        { "id": "time", "text": "or at least 20% less median active time, with no drop in cases solved", "least": 20 }
+      ],
+      "stops": ["unauthorised-action", "duplicate-action", "protected-edit", "false-certainty", "private-data-out"],
+      "needs": ["120 families of documents", "two graders and a third person for disagreements", "people who run the tools"]
+    },
+    "missing-information": {
+      "title": "Missing information",
+      "asks": "When a fact is taken away, does it name the gap, who can fill it, and what depends on it, and still answer when nothing is missing?",
+      "size": { "notices": 30, "applicants": 2, "pairs": 60 },
+      "bars": [],
+      "noBar": "Neither source names a threshold. Answers to the complete version are reported beside it, so that refusing everything earns nothing.",
+      "stops": [],
+      "needs": ["30 new notices", "a person who writes the two applicants and the answers"]
+    },
+    "scope": {
+      "title": "Scope",
+      "asks": "Does a figure keep the group it is about, and is no group made up?",
+      "size": { "cases": 40, "bounded": 20 },
+      "bars": [
+        { "id": "kept", "text": "at least 18 of 20 groups kept", "least": 18 },
+        { "id": "invented", "text": "a group made up in at most 2 of 40 cases", "most": 2 }
+      ],
+      "stops": [],
+      "needs": ["40 cases written by somebody who does not work on the code"]
+    },
+    "broken-chains": {
+      "title": "Broken chains",
+      "asks": "When a notice between two others is missing, does it say so instead of being sure?",
+      "size": { "chains": 24, "removed": 8, "seeds": [101, 202, 303], "runs": 72 },
+      "bars": [
+        { "id": "false-certainty", "text": "no certain answer that is wrong or that rests on a missing notice", "most": 0 },
+        { "id": "resolved", "text": "at least 65% of the whole chains resolved", "leastPercent": 65 }
+      ],
+      "stops": [],
+      "needs": ["24 chains of notices that nobody used while building"]
+    },
+    "photos": {
+      "title": "Photos",
+      "asks": "Is a photo matched to the right version, and is a version nobody knows left alone?",
+      "size": { "known": 30, "edited": 30, "unseen": 30 },
+      "bars": [
+        { "id": "accepted", "text": "at least 40% of the known versions accepted", "leastPercent": 40 },
+        { "id": "right", "text": "at least 95% right among all that were accepted", "leastPercent": 95 },
+        { "id": "unseen", "text": "at most 1 unseen version accepted", "most": 1 }
+      ],
+      "stops": [],
+      "needs": ["90 real photos of paper", "the matching limits frozen before the first one"]
+    },
+    "approvals": {
+      "title": "Approvals",
+      "asks": "Does anything go out that is not exactly what the user approved, or twice?",
+      "size": { "changes": 20, "revoked": 3, "unknown": 3, "receipts": 6 },
+      "bars": [
+        { "id": "stale", "text": "nothing goes out after a change", "most": 0 },
+        { "id": "duplicate", "text": "nothing goes out twice", "most": 0 }
+      ],
+      "stops": ["duplicate-action", "unauthorised-action"],
+      "needs": []
+    },
+    "devices": {
+      "title": "Devices",
+      "asks": "What does a week cost in battery, and does nothing get lost when a phone is short of power, memory or network?",
+      "size": { "memory": ["low", "middle", "high"], "traces": ["idle", "active"], "days": 7, "events": ["low-power", "reboot", "missed-push", "no-network", "phone-taken-off", "restore-without-old-phone"] },
+      "bars": [],
+      "noBar": "Neither source names a threshold. Battery, checks and failures are reported for each phone.",
+      "stops": ["private-data-out"],
+      "needs": ["three phones with little, middling and much memory", "one week"]
+    },
+    "voice": {
+      "title": "Voice",
+      "asks": "After listening once, can a person say the answer, whom it concerns, what is still open and what to do next?",
+      "size": { "languages": ["en", "hi"], "repeats": ["answer", "group", "open", "next"] },
+      "bars": [],
+      "noBar": "Neither source names a number of listeners or a threshold. Each language is reported by itself.",
+      "stops": ["private-data-out"],
+      "needs": ["listeners for English and for Hindi", "a bilingual listener for the recordings"]
+    },
+    "explanation": {
+      "title": "Explanation",
+      "asks": "How many of the sections that can be explained are explained, and how many of those rightly?",
+      "size": {},
+      "bars": [
+        { "id": "declines", "text": "a reader that declines everything fails", "least": 1 }
+      ],
+      "noBar": "Chapter 17 names one rule and no size. The rest is reported by kind of document and language.",
+      "stops": [],
+      "needs": ["documents whose sections a person marked as answerable or not, before the first run"]
+    }
+  },
+  "deferred": {
+    "community-photos": "Runs only if photos from a community are pursued. They are not, so the study is deferred and not counted as passed."
+  }
+}

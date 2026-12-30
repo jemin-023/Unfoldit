@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { permissionProblems } from './apk-rules.ts';
+import { manifestValue } from './release-rules.ts';
 
 const [apkArg, appId] = process.argv.slice(2);
 if (!apkArg || !appId) { console.error('usage: node scripts/check-apk.mjs <apk> <appId>'); process.exit(2); }
@@ -70,7 +71,7 @@ const sqlite = zip.read('lib/arm64-v8a/libexpo-sqlite.so');
 if (!sqlite) bad.push('no SQLite library'); else if (!sqlite.toString('latin1').includes('cipher_version')) bad.push('SQLCipher is not in the SQLite library');
 const hosts = zip.names.filter((n) => /^classes\d*\.dex$/.test(n) && zip.read(n).toString('latin1').includes('http://127.0.0.1:8765'));
 if (hosts.length !== 1) bad.push('the fixed publisher address is missing');
-const buildId = /com\.unfoldit\.BUILD_ID"[^\n]*\n[^\n]*android:value\([^)]*\)="([^"]+)"/.exec(manifest)?.[1] ?? '';
+const buildId = manifestValue(manifest, 'com.unfoldit.BUILD_ID');
 if (js && !js.includes(buildId)) bad.push('the JavaScript is from another build');
 const isTest = appId.endsWith('.selftest');
 if (js) for (const w of ['phase-02-sample', 'Start the lock trial']) if (js.includes(w) !== isTest) bad.push(isTest ? `the self-test app has no '${w}'` : `self-test content in this app: '${w}'`);
@@ -82,6 +83,6 @@ const bytes = readFileSync(apk);
 console.log(JSON.stringify({
   ok: bad.length === 0, problems: bad, appId: pkg?.[1], versionCode: Number(pkg?.[2]), buildId,
   apkSha256: createHash('sha256').update(bytes).digest('hex'), certSha256: /SHA-256 digest: ([0-9a-f]{64})/.exec(cert)?.[1] ?? '',
-  permissions, bytes: bytes.length,
+  permissions, bytes: bytes.length, feedHost: manifestValue(manifest, 'com.unfoldit.FEED_HOST'), proofScreens: js?.includes('Export proof report') ?? false,
 }, null, 2));
 process.exit(bad.length ? 1 : 0);

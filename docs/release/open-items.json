@@ -1,0 +1,22 @@
+{
+  "certSha256": "61e87509db3af57cada1e6488c51f0be18758652b566f521b31e5bbc8546bd89",
+  "team": ["Jemin", "Tarun"],
+  "released": null,
+  "items": [
+    { "id": "security-review", "stage": "14a", "what": "Independent security review", "who": "a security reviewer who does not work on the code, with docs/release/security-review.md", "for": "commit", "independent": true, "proof": null },
+    { "id": "clean-install", "stage": "14a", "what": "Clean install on a phone that never had the app", "who": "a phone, with docs/release/release-candidate.md", "for": "apk", "proof": null },
+    { "id": "upgrade", "stage": "14a", "what": "Update over the older app, with every case kept", "who": "a phone with the older app and cases in it", "for": "apk", "proof": null },
+    { "id": "phone-checks", "stage": "14a", "what": "Every open phone check of the earlier phases", "who": "a phone, with the list in docs/signoff/phase-12.md", "for": "apk", "proof": null },
+    { "id": "two-year-on-phone", "stage": "14a", "what": "The Two Year Test on the phone", "who": "a phone with the self-test app, on the cable", "for": "commit", "proof": null },
+    { "id": "words", "stage": "14a", "what": "Hindi words read by somebody who speaks it", "who": "a reader for Hindi", "for": "commit", "proof": null },
+    { "id": "privacy", "stage": "14b", "what": "Privacy text checked and accepted", "who": "the owner, and somebody with legal knowledge", "for": "decision", "proof": null },
+    { "id": "hosting", "stage": "14b", "what": "A public server with https, backups and somebody who watches it", "who": "the owner: a domain and a host", "for": "decision", "proof": null },
+    { "id": "sources", "stage": "14b", "what": "Every source and pack has an owner and a second person who reviews", "who": "two people for each", "for": "decision", "proof": null },
+    { "id": "support", "stage": "14b", "what": "A way to reach support, and one to ask for deletion", "who": "the owner: an address that somebody reads", "for": "decision", "proof": null },
+    { "id": "incident-owner", "stage": "14b", "what": "A named person for incidents, and a second one", "who": "the owner", "for": "decision", "proof": null },
+    { "id": "signing-key", "stage": "14b", "what": "The signing key has a second copy in a safe place", "who": "the owner. Without the key no phone can ever be updated", "for": "decision", "proof": null },
+    { "id": "rollback", "stage": "14b", "what": "Going back was tried once", "who": "two phones and the server", "for": "decision", "proof": null },
+    { "id": "natural-change", "stage": "14b", "what": "A real change of a real source was found and delivered", "who": "time, and the running server. Until then live detection is \"not yet observed\"", "for": "decision", "proof": null },
+    { "id": "decision", "stage": "14b", "what": "The decision to release", "who": "the owner, and nobody else", "for": "decision", "proof": null }
+  ]
+}
