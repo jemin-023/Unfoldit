@@ -364,3 +364,22 @@ test('a long text with no full stop is read in linear time and never gets a labe
   assert.ok(claims.length > 2000);
   assert.ok(Date.now() - t < 3000);
 });
+
+test('"<NP> of <value>" after a/an/the labels deposit without verbs or extra words', () => {
+  const c = claimsOf('The tenant must pay a deposit of ₹10,000, except where the lease is shorter than three months.').find((x) => x.kind === 'money')!;
+  assert.equal(labelOf(c.label), 'deposit');
+  assert.equal(claimsOf('The tenant must pay a refundable extra long security annual holding deposit of ₹10,000.').find((x) => x.kind === 'money')!.label.state, 'absent');
+  assert.equal(claimsOf('The tenant must pay a deposit that is due of ₹10,000.').find((x) => x.kind === 'money')!.label.state, 'absent');
+});
+
+test('leading clause before comma and "the" leaves the label as rent', () => {
+  const c = claimsOf('Subject to clause 14, the rent shall be ₹8,500 per month.').find((x) => x.kind === 'money')!;
+  assert.equal(labelOf(c.label), 'rent');
+});
+
+test('Hindi lead label up to 6 words ending in तिथि/तारीख/शुल्क/राशि is read verbatim', () => {
+  const c = claimsOf('प्रवेश की अंतिम तिथि २० दिसंबर २०२६ है।').find((x) => x.kind === 'date')!;
+  assert.equal(labelOf(c.label), 'प्रवेश की अंतिम तिथि');
+  assert.equal(claimsOf('प्रवेश २०२६ की अंतिम तिथि २० दिसंबर २०२६ है।').find((x) => x.kind === 'date')!.label.state, 'absent');
+  assert.equal(claimsOf('शुल्क देना होगा अंतिम तिथि २० दिसंबर २०२६ है।').find((x) => x.kind === 'date')!.label.state, 'absent');
+});

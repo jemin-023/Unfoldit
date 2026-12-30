@@ -412,6 +412,17 @@ const FRAME_B_RE = /^(.+?)\s+(?:has|have)\s+been(?:\s+further)?\s+(?:extended|re
 const FRAME_C_RE = /^(.+?)\s+of\s*$/i;
 const FRAME_D_RE = /^(.+?)\s+(?:falls|ends|begins|starts)\s+on\s*$/i;
 
+const HINDI_LABEL_HEADS = new Set(['तिथि', 'तारीख', 'शुल्क', 'राशि']);
+const HINDI_NOT_IN_NAME = new Set([
+  'है', 'हैं', 'था', 'थे', 'थी', 'थीं', 'हो', 'होगा', 'होगी', 'होंगे', 'होता', 'होती', 'होते', 'हुआ', 'हुई', 'हुए',
+  'कर', 'करें', 'करना', 'करने', 'करनी', 'किया', 'किये', 'किए', 'कीजिए', 'गया', 'गई', 'गए', 'गयी',
+  'जा', 'जाए', 'जाएगा', 'जाएगी', 'जाएंगे', 'जाता', 'जाती', 'जाते', 'रहा', 'रही', 'रहे',
+  'दे', 'दें', 'देना', 'देने', 'दिया', 'दी', 'दिए', 'ले', 'लें', 'लेना', 'लिया', 'लिये', 'लिए',
+  'भरें', 'भरना', 'भेजें', 'भेजना', 'पड़ता', 'पड़ेगा', 'चाहिए', 'सकता', 'सकती', 'सकते', 'सकेगा', 'सकेगी', 'सकेंगे',
+  'नहीं', 'ना', 'मत', 'यदि', 'अगर', 'सिवाय', 'अलावा', 'लेकिन', 'परंतु', 'किंतु', 'मगर', 'कृपया', 'नोट',
+]);
+const HINDI_LEAD_SKIP = new Set(['का', 'की', 'के', 'को', 'से', 'में', 'पर']);
+
 function frameLabel(before: string, sentStart: number): { np: string; from: number; group: string | null } | null {
   const viaOf = !FRAME_B_RE.test(before) && !FRAME_A_RE.test(before) && !FRAME_D_RE.test(before);
   const m = FRAME_B_RE.exec(before) ?? FRAME_A_RE.exec(before) ?? FRAME_D_RE.exec(before) ?? FRAME_C_RE.exec(before);
@@ -419,6 +430,10 @@ function frameLabel(before: string, sentStart: number): { np: string; from: numb
   let np = m[1], from = sentStart;
   const that = /.*\bthat\s+(?:the\s+|a\s+|an\s+)?/i.exec(np);
   if (that) { from += that[0].length; np = np.slice(that[0].length); }
+  else if (!viaOf) {
+    const commaThe = /.*,\s*the\s+/i.exec(np);
+    if (commaThe) { from += commaThe[0].length; np = np.slice(commaThe[0].length); }
+  }
   const lead = np.length - np.trimStart().length;
   from += lead;
   np = np.trim();
@@ -427,13 +442,26 @@ function frameLabel(before: string, sentStart: number): { np: string; from: numb
   let group: string | null = null;
   const split = /^(.+)\s+for\s+(.+)$/i.exec(np);
   if (split && isGroupPhrase(split[2]!.trim())) { np = split[1]!.trim(); group = split[2]!.trim(); }
-  const keys = wordList(np).map(wordKey);
-  if (keys.length < 1 || keys.length > 14) return null;
-  if (/[,;:"“”?!]/.test(np) || hasDigitOutsideBrackets(np)) return null;
-  if (keys.some((k) => FINITE_VERBS.has(k) || k === 'not' || k === 'no' || k === 'never')) return null;
-  if (NOT_IN_NAME.has(keys[0]!) || NAME_INNER.has(keys[0]!) || STOP_WORDS.has(keys.at(-1)!) || NAME_INNER.has(keys.at(-1)!)) return null;
-  if (!keys.some((k) => /\p{L}/u.test(k) && !STOP_WORDS.has(k))) return null;
-  if (viaOf && !LABEL_HEADS.has(keys.at(-1)!)) return null;
+  const validNp = (candidate: string, maxWords: number): boolean => {
+    const keys = wordList(candidate).map(wordKey);
+    if (keys.length < 1 || keys.length > maxWords) return false;
+    if (/[,;:"“”?!]/.test(candidate) || hasDigitOutsideBrackets(candidate)) return false;
+    if (keys.some((k) => FINITE_VERBS.has(k) || k === 'not' || k === 'no' || k === 'never')) return false;
+    if (NOT_IN_NAME.has(keys[0]!) || NAME_INNER.has(keys[0]!) || STOP_WORDS.has(keys.at(-1)!) || NAME_INNER.has(keys.at(-1)!)) return false;
+    if (!keys.some((k) => /\p{L}/u.test(k) && !STOP_WORDS.has(k))) return false;
+    if (viaOf && !LABEL_HEADS.has(keys.at(-1)!)) return false;
+    return true;
+  };
+  if (!validNp(np, 14)) {
+    if (!viaOf) return null;
+    const artOf = /.*\b(?:the|a|an)\s+/i.exec(m[1]);
+    if (!artOf) return null;
+    const shortFrom = sentStart + artOf[0].length;
+    const shortNp = m[1].slice(artOf[0].length).trim();
+    const shortKeys = wordList(shortNp).map(wordKey);
+    if (shortKeys.length < 1 || shortKeys.length > 6 || shortKeys.some((k) => NOT_IN_NAME.has(k)) || !validNp(shortNp, 6)) return null;
+    return { np: shortNp, from: shortFrom, group: null };
+  }
   return { np, from, group };
 }
 
@@ -491,6 +519,17 @@ function extractContext(
     if (plainName(name, sep ? 5 : 2) && (sep || LABEL_HEADS.has(lastKey))) {
       const at = from + raw.indexOf(name);
       setLabel(name, at, at + name.length);
+    }
+  }
+  if (out.label.state === 'absent' && sent.complete && !taken.some(([a, b]) => a >= sent.start && b <= start)) {
+    const leadRaw = text.slice(sent.start, start);
+    const leadName = leadRaw.trim();
+    if (leadName && !/[\d\u0966-\u096F,;:()]/.test(leadName) && /^[\p{Script=Devanagari}\p{M}][\p{Script=Devanagari}\p{M}\s]*$/u.test(leadName)) {
+      const keys = wordList(leadName).map(wordKey);
+      if (keys.length >= 1 && keys.length <= 6 && HINDI_LABEL_HEADS.has(keys.at(-1)!) && !HINDI_LEAD_SKIP.has(keys[0]!) && !keys.some((k) => HINDI_NOT_IN_NAME.has(k))) {
+        const at = sent.start + leadRaw.indexOf(leadName);
+        setLabel(leadName, at, at + leadName.length);
+      }
     }
   }
 
