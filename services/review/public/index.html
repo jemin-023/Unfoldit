@@ -1,12 +1,26 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UnfoldIt review</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;color:#122f45;background:#eff4f7;margin:3rem auto;max-width:40rem;padding:0 1rem}</style>
-<main>
+<link rel="stylesheet" href="/review.css">
+<script src="/review.js" defer></script>
+</head>
+<body>
+<header>
   <h1>Source review</h1>
-  <p>Nothing to review yet. Staff review of public sources starts in Phase 7.</p>
-  <p>This page only ever shows public sources. It never shows a private case.</p>
+  <p>Public sources only. This page never shows a private case.</p>
+  <p id="me"></p>
+</header>
+<main>
+  <p id="message" role="status"></p>
+  <form id="sign-in" hidden>
+    <label>Your code <input name="token" type="password" autocomplete="off" required></label>
+    <button>Sign in</button>
+  </form>
+  <section id="list" hidden></section>
+  <section id="one" hidden></section>
 </main>
+</body>
 </html>

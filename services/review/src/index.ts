@@ -1,4 +1,4 @@
 import { fileURLToPath } from 'node:url';
 
-/** Static page folder. A server is added in Phase 7. */
+/** The review page. services/api/app/staff_main.py serves it, on this PC only. */
 export const publicFolder = fileURLToPath(new URL('../public/', import.meta.url));

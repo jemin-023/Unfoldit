@@ -15,6 +15,7 @@ export * from './controller.ts';
 export * from './link-choices.ts';
 export * from './case-view.ts';
 export * from './feed.ts';
+export * from './directory.ts';
 export { CHAIN_START, chainOf, checkManifest, eventLine, type Hash, type Manifest, type ManifestProblem, type Verify } from './manifest.ts';
 export * from './patch.ts';
 export * from './approval.ts';

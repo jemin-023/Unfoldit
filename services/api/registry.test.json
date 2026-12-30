@@ -1,0 +1,28 @@
+[
+  {
+    "id": "demo-du",
+    "bundle": "demo-1",
+    "adapter": "du",
+    "url": "http://127.0.0.1:8770/",
+    "hosts": [
+      "127.0.0.1"
+    ],
+    "minutes": 360,
+    "review_hours": 12,
+    "stand_in": "Second reviewer",
+    "always": [
+      "notice.pdf"
+    ],
+    "about": {
+      "title": "Made-up admission notices",
+      "publisher": "UnfoldIt test publisher",
+      "names": [],
+      "identifiers": [],
+      "formerUrls": [],
+      "series": null,
+      "region": null,
+      "period": null,
+      "cites": []
+    }
+  }
+]

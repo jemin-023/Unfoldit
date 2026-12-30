@@ -24,7 +24,7 @@ def plan_due(db: sqlite3.Connection, now: datetime) -> int:
     with writing(db):
         rows = db.execute("SELECT id, url, next_try FROM source s WHERE paused = 0 AND (next_try IS NULL OR next_try <= ?) AND NOT EXISTS (SELECT 1 FROM job j WHERE j.source = s.id AND j.state <> 'done')", (stamp(now),)).fetchall()
         for r in rows:
-            db.execute("INSERT INTO job (source, slot, operation, worker_version, site) VALUES (?,?,'check',?,?) ON CONFLICT DO NOTHING", (r["id"], r["next_try"] or "first", VERSION, urlsplit(r["url"]).hostname))
+            db.execute("INSERT INTO job (source, slot, operation, worker_version, site) VALUES (?,?,'check',?,?) ON CONFLICT DO NOTHING", (r["id"], r["next_try"] or now.isoformat(), VERSION, urlsplit(r["url"]).hostname))
     return len(rows)
 
 
@@ -32,7 +32,7 @@ def lease(db: sqlite3.Connection, worker: str, now: datetime, seconds: int = 900
     with writing(db):
         r = db.execute(
             """SELECT id, source, tries FROM job j WHERE (state = 'waiting' OR (state = 'leased' AND lease_end <= :now))
-            AND NOT EXISTS (SELECT 1 FROM job o WHERE o.site = j.site AND o.id <> j.id AND o.state = 'leased' AND o.lease_end > :now) ORDER BY slot = 'first', slot, id LIMIT 1""",
+            AND NOT EXISTS (SELECT 1 FROM job o WHERE o.site = j.site AND o.id <> j.id AND o.state = 'leased' AND o.lease_end > :now) ORDER BY slot, id LIMIT 1""",
             {"now": stamp(now)},
         ).fetchone()
         if not r:

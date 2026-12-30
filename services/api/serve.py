@@ -1,31 +1,44 @@
-"""Runs the test publisher on this PC only, at 127.0.0.1:8765, with what is installed already.
+"""Runs everything on this PC: the public updates on 127.0.0.1:8765, the review page on 127.0.0.1:8766, and the worker.
 
-Every request goes through the real API. Only GET is answered, and only for the public update paths.
+uv run python serve.py            all three
+uv run python serve.py --quiet    without the worker, so that no site is asked
+
+Only 8765 may ever be given to a tunnel.
 """
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import sys
+import threading
 
-from fastapi.testclient import TestClient
+import uvicorn
 
-from app.main import app
+from app import staff_main
+from app.db import open_db, writing
+from app.main import app as public
+from app.publisher import sign_all
+from app.signing import load_key
+from app.worker import prepare, run
 
-client = TestClient(app, follow_redirects=False)
 
-
-class Handler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:
-        r = client.get(self.path, headers={"X-Installation": self.headers.get("X-Installation", "")}) if self.path.startswith("/v1/") else None
-        status, body = (r.status_code, r.content) if r is not None else (404, b"")
-        self.send_response(status)
-        self.send_header("Content-Type", r.headers.get("content-type", "application/json") if r is not None else "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, *args) -> None:
-        print(self.path, args[1] if len(args) > 1 else "", flush=True)
+def main() -> None:
+    db = open_db()
+    prepare(db)
+    with writing(db):
+        sign_all(db, load_key(), staff_main.revoked())
+    db.close()
+    end = threading.Event()
+    if "--quiet" not in sys.argv:
+        threading.Thread(target=run, args=(end.is_set,), daemon=True).start()
+    # No access log: it would hold addresses of people.
+    staff = uvicorn.Server(uvicorn.Config(staff_main.app, host="127.0.0.1", port=8766, log_level="warning", access_log=False))
+    staff.install_signal_handlers = lambda: None
+    threading.Thread(target=staff.run, daemon=True).start()
+    print("Updates: http://127.0.0.1:8765   Review: http://127.0.0.1:8766   (Ctrl+C stops both)", flush=True)
+    try:
+        uvicorn.run(public, host="127.0.0.1", port=8765, log_level="warning", access_log=False)
+    finally:
+        end.set()
+        staff.should_exit = True
 
 
 if __name__ == "__main__":
-    print("Test publisher: http://127.0.0.1:8765 (Ctrl+C stops it)", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+    main()

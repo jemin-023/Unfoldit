@@ -7,6 +7,7 @@ import pytest
 
 from app.db import open_db
 from app.fetch import Fetched
+from app.main import Limit, app
 from app.registry import load_registry, source_of
 
 RAW = Path(__file__).resolve().parents[3] / "packages" / "fixtures" / "raw"
@@ -20,6 +21,8 @@ HTML = {"content-type": "text/html;charset=utf-8"}
 def own_data(tmp_path, monkeypatch):
     """No test touches the real database of this PC."""
     monkeypatch.setenv("UNFOLDIT_API_DATA", str(tmp_path))
+    monkeypatch.delenv("UNFOLDIT_TEST_SOURCE", raising=False)
+    app.state.limit = Limit()
 
 
 @pytest.fixture

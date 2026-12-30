@@ -42,3 +42,12 @@ def test_a_paused_source_is_left_alone(db):
 def test_waits_grow_and_obey_the_site():
     assert [next_try(n, None, 360).total_seconds() / 60 for n in range(6)] == [360, 5, 30, 120, 360, 360]
     assert next_try(1, 7200, 360) == timedelta(hours=2)
+
+
+def test_checking_at_once_works_again_and_again(db):
+    for n in range(3):
+        db.execute("UPDATE source SET next_try = NULL WHERE id = 'du-admissions'")
+        db.execute("UPDATE source SET next_try = '2099-01-01T00:00:00Z' WHERE id <> 'du-admissions'")
+        now = T0 + timedelta(seconds=n)
+        plan_due(db, now)
+        assert done(db, lease(db, "a", now), now)
