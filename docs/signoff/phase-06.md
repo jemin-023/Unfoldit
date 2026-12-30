@@ -1,6 +1,6 @@
 # Phase 6 sign-off
 
-**Status: engineering checks passed for the Office module, Word export, and vault migration. The public-paper benchmark and user phone sign-off are pending.**
+**Status: engineering checks passed for the Office module, Word export, and vault migration. The public-paper benchmark ran and missed its acceptance criteria. User phone sign-off is pending.**
 
 ## Builds
 
@@ -33,12 +33,11 @@ The self-test APK was installed as an update to UnfoldIt Test. The pilot APK is 
 
 ## Linking benchmark
 
-The frozen build linked 352 of 503 clear uses with zero wrong automatic links on the reused practice drafts. Phase 6's automatic-linking target is evaluated on fresh public papers. All ten frozen code and data files and all six original public papers matched the freeze record. The packet contains 12 passages and 348 marked positions and stays outside Git, in `D:/UnfoldIt-tools/temp/public-docs/test/for-the-ais.txt`. The three independent answer files are pending. The one-shot scorer has yet to run. Suggestions remain subject to user confirmation where the linker is unsure.
+The frozen build linked 352 of 503 clear uses with zero wrong automatic links on the reused practice drafts. Phase 6's automatic-linking target is evaluated on fresh public papers. All ten frozen code and data files and all six original public papers matched the freeze record. The packet contains 12 passages and 348 marked positions and stays outside Git, in `D:/UnfoldIt-tools/temp/public-docs/test/for-the-ais.txt`. ChatGPT, Gemini Helium, and Gemini Neon each marked all 348 positions without seeing one another's answers or the linker output. ChatGPT received the whole packet as text. The Gemini models received the same source list and passages in batches because their interfaces failed to process some larger requests. For two passages, individual groups of positions were marked with the whole passage available as context. They agreed on 335 positions. The user delegated the other 13 decisions to Codex. The [frozen benchmark report](phase-06-unseen.md) records 10 clear uses against the minimum of 20, zero correct automatic links, and one wrong automatic link across editions. These marks were entirely AI-generated. The result gives no basis to expand automatic linking.
 
 The synthetic documents for the user check are in `Downloads/UnfoldIt-Phase6-1c33af9` on the test phone. The fixtures include the staff report, library survey, promise, contract, and both invoice totals.
 
 ## Pending sign-off
 
-- Collect the three independent marks in Chrome, have the user settle disagreements, and run the frozen scorer once.
 - Run the user's phone checklist in the [Phase 6 plan](../plans/phase-06.md#your-phone-check), including opening the exported phone copy in Word, confirming a user-supplied source across reopening, and checking earlier cases in the pilot upgrade.
 - Wait for the user's phone sign-off before merging, tagging, or pushing Phase 6.
