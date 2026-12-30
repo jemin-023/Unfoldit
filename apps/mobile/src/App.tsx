@@ -9,6 +9,8 @@ import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
 import { waitingExport } from './export';
 import { waitingFile } from './office';
+import { refreshPlans } from './case/plan';
+import { syncReminders } from './reminders';
 import { Home } from './screens/home';
 import { Intake } from './screens/intake';
 import { PaperIntake } from './screens/paper';
@@ -49,11 +51,14 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>(() => (native.noticeTapped() ? 'updates' : 'home')), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
+  const [tab, setTab] = useState<Tab>(() => (native.noticeTapped() ? 'updates' : (native.reminderTapped(), 'home'))), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
   // The notification was tapped while the app was still open behind it.
   useEffect(() => { const tap = native.addListener('onNoticeTapped', () => { if (native.noticeTapped()) { setRoute(null); setTab('updates'); } }); return () => tap.remove(); }, []);
+  useEffect(() => { const tap = native.addListener('onReminderTapped', () => { if (native.reminderTapped()) { setRoute(null); setTab('home'); } }); return () => tap.remove(); }, []);
+  // The reminders follow the plans. Every move between screens comes after something that may have changed one: a step, a deleted case, an update taken in.
+  useEffect(() => { session.run(async (v) => { await refreshPlans(v); await syncReminders(v, native, t('steps.reminderWords'), new Date()); }).catch(() => undefined); }, [tab, route]);
   // Files that no draft names any more are wiped now, because only an open vault knows them.
   useEffect(() => { session.run(sweep).catch(() => undefined); }, []);
   useEffect(() => {

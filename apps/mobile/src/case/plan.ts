@@ -1,6 +1,6 @@
 /** The plan of a case: what the rules propose, what the user keeps, and what an answer or a rejection changes. */
 import {
-  addDays, duCase, duPlan, INDIA, mergePlan, timeline, WEEKENDS, whenAnswerChanges, type CivilDate, type DuView, type PlanStep, type ReadClaim, type Reply, type StepSpec, type Timing,
+  addDays, duCase, duPlan, INDIA, isStale, mergePlan, timeline, WEEKENDS, whenAnswerChanges, type CivilDate, type DuView, type Handoff, type PlanStep, type ReadClaim, type Reply, type StepSpec, type Timing,
 } from '@unfoldit/core';
 import type { OpenCase, Vault } from '@unfoldit/store';
 import { askedNow, duInput, factsOf } from './build.ts';
@@ -99,4 +99,16 @@ export async function nextStep(vault: Vault, today: CivilDate): Promise<NextStep
     }
   }
   return best && { caseId: best.caseId, step: best.step, timing: best.timing };
+}
+
+/** Drafts that were given to another app: those the user has said nothing about, and the cases whose papers changed since. */
+export async function handoffNews(vault: Vault): Promise<{ waiting: Handoff[]; stale: string[] }> {
+  const stale: string[] = [];
+  for (const { id } of await vault.listCases()) {
+    const handoffs = await vault.handoffs(id);
+    if (!handoffs.length) continue;
+    const c = await vault.openCase(id);
+    if (c && handoffs.some((h) => isStale(h, c.evaluation.sourceVersions))) stale.push(id);
+  }
+  return { waiting: await vault.waitingHandoffs(), stale };
 }

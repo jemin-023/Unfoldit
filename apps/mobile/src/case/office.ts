@@ -1,7 +1,8 @@
 /** The question to the office: a first draft written by code, what may go with it, and the simulated send. Nothing here can really send. */
-import { SAMPLE_OFFICE, SUBJECT, checkApproval, contactsIn, type Approval, type Attachment, type Attempt, type Channel, type Contact, type Ended, type Handoff, type OfficeAction, type OfficeContent, type Receipt } from '@unfoldit/core';
+import { SAMPLE_OFFICE, SUBJECT, WEEKENDS, checkApproval, contactsIn, followUpDue, type Approval, type Attachment, type Attempt, type Channel, type CivilDate, type Contact, type Ended, type Handoff, type OfficeAction, type OfficeContent, type Receipt, type Reply } from '@unfoldit/core';
 import type { OfficeState, OpenCase, Vault } from '@unfoldit/store';
 import type { Updates } from '../updates-core.ts';
+import { clockNow } from '../reminders.ts';
 import { factsOf } from './build.ts';
 import { COVERED_ID, page } from './example.ts';
 
@@ -67,6 +68,14 @@ export function followUpContent(now: OfficeContent, first: Handoff, sentOn: stri
     ...content, followUpOf: first.id, heading: `Reminder: question about the Ph.D. admission notice [${first.reference}]`,
     text: ['Dear Sir or Madam,', '', `On ${sentOn} I wrote to you (reference ${first.reference}) and asked for the official list of the departments covered by the extended last date of admission.`, '', 'I have not received the list. Could you please send it, or tell me where it is published?', '', 'Thank you.'].join('\n'),
   };
+}
+
+/** The one follow-up: after you say the question was sent, while no reply answers it, and before the deadline is over. */
+export function followUpFor(handoffs: readonly Handoff[], replies: readonly Reply[], deadline: CivilDate | null, today: CivilDate): { first: Handoff; on: CivilDate } | null {
+  const first = handoffs.find((h) => h.action === 'ask-office' && h.userSaid === 'sent');
+  if (!first) return null;
+  const on = followUpDue({ sent: clockNow(new Date(first.createdAt)).date, deadline, today, resolved: replies.some((r) => r.label === 'answered'), cancelled: false, made: handoffs.filter((h) => h.action === 'follow-up' && h.userSaid !== 'not-sent').length }, WEEKENDS);
+  return on && { first, on };
 }
 
 export type SendResult = { ok: true; attempt: Attempt } | { ok: false; reason: Ended | 'none' };

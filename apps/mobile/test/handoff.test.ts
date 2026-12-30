@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import type { CivilDate, Reply } from '@unfoldit/core';
 import { PAGE_IDS, page } from '../src/case/example.ts';
 import { newDuCase } from '../src/case/build.ts';
-import { actionOf, approvalFor, followUpContent, forChannel, newContent, officialContacts, reserveSend } from '../src/case/office.ts';
+import { actionOf, approvalFor, followUpContent, forChannel, newContent, followUpFor, officialContacts, reserveSend } from '../src/case/office.ts';
+import { handoffNews } from '../src/case/plan.ts';
 import { handOver, type Opener } from '../src/handoff.ts';
 import { world } from './world.ts';
 
@@ -76,4 +78,27 @@ test('the files the app can hand over are exactly the packed public notices', ()
   const kotlin = readFileSync(join(import.meta.dirname, '../modules/vault/android/src/main/java/com/unfoldit/vault/PublicAssets.kt'), 'utf8');
   assert.deepEqual([...kotlin.matchAll(/to \("([^"]+\.pdf)" to/g)].map((m) => m[1]).sort(), readdirSync(join(import.meta.dirname, '../../../packages/fixtures/raw/du')).filter((f) => f.endsWith('.pdf')).sort());
   for (const id of PAGE_IDS) assert.ok(kotlin.includes(`"${id}" to ("${page(id, false).asset}"`), id);
+});
+const day = (s: string) => s as CivilDate;
+test('one follow-up is offered, only after you say it was sent and while nothing answers it', async () => {
+  const o = await phone(); await o.approve(); await o.go();
+  const ask = async (today: string, replies: Reply[] = []) => followUpFor(await o.vault.handoffs('c'), replies, day('2027-01-04'), day(today));
+  assert.equal(await ask('2027-01-01'), null, 'not said to be sent');
+  const [first] = await o.vault.handoffs('c');
+  await o.vault.saySent('c', first!.id, 'sent');
+  assert.equal((await ask('2027-01-01'))!.first.id, first!.id);
+  assert.equal(await ask('2027-01-05'), null, 'the deadline is over');
+  assert.equal(await ask('2027-01-01', [{ id: 'r', caseId: 'c', about: first!.id, text: 'x', label: 'answered', addedAt: '' }]), null);
+  const draft = (await o.state()).draft!;
+  await o.vault.saveOffice('c', followUpContent(draft, first!, '30 December 2026'), 'action');
+  assert.equal(await o.approve(), 'approved');
+  assert.ok((await o.go()).ok);
+  assert.equal(await ask('2027-01-01'), null, 'one follow-up only');
+});
+test('the home screen knows which cases wait for your word, and which rest on a paper that changed', async () => {
+  const o = await phone(); await o.approve(); await o.go();
+  assert.deepEqual(await handoffNews(o.vault), { waiting: [(await o.vault.handoffs('c'))[0]], stale: [] });
+  await o.vault.saySent('c', (await o.vault.handoffs('c'))[0]!.id, 'sent');
+  await o.updates.nextForDemo(o.vault, 's');
+  assert.deepEqual(await handoffNews(o.vault), { waiting: [], stale: ['c'] });
 });

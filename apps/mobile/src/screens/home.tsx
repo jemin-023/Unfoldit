@@ -1,3 +1,4 @@
+import type { Handoff } from '@unfoldit/core';
 import type { AlertGroup, CaseRow, Staged } from '@unfoldit/store';
 import { useEffect, useState } from 'react';
 import type { Route } from '../App';
@@ -5,7 +6,10 @@ import { localDay, lowSpace, newId, session, useApp, useWork } from '../session'
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import capture, { type Refused, type Waiting } from '../../modules/vault/src/capture';
 import { isPaper, sweep } from '../capture';
+import { handoffNews, nextStep, type NextStep } from '../case/plan';
 import { isReplay } from '../case/text';
+import { today, useStepWords } from './plan';
+import { DidYouSend } from './replies';
 import { updates, useNews } from '../updates';
 import { Alerts } from './alerts';
 import { addDemo } from './intake';
@@ -28,7 +32,8 @@ export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => voi
 export function Home({ go }: { go: (r: Route) => void }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
   const [cases, setCases] = useState<CaseRow[] | null>(null), [alerts, setAlerts] = useState<AlertGroup[]>([]), [missed, setMissed] = useState<string[]>([]), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false), [refused, setRefused] = useState<Refused | null>(null);
-  const load = async () => { setAlerts(await session.run((v) => v.alerts())); setMissed([...new Set((await session.run((v) => updates.missed(v))).map((m) => m.caseId))]); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
+  const [next, setNext] = useState<NextStep | null>(null), [news, setNews] = useState<{ waiting: Handoff[]; stale: string[] }>({ waiting: [], stale: [] }), words = useStepWords();
+  const load = async () => { setNext(await session.run((v) => nextStep(v, today()))); setNews(await session.run(handoffNews)); setAlerts(await session.run((v) => v.alerts())); setMissed([...new Set((await session.run((v) => updates.missed(v))).map((m) => m.caseId))]); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
   useEffect(() => { work(load); }, []);
   useNews(() => work(load));
   // What came from the share menu, or was still on its way when the app locked.
@@ -63,6 +68,17 @@ export function Home({ go }: { go: (r: Route) => void }) {
           </Row>
         </Card>
       ))}
+      {news.waiting.slice(0, 1).map((h) => <DidYouSend key={h.id} handoff={h} done={() => work(load)} />)}
+      {news.stale.slice(0, 3).map((id) => <Tap key={id} id="home-stale" tone="attention" label={t('home.stale')} onPress={() => go({ at: 'case', id })}><Status sign="!" words={t('home.stale')} /></Tap>)}
+      {next && (
+        <Tap id="home-next" tone={next.timing.status === 'open' ? 'good' : 'attention'} label={`${t('home.next')}. ${words(next.step)}`} onPress={() => go({ at: 'case', id: next.caseId })}>
+          <Strong>{t('home.next')}</Strong>
+          <Strong>{words(next.step)}</Strong>
+          <Body>{next.timing.official ? t('steps.official', { date: date(next.timing.official) }) : t('steps.officialNone')}</Body>
+          <Body>{next.timing.startBy ? t('steps.start', { date: date(next.timing.startBy) }) : t('steps.startNone')}</Body>
+          <Body>{next.step.target ? t('steps.target', { date: date(next.step.target) }) : t('steps.targetNone')}</Body>
+        </Tap>
+      )}
       <Alerts groups={alerts} go={go} />
       {missed.length > 0 && <Notice id="missed">{t('watch.missedHome', { count: missed.length })}</Notice>}
       {cases.filter((c) => missed.includes(c.id)).slice(0, 5).map((c) => <CaseCard key={`missed-${c.id}`} c={c} go={go} />)}

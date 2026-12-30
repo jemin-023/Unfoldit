@@ -25,6 +25,7 @@ import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
 import { PlanPart } from './plan';
+import { HandoffWarnings } from './replies';
 import { WatchCard } from './watch';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
@@ -103,6 +104,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
+      {at === 'case' && !old && <HandoffWarnings c={c} />}
       {(tab === 'answer' || tab === 'evidence') && (
         <Listen id="listen" about="private" what={`case/${c.id}/${shown.old ?? c.revision}/${tab}`} lines={(l) => (view.kind === 'du'
           ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).filter((n) => n.madeUp).map((n) => n.id)))
