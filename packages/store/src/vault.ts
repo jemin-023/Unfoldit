@@ -3,20 +3,30 @@ import { expiryOf, matchReceipt, unresolved, type Approval, type Asked, type Att
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { literalQuery, spelled } from './search.ts';
 
-export type CaseKind = 'du' | 'ons' | 'text';
+export type CaseKind = 'du' | 'ons' | 'text' | 'compare';
+/** What two compared texts are to each other. */
+export type Pair = 'promise' | 'invoice' | 'checklist';
 export type Goal = 'explain' | 'check';
 export interface SavedFact { name: string; state: 'known' | 'absent' | 'unread' | 'unavailable' | 'disputed' | 'inapplicable'; type: 'number' | 'date' | 'boolean' | 'text' | null; value: string | null; standing: 'actual' | 'hypothetical'; source: string }
 export interface SavedLine { line: number; text: string | null; box: string | null }
-export interface SavedDocument { id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[] }
+export interface SavedDocument { id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[];
+  /** The original it was read from, and what of it was not read. */
+  fileId?: string; unread?: string[] }
+export interface FileInfo { id: string; name: string; format: 'docx' | 'xlsx' | 'pptx' }
+export interface StoredFile extends FileInfo { bytes: Uint8Array; sha256: string }
+/** A source the user added, with every version of it. It is the user's word that it is the source, nobody else's. */
+export interface SuppliedSource { id: string; title: string; removed: boolean; versions: { number: number; text: string; addedOn: string; fileId: string | null }[] }
+export type SuppliedChange = { id: string; title: string; text: string; addedOn: string; fileId?: string } | { id: string; remove: true }
 export interface SavedEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: Record<string, string>; status: string; attention: boolean; result: unknown }
 /** What changed, as a code and values. It is put into words only on the screen. */
-export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'accept' | 'decline' | 'undo' | 'edit'; [value: string]: Param }
+export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'accept' | 'decline' | 'undo' | 'edit' | 'source-added' | 'source-newer' | 'source-removed' | 'compared'; [value: string]: string | number | null }
 
 export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string; documents: SavedDocument[]; facts: SavedFact[]; evaluation: SavedEvaluation; uses?: SavedUse[]; links?: Link[]; stagingId?: string;
   /** The demo set it belongs to. Only such a case ever takes in made-up updates. */
   scenarioId?: string;
   /** Updates that were already here when the case was made. */
-  events?: EventRecord[]; reviews?: PassageReview[] }
+  events?: EventRecord[]; reviews?: PassageReview[];
+  files?: StoredFile[]; pair?: Pair }
 export interface Change {
   note: ChangeNote; evaluation: SavedEvaluation;
   /** All facts of the new revision. Left out: the same as before. */
@@ -27,6 +37,7 @@ export interface Change {
   links?: Link[]; reviews?: PassageReview[];
   /** Every figure of the text as it is read now. One that is not saved yet is added. */
   uses?: SavedUse[];
+  files?: StoredFile[]; supplied?: SuppliedChange;
 }
 export interface Relinked { links: Link[]; evaluation: SavedEvaluation; uses?: SavedUse[]; reviews?: PassageReview[] }
 export interface SavedUse {
@@ -46,9 +57,9 @@ export interface EditRow { seq: number; useId: string | null; passageId: string;
 export type NewEdit = Omit<EditRow, 'seq' | 'revision' | 'undone' | 'useId'> & { useId: string };
 /** A new version of the text with everything that belongs to it. */
 export interface TextChange { note: ChangeNote; document: SavedDocument; uses: SavedUse[]; links: Link[]; reviews: PassageReview[]; evaluation: SavedEvaluation; edit?: NewEdit; undo?: number }
-export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string; scenarioId: string | null; basis: 'feed' | 'corrected' }
+export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string; scenarioId: string | null; basis: 'feed' | 'corrected'; pair: Pair | null }
 export interface RevisionRow { revision: number; note: ChangeNote; createdAt: string; evaluation: SavedEvaluation }
-export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[] }
+export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[]; files: FileInfo[]; supplied: SuppliedSource[] }
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
 export interface UpdateLogRow { caseId: string; at: string; outcome: AppliedEvent['outcome']; event: FeedEvent; release: FeedRelease; title: string; kind: CaseKind; scenarioId: string | null; attention: number }
@@ -66,10 +77,10 @@ export interface Staged<T> { id: string; payload: T; createdAt: number }
 export const useId = (documentId: string, u: Pick<Use, 'start' | 'end' | 'operation'>): string => `${documentId}:${u.start}-${u.end}:${u.operation}`;
 export const DRAFT_HOURS = 24;
 
-const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, e.status
+const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, c.pair, e.status
   FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision`;
 type RawCase = Omit<CaseRow, 'attention' | 'pinned'> & { attention: number; pinned: number };
-const caseRow = (r: RawCase): CaseRow => ({ ...r, attention: r.attention === 1, pinned: r.pinned === 1 });
+const caseRow = (r: RawCase): CaseRow => ({ ...r, kind: r.pair ? 'compare' : r.kind, attention: r.attention === 1, pinned: r.pinned === 1 });
 interface RawEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: string; status: string; result: string }
 const evaluationRow = (r: RawEvaluation, attention: boolean): SavedEvaluation => ({ checkedOn: r.checkedOn, rulesVersion: r.rulesVersion, sourceVersions: JSON.parse(r.sourceVersions) as Record<string, string>, status: r.status, attention, result: JSON.parse(r.result) });
 
@@ -114,8 +125,9 @@ export class Vault {
       // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save.
       if (!(await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId))) return { ok: false, reason: 'gone' };
     }
-    await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id) VALUES (?,?,?,?,1,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null);
+    await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id, pair) VALUES (?,?,?,?,1,?,?,?,?,?)', c.id, c.kind === 'compare' ? 'text' : c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null, c.pair ?? null);
     await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
+    await this.#files(tx, c.id, c.files ?? []);
     await this.#documents(tx, c.id, 1, c.documents);
     await this.#facts(tx, c.id, 1, c.facts);
     await this.#uses(tx, c.id, c.uses ?? []);
@@ -287,6 +299,7 @@ export class Vault {
         reviews: await tx.all<PassageReview & Record<string, never>>('SELECT r.passage_id AS passageId, r.event_id AS eventId, r.evidence, r.state FROM passage_review r JOIN passage p ON p.id = r.passage_id WHERE p.case_id = ? ORDER BY r.event_id, r.passage_id', id),
         ...c, evaluation: evaluationRow(evaluation, c.attention), uses, links: links.map((l) => JSON.parse(l.link) as Link), choices: await this.#choices(tx, id),
         documents: await this.#readDocuments(tx, id, c.revision),
+        files: await tx.all<FileInfo & Record<string, never>>('SELECT id, name, format FROM file WHERE case_id = ? ORDER BY rowid', id), supplied: await this.#supplied(tx, id),
         facts: await tx.all<SavedFact>('SELECT name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ? ORDER BY name', id, c.revision),
         asked: await tx.all<Asked>('SELECT fact, reply FROM question_asked WHERE case_id = ? ORDER BY seq', id),
       };
@@ -302,6 +315,8 @@ export class Vault {
   }
   /** The documents as they were in one revision. */
   documentsAt(id: string, revision: number): Promise<SavedDocument[]> { return this.#db.transaction((tx) => this.#readDocuments(tx, id, revision)); }
+  /** The original file. It is read only when it is needed, because it can be large. */
+  async file(id: string): Promise<StoredFile | null> { return (await this.#db.all<StoredFile & Record<string, never>>('SELECT id, name, format, bytes, sha256 FROM file WHERE id = ?', id))[0] ?? null; }
   async pin(id: string, on: boolean): Promise<void> { await this.#db.run('UPDATE case_ SET pinned = ? WHERE id = ?', on ? 1 : 0, id); }
 
   /** Whole words, exactly as spelled. Whatever is typed is only ever looked for, never run. */
@@ -345,6 +360,21 @@ export class Vault {
 
   // Parts of a transaction
 
+  async #files(tx: Db, caseId: string, files: readonly StoredFile[]) {
+    for (const f of files) await tx.run('INSERT INTO file (id, case_id, name, format, bytes, sha256, created_at) VALUES (?,?,?,?,?,?,?)', f.id, caseId, f.name, f.format, f.bytes, f.sha256, this.#stamp());
+  }
+  async #supplied(tx: Db, caseId: string): Promise<SuppliedSource[]> {
+    const rows = await tx.all<{ id: string; title: string; removed: number | null; number: number; text: string; addedOn: string; fileId: string | null }>('SELECT s.id, s.title, s.removed, v.number, v.text, v.added_on AS addedOn, v.file_id AS fileId FROM supplied_source s JOIN supplied_version v ON v.source_id = s.id WHERE s.case_id = ? ORDER BY s.rowid, v.number', caseId), out = new Map<string, SuppliedSource>();
+    for (const { id, title, removed, ...v } of rows) { const s = out.get(id) ?? { id, title, removed: removed !== null, versions: [] }; s.versions.push(v); out.set(id, s); }
+    return [...out.values()];
+  }
+  /** A new source, a newer version of one, or the end of one. What was linked to it is worked out again in the same save. */
+  async #supply(tx: Db, caseId: string, revision: number, s: SuppliedChange) {
+    if ('remove' in s) { if (!(await tx.run('UPDATE supplied_source SET removed = ? WHERE id = ? AND case_id = ? AND removed IS NULL', revision, s.id, caseId))) throw new Error('no such source'); return; }
+    await tx.run('INSERT INTO supplied_source (id, case_id, title) VALUES (?,?,?) ON CONFLICT (id) DO NOTHING', s.id, caseId, s.title);
+    const n = Number((await tx.all<{ n: number }>('SELECT count(*) AS n FROM supplied_version v JOIN supplied_source s ON s.id = v.source_id WHERE s.id = ? AND s.case_id = ? AND s.removed IS NULL', s.id, caseId))[0]!.n);
+    await tx.run('INSERT INTO supplied_version (source_id, number, revision, file_id, text, added_on) VALUES (?,?,?,?,?,?)', s.id, n + 1, revision, s.fileId ?? null, s.text, s.addedOn);
+  }
   async #uses(tx: Db, caseId: string, uses: readonly SavedUse[]) {
     for (const u of uses) {
       const passage = u.passageId ?? u.id;
@@ -372,6 +402,8 @@ export class Vault {
     await tx.run('INSERT INTO edit_decision (use_id, evidence_version_id, new_text, choice, created_at, passage_id, revision, old_text, part, claim_id, from_version) VALUES (?,?,?,?,?,?,?,?,?,?,?)', e.useId, e.evidenceVersionId, e.newText, choice, this.#stamp(), e.passageId, revision, e.oldText, e.part, e.claimId, e.fromVersion);
   }
   async #body(tx: Db, caseId: string, expected: number, revision: number, change: Partial<Change> & Pick<Change, 'evaluation'>): Promise<SavedEvaluation> {
+    await this.#files(tx, caseId, change.files ?? []);
+    if (change.supplied) await this.#supply(tx, caseId, revision, change.supplied);
     if (change.documents) {
       await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND until IS NULL', revision, caseId);
       await this.#documents(tx, caseId, revision, change.documents);
@@ -408,13 +440,13 @@ export class Vault {
   }
   async #documents(tx: Db, id: string, revision: number, list: readonly SavedDocument[]) {
     for (const [i, d] of list.entries()) {
-      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since) VALUES (?,?,?,?,?,?,?,?)', d.id, id, i, d.kind, d.sourceId, d.sourceDigest, d.title, revision);
+      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since, file_id, unread) VALUES (?,?,?,?,?,?,?,?,?,?)', d.id, id, i, d.kind, d.sourceId, d.sourceDigest, d.title, revision, d.fileId ?? null, d.unread?.length ? JSON.stringify(d.unread) : null);
       for (const l of d.lines) await tx.run('INSERT INTO document_line (document_id, line, state, text, box) VALUES (?,?,?,?,?)', d.id, l.line, l.text === null ? 'unread' : 'read', l.text, l.box);
     }
   }
   async #readDocuments(tx: Db, id: string, revision: number): Promise<SavedDocument[]> {
-    const docs = await tx.all<Omit<SavedDocument, 'lines'>>('SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position', id, revision, revision);
-    return Promise.all(docs.map(async (d) => ({ ...d, lines: await tx.all<SavedLine>('SELECT line, text, box FROM document_line WHERE document_id = ? ORDER BY line', d.id) })));
+    const docs = await tx.all<Omit<SavedDocument, 'lines' | 'fileId' | 'unread'> & { fileId: string | null; unread: string | null }>('SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title, file_id AS fileId, unread FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position', id, revision, revision);
+    return Promise.all(docs.map(async ({ fileId, unread, ...d }) => ({ ...d, ...(fileId ? { fileId } : {}), ...(unread ? { unread: JSON.parse(unread) as string[] } : {}), lines: await tx.all<SavedLine>('SELECT line, text, box FROM document_line WHERE document_id = ? ORDER BY line', d.id) })));
   }
   async #facts(tx: Db, id: string, revision: number, facts: readonly SavedFact[]) {
     for (const f of facts) await tx.run('INSERT INTO fact (case_id, revision, name, state, type, value, standing, source) VALUES (?,?,?,?,?,?,?,?)', id, revision, f.name, f.state, f.type, f.value, f.standing, f.source);

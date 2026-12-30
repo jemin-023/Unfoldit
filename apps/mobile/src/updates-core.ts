@@ -91,7 +91,7 @@ export class Updates {
       if (!c) return changed;
       const e = (await this.#pending(vault, c))[0];
       if (!e) return changed;
-      const change = c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
+      const change = c.kind === 'du' ? moveNotice(c, e) : c.kind === 'compare' ? null : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
       if (r.ok && change) { changed++; this.#changed(); } // a conflict means somebody saved in between, so it is worked out again
     }
     return changed;

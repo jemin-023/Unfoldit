@@ -21,3 +21,7 @@ export * from './spoken.ts';
 export * from './speech.ts';
 export { MAX_XML, type FileRefusal, type OfficePackage } from './xml.ts';
 export * from './docx.ts';
+export * from './long.ts';
+export * from './sheets.ts';
+export * from './rank.ts';
+export * from './supplied.ts';

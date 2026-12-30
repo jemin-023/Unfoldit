@@ -7,7 +7,7 @@ import { attribute, contentType, escape, hasMacros, mainPart, MAX_XML, prefixes,
 /** Why the words at a place cannot be changed safely. */
 export type Lock = 'tracked' | 'field' | 'link' | 'text-box' | 'twice' | 'layout' | 'moved' | 'protected';
 /** What the file holds that was not read. */
-export type Unread = 'comments' | 'equations' | 'pictures' | 'charts' | 'hidden' | 'embedded' | 'symbols';
+export type Unread = 'comments' | 'equations' | 'pictures' | 'charts' | 'hidden' | 'embedded' | 'symbols' | 'notes';
 export type Where = 'body' | 'table' | 'text-box' | 'footnote' | 'endnote' | 'header' | 'footer';
 
 /** Characters that stand together in one piece of the file. `run` is -1 for a character that was put in to separate the words. */

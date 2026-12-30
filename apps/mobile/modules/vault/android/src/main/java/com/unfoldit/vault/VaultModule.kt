@@ -123,12 +123,14 @@ class VaultModule : Module() {
 
     /** One public update or release. The address is fixed here and cannot be changed from outside. */
     AsyncFunction("publicGet") Coroutine { path: String -> withContext(Dispatchers.IO) { PublicFeed.get(path) } }
+    AsyncFunction("digestBytes") { bytes: ByteArray -> PublicFeed.sha256(bytes) }
     AsyncFunction("digestText") { text: String -> text.toByteArray().let { mapOf("sha256" to PublicFeed.sha256(it), "bytes" to it.size) } }
     /** Taken from the bytes of a public file that comes with the app. */
     AsyncFunction("digestAsset") { asset: String -> context.assets.open(asset).use { PublicFeed.sha256(it.readBytes()) } }
 
-    AsyncFunction("choosePlace") { name: String, promise: Promise -> copy.choose(appContext.currentActivity ?: throw Exceptions.MissingActivity(), name, promise) }
-    AsyncFunction("writeCopy") { text: String -> copy.write(context, text) }
+    AsyncFunction("choosePlace") { name: String, type: String, promise: Promise -> copy.choose(appContext.currentActivity ?: throw Exceptions.MissingActivity(), name, type, promise) }
+    AsyncFunction("writeCopy") { text: String -> copy.write(context, text.toByteArray()) }
+    AsyncFunction("writeFile") { bytes: ByteArray -> copy.write(context, bytes) }
     AsyncFunction("dropPlace") { -> copy.drop(context) }
     OnActivityResult { _, result -> if (result.requestCode == SaveCopy.REQUEST) copy.chosen(result.resultCode, result.data?.data) }
 
