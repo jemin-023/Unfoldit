@@ -51,3 +51,8 @@ export * from './date-line.ts';
 export * from './qr.ts';
 export * from './status-link.ts';
 export { LANGUAGE_NAMES, SUPPORT, type Skill, type Support, type WrittenLanguage } from './support.ts';
+export type {
+  AgentCell, AgentDraft, AgentFinding, AgentRole, AgentRow, AgentToolCall, AgentToolResult, AgentTurn, AgentView,
+  Alias, AnswerPart, CheckedRecord, Fact, FactId, FactView, FieldKind, ModelFailure, ModelReply, PaperRecord,
+  Proposed, RunLimits, StopReason, Suggestion, SumResult, TraceRow, Usage, UserQuestion, WebSource,
+} from './agent/index.ts';

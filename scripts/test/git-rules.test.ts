@@ -13,6 +13,14 @@ test('secret text is recognised', () => {
   assert.equal(secretIn('SARVAM_API_KEY='), null);
 });
 
+test('agent credentials are caught while empty environment entries are allowed', () => {
+  for (const name of ['TAVILY_API_KEY', 'UPSTASH_REDIS_REST_TOKEN', 'AGENT_SIGNING_KEY', 'AGENT_SCORER_TOKEN', 'AGENT_DEMO_TOKEN']) {
+    assert.ok(secretIn(name + '=abcdefghijklmnop'), name);
+    assert.equal(secretIn(name + '='), null, name);
+  }
+  assert.equal(secretIn('prefix: ' + 'tvly-' + 'abcdefghijklmnop'), 'provider key');
+});
+
 const sha = (c: string) => c.repeat(64);
 test('reading fixtures need a recorded origin and digest', () => {
   const files = [{ path: 'ocr/a.json', sha256: sha('a') }, { path: 'papers/b.pdf', sha256: sha('b') }];

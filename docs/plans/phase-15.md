@@ -488,7 +488,7 @@ export interface RunLimits { turns: number; research: number; questions: number;
 **The probe** is not part of the app. It makes at most 40 calls, spends at most ₹5, and prints for `sarvam-105b`, with thinking off and low: valid calls out of 10 with `tool_choice: "required"` and `parallel_tool_calls: false`; valid records out of 5 with the strict schema of nested lists, on five made-up receipts typed in the script (English, Hindi, with a wrong sum, with an instruction hidden in it, a torn one); how often the answer is empty or cut off; seconds; tokens in `usage`; a Hindi answer with slots; Prism on 10 pairs of sentence and line.
 
 - [ ] Failing tests: every schema is strict, closed and refers to nothing; every role names only tools that exist; no tool is called send, pay, sign, submit, delete or open; the examples fit the schemas; the two copies are the same bytes; new key names (`TAVILY_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `AGENT_SIGNING_KEY`, values beginning `tvly-`) are found by `secretIn`.
-- [ ] Build it. Run `node --test packages/core/test/agent-contract.test.ts` and the types. Commit, so that the lanes can start.
+- [x] Build it. Run `node --test packages/core/test/agent-contract.test.ts` and the types. Commit, so that the lanes can start.
 - [ ] Run the probe. The owner's PC may already hold a key in `services/api/.env`, from the voice recordings. **Gate:** at least 9 of 10 calls and 5 of 5 records valid, otherwise run it with `deepseekv4.1-flash-1214` and take the better one. Write the figures into "What was measured" at the end of this file. **Without a key**, Tasks 2 to 5 go on with the stand-in model, and the gate must be passed before Task 8.
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
@@ -745,7 +745,7 @@ The times are the latest useful ones, not estimates. If a time passes, cut, do n
 
 # What was measured
 
-*Nothing yet.* Tasks 1, 9 and 12 write their figures here, with date, model, number of papers and price list. Until then every figure in this file that describes the agent is an estimate or a target.
+No live model figures yet. The Task 1 probe has an offline invocation and five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The model gate, on-phone photo check and cost measurements are pending.
 
 # Sources
 

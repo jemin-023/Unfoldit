@@ -1,0 +1,858 @@
+{
+  "version": "agent-1",
+  "limits": {
+    "run": {"seconds":120,"paise":200},
+    "conductor": {"turns":10,"research":2,"questions":3,"outputTokens":2048},
+    "researcher": {"turns":6,"searches":2,"pages":3,"outputTokens":2048},
+    "reader": {"pages":40,"rowsPerPart":60,"repairs":1,"outputTokens":4096},
+    "writer": {"repairs":1,"outputTokens":2048}
+  },
+  "roles": {
+    "reader": {"tools":[],"record":"paper"},
+    "conductor": {
+      "tools": [
+        "get_lines",
+        "find_lines",
+        "calculate",
+        "note_from_user",
+        "check_updates",
+        "research",
+        "ask_user",
+        "suggest_correction",
+        "suggest_step",
+        "write",
+        "finish"
+      ],
+      "record": null
+    },
+    "researcher": {"tools":["web_search","web_read","report"],"record":null},
+    "writer": {"tools":[],"record":"draft"}
+  },
+  "tools": {
+    "get_lines": {
+      "type": "object",
+      "properties": {"page":{"type":"integer"},"from":{"type":"integer"},"to":{"type":"integer"}},
+      "required": ["page","from","to"],
+      "additionalProperties": false
+    },
+    "find_lines": {
+      "type": "object",
+      "properties": {"words":{"type":"array","items":{"type":"string"},"maxItems":5}},
+      "required": ["words"],
+      "additionalProperties": false
+    },
+    "calculate": {
+      "type": "object",
+      "properties": {
+        "label": {"type":"string"},
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "minus",
+                  "times",
+                  "divide",
+                  "percent-of",
+                  "round",
+                  "compare",
+                  "days-between",
+                  "add-days",
+                  "add-working-days"
+                ]
+              },
+              "args": {"type":"array","items":{"type":"string"},"maxItems":32},
+              "places": {"type":"integer","minimum":0,"maximum":6}
+            },
+            "required": ["op","args","places"],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        }
+      },
+      "required": ["label","steps"],
+      "additionalProperties": false
+    },
+    "note_from_user": {
+      "type": "object",
+      "properties": {
+        "words": {"type":"string"},
+        "means": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"weekday":{"type":"integer","minimum":0,"maximum":6}},
+              "required": ["weekday"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"inDays":{"type":"integer"}},
+              "required": ["inDays"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {"date":{"type":"string"}},
+              "required": ["date"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "enum": ["money","number","percent","date","time","duration","identifier","name","text"]
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["words","means"],
+      "additionalProperties": false
+    },
+    "check_updates": {
+      "type": "object",
+      "properties": {"title":{"type":"string"},"issuer":{"type":"string"}},
+      "required": ["title","issuer"],
+      "additionalProperties": false
+    },
+    "research": {
+      "type": "object",
+      "properties": {"question":{"type":"string"}},
+      "required": ["question"],
+      "additionalProperties": false
+    },
+    "web_search": {
+      "type": "object",
+      "properties": {"question":{"type":"string"},"site":{"anyOf":[{"type":"string"},{"type":"null"}]}},
+      "required": ["question","site"],
+      "additionalProperties": false
+    },
+    "web_read": {
+      "type": "object",
+      "properties": {"result":{"type":"string"},"lookFor":{"type":"string"}},
+      "required": ["result","lookFor"],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"says":{"type":"string"},"quote":{"type":"string"},"result":{"type":"string"}},
+            "required": ["says","quote","result"],
+            "additionalProperties": false
+          },
+          "maxItems": 15
+        }
+      },
+      "required": ["findings"],
+      "additionalProperties": false
+    },
+    "ask_user": {
+      "type": "object",
+      "properties": {
+        "text": {"type":"string"},
+        "answers": {"type":"array","items":{"type":"string"},"maxItems":4},
+        "why": {"type":"string"}
+      },
+      "required": ["text","answers","why"],
+      "additionalProperties": false
+    },
+    "suggest_correction": {
+      "type": "object",
+      "properties": {"line":{"type":"string"},"to":{"type":"string"},"why":{"type":"string"}},
+      "required": ["line","to","why"],
+      "additionalProperties": false
+    },
+    "suggest_step": {
+      "type": "object",
+      "properties": {"words":{"type":"string"},"date":{"type":"string"},"daysBefore":{"type":"integer"}},
+      "required": ["words","date","daysBefore"],
+      "additionalProperties": false
+    },
+    "write": {
+      "type": "object",
+      "properties": {"purpose":{"type":"string"},"facts":{"type":"array","items":{"type":"string"},"maxItems":40}},
+      "required": ["purpose","facts"],
+      "additionalProperties": false
+    },
+    "finish": {
+      "type": "object",
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"text":{"type":"string"},"proof":{"type":"array","items":{"type":"string"},"maxItems":40}},
+            "required": ["text","proof"],
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        },
+        "open": {"type":"array","items":{"type":"string"},"maxItems":32}
+      },
+      "required": ["parts","open"],
+      "additionalProperties": false
+    }
+  },
+  "records": {
+    "paper": {
+      "type": "object",
+      "properties": {
+        "schema": {"type":"string","enum":["paper-1"]},
+        "kind": {"type":"string"},
+        "language": {"type":"string"},
+        "title": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"raw":{"type":"string"},"at":{"type":"array","items":{"type":"string"},"maxItems":40}},
+              "required": ["raw","at"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ]
+        },
+        "issuer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {"raw":{"type":"string"},"at":{"type":"array","items":{"type":"string"},"maxItems":40}},
+              "required": ["raw","at"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "label": {"type":"string"},
+              "kind": {
+                "type": "string",
+                "enum": ["money","number","percent","date","time","duration","identifier","name","text"]
+              },
+              "raw": {"type":"string"},
+              "at": {"type":"array","items":{"type":"string"},"maxItems":40}
+            },
+            "required": ["id","label","kind","raw","at"],
+            "additionalProperties": false
+          },
+          "maxItems": 240
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {"type":"string"},
+                    "kind": {
+                      "type": "string",
+                      "enum": ["money","number","percent","date","time","duration","identifier","name","text"]
+                    }
+                  },
+                  "required": ["name","kind"],
+                  "additionalProperties": false
+                },
+                "maxItems": 32
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "raw": {"type":"string"},
+                          "at": {"type":"array","items":{"type":"string"},"maxItems":40}
+                        },
+                        "required": ["raw","at"],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 32
+                    }
+                  },
+                  "required": ["cells"],
+                  "additionalProperties": false
+                },
+                "maxItems": 240
+              }
+            },
+            "required": ["id","columns","rows"],
+            "additionalProperties": false
+          },
+          "maxItems": 40
+        },
+        "duties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "move": {"type":"string","enum":["must","must-not","may"]},
+              "who": {"type":"string"},
+              "what": {"type":"string"},
+              "by": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "unless": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "at": {"type":"array","items":{"type":"string"},"maxItems":40}
+            },
+            "required": ["id","move","who","what","by","unless","at"],
+            "additionalProperties": false
+          },
+          "maxItems": 120
+        },
+        "sums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "says": {"type":"string"},
+              "plus": {"type":"array","items":{"type":"string"},"maxItems":240},
+              "minus": {"type":"array","items":{"type":"string"},"maxItems":240},
+              "equals": {"type":"string"}
+            },
+            "required": ["says","plus","minus","equals"],
+            "additionalProperties": false
+          },
+          "maxItems": 120
+        },
+        "unclear": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"at":{"type":"array","items":{"type":"string"},"maxItems":40},"why":{"type":"string"}},
+            "required": ["at","why"],
+            "additionalProperties": false
+          },
+          "maxItems": 240
+        }
+      },
+      "required": ["schema","kind","language","title","issuer","fields","tables","duties","sums","unclear"],
+      "additionalProperties": false
+    },
+    "draft": {
+      "type": "object",
+      "properties": {"subject":{"type":"string"},"text":{"type":"string"}},
+      "required": ["subject","text"],
+      "additionalProperties": false
+    }
+  },
+  "views": {
+    "reader": {
+      "type": "object",
+      "properties": {
+        "role": {"type":"string","enum":["reader"]},
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {"type":"integer"},
+              "block": {"type":"string"},
+              "cells": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "alias": {"type":"string"},
+                    "text": {"type":"string"},
+                    "mark": {"type":"string","enum":["","?","▨"]}
+                  },
+                  "required": ["alias","text","mark"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["page","block","cells"],
+            "additionalProperties": false
+          }
+        },
+        "part": {"type":"integer"},
+        "parts": {"type":"integer"},
+        "repair": {"anyOf":[{"type":"string"},{"type":"null"}]}
+      },
+      "required": ["role","rows","part","parts","repair"],
+      "additionalProperties": false
+    },
+    "conductor": {
+      "type": "object",
+      "properties": {
+        "role": {"type":"string","enum":["conductor"]},
+        "goal": {"type":"string"},
+        "language": {"type":"string","enum":["en","hi"]},
+        "today": {"type":"string"},
+        "kind": {"type":"string"},
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "label": {"type":"string"},
+              "kind": {
+                "type": "string",
+                "enum": ["money","number","percent","date","time","duration","identifier","name","text"]
+              },
+              "raw": {"type":"string"},
+              "at": {"type":"array","items":{"type":"string"},"maxItems":40},
+              "standing": {"type":"string","enum":["checked","doubtful"]},
+              "doubts": {"type":"array","items":{"type":"string"}}
+            },
+            "required": ["id","label","kind","raw","at","standing","doubts"],
+            "additionalProperties": false
+          }
+        },
+        "duties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "move": {"type":"string","enum":["must","must-not","may"]},
+              "who": {"type":"string"},
+              "what": {"type":"string"},
+              "by": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "unless": {"anyOf":[{"type":"string"},{"type":"null"}]},
+              "at": {"type":"array","items":{"type":"string"},"maxItems":40}
+            },
+            "required": ["id","move","who","what","by","unless","at"],
+            "additionalProperties": false
+          }
+        },
+        "sums": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "says": {"type":"string"},
+              "result": {"type":"string","enum":["holds","differs","maybe-differs","unknown"]},
+              "found": {"type":"string"},
+              "printed": {"type":"string"}
+            },
+            "required": ["says","result","found","printed"],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "page": {"type":"integer"},
+                  "block": {"type":"string"},
+                  "cells": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "alias": {"type":"string"},
+                        "text": {"type":"string"},
+                        "mark": {"type":"string","enum":["","?","▨"]}
+                      },
+                      "required": ["alias","text","mark"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["page","block","cells"],
+                "additionalProperties": false
+              }
+            },
+            {"type":"null"}
+          ]
+        },
+        "unread": {"type":"integer"},
+        "canSearch": {"type":"boolean"},
+        "left": {
+          "type": "object",
+          "properties": {"turns":{"type":"integer"},"research":{"type":"integer"},"questions":{"type":"integer"}},
+          "required": ["turns","research","questions"],
+          "additionalProperties": false
+        },
+        "repair": {"anyOf":[{"type":"string"},{"type":"null"}]}
+      },
+      "required": [
+        "role",
+        "goal",
+        "language",
+        "today",
+        "kind",
+        "facts",
+        "duties",
+        "sums",
+        "rows",
+        "unread",
+        "canSearch",
+        "left",
+        "repair"
+      ],
+      "additionalProperties": false
+    },
+    "researcher": {
+      "type": "object",
+      "properties": {
+        "role": {"type":"string","enum":["researcher"]},
+        "question": {"type":"string"},
+        "today": {"type":"string"},
+        "left": {
+          "type": "object",
+          "properties": {"searches":{"type":"integer"},"pages":{"type":"integer"}},
+          "required": ["searches","pages"],
+          "additionalProperties": false
+        },
+        "repair": {"anyOf":[{"type":"string"},{"type":"null"}]}
+      },
+      "required": ["role","question","today","left","repair"],
+      "additionalProperties": false
+    },
+    "writer": {
+      "type": "object",
+      "properties": {
+        "role": {"type":"string","enum":["writer"]},
+        "purpose": {"type":"string"},
+        "language": {"type":"string","enum":["en","hi"]},
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type":"string"},
+              "label": {"type":"string"},
+              "kind": {
+                "type": "string",
+                "enum": ["money","number","percent","date","time","duration","identifier","name","text"]
+              },
+              "raw": {"type":"string"},
+              "at": {"type":"array","items":{"type":"string"},"maxItems":40},
+              "standing": {"type":"string","enum":["checked","doubtful"]},
+              "doubts": {"type":"array","items":{"type":"string"}}
+            },
+            "required": ["id","label","kind","raw","at","standing","doubts"],
+            "additionalProperties": false
+          }
+        },
+        "repair": {"anyOf":[{"type":"string"},{"type":"null"}]}
+      },
+      "required": ["role","purpose","language","facts","repair"],
+      "additionalProperties": false
+    }
+  },
+  "questions": ["supports","label-fits"],
+  "answers": {
+    "record": 200,
+    "call": 200,
+    "invalid": 200,
+    "too-long": 200,
+    "off": 403,
+    "update": 409,
+    "used-up": 429,
+    "busy": [429,503],
+    "unclear": 504,
+    "offline": null
+  },
+  "examples": {
+    "reader": {
+      "request": {
+        "contract": "agent-1",
+        "run": "example-run",
+        "private": false,
+        "view": {
+          "role": "reader",
+          "rows": [
+            {"page":1,"block":"b1","cells":[{"alias":"p1.1","text":"Courtyard Cafe","mark":""}]},
+            {"page":1,"block":"b1","cells":[{"alias":"p1.2","text":"Toast ₹80.00","mark":""}]},
+            {"page":1,"block":"b1","cells":[{"alias":"p1.3","text":"Tea ₹40.00","mark":""}]},
+            {"page":1,"block":"b1","cells":[{"alias":"p1.4","text":"Total ₹140.00","mark":""}]}
+          ],
+          "part": 1,
+          "parts": 1,
+          "repair": null
+        },
+        "history": []
+      },
+      "answer": {
+        "record": {
+          "schema": "paper-1",
+          "kind": "restaurant receipt",
+          "language": "en",
+          "title": {"raw":"Courtyard Cafe","at":["p1.1"]},
+          "issuer": null,
+          "fields": [
+            {"id":"f1","label":"toast","kind":"money","raw":"₹80.00","at":["p1.2"]},
+            {"id":"f2","label":"tea","kind":"money","raw":"₹40.00","at":["p1.3"]},
+            {"id":"f3","label":"total","kind":"money","raw":"₹140.00","at":["p1.4"]}
+          ],
+          "tables": [
+            {
+              "id": "t1",
+              "columns": [{"name":"item","kind":"text"},{"name":"price","kind":"money"}],
+              "rows": [
+                {"cells":[{"raw":"Toast","at":["p1.2"]},{"raw":"₹80.00","at":["p1.2"]}]},
+                {"cells":[{"raw":"Tea","at":["p1.3"]},{"raw":"₹40.00","at":["p1.3"]}]}
+              ]
+            }
+          ],
+          "duties": [],
+          "sums": [{"says":"items","plus":["f1","f2"],"minus":[],"equals":"f3"}],
+          "unclear": []
+        },
+        "usage": {"in":250,"out":80,"paise":1}
+      }
+    },
+    "conductor": {
+      "request": {
+        "contract": "agent-1",
+        "run": "example-run",
+        "private": false,
+        "view": {
+          "role": "conductor",
+          "goal": "Do the line items match the total?",
+          "language": "en",
+          "today": "2026-12-31",
+          "kind": "restaurant receipt",
+          "facts": [
+            {
+              "id": "f1",
+              "label": "toast",
+              "kind": "money",
+              "raw": "₹80.00",
+              "at": ["p1.2"],
+              "standing": "checked",
+              "doubts": []
+            },
+            {
+              "id": "f2",
+              "label": "tea",
+              "kind": "money",
+              "raw": "₹40.00",
+              "at": ["p1.3"],
+              "standing": "checked",
+              "doubts": []
+            },
+            {
+              "id": "f3",
+              "label": "total",
+              "kind": "money",
+              "raw": "₹140.00",
+              "at": ["p1.4"],
+              "standing": "checked",
+              "doubts": []
+            }
+          ],
+          "duties": [],
+          "sums": [],
+          "rows": null,
+          "unread": 0,
+          "canSearch": false,
+          "left": {"turns":10,"research":2,"questions":3},
+          "repair": null
+        },
+        "history": []
+      },
+      "answer": {
+        "call": {
+          "id": "call-1",
+          "tool": "calculate",
+          "input": {"label":"Sum of line items","steps":[{"op":"add","args":["f1","f2"],"places":2}]}
+        },
+        "usage": {"in":250,"out":80,"paise":1}
+      }
+    },
+    "researcher": {
+      "request": {
+        "contract": "agent-1",
+        "run": "example-run",
+        "private": false,
+        "view": {
+          "role": "researcher",
+          "question": "Where are public library opening hours published?",
+          "today": "2026-12-31",
+          "left": {"searches":2,"pages":3},
+          "repair": null
+        },
+        "history": []
+      },
+      "answer": {
+        "call": {
+          "id": "call-2",
+          "tool": "web_search",
+          "input": {"question":"public library opening hours official directory","site":null}
+        },
+        "usage": {"in":250,"out":80,"paise":1}
+      }
+    },
+    "writer": {
+      "request": {
+        "contract": "agent-1",
+        "run": "example-run",
+        "private": false,
+        "view": {
+          "role": "writer",
+          "purpose": "Ask about warranty coverage",
+          "language": "en",
+          "facts": [
+            {
+              "id": "f1",
+              "label": "coverage",
+              "kind": "duration",
+              "raw": "18 months",
+              "at": ["p1.2"],
+              "standing": "checked",
+              "doubts": []
+            }
+          ],
+          "repair": null
+        },
+        "history": []
+      },
+      "answer": {
+        "record": {"subject":"Warranty coverage","text":"Could you confirm when the coverage of {f1} begins?"},
+        "usage": {"in":250,"out":80,"paise":1}
+      }
+    }
+  },
+  "readerExamples": {
+    "notice": {
+      "view": {
+        "role": "reader",
+        "rows": [
+          {"page":1,"block":"b1","cells":[{"alias":"p1.1","text":"छात्रावास सूचना","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.2","text":"शुल्क ₹५००","mark":""}]},
+          {
+            "page": 1,
+            "block": "b1",
+            "cells": [{"alias":"p1.3","text":"शुल्क २५ जनवरी २०२७ तक जमा करें।","mark":""}]
+          }
+        ],
+        "part": 1,
+        "parts": 1,
+        "repair": null
+      },
+      "record": {
+        "schema": "paper-1",
+        "kind": "छात्रावास सूचना",
+        "language": "hi",
+        "title": {"raw":"छात्रावास सूचना","at":["p1.1"]},
+        "issuer": null,
+        "fields": [
+          {"id":"f1","label":"शुल्क","kind":"money","raw":"₹५००","at":["p1.2"]},
+          {"id":"f2","label":"अंतिम तिथि","kind":"date","raw":"२५ जनवरी २०२७","at":["p1.3"]}
+        ],
+        "tables": [],
+        "duties": [
+          {
+            "id": "d1",
+            "move": "must",
+            "who": "छात्र",
+            "what": "शुल्क जमा करें",
+            "by": "f2",
+            "unless": null,
+            "at": ["p1.3"]
+          }
+        ],
+        "sums": [],
+        "unclear": []
+      }
+    },
+    "bill": {
+      "view": {
+        "role": "reader",
+        "rows": [
+          {"page":1,"block":"b1","cells":[{"alias":"p1.1","text":"Hillside Energy","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.2","text":"Units used: 184 kWh","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.3","text":"Total due ₹990.00","mark":""}]}
+        ],
+        "part": 1,
+        "parts": 1,
+        "repair": null
+      },
+      "record": {
+        "schema": "paper-1",
+        "kind": "electricity bill",
+        "language": "en",
+        "title": {"raw":"Hillside Energy","at":["p1.1"]},
+        "issuer": {"raw":"Hillside Energy","at":["p1.1"]},
+        "fields": [{"id":"f1","label":"total due","kind":"money","raw":"₹990.00","at":["p1.3"]}],
+        "tables": [],
+        "duties": [],
+        "sums": [],
+        "unclear": []
+      }
+    },
+    "warranty": {
+      "view": {
+        "role": "reader",
+        "rows": [
+          {"page":1,"block":"b1","cells":[{"alias":"p1.1","text":"Lantern warranty","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.2","text":"Coverage: 18 months","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.3","text":"Water damage is excluded.","mark":""}]}
+        ],
+        "part": 1,
+        "parts": 1,
+        "repair": null
+      },
+      "record": {
+        "schema": "paper-1",
+        "kind": "equipment warranty",
+        "language": "en",
+        "title": {"raw":"Lantern warranty","at":["p1.1"]},
+        "issuer": null,
+        "fields": [{"id":"f1","label":"coverage","kind":"duration","raw":"18 months","at":["p1.2"]}],
+        "tables": [],
+        "duties": [],
+        "sums": [],
+        "unclear": []
+      }
+    },
+    "torn": {
+      "view": {
+        "role": "reader",
+        "rows": [
+          {"page":1,"block":"b1","cells":[{"alias":"p1.1","text":"Maple Books","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.2","text":"Subtotal ₹220.00","mark":""}]},
+          {"page":1,"block":"b1","cells":[{"alias":"p1.3","text":"","mark":"▨"}]}
+        ],
+        "part": 1,
+        "parts": 1,
+        "repair": null
+      },
+      "record": {
+        "schema": "paper-1",
+        "kind": "torn bookshop receipt",
+        "language": "en",
+        "title": {"raw":"Maple Books","at":["p1.1"]},
+        "issuer": null,
+        "fields": [{"id":"f1","label":"subtotal","kind":"money","raw":"₹220.00","at":["p1.2"]}],
+        "tables": [],
+        "duties": [],
+        "sums": [],
+        "unclear": [{"at":["p1.3"],"why":"The final line is unreadable."}]
+      }
+    }
+  }
+}
