@@ -185,6 +185,33 @@ internal class SelfTest(private val base: File) {
       if (fresh != null) refused("wrong-code") { keys(p).openRecovery(if (now == old) fresh!! else old) }
     }
     feed()
+    backup()
+  }
+
+  /** Fixed values made by backup-tools.ts on the PC, so a backup made here can be read there and the other way round. */
+  private suspend fun backup() {
+    val code = ByteArray(20) { it.toByte() }; val key = ByteArray(32) { 0x11 }; val id = "made-up-backup"; val words = "made-up words, हिन्दी"
+    check("the backup format is the one of the PC") {
+      same(RecoveryCode.show(code), "000G-40R4-0M30-E209-185G-R38E-1W81-24GK"); same(BackupSeal.signIn(code), "43dc696c5f15daa69a871c3123c2a3105ad0e0381cfa32834c60a9fe92027753")
+      val opened = BackupSeal.openEnvelope(code, "{\"format\":1,\"backupId\":\"made-up-backup\",\"iv\":\"BwcHBwcHBwcHBwcH\",\"key\":\"E5CqQIPQt95YvWD5b9v4gLVBAFU47qL8Ncdr2D0a5b8MULUsiPd7u184kXkfKlc4\"}")!!; same(opened.first, id); check(opened.second.contentEquals(key))
+      same(String(BackupSeal.open(key, id, "case", "name", android.util.Base64.decode("VUZCMQkJCQkJCQkJCQkJCQkJCQkHBwcHBwcHBwcHBwcGXaraOYjMEpap3XGvIFyZcgb7toGzI3yRAyjD86iPKz7hI7ay0FpOkl9TiqZrvGQi", android.util.Base64.NO_WRAP))!!), words)
+      same(BackupSeal.token(key, "case-1"), "a3c46149dc4ccd776e5621504a8a324771a373590f3125b8224642e6d7e6dcd5")
+    }
+    check("a backup object is bound to its key, backup, kind, name and every bit") {
+      val b = BackupSeal.close(key, id, "case", "name", words.toByteArray())
+      same(String(BackupSeal.open(key, id, "case", "name", b)!!), words)
+      for (x in listOf(BackupSeal.open(ByteArray(32), id, "case", "name", b), BackupSeal.open(key, "x", "case", "name", b), BackupSeal.open(key, id, "file", "name", b), BackupSeal.open(key, id, "case", "other", b), BackupSeal.open(key, id, "case", "name", b.copyOf().also { it[40] = (it[40].toInt() xor 1).toByte() }), BackupSeal.open(key, id, "case", "name", b.copyOf(20)))) same(x, null)
+      same(BackupSeal.openEnvelope(random(20), BackupSeal.envelope(code, id, key)), null)
+    }
+    check("the backup key of this phone opens only with its vault") {
+      val folder = File(base, "backup-key"); val vault = random(32); val a = BackupKey(folder) { vault.copyOf() }
+      val shown = a.prepare(); same(a.confirm(RecoveryCode.show(random(20))), null); val made = a.confirm(shown)!!; same(a.on, false)
+      a.keep("token-1"); same(BackupKey(folder) { vault.copyOf() }.kept()!!.token, "token-1"); check(a.proves(shown, made["envelope"]!!))
+      refused("invalid-state") { BackupKey(folder) { random(32) }.kept() }
+      check("token-1" !in File(folder, "backup.key").readText()); val b = BackupKey(File(base, "backup-key-2")) { vault.copyOf() }
+      check(b.recover(shown, made["envelope"]!!)); same(b.token("c"), a.token("c")); same(b.recover(RecoveryCode.show(random(20)), made["envelope"]!!), false)
+      a.forget(); same(a.on, false)
+    }
   }
 
   /** A made-up list, signed with a key that lives only here. */

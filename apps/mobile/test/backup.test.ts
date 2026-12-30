@@ -6,6 +6,7 @@ import { after, before, test } from 'node:test';
 import type { Vault } from '@unfoldit/store';
 import { BackupError, type Problem } from '../src/backup-core.ts';
 import { acceptChange, declineChange, newDuCase, newTextCase, onsText, textOf } from '../src/case/build.ts';
+import { readable } from '../src/case/readable.ts';
 import { approvalFor, newContent } from '../src/case/office.ts';
 import { phoneTools, startServer } from './backup-tools.ts';
 import { SEVEN, actions, draft, world } from './world.ts';
@@ -126,4 +127,10 @@ test('turning it off: with the code everything on the server is gone, without it
   const a = await phone(); await a.vault.createCase(own('t1')); const code = await on(a); await a.backup.turnOff(a.vault, null); assert.equal(await a.vault.lastBackup(), null);
   const b = await phone(); assert.equal((await b.backup.look(code)).cases, 1); await assert.rejects(b.backup.turnOff(b.vault, 'B'.repeat(32)), problem('wrong-code')); await b.backup.turnOff(b.vault, code);
   await assert.rejects((await phone()).backup.look(code), problem('wrong-code'));
+});
+test('the readable copy holds every case, its text and its records, and names the files it leaves out', async () => {
+  const a = await phone(); await a.vault.createCase(own('t1')); await a.vault.createCase(newDuCase('d1', 'DU', 'check', false));
+  const r = JSON.parse(JSON.stringify(await readable(a.vault, 'now', a.tools.digest))) as Awaited<ReturnType<typeof readable>>;
+  assert.deepEqual(r.cases.map((c) => c.title).sort(), ['DU', 'Title of t1']); const t = r.cases.find((c) => c.title === 'Title of t1')!;
+  assert.equal(t.texts[0]!.text, onsText); assert.equal(typeof t.data['evaluation']![0]!['result'], 'object'); assert.ok(t.data['statement_use']!.length > 3);
 });

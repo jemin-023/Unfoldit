@@ -4,6 +4,7 @@ import native from '../modules/vault/src';
 import { textOf } from './case/build';
 import { copyName, isAsMeant, planCopy, type Copy } from './case/files';
 import { listOfChanges } from './case/list';
+import { readable } from './case/readable';
 import { translate, type Language } from './i18n';
 import { session } from './session';
 import { repack, unpack } from './office';
@@ -55,6 +56,24 @@ export async function finishExport(): Promise<ExportResult> {
   if (!write) { await dropExport(); return 'failed'; }
   pending = null;
   const r = await write();
+  return r === 'no-place' ? 'failed' : r;
+}
+// Everything, as one readable file. Only that it was asked for is remembered while Android asks for the place.
+let all: Language | null = null;
+export const waitingAll = () => all !== null;
+export async function exportAll(language: Language): Promise<ExportResult> {
+  await dropExport(); all = null;
+  if (!(await native.choosePlace('UnfoldIt.json', 'application/json'))) return 'cancelled';
+  all = language;
+  return finishAll();
+}
+export async function finishAll(): Promise<ExportResult> {
+  if (!all) return 'cancelled';
+  if (session.phase.at !== 'open' || session.phase.mustProtect) return 'locked';
+  let whole: string;
+  try { whole = JSON.stringify(await session.run((v) => readable(v, new Date().toISOString(), async (t) => (await native.digestText(t)).sha256)), null, 1); } catch { return 'locked'; }
+  all = null;
+  const r = await native.writeCopy(whole);
   return r === 'no-place' ? 'failed' : r;
 }
 export async function dropExport(): Promise<void> { pending = null; await native.dropPlace(); }

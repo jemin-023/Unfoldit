@@ -147,8 +147,9 @@ export class Backup {
   /** Notes the result, good or bad. A failure takes nothing away from the last good backup. */
   backUp(vault: Vault): Promise<Done> { return this.#alone(() => this.#backUp(vault)); }
   async #backUp(vault: Vault): Promise<Done> {
-    try { const done = await this.#tried(vault); await vault.set('backup-problem', ''); return done; } catch (e) {
+    try { const done = await this.#tried(vault); await vault.set('backup-problem', ''); await vault.set('backup-failed-at', ''); return done; } catch (e) {
       await vault.set('backup-problem', e instanceof BackupError ? e.problem : 'failed').catch(() => undefined);
+      await vault.set('backup-failed-at', new Date().toISOString()).catch(() => undefined);
       throw e;
     }
   }

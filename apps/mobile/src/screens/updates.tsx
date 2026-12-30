@@ -11,6 +11,7 @@ import { Body, Button, Card, Notice, Page, Status, Strong, Tap } from '../ui';
 import { checkNow, updates, useNews } from '../updates';
 import { freshness, type Freshness } from '../freshness';
 import type { Listing } from '../watch';
+import { backup } from '../backup';
 import { FreshnessCard } from './freshness';
 import { useTitle } from './home';
 import { SourceList } from './watch';
@@ -19,7 +20,7 @@ interface Shown { cursor: Cursor; log: UpdateLogRow[]; demos: Scenario[]; listin
 export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
   const { t, date, language } = useApp(), { busy, message, work } = useWork(), title = useTitle();
   const [shown, setShown] = useState<Shown | null>(null), [result, setResult] = useState<{ sign: string; words: Key; tone: 'good' | 'attention' } | null>(null);
-  const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios(), listing: await updates.listing(), made: await updates.listing(DEMO_BUNDLE), fresh: freshness({ directory: (await updates.listing())?.directory ?? null, cursor: await updates.state(), evaluated: await v.evaluated(PUBLIC_BUNDLE), pausedWaiting: await updates.pausedWaiting(v) }) })));
+  const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios(), listing: await updates.listing(), made: await updates.listing(DEMO_BUNDLE), fresh: freshness({ directory: (await updates.listing())?.directory ?? null, cursor: await updates.state(), evaluated: await v.evaluated(PUBLIC_BUNDLE), pausedWaiting: await updates.pausedWaiting(v), backup: backup.on ? { at: (await v.lastBackup())?.made ?? null, failed: (await v.settings())['backup-failed-at'] || null } : null }) })));
   useEffect(() => { work(load); }, []);
   useNews(() => work(load));
   const check = () => work(async () => {

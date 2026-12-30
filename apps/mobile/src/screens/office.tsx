@@ -13,12 +13,13 @@ import { sayDate } from '../i18n';
 import { today } from './plan';
 import { DidYouSend, HandoffCard } from './replies';
 import { localDay, newId, session, useApp, useWork } from '../session';
+import { useMoment } from './backup';
 import { Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong } from '../ui';
 import { assetDigest, updates } from '../updates';
 import { BackButton, PagePicture } from './page';
 
 export function Office({ id, back }: { id: string; back: () => void }) {
-  const { t, language } = useApp(), { busy, message, work } = useWork();
+  const { t, language } = useApp(), { busy, message, work } = useWork(), moment = useMoment();
   const [c, setCase] = useState<OpenCase | null>(null), [o, setOffice] = useState<OfficeState | null>(null), [text, setText] = useState(''), [to, setTo] = useState('');
   const [trying, setTrying] = useState(false), [clear, setClear] = useState(false), [said, setSaid] = useState<string | null>(null);
   const [left, setLeft] = useState<{ handoffs: Handoff[]; replies: Reply[]; deadline: CivilDate | null }>({ handoffs: [], replies: [], deadline: null });
@@ -67,6 +68,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
     <Page title={t('office.title')} {...(own ? {} : { eyebrow: t('office.simulated') })}>
       <BackButton back={back} />
       {message && <Notice>{t(message)}</Notice>}{said && <Notice id="office-said">{said}</Notice>}
+      {c.restored && <Card id="restored-ask" tone="attention" title={t('backup.restoredTitle')}><Body>{t('backup.caseText', { date: moment(c.restored.cutoff) })}</Body><Button id="restored-ok" label={t('backup.caseOk')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.sayNothingSince(id)); await load(); })} /></Card>}
       {waiting && <DidYouSend key={waiting.id} handoff={waiting} done={() => work(load)} />}
       {!draft.followUpOf ? <Card title={t('send.way')}><Choices id="office-way" chosen={channel} onChoose={(way) => { if (way !== channel) choose(way); }} items={[{ key: 'simulated' as Channel, label: t('send.simulated') }, { key: 'email' as Channel, label: t('send.email') }, ...(contacts.some((x) => x.kind === 'phone') ? [{ key: 'dialler' as Channel, label: t('send.dialler') }] : [])]} /></Card>
         : <Card><Body id="follow-up-note">{t('send.followUpNow')}</Body><Button id="follow-up-back" quiet label={t('send.first')} disabled={busy} onPress={() => work(async () => { const first = await newContent(c, assetDigest); await session.run((v) => v.saveOffice(id, first, 'action')); await load(); })} /></Card>}
@@ -130,7 +132,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
             : <><Body>{t('office.fileNone')}</Body>{clear && <PagePicture page={pageOf(COVERED_ID, false)} lines={[]} />}<Button id="file-on" quiet label={t('office.fileOn')} disabled={busy} onPress={() => attach(true)} /></>}
       </Card>
       {open || waiting ? <Card id="blocked" tone="attention" title={t('office.blocked')}><Body>{t(open ? 'office.blockedText' : 'send.blocked')}</Body></Card>
-        : !valid && !followed && <Card title={t('office.approveTitle')}><Body>{t('office.approveText')}</Body><Button id="office-approve" label={t('office.approve')} disabled={busy || dirty} onPress={() => work(async () => { const r = await session.run((v) => v.approve(approvalFor(newId(), c, draft))); setSaid(r === 'approved' ? null : t(r === 'unresolved' ? 'office.blocked' : 'common.conflict')); await load(); })} /></Card>}
+        : !valid && !followed && !c.restored && <Card title={t('office.approveTitle')}><Body>{t('office.approveText')}</Body><Button id="office-approve" label={t('office.approve')} disabled={busy || dirty} onPress={() => work(async () => { const r = await session.run((v) => v.approve(approvalFor(newId(), c, draft))); setSaid(r === 'approved' ? null : t(r === 'unresolved' ? 'office.blocked' : 'common.conflict')); await load(); })} /></Card>}
     </Page>
   );
 }

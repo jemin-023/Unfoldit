@@ -3,11 +3,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { followBackup } from './backup';
 import { sweep } from './capture';
 import type { Key } from './i18n';
+import { BackupScreen } from './screens/backup';
 import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
-import { waitingExport } from './export';
+import { waitingAll, waitingExport } from './export';
 import { waitingFile } from './office';
 import { refreshPlans } from './case/plan';
 import { syncReminders } from './reminders';
@@ -25,7 +27,7 @@ import { followBackground, reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; shared?: string; file?: true } | { at: 'paper'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
+export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; shared?: string; file?: true } | { at: 'paper'; draftId?: string } | { at: 'backup' } | { at: 'proof' } | { at: 'engine' };
 
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
@@ -51,7 +53,7 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>(() => (native.noticeTapped() ? 'updates' : (native.reminderTapped(), 'home'))), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
+  const [tab, setTab] = useState<Tab>(() => (native.noticeTapped() ? 'updates' : (native.reminderTapped(), 'home'))), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : waitingAll() ? { at: 'backup' } : null; });
   const back = useCallback(() => setRoute(null), []);
 
   // The notification was tapped while the app was still open behind it.
@@ -59,6 +61,8 @@ function Open() {
   useEffect(() => { const tap = native.addListener('onReminderTapped', () => { if (native.reminderTapped()) { setRoute(null); setTab('home'); } }); return () => tap.remove(); }, []);
   // The reminders follow the plans. Every move between screens comes after something that may have changed one: a step, a deleted case, an update taken in.
   useEffect(() => { session.run(async (v) => { await refreshPlans(v); await syncReminders(v, native, t('steps.reminderWords'), new Date()); }).catch(() => undefined); }, [tab, route]);
+  // Not while the backup screen is open: there the user is doing it, or stopping it.
+  useEffect(() => { if (route?.at !== 'backup') session.run(followBackup).catch(() => undefined); }, [tab, route]);
   // Files that no draft names any more are wiped now, because only an open vault knows them.
   useEffect(() => { session.run(sweep).catch(() => undefined); }, []);
   useEffect(() => {
@@ -78,6 +82,7 @@ function Open() {
         {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
           : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} {...(route.shared ? { shared: route.shared } : {})} {...(route.file ? { file: true } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'paper' ? <PaperIntake {...(route.draftId ? { draftId: route.draftId } : { start: 'waiting' as const })} back={back} open={(id) => setRoute({ at: 'case', id })} />
+            : route?.at === 'backup' ? <BackupScreen back={back} />
             : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
               : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <UpdatesScreen go={setRoute} /> : <Settings go={setRoute} />}
       </View>

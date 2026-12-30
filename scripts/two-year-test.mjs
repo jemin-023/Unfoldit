@@ -1,4 +1,4 @@
-// The Two Year Test on this PC: two drafts are saved and forgotten, two years pass, a page and a PDF change at the same addresses, people review them, and the phone's own code finds the right sentences.
+// The Two Year Test on this PC: two drafts are saved and forgotten, two years pass, a page and a PDF change at the same addresses, people review them, the phone's own code finds the right sentences, and the phone is lost.
 // node scripts/two-year-test.mjs [changed|same]    Both by default. Needs the ports 8765, 8766 and 8770. Everything is made up or replayed, and every folder and key is thrown away.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { StoreError } from '../packages/store/src/index.ts';
 import { acceptChange, declineChange, editText, newTextCase, textOf } from '../apps/mobile/src/case/build.ts';
 import { firstKinds, watchView } from '../apps/mobile/src/watch.ts';
+import { phoneTools } from '../apps/mobile/test/backup-tools.ts';
 import { draft, phoneWith } from '../apps/mobile/test/world.ts';
 
 const root = join(import.meta.dirname, '..'), api = join(root, 'services/api'), BUNDLE = 'test-1', TEST = 'replay-two-year', P = 'http://127.0.0.1:8765', S = 'http://127.0.0.1:8766';
@@ -57,6 +58,8 @@ async function run(method) {
       assert.deepEqual([item.kind, item.source, item.coverage, s.region], ['offer', source, 'exact', region]); assert.ok(s.series && s.publisher);
       const kinds = firstKinds(c); assert.equal(kinds.releases, id === 'B'); await phone.vault.watch(id, source, 'exact', id === 'A' ? { corrections: true, releases: false } : { corrections: false, releases: true });
     }
+    // The backup of step 8 is made now, before anything changes, and by the same server.
+    const kept = phoneTools(P, 'Old phone'), code = await kept.backup.prepare(); assert.equal((await kept.backup.turnOn(phone.vault, code, 'originals')).cases, 3);
     // The control: the same drafts, choices swapped.
     const other = await phoneWith({ get, verify, at: START, bundle: BUNDLE });
     await other.vault.createDemo({ id: TEST, bundle: BUNDLE, position: 0 }, [newTextCase('A', 'text', 'check', 'A', 'A', A, undefined, [], TEST), newTextCase('B', 'text', 'check', 'B', 'B', B, undefined, [], TEST)]);
@@ -119,6 +122,19 @@ async function run(method) {
     const again = await other.get('A'); assert.deepEqual([draft(again).effects[0].action, textOf(again.documents)], ['keep', A], 'declined, and it does not come back');
     const moved = await other.get('A'), edited = editText(moved, `A new first line.\n\n${A}`), old = draft(moved).effects[1]; assert.ok(edited.ok); await other.vault.saveText('A', moved.revision, edited.change); assert.equal(acceptChange(await other.get('A'), old).ok, false, 'a draft that was edited is looked at again first');
     said(7, 'one change accepted and reopened, one declined for good, half a change shown as a conflict');
+
+    // 8. Lose the phone. First as it was backed up two years ago, then after the decisions were backed up too.
+    const next = async (name) => { const p = await phoneWith({ get, verify, at: LATER, bundle: BUNDLE }), t = phoneTools(P, name), look = await t.backup.look(code); await t.backup.restore(p.vault); return Object.assign(p, t, { look }); };
+    const first = await next('Early'); assert.deepEqual(rows(await first.get('A')).filter((r) => r[1] === 'change'), [], 'the backup is from before the correction');
+    assert.ok((await first.updates.receive(BUNDLE)).ok); await first.updates.review(first.vault); await first.updates.review(first.vault);
+    assert.deepEqual([rows(await first.get('A')), (await first.vault.alerts()).length], [rows(a), 2], 'one review for each affected draft'); assert.deepEqual((await first.get('A')).events.map((x) => x.key), a.events.map((x) => x.key));
+    await first.backup.turnOff(first.vault, null);
+    await phone.vault.deleteCase('H'); assert.deepEqual((await kept.backup.backUp(phone.vault)).choices, []);
+    const late = await next('New phone'); assert.deepEqual([late.look.cases, late.look.phones.filter((x) => !x.ended).map((x) => x.name)], [2, ['Old phone', 'New phone']]);
+    await late.updates.receive(BUNDLE); assert.equal(await late.updates.review(late.vault), 0, 'decided before, so nothing is asked again'); assert.equal(textOf((await late.get('A')).documents), want); assert.equal(await late.vault.openCase('H'), null);
+    await late.backup.takeOff(late.look.phones.find((x) => x.name === 'Old phone').id, code);
+    await phone.vault.pin('A', true); await assert.rejects(kept.backup.backUp(phone.vault), (x) => x.problem === 'revoked'); assert.equal((await late.backup.backUp(late.vault)).cases, 2);
+    said(8, 'an old backup gives one new review, a new one gives the decisions back, the deleted paper stays gone, and the old phone is refused');
     await phone.updates.clearTest(phone.vault, TEST); assert.deepEqual([(await phone.vault.listCases()).length, (await phone.updates.state(BUNDLE)).seq], [0, 0]);
     return true;
   } finally { for (const p of started) await stop(p); rmSync(folder, { recursive: true, force: true }); }

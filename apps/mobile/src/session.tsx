@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { AppState } from 'react-native';
 import { StoreError } from '@unfoldit/store';
 import native from '../modules/vault/src';
+import backup from '../modules/vault/src/backup';
 import capture from '../modules/vault/src/capture';
 import { sayDate, sayPercents, translate, type Key, type Language, type Values } from './i18n';
 import { Session } from './session-core';
@@ -24,8 +25,8 @@ function savedLanguage(): Language {
   try { const v = SecureStore.getItem(LANGUAGE); if (v === 'en' || v === 'hi') return v; } catch { /* the phone's own language, then */ }
   return Intl.DateTimeFormat().resolvedOptions().locale.startsWith('hi') ? 'hi' : 'en';
 }
-/** Cases, unfinished text and every setting. The language on the screen changes only at the next start. */
-export async function deleteAll(): Promise<void> { await session.deleteEverything(); native.forgetChecks(); native.setReminders([], ''); for (const k of [LANGUAGE, 'listen-speed', 'listen-noted']) await SecureStore.deleteItemAsync(k).catch(() => undefined); }
+/** Cases, unfinished text, every setting and the key of the backup. The backup on the server stays until it is deleted there. The language on the screen changes only at the next start. */
+export async function deleteAll(): Promise<void> { await session.deleteEverything(); await backup.forget().catch(() => undefined); native.forgetChecks(); native.setReminders([], ''); for (const k of [LANGUAGE, 'listen-speed', 'listen-noted']) await SecureStore.deleteItemAsync(k).catch(() => undefined); }
 interface App {
   language: Language; setLanguage: (l: Language) => void;
   t: (key: Key, values?: Values) => string; date: (iso: string) => string; percents: (p: readonly string[]) => string;

@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import type { Route } from '../App';
 import { localDay, lowSpace, newId, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
+import { backup } from '../backup';
 import capture, { type Refused, type Waiting } from '../../modules/vault/src/capture';
 import { isPaper, sweep } from '../capture';
 import { handoffNews, nextStep, type NextStep } from '../case/plan';
 import { isReplay } from '../case/text';
 import { today, useStepWords } from './plan';
+import { useMoment } from './backup';
 import { DidYouSend } from './replies';
 import { updates, useNews } from '../updates';
 import { Alerts } from './alerts';
@@ -32,8 +34,8 @@ export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => voi
 export function Home({ go }: { go: (r: Route) => void }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
   const [cases, setCases] = useState<CaseRow[] | null>(null), [alerts, setAlerts] = useState<AlertGroup[]>([]), [missed, setMissed] = useState<string[]>([]), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false), [refused, setRefused] = useState<Refused | null>(null);
-  const [next, setNext] = useState<NextStep | null>(null), [news, setNews] = useState<{ waiting: Handoff[]; stale: string[] }>({ waiting: [], stale: [] }), words = useStepWords();
-  const load = async () => { setNext(await session.run((v) => nextStep(v, today()))); setNews(await session.run(handoffNews)); setAlerts(await session.run((v) => v.alerts())); setMissed([...new Set((await session.run((v) => updates.missed(v))).map((m) => m.caseId))]); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
+  const [next, setNext] = useState<NextStep | null>(null), [news, setNews] = useState<{ waiting: Handoff[]; stale: string[] }>({ waiting: [], stale: [] }), words = useStepWords(), moment = useMoment(), [restored, setRestored] = useState<string | null>(null);
+  const load = async () => { setRestored((await session.run((v) => v.settings()))['restored'] || null); setNext(await session.run((v) => nextStep(v, today()))); setNews(await session.run(handoffNews)); setAlerts(await session.run((v) => v.alerts())); setMissed([...new Set((await session.run((v) => updates.missed(v))).map((m) => m.caseId))]); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
   useEffect(() => { work(load); }, []);
   useNews(() => work(load));
   // What came from the share menu, or was still on its way when the app locked.
@@ -48,6 +50,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
     <Page eyebrow={`${t('home.eyebrow')} / ${t('home.open', { count: cases.filter((c) => c.attention).length })}`} title={t('home.title')}>
       {message && <Notice>{t(message)}</Notice>}
       {lowSpace() && <Notice id="low-space">{t('home.lowSpace')}</Notice>}
+      {restored && <Card id="restored" tone="attention" title={t('backup.restoredTitle')}><Body>{t('backup.restoredText', { date: moment(restored) })}</Body><Button id="restored-seen" quiet label={t('backup.restoredOk')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.set('restored', '')); setRestored(null); })} /></Card>}
       {lost && <Notice id="share-lost">{t('paper.lost')}</Notice>}
       {refused && <Notice id="share-refused">{t(`paper.no.${refused}`)}</Notice>}
       {waiting.length > 0 && (
@@ -90,6 +93,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
       {!cases.length && (
         <>
           <Card title={t('home.emptyTitle')}><Body id="home-empty">{t('home.empty')}</Body></Card>
+          {!backup.on && <Button id="home-restore" quiet label={t('backup.restore')} onPress={() => go({ at: 'backup' })} />}
         </>
       )}
       <Tap id="try-demo" label={`${t('demo.try')}. ${t('demo.tryText')}`} onPress={demo}><Strong>{t('demo.try')}</Strong><Body>{t('demo.tryText')}</Body></Tap>
