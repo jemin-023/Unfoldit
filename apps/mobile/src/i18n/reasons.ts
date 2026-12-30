@@ -55,6 +55,15 @@ export const REASONS: readonly (readonly [english: string, hindi: string])[] = [
   ['“{a}” may mean it measures something else.', '“{a}” का मतलब हो सकता है कि यह कुछ और मापता है।'],
   ['“{a}” may mean another group or place.', '“{a}” का मतलब कोई दूसरा समूह या जगह हो सकता है।'],
   ['The source figure does not support this wording.', 'स्रोत का आँकड़ा इन शब्दों का समर्थन नहीं करता।'],
+  // practice-12
+  ['No source figure is identified for this limit.', 'इस सीमा के लिए स्रोत का कोई आँकड़ा पहचाना नहीं गया।'],
+  ['The comparison does not hold for the source figure.', 'स्रोत के आँकड़े पर यह तुलना सही नहीं बैठती।'],
+  ['The comparison is qualified or negated.', 'इस तुलना में कोई शर्त या इनकार है, इसलिए यह सीधी तुलना नहीं है।'],
+  ['The comparison is separated from the figure by a possible change of subject.', 'तुलना और आँकड़े के बीच शायद विषय बदल गया है।'],
+  ['The later figure is not directly attached to this comparison.', 'बाद का आँकड़ा इस तुलना से सीधे नहीं जुड़ा है।'],
+  ['The majority may refer to the figure that follows.', 'यह बहुमत शायद आगे आने वाले आँकड़े के बारे में है।'],
+  ['The sentence refers to several sources or methods.', 'यह वाक्य कई स्रोतों या तरीकों की बात करता है।'],
+  ['The text gives a limit without clearly identifying the measured figure.', 'लेख एक सीमा बताता है, पर यह साफ़ नहीं बताता कि कौन सा आँकड़ा मापा गया।'],
   ['The source now says {a}. An earlier edition said {b}.', 'स्रोत अब {a} कहता है। पहले के संस्करण में {b} था।'],
   ['The source says {a}.', 'स्रोत {a} कहता है।'],
   // draft.ts, always after "Read as"

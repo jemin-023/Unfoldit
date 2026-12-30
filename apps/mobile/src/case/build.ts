@@ -9,7 +9,7 @@ import ons from '@unfoldit/fixtures/records/ons-claims.json' with { type: 'json'
 import pool from '@unfoldit/fixtures/records/source-pool.json' with { type: 'json' };
 import { CHECKED_ON, DU, noticesFor, pages } from './example.ts';
 
-export const RULES_VERSION = 'du-worked-example-1', LINKER_VERSION = 'round-9';
+export const RULES_VERSION = 'du-worked-example-1', LINKER_VERSION = 'practice-12';
 export const EXAMPLE_DATE = '2026-12-18';
 export const entries = [...ons.sources, ...pool.sources] as unknown as SourceEntry[];
 export const { claims, evidence } = readSources(entries);
