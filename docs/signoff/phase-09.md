@@ -1,8 +1,8 @@
 # Phase 9 progress
 
-**Status: stopped on the owner's word on 30 December 2026. Built; phone checks not finished. Not signed off, not pushed, not merged.**
+**Status: stopped on the owner's word on 30 December 2026. Built; phone checks not finished. Not signed off and not merged into `main`.**
 
-Branch `phase-09` (from `main` at `79b631a`), local only. Test phone: vivo V2437, Android 16. Installed build of UnfoldIt Test: SHA-256 `ced351c4a1d04dcb60bef26562ab390b3c92000e7400936605a8dd4fd54d95da`, built from the last code commit (`7f293b7`). Plan: [phase-09.md](../plans/phase-09.md). Hackathon scope: moderate tests.
+Branch `phase-09` (from `main` at `79b631a`), pushed to GitHub. Test phone: vivo V2437, Android 16. Installed build of UnfoldIt Test: SHA-256 `ced351c4a1d04dcb60bef26562ab390b3c92000e7400936605a8dd4fd54d95da`, built from the last code commit (`7f293b7`). Plan: [phase-09.md](../plans/phase-09.md). Hackathon scope: moderate tests.
 
 ## Built
 
@@ -48,7 +48,7 @@ The notice showed only general words. A reminder can be late by as long as the p
 - Lock while in the email app.
 - Restart, and a reminder on a locked phone (last, because the phone will then ask for its PIN).
 - What Gmail shows inside: the app lock hid it. The self-test only proves the attached file is the packed notice, byte for byte.
-- Rerun tests, `check-apk` and the Two Year Test; finish this note; push; merge into `main`; tag.
+- Rerun tests, `check-apk` and the Two Year Test; finish this note; merge into `main`; tag.
 
 ## Left on the phone
 
