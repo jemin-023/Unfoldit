@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { readerCheck } from '../../modules/vault/src/capture';
 import { Body, Button, Card } from '../ui';
 
-const PAGES = ['probe', '2026-11-16_extension.pdf', '2026-11-27_extension.pdf', '2026-12-15_extension.pdf', 'hindi-notice.png'];
+const PAGES = ['probe', '2026-11-16_extension.pdf', '2026-11-27_extension.pdf', '2026-12-15_extension.pdf', 'hindi-notice.png', 'demo-notice.pdf'];
 
 export function ReaderTrialCard() {
   const [said, setSaid] = useState('Not run');

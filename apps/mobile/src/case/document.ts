@@ -167,9 +167,13 @@ const toSavedDocument = (
   claims: claimsForPage(claims, page.pageId).map(toSavedClaim),
 });
 
-/** First clean heading block of a read paper, or null if none was read. */
+/** The title that stands right above the first real text, so a letterhead or a logo is never taken for it. Null when there is none. */
 export function firstHeading(read: { view: DocumentView }): string | null {
-  const h = read.view.sections.find((s) => s.block.kind === 'heading' && s.block.text.trim() && !s.block.text.includes('▨'));
+  const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
+  const all = read.view.sections, body = all.findIndex((s) => s.explanation.state === 'explained' || (s.block.kind === 'paragraph' && words(s.block.text) >= 12));
+  const isTitle = (s: DocumentView['sections'][number]) => (s.block.kind === 'heading' || s.block.kind === 'paragraph') && s.explanation.state !== 'explained' && !s.block.text.includes('▨')
+    && words(s.block.text) >= 2 && words(s.block.text) <= 14 && !/(?:[.।,;]|कि|that)$/iu.test(s.block.text.trim()) && !/@|\d{6,}/.test(s.block.text);
+  const h = (body < 0 ? [] : all.slice(0, body).reverse()).find(isTitle) ?? all.find((s) => s.block.kind === 'heading' && isTitle(s));
   if (!h) return null;
   const line = h.block.text.replace(/\s+/g, ' ').trim();
   const chars = [...line];
