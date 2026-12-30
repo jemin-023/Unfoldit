@@ -1,4 +1,485 @@
 {
- "note": "Only what the user listened to and approved. Written by scripts/listen.mjs. The sound digest belongs to the exact file.",
- "recordings": []
+ "note": "Only what the user listened to and approved. Written through scripts/listen-store.ts. On 30 December 2026 the page did not save the presses, so the user gave the verdict in chat (\"All 48 right, approve\") and Claude saved it for these exact files. The sound digest belongs to the exact file.",
+ "recordings": [
+  {
+   "id": "du-2026-11-16.1.en",
+   "scriptDigest": "944ac953425aea1aef6f024dd57ca1fd2ffc56bee51b1552f240f63423685c3d",
+   "file": "5f54d7f88d2807b09a410790ef387e3e.mp3",
+   "soundDigest": "5f54d7f88d2807b09a410790ef387e3eea8545d0f82b4f44cf88442a7a5fb1c3",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.1.hi",
+   "scriptDigest": "57a8ccc882de52c5aa4bea6dba4ea6864b58b8e3a7ec65e40334f1164353ce23",
+   "file": "270a0ed216051473b3d758ee98470df4.mp3",
+   "soundDigest": "270a0ed216051473b3d758ee98470df420b4d94fd934c41cd18162ff03750f99",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.9.en",
+   "scriptDigest": "ffb2f270562ec3a2b921381bb10d3992bd92d091b54f4a3d4a43e58e3e6fae4b",
+   "file": "a75a701b650f68e6833d276eef687ada.mp3",
+   "soundDigest": "a75a701b650f68e6833d276eef687ada5d90dcfd101b136d490f9835fdabc9d1",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.9.hi",
+   "scriptDigest": "067ef865908873f36a2d89823671309d652c46be9093f93a9828c06f0c1029de",
+   "file": "280e5832c7db83761a878b3897ab37b4.mp3",
+   "soundDigest": "280e5832c7db83761a878b3897ab37b40db9925faaf71c89b9a0818cccd87a91",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.10.en",
+   "scriptDigest": "71be02694ae4069cec3fb0e39f9e29968c605423048153547ebbd2d8e9d03548",
+   "file": "cc6c4e4d60feb2cc036f2289cb74979f.mp3",
+   "soundDigest": "cc6c4e4d60feb2cc036f2289cb74979fa34c10c785a697193a4d24f709b9692a",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.10.hi",
+   "scriptDigest": "4b3465ee990c87bf6df36a5d5a4531eac66329e927ec4fe29889c8924cc18e1f",
+   "file": "b20ac89387da513acc76f0ade2e2230a.mp3",
+   "soundDigest": "b20ac89387da513acc76f0ade2e2230aebd4208e6171fbbe269abc292f29f50b",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.13.en",
+   "scriptDigest": "dee0dacae169f6547b166159921f7437e329311b1ca83c491238c1e40bb22aa4",
+   "file": "07dac949221a1d2ca08e5da8a4a6f295.mp3",
+   "soundDigest": "07dac949221a1d2ca08e5da8a4a6f295066d55f44c38ece3d15f3cd32d09ec8a",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.13.hi",
+   "scriptDigest": "316336be0e80e077cfbe9553bd6c01b395acef77e5fbf032270a4e487d896434",
+   "file": "967c7607f72376e6762dde61209a81b2.mp3",
+   "soundDigest": "967c7607f72376e6762dde61209a81b216c23f09f69d2fea8e76403603dcfed9",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.15.en",
+   "scriptDigest": "1f5c587d4db90cccc2667ddb67c21e8709a9d88881cbd195b22e85f70de97035",
+   "file": "b7119d8475658a65e0f33c5637692a1b.mp3",
+   "soundDigest": "b7119d8475658a65e0f33c5637692a1b1682047366e275640360b62cf3855df5",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.15.hi",
+   "scriptDigest": "bbee9ab9b4093cace2d131916baecde0ba15935729a699666746075ef04e8822",
+   "file": "8422d7e9173e18015736fe82c0510d6e.mp3",
+   "soundDigest": "8422d7e9173e18015736fe82c0510d6ea5bf3f369509463b0afef369904ea646",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.17.en",
+   "scriptDigest": "c31c3060ce4629e46eeb4cd9d36b993fb3100d9cd445aebc3ca7faa05f3f623a",
+   "file": "f0a89d0b21a29c078d92eae20254bb6c.mp3",
+   "soundDigest": "f0a89d0b21a29c078d92eae20254bb6cb738a1d58663bd39fb5160a7fbdf90b9",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-16.17.hi",
+   "scriptDigest": "08309659cc2dc95dd3e5ee6a06af499c376151e585852062cceb1b3f040bd1ba",
+   "file": "2d0196057930bb335909a63068f30085.mp3",
+   "soundDigest": "2d0196057930bb335909a63068f3008562f0687abccbe014fa5a15b767985316",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.1.en",
+   "scriptDigest": "7c90116bb743ad380562cf0b4afb14e3596e44f68a95429aed93a5a3b09c2bf0",
+   "file": "5f54d7f88d2807b09a410790ef387e3e.mp3",
+   "soundDigest": "5f54d7f88d2807b09a410790ef387e3eea8545d0f82b4f44cf88442a7a5fb1c3",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.1.hi",
+   "scriptDigest": "d90a97fa45f87d43d17c8193c9aad5c76c23e0c088f66b4925d4c491e5b561f8",
+   "file": "270a0ed216051473b3d758ee98470df4.mp3",
+   "soundDigest": "270a0ed216051473b3d758ee98470df420b4d94fd934c41cd18162ff03750f99",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.9.en",
+   "scriptDigest": "74edeff827751f6b6c71fee277c3c25a8c6cc25f4715a6c21838bc9f61515c3b",
+   "file": "f96ab0f08e108285db445ccf67109f41.mp3",
+   "soundDigest": "f96ab0f08e108285db445ccf67109f413e79efa4c9b2c0b70139b9184fb60161",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.9.hi",
+   "scriptDigest": "6a82d8be561a15777a50c7ec1b9cbc4ea395674df7972156c1a5a49e2bfb942e",
+   "file": "28d7b70828184b56ab158c090a591f18.mp3",
+   "soundDigest": "28d7b70828184b56ab158c090a591f18dcb1e3f418017505d705a36f5b5e6c24",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.10.en",
+   "scriptDigest": "4891361f827ca232d01b04f57cb0d053f5ef97f4b46f669567d840e3262f62f2",
+   "file": "cc6c4e4d60feb2cc036f2289cb74979f.mp3",
+   "soundDigest": "cc6c4e4d60feb2cc036f2289cb74979fa34c10c785a697193a4d24f709b9692a",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.10.hi",
+   "scriptDigest": "25fc4c131696d8d5a25398581bbc1187aacc3e603b269bda331df9628c7eb85c",
+   "file": "b20ac89387da513acc76f0ade2e2230a.mp3",
+   "soundDigest": "b20ac89387da513acc76f0ade2e2230aebd4208e6171fbbe269abc292f29f50b",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.13.en",
+   "scriptDigest": "0870fe9afcc6de2557e0ddb2d6d3bd4e599efe4f9889a86760fdfc0e9ede0ba6",
+   "file": "a205a559cde6e34d5b8c754463af0cab.mp3",
+   "soundDigest": "a205a559cde6e34d5b8c754463af0cab8de13c190481b46e24eecb33b81999b4",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.13.hi",
+   "scriptDigest": "279a4be0e0d1d71b6d67d8335e7912213c491f53ca7a087740f9a76959f5b3bc",
+   "file": "0fd656f4ff6b5e00b3fc3404eaf4d8e9.mp3",
+   "soundDigest": "0fd656f4ff6b5e00b3fc3404eaf4d8e96eafc87f75cec52dccc87561854fbf8f",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.16.en",
+   "scriptDigest": "d162fc4926bf77a042ce24190259805d67df619ca063520ed8727f35661d442e",
+   "file": "f2561333dc477bdc20d5eb332c1c4374.mp3",
+   "soundDigest": "f2561333dc477bdc20d5eb332c1c4374fab5dbc0dafdb87c39c2e8572894996c",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.16.hi",
+   "scriptDigest": "bea18062d9bb86a11ed71bcb7f140cebbb449f67f321c01a4a09eb28557c1682",
+   "file": "50a0ac81482483a245e35435816d2f34.mp3",
+   "soundDigest": "50a0ac81482483a245e35435816d2f34f60b88699980816ec9a1a98c15f17f3c",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.18.en",
+   "scriptDigest": "9f4ed559811d7cdf57501baf871eefadfce2f3d6396bba0eca10abbba0316b5a",
+   "file": "f0a89d0b21a29c078d92eae20254bb6c.mp3",
+   "soundDigest": "f0a89d0b21a29c078d92eae20254bb6cb738a1d58663bd39fb5160a7fbdf90b9",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-11-27.18.hi",
+   "scriptDigest": "ffe91cd3315bd12369cbed9be6a1c264f03277d52f81efa5e09a24b5b03d50c7",
+   "file": "2d0196057930bb335909a63068f30085.mp3",
+   "soundDigest": "2d0196057930bb335909a63068f3008562f0687abccbe014fa5a15b767985316",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.1.en",
+   "scriptDigest": "c501e303e32c50896a412d728a78ee3073e66a3663767b0b44bf6e752d2fd5b7",
+   "file": "5f54d7f88d2807b09a410790ef387e3e.mp3",
+   "soundDigest": "5f54d7f88d2807b09a410790ef387e3eea8545d0f82b4f44cf88442a7a5fb1c3",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.1.hi",
+   "scriptDigest": "47fd33d685849536b956529766e9e995b776d53e287042352eee2a10bbf02640",
+   "file": "270a0ed216051473b3d758ee98470df4.mp3",
+   "soundDigest": "270a0ed216051473b3d758ee98470df420b4d94fd934c41cd18162ff03750f99",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.9.en",
+   "scriptDigest": "2dfe169bf1c25ce3d7a2b33b6bf944244bb3e8901566391d15d9f3961c68cbc8",
+   "file": "20ccae619ab03ba7c7dbf8f1526a5ff7.mp3",
+   "soundDigest": "20ccae619ab03ba7c7dbf8f1526a5ff793e6124490362998c561310a696e0a1f",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.9.hi",
+   "scriptDigest": "776bab83b0c4ac432d426b82a89df850c11b9f62577931f84607a49c1a2fe81a",
+   "file": "a1f356bae2c529166856e079751d725a.mp3",
+   "soundDigest": "a1f356bae2c529166856e079751d725a7231aaefb132d26b62de5dd2ff8f1ed0",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.10.en",
+   "scriptDigest": "7864d6b38705a79998ca625478401c0b7a5e7c72c4334907f9a37f3b3fae88e6",
+   "file": "cc6c4e4d60feb2cc036f2289cb74979f.mp3",
+   "soundDigest": "cc6c4e4d60feb2cc036f2289cb74979fa34c10c785a697193a4d24f709b9692a",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.10.hi",
+   "scriptDigest": "c2e19f5c6e52a084d829dd5868a4fc1dea43e8544b8cea4cf3f67aaf6a5eba54",
+   "file": "b20ac89387da513acc76f0ade2e2230a.mp3",
+   "soundDigest": "b20ac89387da513acc76f0ade2e2230aebd4208e6171fbbe269abc292f29f50b",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.13.en",
+   "scriptDigest": "b5d6cc8ecfd65b65a6b0c59dec48c2847160aceae6e75aca97cbaf7d58ca18b6",
+   "file": "a6eaf14d6037856c7600a1809681db18.mp3",
+   "soundDigest": "a6eaf14d6037856c7600a1809681db18a997141e5104311ff2199e3010ace504",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.13.hi",
+   "scriptDigest": "800f8c6e6e97338dfc7c0ffbf267197fa8dffd8c9a888ba5f21e1d9e5b10932a",
+   "file": "5ff018b846b44a6acce23feab6d72d84.mp3",
+   "soundDigest": "5ff018b846b44a6acce23feab6d72d844f507ae72330a1343808fdc7d27bcc07",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.15.en",
+   "scriptDigest": "763892284705b9e6b9526340e42ffcbb335987892ac50a0b15ca69cdb12a791f",
+   "file": "d230ce83f9a6adfe76d4f9453ed93469.mp3",
+   "soundDigest": "d230ce83f9a6adfe76d4f9453ed934695ea8001e647ab5b3cb47f2fca45255ad",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.15.hi",
+   "scriptDigest": "72ef2bd3015af05cfeb46e414b1786d7649b4e65ded510c7212e2939889e1d06",
+   "file": "e7afd560d907461f250bc8fd93c00946.mp3",
+   "soundDigest": "e7afd560d907461f250bc8fd93c009462c0719f05d322b360b6a57b5c835221d",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.18.en",
+   "scriptDigest": "2391ebadc44bd13884181b29b03a804edb95e7b7bb3b547cfc27f3cfbae77540",
+   "file": "09019d335edf26b05a085c2b3b46b70f.mp3",
+   "soundDigest": "09019d335edf26b05a085c2b3b46b70f8fcbd88ff16b3cd9b5f827c3faff7279",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.18.hi",
+   "scriptDigest": "1f10ecbcd55058565c90041f295d3e1c86b53ce7399d9bc09a66dba31dd20e64",
+   "file": "750f2d784827c5708f0172dd3ea683b6.mp3",
+   "soundDigest": "750f2d784827c5708f0172dd3ea683b6bfb36ff5f7248ddfc25a7bb879c22bdd",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.19.en",
+   "scriptDigest": "b5a30eb93fcc6b92cb13e0fb9a358956e09666d3a26dd90a4902cbeba5eb17d5",
+   "file": "b7119d8475658a65e0f33c5637692a1b.mp3",
+   "soundDigest": "b7119d8475658a65e0f33c5637692a1b1682047366e275640360b62cf3855df5",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.19.hi",
+   "scriptDigest": "784b25680b5ebc6c8d69382cefc12666f72ced2ce0f41da1070d9016950bbe56",
+   "file": "8422d7e9173e18015736fe82c0510d6e.mp3",
+   "soundDigest": "8422d7e9173e18015736fe82c0510d6ea5bf3f369509463b0afef369904ea646",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.21.en",
+   "scriptDigest": "05a90c76ad6177492848e8e609278e24b05f8b4f63bf5599ebdac41ff124fd96",
+   "file": "f0a89d0b21a29c078d92eae20254bb6c.mp3",
+   "soundDigest": "f0a89d0b21a29c078d92eae20254bb6cb738a1d58663bd39fb5160a7fbdf90b9",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.21.hi",
+   "scriptDigest": "5ed8a03cac03d84e602995ff17477bce8525a267900c21517b43de12e87d21fb",
+   "file": "2d0196057930bb335909a63068f30085.mp3",
+   "soundDigest": "2d0196057930bb335909a63068f3008562f0687abccbe014fa5a15b767985316",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.covered.15.en",
+   "scriptDigest": "9f340f882f5f676939908637ae98aad781c5f787b94eba04c48a1b366ba3948e",
+   "file": "cface6a045223f986b87b994f83a0622.mp3",
+   "soundDigest": "cface6a045223f986b87b994f83a0622eadbfd514cbc8d6923d171f847ea4c79",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "du-2026-12-15.covered.15.hi",
+   "scriptDigest": "ea36ab07b953f9c463ee7a5729b2a2a7604683af0f8743de93741a24f6218a49",
+   "file": "dcd39d4a5e48a530df36b29e34c69c6e.mp3",
+   "soundDigest": "dcd39d4a5e48a530df36b29e34c69c6e747f0e6a21e80f175f2dbc5ddb0c55af",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "ons-tus-2024.2024-11-21.note.en",
+   "scriptDigest": "ede9a8e5a6197a1468455fc55dd283208712f73c74e503974a6e71c65da69d36",
+   "file": "cf1913760f1e7883a7a386d80b572d88.mp3",
+   "soundDigest": "cf1913760f1e7883a7a386d80b572d88933fb4e1f2d5ca552a3f318e1da4064f",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "ons-tus-2024.2024-11-21.note.hi",
+   "scriptDigest": "a25ba498c4ef065e0f63c72a5f65f569488b0263e0d6753f24c279bd79d284fa",
+   "file": "6376c3e413ad86515851f9275c280470.mp3",
+   "soundDigest": "6376c3e413ad86515851f9275c2804706692b42c5d6854898c857621720965b3",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "demo-du.2026-12-16.note.en",
+   "scriptDigest": "3b4bc7304b74b8e8b9a1c1dcc297628c6d9d3ac2b0fc0e1e1d4ce75804c76a79",
+   "file": "04fe28be83d15000b857d0428ed9d150.mp3",
+   "soundDigest": "04fe28be83d15000b857d0428ed9d150271240893b19331eaa4fbe586910c7d4",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "demo-du.2026-12-16.note.hi",
+   "scriptDigest": "d1afbff12aa28173f12694f9730bd8ec8447e4eef15b4ac8d41f01168ca2b951",
+   "file": "23dcee4af7fe6cc1b28c60dc67b96329.mp3",
+   "soundDigest": "23dcee4af7fe6cc1b28c60dc67b96329eef797b7c156ea5d984207c484df7535",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  },
+  {
+   "id": "harbour-2025.withdrawn.note.en",
+   "scriptDigest": "6d9b7d4c674775e8f0a6e785e09d68e6f7692c043132ad50d2d90ff192f7af63",
+   "file": "285f6ec85e70ad59cef54caec378bab8.mp3",
+   "soundDigest": "285f6ec85e70ad59cef54caec378bab81c2c5180915ff66843d2cbc09dc16013",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_en_numbers",
+   "pace": 1
+  },
+  {
+   "id": "harbour-2025.withdrawn.note.hi",
+   "scriptDigest": "8028d6bc8f9f7e994ec68ed25417cf619ab520593ec7503abbe4b5ceee504293",
+   "file": "267a46155f7c0eb7be9f23d9fb7d8370.mp3",
+   "soundDigest": "267a46155f7c0eb7be9f23d9fb7d8370ba04af4e618506e6e829dc55333a3c7a",
+   "approvedOn": "2026-12-30",
+   "model": "bulbul:v4-flash",
+   "speaker": "shubh_hi_customer",
+   "pace": 1
+  }
+ ]
 }
