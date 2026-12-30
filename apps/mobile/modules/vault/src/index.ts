@@ -10,7 +10,7 @@ export interface VoiceApproval { language: string; voice: string; versionCode: n
 export type VoiceState = 'approved' | 'unapproved' | 'no-voice';
 export interface VoiceFacts { app: string; versionCode: number; versionName: string; phone: string; apps: string[]; signers: string[]; voices: { name: string; language: string; network: boolean; installed: boolean; quality: number }[] }
 
-declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void; onInbox: () => void; onNoticeTapped: () => void }> {
+declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void; onInbox: () => void; onNoticeTapped: () => void; onReminderTapped: () => void }> {
   /** Each gives the playback ID, or -1. `after` is the line that just finished, or 0 for a press of a button. */
   playRecording(after: number, file: string, sha256: string, speed: number): number;
   playPhone(after: number, text: string, approval: VoiceApproval, speed: number): number;
@@ -82,6 +82,15 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onS
   askNotice(): Promise<NoticeState>;
   noticeTapped(): boolean;
   openAppSettings(): boolean;
+  /** Replaces all reminders. Only a random ID and a time each: nothing here can name a case. */
+  setReminders(list: { id: string; at: string; notAfter: number | null }[], words: string): void;
+  reminderState(): { count: number; next: string | null; lastShown: string | null };
+  reminderTapped(): boolean;
+  /** The user's own apps. Nothing is sent, dialled or saved by us. `assets`: IDs of packed public notices. */
+  openEmail(to: string, subject: string, body: string, assets: string[]): 'opened' | 'no-app';
+  openDialler(number: string): 'opened' | 'no-app';
+  /** The calendar app's "new event" screen for one whole day. */
+  openCalendar(title: string, date: string, note: string): 'opened' | 'no-app';
   selfTest(): Promise<Record<string, string>>;
   useTrial(on: boolean): void;
   lastUnlock(): 'none' | 'biometric' | 'credential';

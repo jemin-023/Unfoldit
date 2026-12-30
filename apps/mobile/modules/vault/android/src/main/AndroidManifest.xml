@@ -4,10 +4,14 @@
   <uses-permission android:name="android.permission.CAMERA" />
   <!-- One general notification, "Updates available to check". Asked for only after a tap. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- Reminders of the plan are set again after a restart. -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <queries>
     <package android:name="com.google.android.tts" />
     <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    <!-- To know which apps take email, so that a notice is handed only to those. -->
+    <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="mailto" /></intent>
   </queries>
   <application>
     <!-- Draws pages and reads them. An isolated process has no permissions, no network and no access to the app's files or keys. -->
@@ -17,5 +21,15 @@
     <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="merge">
       <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" tools:node="remove" />
     </service>
+    <!-- Hands the packed public notices to the email app the user chose. Not exported: only a grant for one file opens it. -->
+    <provider android:name="com.unfoldit.vault.PublicAssets" android:authorities="${applicationId}.public" android:exported="false" android:grantUriPermissions="true" />
+    <receiver android:name="com.unfoldit.vault.ReminderReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

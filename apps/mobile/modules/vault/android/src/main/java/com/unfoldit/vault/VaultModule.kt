@@ -31,6 +31,7 @@ class VaultModule : Module() {
   private var lastUnlock = "none"
   private var trial = false
   @Volatile private var tapped = false
+  @Volatile private var reminded = false
   private val checks by lazy { Checks(context) }
   private val copy = SaveCopy()
   private var audio: Audio? = null
@@ -56,10 +57,12 @@ class VaultModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("Vault")
-    Events("onDeviceLocked", "onSound", "onInbox", "onNoticeTapped")
+    Events("onDeviceLocked", "onSound", "onInbox", "onNoticeTapped", "onReminderTapped")
 
     OnCreate {
       Hints.atStart(context, checks.on)
+      // A force stop takes every alarm away. They are set again when the app is opened.
+      Reminders.restore(context, false)
       FeedWorker.arrived = { sendEvent("onInbox", emptyMap<String, Any>()) }
       // Older phones cannot check who signed the speech app. There, everything stays as text.
       if (Build.VERSION.SDK_INT >= 28) audio = Audio(context) { id, what, why -> sendEvent("onSound", mapOf("id" to id, "type" to what, "reason" to why)) }.also { it.open(); voice = Voice(context, it); player = Player(context, it) }
@@ -67,7 +70,24 @@ class VaultModule : Module() {
     }
     OnActivityEntersForeground { UpdateNotice.inFront = true; UpdateNotice.remove(context) }
     OnActivityEntersBackground { UpdateNotice.inFront = false }
-    OnNewIntent { intent -> if (intent.getBooleanExtra(UpdateNotice.TAPPED, false)) { tapped = true; intent.removeExtra(UpdateNotice.TAPPED); sendEvent("onNoticeTapped", emptyMap<String, Any>()) } }
+    OnNewIntent { intent ->
+      if (intent.getBooleanExtra(UpdateNotice.TAPPED, false)) { tapped = true; intent.removeExtra(UpdateNotice.TAPPED); sendEvent("onNoticeTapped", emptyMap<String, Any>()) }
+      if (intent.getBooleanExtra(Reminders.TAPPED, false)) { reminded = true; intent.removeExtra(Reminders.TAPPED); sendEvent("onReminderTapped", emptyMap<String, Any>()) }
+    }
+
+    // The plan's reminders: random IDs and times only.
+    Function("setReminders") { list: List<Map<String, Any?>>, words: String -> Reminders.set(context, list, words) }
+    Function("reminderState") { Reminders.state(context) }
+    Function("reminderTapped") {
+      val intent = appContext.currentActivity?.intent
+      val yes = reminded || intent?.getBooleanExtra(Reminders.TAPPED, false) == true
+      reminded = false; intent?.removeExtra(Reminders.TAPPED)
+      yes
+    }
+    // The user's own apps. Each answers "opened" or "no-app".
+    Function("openEmail") { to: String, subject: String, body: String, assets: List<String> -> if (Outside.email(context, appContext.currentActivity, to, subject, body, assets)) "opened" else "no-app" }
+    Function("openDialler") { number: String -> if (Outside.dialler(context, appContext.currentActivity, number)) "opened" else "no-app" }
+    Function("openCalendar") { title: String, date: String, note: String -> if (Outside.calendar(context, appContext.currentActivity, title, date, note)) "opened" else "no-app" }
 
     // Checks while the app is closed. Every function here takes list names and settings only, never anything about a paper.
     Function("scheduleChecks") { o: Map<String, Any?> -> checks.set(o["on"] as Boolean, o["unmeteredOnly"] as Boolean, (o["bundles"] as List<*>).map { it as String }, o["words"] as String) }
@@ -168,7 +188,7 @@ class VaultModule : Module() {
     AsyncFunction("dropPlace") { -> copy.drop(context) }
     OnActivityResult { _, result -> if (result.requestCode == SaveCopy.REQUEST) copy.chosen(result.resultCode, result.data?.data) }
 
-    AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() } }
+    AsyncFunction("selfTest") Coroutine { -> selfTestOnly(); withContext(Dispatchers.IO) { SelfTest(File(context.noBackupFilesDir, "vault-selftest")).run() + ("an email app is given the packed notice" to PublicAssets.check(context)) } }
     /** What Android counted for this app since the phone started. Negative when it does not say. */
     Function("traffic") { selfTestOnly(); listOf(TrafficStats.getUidRxBytes(Process.myUid()).toDouble(), TrafficStats.getUidTxBytes(Process.myUid()).toDouble()) }
     /** One request with nothing in it, to show that the counters would notice traffic. */

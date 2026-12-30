@@ -25,6 +25,7 @@ export class Session {
   #asking = false;
   #away = false;
   #closing: Promise<unknown> = Promise.resolve();
+  #starting: Promise<void> | null = null;
   readonly #listeners = new Set<() => void>();
   readonly #beforeLeaving = new Set<(vault: Vault) => Promise<unknown>>();
   readonly #keys: Keys; readonly #files: Files; readonly #elapsed: () => number;
@@ -40,7 +41,13 @@ export class Session {
   #show(phase: Phase) { this.generation++; this.phase = phase; this.#tell(); }
   async #refresh() { const s = await this.#keys.status(); if (s.ok) this.status = s.value; return s; }
 
-  async start(): Promise<void> {
+  /**
+   * Runs again whenever Android makes the screen again (a new font size, for example) while this code keeps running. An open vault is
+   * not opened a second time: two connections would block each other. With the lock on it is locked, as on every other return.
+   */
+  start(): Promise<void> { return (this.#starting ??= this.#start().finally(() => { this.#starting = null; })); }
+  async #start(): Promise<void> {
+    if (this.phase.at === 'open') { this.lock(); return; }
     const s = await this.#refresh();
     if (!s.ok) return this.#show({ at: 'broken', why: 'damaged' });
     // One part without the other is never repaired by quietly starting over.

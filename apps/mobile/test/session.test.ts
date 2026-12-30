@@ -118,3 +118,11 @@ it('delete everything leaves an empty vault without a lock', locked, async ({ s,
   assert.deepEqual([at(s), w.removed, w.slots], ['open', 1, ['device']]); assert.deepEqual(await s.run((v) => v.listCases()), []);
   assert.ok(Connection);
 });
+it('a screen that is made again does not open the vault a second time', ['device'], async ({ s, w }) => {
+  await Promise.all([s.start(), s.start()]); await s.start();
+  assert.equal(w.opened.length, 1); assert.equal(at(s), 'open');
+});
+it('a screen that is made again locks an open vault that has a lock, and closes it', locked, async ({ s, w }) => {
+  await s.start(); await s.unlock(); await s.start();
+  assert.equal(at(s), 'locked'); await wait(); assert.equal(w.opened[0]!.closed, true, 'no vault stays open behind the locked screen');
+});
