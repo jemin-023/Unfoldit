@@ -17,3 +17,5 @@ export * from './case-view.ts';
 export * from './feed.ts';
 export * from './patch.ts';
 export * from './approval.ts';
+export * from './spoken.ts';
+export * from './speech.ts';

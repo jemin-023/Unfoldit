@@ -1,0 +1,835 @@
+{
+ "note": "Made by scripts/make-script.ts. A changed word gives a new script digest, and that needs a new recording and a new approval.",
+ "entries": [
+  {
+   "id": "du-2026-11-16.1.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "en",
+   "shown": "The office that issued the notice, with its email address and phone number.",
+   "scriptVersion": 1,
+   "spoken": "The office that issued the notice, with its email address and phone number.",
+   "scriptDigest": "944ac953425aea1aef6f024dd57ca1fd2ffc56bee51b1552f240f63423685c3d"
+  },
+  {
+   "id": "du-2026-11-16.1.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "hi",
+   "shown": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptVersion": 1,
+   "spoken": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptDigest": "57a8ccc882de52c5aa4bea6dba4ea6864b58b8e3a7ec65e40334f1164353ce23"
+  },
+  {
+   "id": "du-2026-11-16.9.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "en",
+   "shown": "The notice was issued on 16 November 2026.",
+   "scriptVersion": 1,
+   "spoken": "The notice was issued on sixteenth November twenty twenty-six.",
+   "scriptDigest": "ffb2f270562ec3a2b921381bb10d3992bd92d091b54f4a3d4a43e58e3e6fae4b"
+  },
+  {
+   "id": "du-2026-11-16.9.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "hi",
+   "shown": "यह नोटिस 16 नवंबर 2026 को जारी हुआ।",
+   "scriptVersion": 1,
+   "spoken": "यह नोटिस सोलह नवंबर दो हज़ार छब्बीस को जारी हुआ।",
+   "scriptDigest": "067ef865908873f36a2d89823671309d652c46be9093f93a9828c06f0c1029de"
+  },
+  {
+   "id": "du-2026-11-16.10.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "en",
+   "shown": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.",
+   "scriptVersion": 1,
+   "spoken": "A public notice about P H D admissions for twenty twenty-six to twenty-seven. It moves the last date.",
+   "scriptDigest": "71be02694ae4069cec3fb0e39f9e29968c605423048153547ebbd2d8e9d03548"
+  },
+  {
+   "id": "du-2026-11-16.10.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "hi",
+   "shown": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptVersion": 1,
+   "spoken": "दो हज़ार छब्बीस सत्ताईस के पी एच डी प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptDigest": "4b3465ee990c87bf6df36a5d5a4531eac66329e927ec4fe29889c8924cc18e1f"
+  },
+  {
+   "id": "du-2026-11-16.13.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    13,
+    14
+   ],
+   "language": "en",
+   "shown": "In Phase I, the last date to complete admission moved to Wednesday, 25 November 2026.",
+   "scriptVersion": 1,
+   "spoken": "In Phase one, the last date to complete admission moved to Wednesday, twenty-fifth November twenty twenty-six.",
+   "scriptDigest": "dee0dacae169f6547b166159921f7437e329311b1ca83c491238c1e40bb22aa4"
+  },
+  {
+   "id": "du-2026-11-16.13.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    13,
+    14
+   ],
+   "language": "hi",
+   "shown": "Phase I में प्रवेश पूरा करने की अंतिम तारीख बढ़ाकर बुधवार, 25 नवंबर 2026 कर दी गई।",
+   "scriptVersion": 1,
+   "spoken": "Phase one में प्रवेश पूरा करने की अंतिम तारीख बढ़ाकर बुधवार, पच्चीस नवंबर दो हज़ार छब्बीस कर दी गई।",
+   "scriptDigest": "316336be0e80e077cfbe9553bd6c01b395acef77e5fbf032270a4e487d896434"
+  },
+  {
+   "id": "du-2026-11-16.15.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    15,
+    16
+   ],
+   "language": "en",
+   "shown": "It is issued in the name of the Dean (Admission).",
+   "scriptVersion": 1,
+   "spoken": "It is issued in the name of the Dean (Admission).",
+   "scriptDigest": "1f5c587d4db90cccc2667ddb67c21e8709a9d88881cbd195b22e85f70de97035"
+  },
+  {
+   "id": "du-2026-11-16.15.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    15,
+    16
+   ],
+   "language": "hi",
+   "shown": "यह डीन (प्रवेश) के नाम से जारी है।",
+   "scriptVersion": 1,
+   "spoken": "यह डीन (प्रवेश) के नाम से जारी है।",
+   "scriptDigest": "bbee9ab9b4093cace2d131916baecde0ba15935729a699666746075ef04e8822"
+  },
+  {
+   "id": "du-2026-11-16.17.en",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    17,
+    18
+   ],
+   "language": "en",
+   "shown": "The address of the admission office.",
+   "scriptVersion": 1,
+   "spoken": "The address of the admission office.",
+   "scriptDigest": "c31c3060ce4629e46eeb4cd9d36b993fb3100d9cd445aebc3ca7faa05f3f623a"
+  },
+  {
+   "id": "du-2026-11-16.17.hi",
+   "kind": "page",
+   "source": "du-2026-11-16",
+   "release": "du-2026-11-16",
+   "version": "2c14ac511ce39302114b307bbc853ed1c38f6435318d104a96b504b8ef1f02ae",
+   "covered": false,
+   "lines": [
+    17,
+    18
+   ],
+   "language": "hi",
+   "shown": "प्रवेश कार्यालय का पता।",
+   "scriptVersion": 1,
+   "spoken": "प्रवेश कार्यालय का पता।",
+   "scriptDigest": "08309659cc2dc95dd3e5ee6a06af499c376151e585852062cceb1b3f040bd1ba"
+  },
+  {
+   "id": "du-2026-11-27.1.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "en",
+   "shown": "The office that issued the notice, with its email address and phone number.",
+   "scriptVersion": 1,
+   "spoken": "The office that issued the notice, with its email address and phone number.",
+   "scriptDigest": "7c90116bb743ad380562cf0b4afb14e3596e44f68a95429aed93a5a3b09c2bf0"
+  },
+  {
+   "id": "du-2026-11-27.1.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "hi",
+   "shown": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptVersion": 1,
+   "spoken": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptDigest": "d90a97fa45f87d43d17c8193c9aad5c76c23e0c088f66b4925d4c491e5b561f8"
+  },
+  {
+   "id": "du-2026-11-27.9.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "en",
+   "shown": "The notice was issued on 27 November 2026.",
+   "scriptVersion": 1,
+   "spoken": "The notice was issued on twenty-seventh November twenty twenty-six.",
+   "scriptDigest": "74edeff827751f6b6c71fee277c3c25a8c6cc25f4715a6c21838bc9f61515c3b"
+  },
+  {
+   "id": "du-2026-11-27.9.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "hi",
+   "shown": "यह नोटिस 27 नवंबर 2026 को जारी हुआ।",
+   "scriptVersion": 1,
+   "spoken": "यह नोटिस सत्ताईस नवंबर दो हज़ार छब्बीस को जारी हुआ।",
+   "scriptDigest": "6a82d8be561a15777a50c7ec1b9cbc4ea395674df7972156c1a5a49e2bfb942e"
+  },
+  {
+   "id": "du-2026-11-27.10.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "en",
+   "shown": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.",
+   "scriptVersion": 1,
+   "spoken": "A public notice about P H D admissions for twenty twenty-six to twenty-seven. It moves the last date.",
+   "scriptDigest": "4891361f827ca232d01b04f57cb0d053f5ef97f4b46f669567d840e3262f62f2"
+  },
+  {
+   "id": "du-2026-11-27.10.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "hi",
+   "shown": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptVersion": 1,
+   "spoken": "दो हज़ार छब्बीस सत्ताईस के पी एच डी प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptDigest": "25fc4c131696d8d5a25398581bbc1187aacc3e603b269bda331df9628c7eb85c"
+  },
+  {
+   "id": "du-2026-11-27.13.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    13,
+    14,
+    15
+   ],
+   "language": "en",
+   "shown": "In Phase I, the last date to complete admission moved again, to Thursday, 10 December 2026.",
+   "scriptVersion": 1,
+   "spoken": "In Phase one, the last date to complete admission moved again, to Thursday, tenth December twenty twenty-six.",
+   "scriptDigest": "0870fe9afcc6de2557e0ddb2d6d3bd4e599efe4f9889a86760fdfc0e9ede0ba6"
+  },
+  {
+   "id": "du-2026-11-27.13.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    13,
+    14,
+    15
+   ],
+   "language": "hi",
+   "shown": "Phase I में प्रवेश पूरा करने की अंतिम तारीख फिर बढ़ाकर गुरुवार, 10 दिसंबर 2026 कर दी गई।",
+   "scriptVersion": 1,
+   "spoken": "Phase one में प्रवेश पूरा करने की अंतिम तारीख फिर बढ़ाकर गुरुवार, दस दिसंबर दो हज़ार छब्बीस कर दी गई।",
+   "scriptDigest": "279a4be0e0d1d71b6d67d8335e7912213c491f53ca7a087740f9a76959f5b3bc"
+  },
+  {
+   "id": "du-2026-11-27.16.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    16,
+    17
+   ],
+   "language": "en",
+   "shown": "It is signed for the Dean (Admission).",
+   "scriptVersion": 1,
+   "spoken": "It is signed for the Dean (Admission).",
+   "scriptDigest": "d162fc4926bf77a042ce24190259805d67df619ca063520ed8727f35661d442e"
+  },
+  {
+   "id": "du-2026-11-27.16.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    16,
+    17
+   ],
+   "language": "hi",
+   "shown": "इस पर डीन (प्रवेश) की ओर से हस्ताक्षर हैं।",
+   "scriptVersion": 1,
+   "spoken": "इस पर डीन (प्रवेश) की ओर से हस्ताक्षर हैं।",
+   "scriptDigest": "bea18062d9bb86a11ed71bcb7f140cebbb449f67f321c01a4a09eb28557c1682"
+  },
+  {
+   "id": "du-2026-11-27.18.en",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    18,
+    19
+   ],
+   "language": "en",
+   "shown": "The address of the admission office.",
+   "scriptVersion": 1,
+   "spoken": "The address of the admission office.",
+   "scriptDigest": "9f4ed559811d7cdf57501baf871eefadfce2f3d6396bba0eca10abbba0316b5a"
+  },
+  {
+   "id": "du-2026-11-27.18.hi",
+   "kind": "page",
+   "source": "du-2026-11-27",
+   "release": "du-2026-11-27",
+   "version": "99c3df3584e09bb177893afab07a74317f25d499dd9d311a6119b2cbd6e5f32d",
+   "covered": false,
+   "lines": [
+    18,
+    19
+   ],
+   "language": "hi",
+   "shown": "प्रवेश कार्यालय का पता।",
+   "scriptVersion": 1,
+   "spoken": "प्रवेश कार्यालय का पता।",
+   "scriptDigest": "ffe91cd3315bd12369cbed9be6a1c264f03277d52f81efa5e09a24b5b03d50c7"
+  },
+  {
+   "id": "du-2026-12-15.1.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "en",
+   "shown": "The office that issued the notice, with its email address and phone number.",
+   "scriptVersion": 1,
+   "spoken": "The office that issued the notice, with its email address and phone number.",
+   "scriptDigest": "c501e303e32c50896a412d728a78ee3073e66a3663767b0b44bf6e752d2fd5b7"
+  },
+  {
+   "id": "du-2026-12-15.1.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "language": "hi",
+   "shown": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptVersion": 1,
+   "spoken": "नोटिस जारी करने वाला कार्यालय, उसका ईमेल पता और फ़ोन नंबर।",
+   "scriptDigest": "47fd33d685849536b956529766e9e995b776d53e287042352eee2a10bbf02640"
+  },
+  {
+   "id": "du-2026-12-15.9.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "en",
+   "shown": "The notice was issued on 15 December 2026.",
+   "scriptVersion": 1,
+   "spoken": "The notice was issued on fifteenth December twenty twenty-six.",
+   "scriptDigest": "2dfe169bf1c25ce3d7a2b33b6bf944244bb3e8901566391d15d9f3961c68cbc8"
+  },
+  {
+   "id": "du-2026-12-15.9.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    9
+   ],
+   "language": "hi",
+   "shown": "यह नोटिस 15 दिसंबर 2026 को जारी हुआ।",
+   "scriptVersion": 1,
+   "spoken": "यह नोटिस पंद्रह दिसंबर दो हज़ार छब्बीस को जारी हुआ।",
+   "scriptDigest": "776bab83b0c4ac432d426b82a89df850c11b9f62577931f84607a49c1a2fe81a"
+  },
+  {
+   "id": "du-2026-12-15.10.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "en",
+   "shown": "A public notice about Ph.D. admissions for 2026-27. It moves the last date.",
+   "scriptVersion": 1,
+   "spoken": "A public notice about P H D admissions for twenty twenty-six to twenty-seven. It moves the last date.",
+   "scriptDigest": "7864d6b38705a79998ca625478401c0b7a5e7c72c4334907f9a37f3b3fae88e6"
+  },
+  {
+   "id": "du-2026-12-15.10.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    10,
+    11,
+    12
+   ],
+   "language": "hi",
+   "shown": "2026-27 के पीएच.डी. प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptVersion": 1,
+   "spoken": "दो हज़ार छब्बीस सत्ताईस के पी एच डी प्रवेश के बारे में एक सार्वजनिक सूचना। इसमें अंतिम तारीख आगे बढ़ाई गई है।",
+   "scriptDigest": "c2e19f5c6e52a084d829dd5868a4fc1dea43e8544b8cea4cf3f67aaf6a5eba54"
+  },
+  {
+   "id": "du-2026-12-15.13.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    13,
+    14
+   ],
+   "language": "en",
+   "shown": "A few departments asked for more time. The notice does not name them.",
+   "scriptVersion": 1,
+   "spoken": "A few departments asked for more time. The notice does not name them.",
+   "scriptDigest": "b5d6cc8ecfd65b65a6b0c59dec48c2847160aceae6e75aca97cbaf7d58ca18b6"
+  },
+  {
+   "id": "du-2026-12-15.13.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    13,
+    14
+   ],
+   "language": "hi",
+   "shown": "कुछ विभागों ने और समय माँगा था। नोटिस में उनके नाम नहीं दिए गए हैं।",
+   "scriptVersion": 1,
+   "spoken": "कुछ विभागों ने और समय माँगा था। नोटिस में उनके नाम नहीं दिए गए हैं।",
+   "scriptDigest": "800f8c6e6e97338dfc7c0ffbf267197fa8dffd8c9a888ba5f21e1d9e5b10932a"
+  },
+  {
+   "id": "du-2026-12-15.15.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    15,
+    16,
+    17
+   ],
+   "language": "en",
+   "shown": "In Phase I, and only for a few departments, the last date moved again, to Sunday, 20 December 2026.",
+   "scriptVersion": 1,
+   "spoken": "In Phase one, and only for a few departments, the last date moved again, to Sunday, twentieth December twenty twenty-six.",
+   "scriptDigest": "763892284705b9e6b9526340e42ffcbb335987892ac50a0b15ca69cdb12a791f"
+  },
+  {
+   "id": "du-2026-12-15.15.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    15,
+    16,
+    17
+   ],
+   "language": "hi",
+   "shown": "Phase I में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाकर रविवार, 20 दिसंबर 2026 कर दी गई।",
+   "scriptVersion": 1,
+   "spoken": "Phase one में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाकर रविवार, बीस दिसंबर दो हज़ार छब्बीस कर दी गई।",
+   "scriptDigest": "72ef2bd3015af05cfeb46e414b1786d7649b4e65ded510c7212e2939889e1d06"
+  },
+  {
+   "id": "du-2026-12-15.18.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    18
+   ],
+   "language": "en",
+   "shown": "Students can ask their own department for more information.",
+   "scriptVersion": 1,
+   "spoken": "Students can ask their own department for more information.",
+   "scriptDigest": "2391ebadc44bd13884181b29b03a804edb95e7b7bb3b547cfc27f3cfbae77540"
+  },
+  {
+   "id": "du-2026-12-15.18.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    18
+   ],
+   "language": "hi",
+   "shown": "छात्र और जानकारी के लिए अपने विभाग से पूछ सकते हैं।",
+   "scriptVersion": 1,
+   "spoken": "छात्र और जानकारी के लिए अपने विभाग से पूछ सकते हैं।",
+   "scriptDigest": "1f10ecbcd55058565c90041f295d3e1c86b53ce7399d9bc09a66dba31dd20e64"
+  },
+  {
+   "id": "du-2026-12-15.19.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    19,
+    20
+   ],
+   "language": "en",
+   "shown": "It is issued in the name of the Dean (Admission).",
+   "scriptVersion": 1,
+   "spoken": "It is issued in the name of the Dean (Admission).",
+   "scriptDigest": "b5a30eb93fcc6b92cb13e0fb9a358956e09666d3a26dd90a4902cbeba5eb17d5"
+  },
+  {
+   "id": "du-2026-12-15.19.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    19,
+    20
+   ],
+   "language": "hi",
+   "shown": "यह डीन (प्रवेश) के नाम से जारी है।",
+   "scriptVersion": 1,
+   "spoken": "यह डीन (प्रवेश) के नाम से जारी है।",
+   "scriptDigest": "784b25680b5ebc6c8d69382cefc12666f72ced2ce0f41da1070d9016950bbe56"
+  },
+  {
+   "id": "du-2026-12-15.21.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    21,
+    22
+   ],
+   "language": "en",
+   "shown": "The address of the admission office.",
+   "scriptVersion": 1,
+   "spoken": "The address of the admission office.",
+   "scriptDigest": "05a90c76ad6177492848e8e609278e24b05f8b4f63bf5599ebdac41ff124fd96"
+  },
+  {
+   "id": "du-2026-12-15.21.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d",
+   "covered": false,
+   "lines": [
+    21,
+    22
+   ],
+   "language": "hi",
+   "shown": "प्रवेश कार्यालय का पता।",
+   "scriptVersion": 1,
+   "spoken": "प्रवेश कार्यालय का पता।",
+   "scriptDigest": "5ed8a03cac03d84e602995ff17477bce8525a267900c21517b43de12e87d21fb"
+  },
+  {
+   "id": "du-2026-12-15.covered.15.en",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15.covered",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d+cover",
+   "covered": true,
+   "lines": [
+    15,
+    16
+   ],
+   "language": "en",
+   "shown": "In Phase I, and only for a few departments, the last date moved again. The new date is covered here.",
+   "scriptVersion": 1,
+   "spoken": "In Phase one, and only for a few departments, the last date moved again. The new date is covered here.",
+   "scriptDigest": "9f340f882f5f676939908637ae98aad781c5f787b94eba04c48a1b366ba3948e"
+  },
+  {
+   "id": "du-2026-12-15.covered.15.hi",
+   "kind": "page",
+   "source": "du-2026-12-15",
+   "release": "du-2026-12-15.covered",
+   "version": "2a8072020bc014c22845b0d27f6590d1fbf3ae4659be736d5d4e8a9508f30f7d+cover",
+   "covered": true,
+   "lines": [
+    15,
+    16
+   ],
+   "language": "hi",
+   "shown": "Phase I में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाई गई। नई तारीख यहाँ ढकी हुई है।",
+   "scriptVersion": 1,
+   "spoken": "Phase one में, और केवल कुछ विभागों के लिए, अंतिम तारीख फिर बढ़ाई गई। नई तारीख यहाँ ढकी हुई है।",
+   "scriptDigest": "ea36ab07b953f9c463ee7a5729b2a2a7604683af0f8743de93741a24f6218a49"
+  },
+  {
+   "id": "ons-tus-2024.2024-11-21.note.en",
+   "kind": "release",
+   "source": "ons-tus-2024",
+   "release": "ons-tus-2024.2024-11-21",
+   "version": "e7e7027003c2aa863b3964b71f93c1ea94c38c6d648dbcfb24be86d3887e9a09",
+   "covered": false,
+   "lines": [],
+   "language": "en",
+   "shown": "The ONS corrected the figure for supervisors from 62% to 65%. The earlier 62% is known from the correction notice. That earlier edition itself is not archived here.",
+   "scriptVersion": 1,
+   "spoken": "The O N S corrected the figure for supervisors from sixty-two percent to sixty-five percent. The earlier sixty-two percent is known from the correction notice. That earlier edition itself is not archived here.",
+   "scriptDigest": "ede9a8e5a6197a1468455fc55dd283208712f73c74e503974a6e71c65da69d36"
+  },
+  {
+   "id": "ons-tus-2024.2024-11-21.note.hi",
+   "kind": "release",
+   "source": "ons-tus-2024",
+   "release": "ons-tus-2024.2024-11-21",
+   "version": "e7e7027003c2aa863b3964b71f93c1ea94c38c6d648dbcfb24be86d3887e9a09",
+   "covered": false,
+   "lines": [],
+   "language": "hi",
+   "shown": "ONS ने सुपरवाइज़रों का आँकड़ा 62% से सुधारकर 65% किया। पुराना 62% सुधार की सूचना से पता है। वह पुराना संस्करण खुद यहाँ सहेजा हुआ नहीं है।",
+   "scriptVersion": 1,
+   "spoken": "O N S ने सुपरवाइज़रों का आँकड़ा बासठ प्रतिशत से सुधारकर पैंसठ प्रतिशत किया। पुराना बासठ प्रतिशत सुधार की सूचना से पता है। वह पुराना संस्करण खुद यहाँ सहेजा हुआ नहीं है।",
+   "scriptDigest": "a25ba498c4ef065e0f63c72a5f65f569488b0263e0d6753f24c279bd79d284fa"
+  },
+  {
+   "id": "demo-du.2026-12-16.note.en",
+   "kind": "release",
+   "source": "demo-du",
+   "release": "demo-du.2026-12-16",
+   "version": "6a129279cb99f3a038aef6036cc147ad2bc8037e3b42d405636d4b6034d73348",
+   "covered": false,
+   "lines": [],
+   "language": "en",
+   "shown": "Made up for this demo: the extended date for a few departments moves from 20 to 21 December 2026.",
+   "scriptVersion": 1,
+   "spoken": "Made up for this demo: the extended date for a few departments moves from twentieth to twenty-first December twenty twenty-six.",
+   "scriptDigest": "3b4bc7304b74b8e8b9a1c1dcc297628c6d9d3ac2b0fc0e1e1d4ce75804c76a79"
+  },
+  {
+   "id": "demo-du.2026-12-16.note.hi",
+   "kind": "release",
+   "source": "demo-du",
+   "release": "demo-du.2026-12-16",
+   "version": "6a129279cb99f3a038aef6036cc147ad2bc8037e3b42d405636d4b6034d73348",
+   "covered": false,
+   "lines": [],
+   "language": "hi",
+   "shown": "इस डेमो के लिए बनाया गया: कुछ विभागों की बढ़ी हुई तारीख 20 से 21 दिसंबर 2026 हो जाती है।",
+   "scriptVersion": 1,
+   "spoken": "इस डेमो के लिए बनाया गया: कुछ विभागों की बढ़ी हुई तारीख बीस से इक्कीस दिसंबर दो हज़ार छब्बीस हो जाती है।",
+   "scriptDigest": "d1afbff12aa28173f12694f9730bd8ec8447e4eef15b4ac8d41f01168ca2b951"
+  },
+  {
+   "id": "harbour-2025.withdrawn.note.en",
+   "kind": "release",
+   "source": "harbour-2025",
+   "release": "harbour-2025.withdrawn",
+   "version": "b9981e39d820aad97c045b9e4dc36493bedcb15a66f12a9808334c99da005214",
+   "covered": false,
+   "lines": [],
+   "language": "en",
+   "shown": "Made up for this demo: the Harbour Reading Survey 2025 was withdrawn by its publisher.",
+   "scriptVersion": 1,
+   "spoken": "Made up for this demo: the Harbour Reading Survey two thousand twenty-five was withdrawn by its publisher.",
+   "scriptDigest": "6d9b7d4c674775e8f0a6e785e09d68e6f7692c043132ad50d2d90ff192f7af63"
+  },
+  {
+   "id": "harbour-2025.withdrawn.note.hi",
+   "kind": "release",
+   "source": "harbour-2025",
+   "release": "harbour-2025.withdrawn",
+   "version": "b9981e39d820aad97c045b9e4dc36493bedcb15a66f12a9808334c99da005214",
+   "covered": false,
+   "lines": [],
+   "language": "hi",
+   "shown": "इस डेमो के लिए बनाया गया: Harbour Reading Survey 2025 को उसके प्रकाशक ने वापस ले लिया।",
+   "scriptVersion": 1,
+   "spoken": "इस डेमो के लिए बनाया गया: Harbour Reading Survey दो हज़ार पच्चीस को उसके प्रकाशक ने वापस ले लिया।",
+   "scriptDigest": "8028d6bc8f9f7e994ec68ed25417cf619ab520593ec7503abbe4b5ceee504293"
+  }
+ ]
+}
