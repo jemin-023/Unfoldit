@@ -8,10 +8,24 @@ The [development plan](../DEVELOPMENT_PLAN.md#phase-11--domain-packs-chapter-16)
 
 The [Phase 8 sign-off](../signoff/phase-08.md) records a passing controlled Two Year Test and a successful live connection. It leaves historical replay open. The later controlled runs through Phase 10 do not close that gate.
 
-- [ ] Use the archived first edition and corrected ONS article identified in [the fixture inventory](../../packages/fixtures/records/sources.json). Record both URLs, versions and hashes. The [existing adapter tests](../../services/api/tests/test_adapters.py) already read both pages.
-- [ ] Obtain a fresh ONS draft and freeze its marks before exposing it to the app or inspecting linker output. Mark the affected claim, distinct uses of the same figure and any uses that require confirmation.
-- [ ] Serve both versions under the existing public source identity in a replay. Run the real ONS adapter, the review and publish path, then catch up from the draft on the app. Record automatic links, suggested links, misses, changed and unchanged passages, and whether a second catch-up applies the correction again.
-- [ ] Record the result in the sign-off before adding a pack. The replay is a historical check. A future natural change still needs its own observation.
+- [x] Verify the archived first edition and corrected ONS article against [the fixture inventory](../../packages/fixtures/records/sources.json).
+- [x] Freeze a [fresh draft and expected results](../../packages/fixtures/drafts/historical/ons-brief.json) before running the linker. The draft and marks were authored for this replay and committed together as `c11a1a5`.
+- [x] Replay both versions under the real ONS source identity through the ONS adapter, staff review, publisher and mobile update code. The API used saved responses for the ONS addresses and temporary staff accounts. The mobile code used its PC test vault.
+- [ ] Close the replay acceptance gate. The run below delivered the correction, but the supervisors passage received an incorrect evidence suggestion. Keep the linker frozen for this draft. A future change to linking needs a fresh evaluation.
+
+### Historical replay result
+
+Run from the repository root with `uv run --project services/api pytest -c services/api/pyproject.toml -s services/api/tests/ons_replay.py`. Install the locked workspace dependencies first. The test checks both source hashes and prints the result for each mark. A successful test run verifies delivery and safe handling, while the table records linking misses.
+
+| Draft passage | Observed result |
+| --- | --- |
+| Supervisors, section 5 | Asked for confirmation and suggested the all-worker figure. Missed the required 62% → 65% correction. |
+| All workers, Figure 6 | Automatically linked the correct 62% figure and kept it. |
+| What the October edition printed | Kept 62%, but asked for confirmation against the all-worker figure. |
+| Unspecified group | Asked for confirmation, as expected. The suggestion was the all-worker figure. |
+| Made-up workshop poll | Left untouched. |
+
+The real publisher delivered one signed correction on the first catch-up. The second catch-up added no event or case revision. No draft text was changed. The run exercised the mobile update code on the PC, so the Android phone check remains open.
 
 ## Second milestone · DU and UGC education
 
