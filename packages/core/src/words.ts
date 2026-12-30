@@ -2,8 +2,18 @@
 
 const set = (text: string) => new Set(text.trim().split(/\s+/));
 
-/** Everyday words of reports and news: verbs, abstract nouns, adjectives and adverbs. Written as a general list, without looking at which words had stopped a link. Words that can name a group, a place or a measure are left out on purpose. */
-const EVERYDAY = `
+/** Words whose subject is a figure, a text or a trend, never a person's view or habit. "The 20% peak underscores ..." still reports the 20%. */
+export const OF_FIGURES = set(`
+underscore underline illustrate demonstrate exemplify emphasise reinforce reflect signal signify denote depict summarise substantiate corroborate contradict quantify equate correspond constitute comprise
+plummet plateau fluctuate stagnate stabilise accelerate decelerate surge soar slump rebound dip shrink widen lengthen shorten stretch diverge converge oscillate accumulate persist prevail
+breach surpass outstrip outpace overshoot undershoot exceed approach near encompass span straddle
+baseline base benchmark magnitude increment decrement uplift uptick upturn downturn surplus shortfall deficit outlier midpoint endpoint maximum minimum subtotal aggregate tally
+numerical statistical quantitative cumulative incremental proportional annualised approximate respective corresponding
+numerically statistically cumulatively proportionally incrementally
+`);
+
+/** Everyday words of reports and news: verbs, abstract nouns, adjectives and adverbs. Written as a general list, without looking at which words had stopped a link. Words that can name a group or a place are left out on purpose. They only show that a word is no other group or place. They never settle what is measured: "easy" is as much an opinion as "very important". */
+export const EVERYDAY = set(`
 ability able absence absolute absolutely abstract accelerate acceptable accessible accuracy accurate accurately achieve acknowledge act action actively activity actually acute add addition
 additionally address adequate adequately adjacent advance advanced advantage adverse adversely advice affect aggregate aid allow alter alternative ambition ambitious ample analogy angle announce
 announcement annualised answer anticipate appearance application appreciate approach appropriate approximate argue argument arise arrange aside aspect assert assess assessment assign assumption attain
@@ -61,7 +71,7 @@ uniformly unintended unique universal universally unknown unmet unnecessary unpr
 useful usefully usefulness utterly vague valid validity valuable variability variable variance variation variety vary vast vastly verifiably version viable virtually visible visibly visualise vividly
 volatile volatility volume wait wane warning warrant watch wave weaken weakness weigh weighted wholly widely widen widespread willing win wise witness wonder workable worse worsen worth worthwhile
 write yearly yield
-`;
+`);
 
 /** Ordinary words that do not name a group, a place or a source. */
 export const COMMON = set(`
@@ -81,7 +91,7 @@ according accordingly namely versus vs etc ie eg yes ok like unlike
 majority minority most half cutoff threshold target limit
 rupees rupee pounds pound minutes minute mins
 average typical monthly weekly daily annual yearly
-${EVERYDAY}`);
+`);
 
 /** Words for people and households that do not end in "s". Other plurals are caught by their ending. */
 export const PEOPLE = set(`men women children people youth staff police clergy faculty workforce public elderly retired unemployed disabled poor rich rural urban suburban male female young older younger senior junior boy girl man woman child person`);

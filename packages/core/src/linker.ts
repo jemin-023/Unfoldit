@@ -6,7 +6,7 @@
 import { plain, type Draft } from './draft.ts';
 import { currentEvidence, type Claim, type EvidenceVersion, type Link, type LinkDecision, type Support, type Use } from './model.ts';
 import { cmp, type Decimal } from './values.ts';
-import { COMMON, NARROWS, NOT_REPORTING, PEOPLE } from './words.ts';
+import { COMMON, EVERYDAY, NARROWS, NOT_REPORTING, OF_FIGURES, PEOPLE } from './words.ts';
 
 interface Token { t: string; stem: string; start: number; end: number }
 interface Span { start: number; end: number }
@@ -52,12 +52,12 @@ const phrase = <K>(key: K, words: string) => {
 
 type GroupKey = { group: string; plain: boolean };
 /** An ordinary word in any of its usual forms: "represent", "represents", "representing", "represented". */
-function ordinary(t: string): boolean {
-  if (COMMON.has(t)) return true;
+function ordinary(t: string, words: ReadonlySet<string> = COMMON): boolean {
+  if (words.has(t)) return true;
   const m = /^(.{3,}?)(?:s|es|ed|ing|ly|er|est)$/.exec(t);
   if (!m) return false;
   const base = m[1]!, one = base.replace(/(.)\1$/, '$1');
-  return COMMON.has(base) || COMMON.has(`${base}e`) || COMMON.has(one) || COMMON.has(base.replace(/i$/, 'y'));
+  return words.has(base) || words.has(`${base}e`) || words.has(one) || words.has(base.replace(/i$/, 'y'));
 }
 
 interface Source {
@@ -770,7 +770,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
     const label = plain(claim.metric);
     return list.find((t) => (!(/^could$/.test(t.t) && /\bcan\b/.test(label)) && !(/^(?:think|thinks|thought|believe|believes|believed)$/.test(t.t) && /\b(?:say|call|rated)\b/.test(label)) && /^(?:want|wants|wanted|think|thinks|thought|believe|believes|believed|like|likes|liked|plan|plans|planned|hope|hopes|intend|prefer|need|needs|needed|could|would)$/.test(t.t) && !label.includes(t.stem))
       || (/^average/.test(label) && /^(?:longest|shortest|highest|lowest|maximum|minimum|median|typical|top|most)$/.test(t.t))
-      || (t.start >= span.start && t.end <= span.end && /\p{L}/u.test(t.t) && !isCapital(t) && !ordinary(t.t) && !COMMON.has(t.stem) && t.stem !== 'people' && !src.known.has(t.stem) && !sources.some((x) => x.names.some((n) => n.stems.includes(t.stem))))) ?? null;
+      || (t.start >= span.start && t.end <= span.end && /\p{L}/u.test(t.t) && !isCapital(t) && !ordinary(t.t) && !ordinary(t.t, OF_FIGURES) && !COMMON.has(t.stem) && t.stem !== 'people' && !src.known.has(t.stem) && !sources.some((x) => x.names.some((n) => n.stems.includes(t.stem))))) ?? null;
   }
 
   /** "every day" where the source counts "at least once a week". */
@@ -786,7 +786,7 @@ export function linkDraft(draft: Draft, claims: readonly Claim[], evidence: read
   /** The first word that could point at a group or place this source does not cover. */
   function unexplained(src: Source, list: Token[], s: Span, use: Use, span: Span): Token | null {
     // Before the figure's own part of the sentence, another source's words are not strange.
-    const fine = (t: Token) => (t.start < span.start && sources.some((x) => x.known.has(t.stem))) || t.stem === 'people' || t.stem === 'person' || !/\p{L}/u.test(t.t) || src.known.has(t.stem) || ordinary(t.t) || COMMON.has(t.stem);
+    const fine = (t: Token) => (t.start < span.start && sources.some((x) => x.known.has(t.stem))) || t.stem === 'people' || t.stem === 'person' || !/\p{L}/u.test(t.t) || src.known.has(t.stem) || ordinary(t.t) || COMMON.has(t.stem) || (!isCapital(t) && (ordinary(t.t, EVERYDAY) || ordinary(t.t, OF_FIGURES)));
     const named = find(p, list, allNames), inName = (i: number) => named.some((h) => i >= h.from && i < h.to);
     const groups = groupsAt(src, list), inGroup = (i: number) => groups.some((g) => i >= g.from && i < g.to);
     const metricStarts = new Set(src.claims.flatMap((c) => c.aliases.metric.flat()).map((w) => phrase(w, w).stems[0]!));
