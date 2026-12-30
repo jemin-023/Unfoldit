@@ -8,4 +8,4 @@ const valid = ['android.permission.INTERNET', 'android.permission.USE_BIOMETRIC'
 
 test('a build that can lock passes', () => assert.deepEqual(problems(valid), []));
 test('a build without the biometric permission is refused', () => assert.deepEqual(problems(valid.filter((p) => !p.endsWith('BIOMETRIC'))), ['missing permission android.permission.USE_BIOMETRIC']));
-test('anything unexpected is still refused', () => assert.deepEqual(problems([...valid, 'android.permission.USE_FINGERPRINT', 'android.permission.CAMERA']), ['unexpected permission android.permission.USE_FINGERPRINT', 'unexpected permission android.permission.CAMERA']));
+test('anything unexpected is still refused', () => assert.deepEqual(problems([...valid, 'android.permission.USE_FINGERPRINT', 'android.permission.READ_CONTACTS']), ['unexpected permission android.permission.USE_FINGERPRINT', 'unexpected permission android.permission.READ_CONTACTS']));

@@ -5,6 +5,7 @@ import { Body, Button, Card } from '../ui';
 import { newTextCase, onsText } from '../case/build';
 import { newId, session } from '../session';
 import { updates } from '../updates';
+import { ReaderTrialCard } from './reader-trial';
 import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks, timings } from './store-check';
 
 const sample = require('../../../../packages/fixtures/vaults/phase-02-sample.db') as number;
@@ -95,6 +96,7 @@ export function SelfTestCard() {
         <Button id="traffic-control" quiet label="Send the empty control request" onPress={run(setNet, async () => `control ${await vault.trafficControl()}`)} />
         <Body id="traffic-result">{net}</Body>
       </Card>
+      <ReaderTrialCard />
       <Card title="Self-test: lock trial" tone="attention">
         <Body>Uses this phone’s own unlock window on a throwaway vault. Your fingerprint and PIN go to Android, never to this app.</Body>
         <Button id="trial-run" label="Start the lock trial" disabled={!!step} onPress={() => { void runTrial(); }} />

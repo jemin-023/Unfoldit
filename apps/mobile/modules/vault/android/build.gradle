@@ -14,4 +14,18 @@ android {
   }
   // The public DU notices, straight from the checked fixtures. No second copy to drift.
   sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/raw/du')
+  // Made-up reading test pages (Hindi). Only the self-test app carries them.
+  if (findProperty('unfoldit.variant') == 'selftest') sourceSets.main.assets.srcDirs += file('../../../../../packages/fixtures/reading/papers')
+}
+
+dependencies {
+  // Offline text reading, bundled models (Latin and Devanagari). Only ever called in the reader process.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+  // Camera inside the app, so no copy lands in the gallery.
+  implementation 'androidx.camera:camera-camera2:1.7.0'
+  implementation 'androidx.camera:camera-lifecycle:1.7.0'
+  implementation 'androidx.camera:camera-view:1.7.0'
+  // Turns photos upright from their own orientation tag.
+  implementation 'androidx.exifinterface:exifinterface:1.4.2'
 }
