@@ -7,6 +7,7 @@ import type { Asked } from './outcomes.ts';
 import type { Effect } from './propagate.ts';
 import type { Facts } from './rules.ts';
 import { runScenario, type RulePack } from './scenario.ts';
+import type { DocumentView } from './reading/document.ts';
 import { addDays, parseDate } from './values.ts';
 
 /** Found: the words are there. Explained: checked plain meaning. Decided: worked out by a reviewed rule. */
@@ -152,4 +153,4 @@ export function draftCase(input: DraftInput): DraftView {
   const count = (...s: LinkStatus[]) => rows.filter((r) => s.includes(r.status)).length;
   return { ...base, status: rows.length ? 'read' : 'no-figures', rows, linked: count('automatic', 'confirmed'), open: count('not-sure'), none: count('no-link', 'rejected'), action: rows.some((r) => r.offer) ? 'answer-suggestions' : 'none-needed', attention: rows.some((r) => r.offer) || waiting };
 }
-export type CaseView = DuView | DraftView;
+export type CaseView = DuView | DraftView | DocumentView;

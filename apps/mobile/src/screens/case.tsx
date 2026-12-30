@@ -73,8 +73,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
-      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
-      {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
+      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : view.kind === 'document' ? null : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
+      {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : view.kind === 'document' ? null : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
@@ -192,6 +192,7 @@ function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
 function Plan({ c, shown }: Parts) {
   const { t, date } = useApp(), result = useResult(), { view } = shown;
   const turns = useMemo(() => { if (view.kind !== 'du') return []; const f = factsOf(c), { withdrawalDate: _, ...rest } = duInput({ date: view.withdrawalDate, coverage: 'not-answered', covered: isCovered(shown.documents), moved: f.moved.filter((n) => view.notices.some((x) => x.id === n.id)) }, askedNow(c)); return f ? whenAnswerChanges({ ...rest, checkedOn: view.asOf }, '2026-11-25', '2027-01-10') : []; }, [c, shown]);
+  if (view.kind === 'document') return <Card><Body>{t('plan.nothing')}</Body></Card>;
   if (view.kind !== 'du') return <Card><Body>{t('plan.draft')}</Body>{view.action === 'answer-suggestions' && <Strong>{t('plan.offers', { count: view.rows.filter((r) => r.offer).length })}</Strong>}<Body id="plan-nothing">{t('plan.nothing')}</Body></Card>;
   return (
     <>
@@ -284,7 +285,7 @@ function History({ c, openOld }: { c: OpenCase; openOld: (row: RevisionRow) => v
     if (n.kind === 'link') return t(`history.${String(n['choice'])}` as Key, { words: String(n['words']) });
     return n['name'] === 'withdrawalDate' ? t('history.date', { from: date(String(n['from'])), to: date(String(n['to'])) }) : t('history.coverage', { answer: t(`du.answer.${String(n['to'])}` as Key) });
   };
-  const then = (v: CaseView) => (v.kind === 'du' ? result(v) : t('history.draftResult', { linked: v.linked, open: v.open, none: v.none }));
+  const then = (v: CaseView) => (v.kind === 'du' ? result(v) : v.kind === 'document' ? '' : t('history.draftResult', { linked: v.linked, open: v.open, none: v.none }));
   return (
     <>
       {message && <Notice>{t(message)}</Notice>}
