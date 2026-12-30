@@ -13,8 +13,24 @@
     "packages/evaluation/src/protocol.ts": "2831dd4aa70c927334df47f87bce5324872d3ebcb5d909d70b8bc0889b0a39f5",
     "packages/evaluation/src/records.ts": "360faa642e499adfd35ac2d9cbc4208c66c6ced35fa17f8d3996b96327ebd6e7",
     "packages/evaluation/src/register.ts": "323626540df5fd2d2937ddd64f315dbbd6d04a42c01a7f1059b02dafff6c58a2",
-    "packages/evaluation/src/score.ts": "c64cfc42e3442dd34f5fe41713220b853139f30ce8e68aa0139ac00e6dae4ebe",
+    "packages/evaluation/src/score.ts": "a4926cf6e08ee568a70222dbd84916188d2baeda2a9f63fe8f52caa0fa771792",
     "packages/evaluation/src/stats.ts": "80cedcf17d73010247def2a71824ef50c1cb12016fda562a5c1d7f86413a70a8"
   },
-  "amendments": []
+  "amendments": [
+    {
+      "on": "2026-12-30",
+      "why": "Only the label of one line changes. It said that refused runs are counted as not solved, but the guide for graders says that a refusal can be right.",
+      "studies": [
+        "linking",
+        "whole-case",
+        "missing-information",
+        "scope",
+        "broken-chains",
+        "photos",
+        "voice",
+        "explanation"
+      ],
+      "before": "47abef0b3d01b095598aa18ffbd7eb510bc384722ee39b5b845e7474f6003145"
+    }
+  ]
 }

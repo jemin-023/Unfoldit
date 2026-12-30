@@ -18,7 +18,7 @@ const count = <T>(xs: readonly T[], f: (x: T) => boolean) => xs.reduce((n, x) =>
 const by = <T>(xs: readonly T[], key: (x: T) => string) => { const m = new Map<string, T[]>(); for (const x of xs) { const k = key(x), l = m.get(k); if (l) l.push(x); else m.set(k, [x]); } return m; };
 const doubles = <T>(xs: readonly T[], key: (x: T) => string) => [...by(xs, key).values()].filter((l) => l.length > 1).length;
 const expect = (out: string[], what: string, have: number, want: number) => { if (have !== want) out.push(`${what}: ${have} of ${want}`); };
-const statuses = (xs: readonly { status: Status }[]): Check => ({ name: 'Failed and refused runs, counted as not solved', value: `${count(xs, (x) => x.status === 'failed')} failed, ${count(xs, (x) => x.status === 'abstained')} refused, of ${xs.length}`, bar: null, ok: null });
+const statuses = (xs: readonly { status: Status }[]): Check => ({ name: 'Failed and refused runs, kept in every total', value: `${count(xs, (x) => x.status === 'failed')} failed, ${count(xs, (x) => x.status === 'abstained')} refused, of ${xs.length}`, bar: null, ok: null });
 type Made = Omit<Outcome, 'study' | 'verdict'> & { stopped?: boolean; ok?: boolean | null };
 
 /** Which chains lose a notice for a seed. Fixed by the protocol, so nobody can choose the easy ones. */

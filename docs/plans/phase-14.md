@@ -10,7 +10,7 @@
 
 **Spec:** [DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md) (Phase 14), chapters [17](../../UnfoldIt_Final/Specification/17_Evaluation.md), [18](../../UnfoldIt_Final/Specification/18_Delivery.md) and [13](../../UnfoldIt_Final/Specification/13_Security_and_privacy.md).
 
-**Baseline:** `ac01c79`, the Phase 12 merge. On 31 December 2026 it passed 891 JavaScript tests (2 to-do), 208 server tests, types, source hashes, the Git check and the bundle check. The Two Year Test failed once in four runs, while everything else ran beside it. See Task 1.
+**Baseline:** `ac01c79`, the Phase 12 merge. On 31 December 2026 it passed 891 JavaScript tests (2 to-do), 208 server tests, types, source hashes, the Git check and the bundle check. The Two Year Test failed once, while everything else ran beside it. See Task 1.
 
 **Order from the owner:** the same as for Phase 12: plan, tests, code, test everything that needs no phone, merge into `main`, and list what is left. **Phase 13 (iPhone) is skipped on the owner's word of 31 December 2026:** the build is for the hackathon and Android is enough. No Swift was written.
 
@@ -53,24 +53,24 @@
 ---
 
 ### Task 1: Before anything else
-- [ ] `docs/DEVELOPMENT_PLAN.md`: Phase 13 is skipped, by whom and why.
-- [ ] The Two Year Test: find out why it failed once, and fix the cause in the test.
+- [x] `docs/DEVELOPMENT_PLAN.md`: Phase 13 is skipped, by whom and why.
+- [ ] The Two Year Test: find out why it failed once, and fix the cause. **Not reached:** it did not fail again, so the cause is not known and nothing was changed.
 
 ### Task 2: The definitions, and their lock
 **Files:** create `packages/evaluation/package.json`, `tsconfig.json`, `protocol/studies.json`, `protocol/protocol.md`, `src/protocol.ts`, `src/lock.ts`, `lock.json`, `test/protocol.test.ts`.
 
 **Produces:** `STUDIES: Record<StudyId, Study>` with sizes, comparators, thresholds (`bar: null` where no source names one), stops and sources; `lockProblems(lock, read): string[]`.
 
-- [ ] Failing tests: each number stands in the plan or in chapter 17; the sizes multiply (24 × 6 × 3 = 432); a changed letter breaks the lock; an amendment needs a reason, a date and must come before the first result of its study.
-- [ ] Build it. Commit.
+- [x] Failing tests: each number stands in the plan or in chapter 17; the sizes multiply (24 × 6 × 3 = 432); a changed letter breaks the lock; an amendment needs a reason, a date and must come before the first result of its study.
+- [x] Build it. Commit.
 
 ### Task 3: Statistics and scoring
 **Files:** create `src/stats.ts`, `src/records.ts`, `src/score.ts`, `src/index.ts`, `test/stats.test.ts`, `test/score.test.ts`.
 
 **Produces:** `upperBound(events, n)`, `interval(k, n)`, `pairedDifference(rows, seed)`, `median`, `kappa`; `score(study, records): Outcome` with `verdict: 'not-run' | 'incomplete' | 'stopped' | 'passed' | 'failed' | 'reported'`.
 
-- [ ] Failing tests: 0 of 300 gives 0.994% and 0 of 30 gives 9.50%, as in chapter 17; published values of exact intervals and of kappa; the same seed gives the same interval; exactly at each threshold and one below; missing, double and unknown runs; failed runs and refusals in the totals; a safety stop beats a good average; the gate by success and the gate by time; graders who differ; a reader that declines everything fails; made-up data is named as made-up in the result.
-- [ ] Build it. Commit.
+- [x] Failing tests: 0 of 300 gives 0.994% and 0 of 30 gives 9.50%, as in chapter 17; published values of exact intervals and of kappa; the same seed gives the same interval; exactly at each threshold and one below; missing, double and unknown runs; failed runs and refusals in the totals; a safety stop beats a good average; the gate by success and the gate by time; graders who differ; a reader that declines everything fails; made-up data is named as made-up in the result.
+- [x] Build it. Commit.
 
 ### Task 4: Cases, holdout and the command
 **Files:** create `src/register.ts`, `register.json`, `src/materials.ts`, `scripts/evaluate.ts`, `test/register.test.ts`, `scripts/test/evaluate.test.ts`; change `scripts/check-git.mjs`, `scripts/git-rules.ts`, `scripts/check-public.mjs`, the root `package.json`.
@@ -83,31 +83,40 @@
 | `evaluate.ts sheets <study> <folder>` | Empty sheets: which case with which tool, in which order, under which letter |
 | `evaluate.ts score <study> <folder>` | Counts only |
 
-- [ ] Failing tests: shared issuer over three steps is found; no split is said, not bent; a debugged case cannot be unseen; folder inside the repository, CI and a broken lock are refused; no text of a case in the output; letters do not tell the tool; every order is used equally often; the 24 development cases are registered as development.
-- [ ] Build it. The Git check knows the digests. The bundle check proves that nothing of it is in the app. Commit.
+- [x] Failing tests: shared issuer over three steps is found; no split is said, not bent; a debugged case cannot be unseen; folder inside the repository, CI and a broken lock are refused; no text of a case in the output; letters do not tell the tool; every order is used equally often; the 24 development cases are registered as development.
+- [x] Build it. The Git check knows the digests. The bundle check proves that nothing of it is in the app. Commit.
 
 ### Task 5: Materials for people
 **Files:** create `packages/evaluation/protocol/materials/` with a guide for the person who runs a study, for graders, for participants (with a consent text to be checked), for the listening study and for the device week.
 
-- [ ] A test that every study names its material and every field of a sheet is explained. Commit. **From here on the lock holds.**
+- [x] A test that every study names its material and every field of a sheet is explained. Commit. **From here on the lock holds.**
 
 ### Task 6: The one study a program can run
 **Files:** create `apps/mobile/test/approval-cases.ts`, `apps/mobile/test/approval-study.test.ts`, `scripts/approval-study.ts`, `packages/evaluation/results/approvals.json`.
 
-- [ ] 20 drafts, each approved and then changed in one way; permission taken back; an app that does not answer; receipts that contradict each other. Every one also without the change, where the app must open once. Run it after the lock, save what came out.
+- [x] 20 drafts, each approved and then changed in one way; permission taken back; an app that does not answer; receipts that contradict each other. Every one also without the change, where the app must open once. Run it after the lock, save what came out.
 
 ### Task 7: Release check, 14a
-**Files:** create `scripts/release-check.ts`, `scripts/release-rules.ts`, `scripts/test/release-rules.test.ts`, `docs/release/open-items.json`, `docs/release/release-candidate.md`, `docs/release/security-review.md`, `docs/release/privacy.md`, `docs/release/public-release.md`.
+**Files:** change `scripts/check-apk.mjs` (it also gives the update address and says whether the proof screens are in). Create `scripts/release-check.ts`, `scripts/release-rules.ts`, `scripts/test/release-rules.test.ts`, `docs/release/open-items.json`, `docs/release/release-candidate.md`, `docs/release/security-review.md`, `docs/release/privacy.md`, `docs/release/public-release.md`.
 
-**Produces:** `releaseProblems(facts): Item[]` with `state: 'met' | 'open' | 'failed'`. It says "ready" only when nothing is open.
+**Produces:** `releaseLines(facts, stage): Line[]` with `state: 'met' | 'open' | 'failed'`. It says "ready" only when nothing is open.
 
-- [ ] Failing tests: today's state is not ready; an APK with the cable address, another certificate, an old version code or another commit fails; proof without a name, a date or the right commit is open; the permissions and addresses in `privacy.md` are the ones in the code.
-- [ ] Build it. Commit.
+- [x] Failing tests: today's state is not ready; an APK with the cable address, another certificate, an old version code or another commit fails; proof without a name, a date or the right commit is open; the permissions and addresses in `privacy.md` are the ones in the code.
+- [x] Build it. Commit.
 
 ### Task 8: The whole phase
-- [ ] Every suite, types, bundles, Two Year Test. One review of the whole branch, fixes, everything again.
-- [ ] `docs/signoff/phase-14.md`: tested here, written but not tested, not run and who it needs, and the phone checks of this phase.
-- [ ] Read `main` again, merge, run everything on the merge, push.
+- [x] Every suite, types, bundles, Two Year Test. One review of the whole branch, fixes, everything again.
+- [x] `docs/signoff/phase-14.md`: tested here, written but not tested, not run and who it needs, and the phone checks of this phase.
+- [ ] Read `main` again, merge, run everything on the merge, push. The merge commit shows it.
+
+## What came out differently
+
+- The Two Year Test failed once before this phase had any code: a request to the staff page on the PC was cut off. It passed every time after that, also with all processors busy. An idea about reused connections could not be shown, so it was not "fixed".
+- The approvals study has 32 cases: 20 changes, 3 permissions taken back, 3 unknown effects and 6 receipts.
+- The first review of the branch found that a line in the results said "refused runs, counted as not solved", while the guide for graders says that a refusal can be right. The label was changed with an amendment, before any data of those studies.
+- A proof for one commit would have been worthless as soon as it was written down, because writing it down is a commit too. Changes of pages and kept results therefore do not count as other code.
+- `UNFOLDIT_PUBLIC=1` needs `--clean`, because Gradle does not see that it changed. It is in the page for the release candidate.
+- The privacy page showed that one sentence in Settings is not right for a build with push hints. The app was not to change in this phase, so it is listed as open.
 
 ## Not in this phase
 
