@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CivilDate, Reply } from '@unfoldit/core';
 import { newDuCase } from '../src/case/build.ts';
-import { moveStep, nextStep, onReply, onSent, ownStep, practiceSteps, proposePlan, savePlanOf, syncPlan } from '../src/case/plan.ts';
+import { claimStep, moveStep, nextStep, onReply, onSent, ownStep, practiceSteps, proposePlan, savePlanOf, syncPlan } from '../src/case/plan.ts';
 import { world } from './world.ts';
 
 const d = (s: string) => s as CivilDate;
@@ -79,4 +79,9 @@ test('the practice deadline is ten days from today, and moving it moves it by th
     const moved = moveStep([{ ...step!, state: 'open', target: today, movedFrom: null }], step!.id, 3)[0]!;
     assert.deepEqual([moved.due.kind === 'fixed' && moved.due.date, moved.target, moved.movedFrom], [today === '2026-12-30' ? '2027-01-12' : '2027-03-28', today, step!.due.kind === 'fixed' && step!.due.date]);
   }
+});
+test('a date read from a paper can become a step with its line, and nothing else can', () => {
+  const step = claimStep('own-2', { kind: 'date', value: { state: 'known', value: { type: 'date', value: d('2027-02-01') }, evidence: [] } }, 'Pay the fee', { id: 'doc-1', line: 4 });
+  assert.deepEqual([step!.due.kind === 'fixed' && step!.due.date, step!.due.kind === 'fixed' && step!.due.source, step!.params.words], ['2027-02-01', { id: 'doc-1', line: 4, version: '', madeUp: false }, 'Pay the fee']);
+  assert.equal(claimStep('own-3', { kind: 'date', value: { state: 'disputed' } }, 'x', null), null);
 });

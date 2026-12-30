@@ -24,6 +24,7 @@ import { AddPaper, FileCard } from './add-paper';
 import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
+import { PlanPart } from './plan';
 import { WatchCard } from './watch';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
@@ -224,17 +225,18 @@ function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
     </>
   );
 }
-function Plan({ c, shown }: Parts) {
+function Plan({ c, shown, openLine }: Parts) {
   const { t, date } = useApp(), result = useResult(), { view } = shown;
   const turns = useMemo(() => { if (view.kind !== 'du') return []; const f = factsOf(c), { withdrawalDate: _, ...rest } = duInput({ date: view.withdrawalDate, coverage: 'not-answered', covered: isCovered(shown.documents), moved: f.moved.filter((n) => view.notices.some((x) => x.id === n.id)) }, askedNow(c)); return f ? whenAnswerChanges({ ...rest, checkedOn: view.asOf }, '2026-11-25', '2027-01-10') : []; }, [c, shown]);
-  if (view.kind !== 'du') return <Card><Body>{t('plan.draft')}</Body>{view.action === 'answer-suggestions' && <Strong>{t('plan.offers', { count: view.rows.filter((r) => r.offer).length })}</Strong>}<Body id="plan-nothing">{t('plan.nothing')}</Body></Card>;
+  const mine = shown.old === null && <PlanPart key={c.id} c={c} openLine={openLine} />;
+  if (view.kind !== 'du') return <><Card><Body>{t('plan.draft')}</Body>{view.action === 'answer-suggestions' && <Strong>{t('plan.offers', { count: view.rows.filter((r) => r.offer).length })}</Strong>}</Card>{mine}</>;
   return (
     <>
       <Card eyebrow={t('plan.date')}><Big id="plan-date">{date(view.withdrawalDate)}</Big><Strong>{result(view)}</Strong></Card>
       <Card id="plan-changes" title={t('plan.changes')}>{turns.map((x) => <Body key={x.date} id={`turn-${x.date}`}>{t('plan.from', { date: date(x.date), result: x.percents.length ? result(x) : t('plan.needs') })}</Body>)}</Card>
       <Card title={t('plan.open')}><Body id="plan-question">{view.question ? t('du.ask') : view.unread.length ? t('add.covered') : t('plan.noQuestion')}</Body></Card>
-      <Card><Strong id="plan-nothing">{t('plan.nothing')}</Strong></Card>
-      <Body>{t(DU.rules.assumptions.length ? 'du.warning.assumed-steps' : 'plan.nothing')}</Body>
+      {mine}
+      {DU.rules.assumptions.length > 0 && <Body>{t('du.warning.assumed-steps')}</Body>}
     </>
   );
 }

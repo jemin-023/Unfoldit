@@ -1,6 +1,6 @@
 /** The plan of a case: what the rules propose, what the user keeps, and what an answer or a rejection changes. */
 import {
-  addDays, duCase, duPlan, INDIA, mergePlan, timeline, WEEKENDS, whenAnswerChanges, type CivilDate, type DuView, type PlanStep, type Reply, type StepSpec, type Timing,
+  addDays, duCase, duPlan, INDIA, mergePlan, timeline, WEEKENDS, whenAnswerChanges, type CivilDate, type DuView, type PlanStep, type ReadClaim, type Reply, type StepSpec, type Timing,
 } from '@unfoldit/core';
 import type { OpenCase, Vault } from '@unfoldit/store';
 import { askedNow, duInput, factsOf } from './build.ts';
@@ -52,6 +52,12 @@ export function ownStep(id: string, words: string, when: { date: CivilDate } | {
     id, key: 'own', params: { words }, owner: 'you', proof: 'own-mark', lead, after: [],
     due: 'date' in when ? { kind: 'fixed', date: when.date, zone: '', source: from } : { kind: 'after', fact: when.fact, days: when.days, working: false, zone: '', source: from },
   };
+}
+
+/** A date that was read from a paper, as a step. A date that is not certain makes none. */
+export function claimStep(id: string, claim: Pick<ReadClaim, 'kind' | 'value'>, words: string, source: { id: string; line: number | null } | null): StepSpec | null {
+  const v = claim.value;
+  return v.state === 'known' && v.value.type === 'date' ? ownStep(id, words, { date: v.value.value }, 0, source) : null;
 }
 
 /** A made-up deadline counted from today, so that the plan can be tried when the real dates are over. */

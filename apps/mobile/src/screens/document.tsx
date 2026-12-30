@@ -1,6 +1,8 @@
 /** One saved paper: Answer, Evidence, Plan and History. Private pages are drawn natively via SealedPage, never as base64. */
 import { mainClaim, type DocumentView, type Finding, type LineRef, type PageBox, type ReadClaim, type ReadLine } from '@unfoldit/core';
 import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
+import { addStep, claimStep } from '../case/plan';
+import { PlanPart } from './plan';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SealedPage } from '../../modules/vault/src/capture';
@@ -9,7 +11,7 @@ import { matchPages, openPaper, typeLine, type PageMatch, type PaperPage } from 
 import { KNOWN, KNOWN_UP_TO } from '../case/example';
 import type { Key } from '../i18n';
 import { sayExplanation } from '../i18n/explain';
-import { localDay, session, useApp, useWork } from '../session';
+import { localDay, newId, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { useTitle } from './home';
@@ -482,7 +484,7 @@ export function DocumentCase({
         </>
       )}
 
-      {tab === 'plan' && <DocumentPlan view={view} />}
+      {tab === 'plan' && <DocumentPlan view={view} c={c} pages={pages} live={live} />}
 
       {tab === 'history' && (
         <DocumentHistory
@@ -520,11 +522,19 @@ function MatchCard({ m: { page, match }, many }: { m: PageMatch; many: boolean }
   );
 }
 
-function DocumentPlan({ view }: { view: DocumentView }) {
-  const { t } = useApp();
+function DocumentPlan({ view, c, pages, live }: { view: DocumentView; c: OpenCase; pages: readonly PaperPage[]; live: boolean }) {
+  const { t } = useApp(), { busy, message, work } = useWork(), [added, setAdded] = useState(0);
   const dates = view.claims.filter((cl) => cl.kind === 'date');
+  const add = (d: ReadClaim) => work(async () => {
+    const hit = findLine(pages, d.lines[0] ?? null);
+    const words = d.label.state === 'known' ? d.label.value : claimHeadline(d, t('doc.claimUnread'));
+    const step = claimStep(`own-${newId()}`, d, words, hit ? { id: hit.page.documentId, line: hit.page.page.lines.indexOf(hit.line) + 1 } : null);
+    if (step) await session.run((v) => addStep(v, c.id, step));
+    setAdded((n) => n + 1);
+  });
   return (
     <>
+      {message && <Notice>{t(message)}</Notice>}
       <Card id="doc-plan-dates" title={t('doc.planTitle')}>
         {dates.length === 0 ? (
           <Body id="doc-no-dates">{t('doc.noDates')}</Body>
@@ -533,13 +543,12 @@ function DocumentPlan({ view }: { view: DocumentView }) {
             <View key={d.id} testID={`doc-date-${i}`} style={s.dateItem}>
               <Strong>{claimHeadline(d, t('doc.claimUnread'))}</Strong>
               <Body>{t('doc.claimSourceLabel', { label: fieldWords(d.label, t('doc.claimUnknown'), t('doc.claimUnread')) })}</Body>
+              {live && d.value.state === 'known' && <Button id={`doc-date-add-${i}`} quiet label={t('steps.ownFromPaper')} disabled={busy} onPress={() => add(d)} />}
             </View>
           ))
         )}
       </Card>
-      <Card>
-        <Strong id="plan-nothing">{t('plan.nothing')}</Strong>
-      </Card>
+      {live && <PlanPart key={added} c={c} />}
     </>
   );
 }
