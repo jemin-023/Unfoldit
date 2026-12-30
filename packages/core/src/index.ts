@@ -25,3 +25,4 @@ export * from './reading/claims.ts';
 export * from './reading/checks.ts';
 export * from './reading/explain.ts';
 export * from './reading/document.ts';
+export { iou, mergeAll } from './reading/box.ts';

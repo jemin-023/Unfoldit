@@ -9,9 +9,9 @@ export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow,
 
 export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => void; eyebrow?: string }) {
   const { t, date } = useApp(), title = useTitle()(c);
-  const state = t(c.attention ? 'cases.state.attention' : 'cases.state.done'), tag = t(c.scenarioId ? 'demo.tag' : c.kind === 'text' ? 'cases.mineTag' : 'cases.example'), changed = t('cases.changed', { date: date(localDay(c.updatedAt)) });
+  const state = t(c.attention ? 'cases.state.attention' : 'cases.state.done'), tag = t(c.scenarioId ? 'demo.tag' : c.form === 'document' ? 'cases.paperTag' : c.kind === 'text' ? 'cases.mineTag' : 'cases.example'), changed = t('cases.changed', { date: date(localDay(c.updatedAt)) });
   return (
-    <Tap id={`case-${c.scenarioId ? 'demo-' : ''}${c.kind}`} tone={c.attention ? 'attention' : 'card'} label={[eyebrow, title, state, tag, c.pinned ? t('cases.pinned') : '', changed].filter(Boolean).join('. ')} onPress={() => go({ at: 'case', id: c.id })}>
+    <Tap id={`case-${c.scenarioId ? 'demo-' : c.form === 'document' ? 'paper-' : ''}${c.kind}`} tone={c.attention ? 'attention' : 'card'} label={[eyebrow, title, state, tag, c.pinned ? t('cases.pinned') : '', changed].filter(Boolean).join('. ')} onPress={() => go({ at: 'case', id: c.id })}>
       <Strong>{eyebrow ? `${eyebrow} · ${tag}` : tag}</Strong>
       <Strong>{title}</Strong>
       <Status sign={c.attention ? '●' : '✓'} words={state} />

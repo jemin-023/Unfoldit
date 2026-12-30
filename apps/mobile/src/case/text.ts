@@ -23,7 +23,13 @@ export const entriesFor = (c: { kind: string; scenarioId?: string | null }) => s
 export const onsText = demo.text, surveyText = survey.text;
 
 export const plainText = (t: string) => t.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-export const textOf = (documents: readonly SavedDocument[]) => documents[0]?.lines.map((l) => l.text ?? '').join('\n') ?? '';
+const refuseDocument = (c: { form?: string }, fn: string): void => {
+  if (c.form === 'document') throw new Error(`${fn} cannot be used on a document case`);
+};
+export const textOf = (documents: readonly SavedDocument[]) => {
+  if (documents.some((d) => d.pageId !== undefined)) throw new Error('textOf cannot be used on a document case');
+  return documents[0]?.lines.map((l) => l.text ?? '').join('\n') ?? '';
+};
 const document = (id: string, title: string, text: string): SavedDocument => ({ id, kind: 'text', sourceId: null, sourceDigest: null, title, lines: text.split('\n').map((t, i) => ({ line: i + 1, text: t, box: null })) });
 export type Relink = (choices: ReadonlyMap<string, readonly LinkChoice[]>) => Relinked;
 
@@ -93,7 +99,8 @@ export function newTextCase(id: string, kind: 'text' | 'ons', goal: Goal, title:
 }
 
 const isAccepted = (c: OpenCase) => new Set(c.edits.filter((e) => !e.undone && e.useId).map((e) => e.useId!));
-function stateOf(c: OpenCase, more: Partial<State> = {}): State {
+export function stateOf(c: OpenCase, more: Partial<State> = {}): State {
+  refuseDocument(c, 'stateOf');
   const by = new Map(c.uses.map((u) => [u.id, u]));
   const events = more.events ?? c.events.filter((e) => e.outcome === 'reviewed'), early = new Set(events.filter((e) => c.basis === 'corrected' || c.events.some((x) => x.key === e.key && x.revision === 1)).map((e) => e.key));
   return {
@@ -106,6 +113,7 @@ const edited = (c: OpenCase) => c.documents[0]!.id !== `${c.id}/text`;
 
 /** For a decision about one link. Everything is worked out from the decisions as they are inside the same save. */
 export function relinkFor(c: OpenCase, decided?: string): Relink {
+  refuseDocument(c, 'relinkFor');
   return (choices) => {
     const s = stateOf(c, { choices }), { draft } = s;
     if (draft.kind !== 'read') return { links: [], ...show(s, []) };
@@ -116,6 +124,7 @@ export function relinkFor(c: OpenCase, decided?: string): Relink {
 
 /** What one update means for one saved text. Null when nothing in it depends on the update. */
 export function takeIn(c: OpenCase, e: EventRecord): Change | null {
+  refuseDocument(c, 'takeIn');
   if (c.kind === 'du') return null;
   const old = stateOf(c), s = stateOf(c, { events: [...old.events, e] }), { draft } = s;
   if (draft.kind !== 'read' || !sourceEvents(e.event, e.release, s.sources.all).length) return null;
@@ -190,6 +199,7 @@ export function undoChange(c: OpenCase, seq: number, chosen = false): Edited {
 }
 /** The user's own new text. */
 export function editText(c: OpenCase, raw: string): Edited {
+  refuseDocument(c, 'editText');
   const old = stateOf(c).draft, text = plainText(raw);
   if (old.kind !== 'read') return no('unsupported');
   return text === old.text ? no('moved') : rewritten(c, old, text, difference(old.text, text), undefined, { note: { kind: 'edit' } });

@@ -9,6 +9,7 @@ let pending: { caseId: string; revision: number } | null = null;
 export const waitingExport = (): string | null => pending?.caseId ?? null;
 
 export async function saveCopy(caseId: string, revision: number): Promise<ExportResult> {
+  if ((await session.run((v) => v.formOf(caseId))) === 'document') throw new Error('export cannot be used on a document case');
   await dropExport();
   if (!(await native.choosePlace('UnfoldIt copy.txt'))) return 'cancelled';
   pending = { caseId, revision };
@@ -22,6 +23,7 @@ export async function finishExport(): Promise<ExportResult> {
   let c;
   try { c = await session.run((v) => v.openCase(p.caseId)); } catch { return 'locked'; }
   if (pending !== p) return 'cancelled';
+  if (c?.form === 'document') { await dropExport(); throw new Error('export cannot be used on a document case'); }
   if (!c || c.revision !== p.revision) { await dropExport(); return 'changed'; }
   pending = null;
   const r = await native.writeCopy(textOf(c.documents));

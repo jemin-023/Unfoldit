@@ -18,6 +18,7 @@ export function Office({ id, back }: { id: string; back: () => void }) {
   const load = async () => {
     const next = await session.run((v) => v.openCase(id));
     if (!next) return back();
+    if (next.form === 'document') throw new Error('office cannot be used on a document case');
     if (!(await session.run((v) => v.office(id))).draft) { const first = await newContent(next, assetDigest); await session.run((v) => v.saveOffice(id, first, 'edited')); }
     const state = await session.run((v) => v.office(id));
     setCase(next); setOffice(state); setText(state.draft!.text); setTo(state.draft!.recipient);

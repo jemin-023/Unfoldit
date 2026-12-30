@@ -15,7 +15,11 @@ export const fileNow = async (digest: FileDigest): Promise<Attachment> => ({ id:
 
 const say = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m! - 1]} ${y}`; };
 /** In English, from the case. It holds nothing about the user, and a covered date stays covered. */
+const refuseDocument = (c: { form?: string }, fn: string): void => {
+  if (c.form === 'document') throw new Error(`${fn} cannot be used on a document case`);
+};
 export function firstDraft(c: OpenCase): string {
+  refuseDocument(c, 'firstDraft');
   const f = factsOf(c), moved = f.moved.at(-1), date = moved ? String(moved.fields['lastAdmissionDate']!.value.value) : f.covered ? null : '2026-12-20';
   return [
     'Dear Sir or Madam,', '',
@@ -25,22 +29,28 @@ export function firstDraft(c: OpenCase): string {
   ].join('\n');
 }
 export async function newContent(c: OpenCase, digest: FileDigest): Promise<OfficeContent> {
+  refuseDocument(c, 'newContent');
   // A case with a covered page never attaches the clear one by itself.
   return { recipient: SAMPLE_RECIPIENT, text: firstDraft(c), attachments: factsOf(c).covered ? [] : [await fileNow(digest)], revealed: false };
 }
 /** Turning the file on or off is a new permission. For a covered case it also needs the user to have opened the clear page. */
 export async function withFile(c: OpenCase, now: OfficeContent, on: boolean, revealed: boolean, digest: FileDigest): Promise<OfficeContent | null> {
+  refuseDocument(c, 'withFile');
   if (on && factsOf(c).covered && !revealed) return null;
   return { ...now, attachments: on ? [await fileNow(digest)] : [], revealed: on && revealed };
 }
 
-export const approvalFor = (id: string, c: OpenCase, o: NonNullable<OfficeState['draft']>): Omit<Approval, 'approvedAt' | 'expiresAt'> => ({
-  id, caseId: c.id, revision: c.revision, action: 'ask-office', subject: SUBJECT, recipient: o.recipient, text: o.text, attachments: o.attachments, evidence: c.evaluation.sourceVersions, generation: o.generation, consent: o.consent,
-});
+export const approvalFor = (id: string, c: OpenCase, o: NonNullable<OfficeState['draft']>): Omit<Approval, 'approvedAt' | 'expiresAt'> => {
+  refuseDocument(c, 'approvalFor');
+  return {
+    id, caseId: c.id, revision: c.revision, action: 'ask-office', subject: SUBJECT, recipient: o.recipient, text: o.text, attachments: o.attachments, evidence: c.evaluation.sourceVersions, generation: o.generation, consent: o.consent,
+  };
+};
 
 export type SendResult = { ok: true; attempt: Attempt } | { ok: false; reason: Ended | 'none' };
 /** Updates that wait are taken in first. Then the files are read again, and the check, the use of the approval and the attempt are one save. */
-export function reserveSend(vault: Vault, updates: Updates, caseId: string, attempt: { id: string; reference: string }, digest: FileDigest): Promise<SendResult> {
+export async function reserveSend(vault: Vault, updates: Updates, caseId: string, attempt: { id: string; reference: string }, digest: FileDigest): Promise<SendResult> {
+  if ((await vault.formOf(caseId)) === 'document') throw new Error('reserveSend cannot be used on a document case');
   return updates.afterWaiting(vault, caseId, async () => {
     const before = (await vault.office(caseId)).draft, files = before?.attachments.length ? [await fileNow(digest)] : [];
     return vault.reserve(caseId, attempt, ({ office, revision, evidence, time }) => checkApproval(office.approval!, { case: { id: caseId, revision }, action: 'ask-office', draft: office.draft!, attachments: files, evidence, consent: office.draft!.consent, attempts: office.attempts, time }));

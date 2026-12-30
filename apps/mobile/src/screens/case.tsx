@@ -11,13 +11,15 @@ import { localDay, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
+import { DocumentCase } from './document';
 import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
-interface Shown { view: CaseView; documents: SavedDocument[]; old: number | null }
+type TextCaseView = DuView | DraftView;
+interface Shown { view: TextCaseView; documents: SavedDocument[]; old: number | null }
 type Save = (f: (c: OpenCase) => Change | null) => void;
 interface Parts { ask: () => void; c: OpenCase; shown: Shown; busy: boolean; save: Save; openLine: (noticeId: string, lines: number[]) => void }
 
@@ -35,9 +37,13 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
     const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
     return () => press.remove();
   }, [line, old, at]);
-  if (!c || !tab) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
+  if (!c) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
+  if (c.form === 'document') return <DocumentCase c={c} back={back} reload={load} busy={busy} message={message} say={say} work={work} />;
+  if (!tab) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
 
-  const shown: Shown = old ? { view: old.row.evaluation.result as CaseView, documents: old.documents, old: old.row.revision } : { view: c.evaluation.result as CaseView, documents: c.documents, old: null };
+  const rawView = (old ? old.row.evaluation.result : c.evaluation.result) as CaseView;
+  if (rawView.kind === 'document') throw new Error('document case reached text case screen');
+  const shown: Shown = old ? { view: rawView, documents: old.documents, old: old.row.revision } : { view: rawView, documents: c.documents, old: null };
   /** Saves one change on the version that is on the screen. If the case moved on, it is opened again instead. */
   const after = async (r: { ok: boolean; reason?: string }) => { await load(); if (!r.ok) say('common.conflict'); };
   const save: Save = (f) => work(async () => { const change = f(c); if (change) await after(await session.run((v) => v.saveRevision(c.id, c.revision, change))); });
@@ -73,8 +79,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
-      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : view.kind === 'document' ? null : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
-      {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : view.kind === 'document' ? null : <DraftEvidence {...parts} view={view} />)}
+      {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} edit={() => setAt('edit')} />)}
+      {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
@@ -192,7 +198,6 @@ function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
 function Plan({ c, shown }: Parts) {
   const { t, date } = useApp(), result = useResult(), { view } = shown;
   const turns = useMemo(() => { if (view.kind !== 'du') return []; const f = factsOf(c), { withdrawalDate: _, ...rest } = duInput({ date: view.withdrawalDate, coverage: 'not-answered', covered: isCovered(shown.documents), moved: f.moved.filter((n) => view.notices.some((x) => x.id === n.id)) }, askedNow(c)); return f ? whenAnswerChanges({ ...rest, checkedOn: view.asOf }, '2026-11-25', '2027-01-10') : []; }, [c, shown]);
-  if (view.kind === 'document') return <Card><Body>{t('plan.nothing')}</Body></Card>;
   if (view.kind !== 'du') return <Card><Body>{t('plan.draft')}</Body>{view.action === 'answer-suggestions' && <Strong>{t('plan.offers', { count: view.rows.filter((r) => r.offer).length })}</Strong>}<Body id="plan-nothing">{t('plan.nothing')}</Body></Card>;
   return (
     <>
@@ -285,14 +290,14 @@ function History({ c, openOld }: { c: OpenCase; openOld: (row: RevisionRow) => v
     if (n.kind === 'link') return t(`history.${String(n['choice'])}` as Key, { words: String(n['words']) });
     return n['name'] === 'withdrawalDate' ? t('history.date', { from: date(String(n['from'])), to: date(String(n['to'])) }) : t('history.coverage', { answer: t(`du.answer.${String(n['to'])}` as Key) });
   };
-  const then = (v: CaseView) => (v.kind === 'du' ? result(v) : v.kind === 'document' ? '' : t('history.draftResult', { linked: v.linked, open: v.open, none: v.none }));
+  const then = (v: TextCaseView) => (v.kind === 'du' ? result(v) : t('history.draftResult', { linked: v.linked, open: v.open, none: v.none }));
   return (
     <>
       {message && <Notice>{t(message)}</Notice>}
       {rows.map((r) => (
         <Card key={r.revision} id={`version-${r.revision}`} eyebrow={`${t('history.version', { number: r.revision })} · ${date(localDay(r.createdAt))}`}>
           <Strong>{said(r)}</Strong>
-          <Body id={`version-${r.revision}-result`}>{t('history.result', { result: then(r.evaluation.result as CaseView) })}</Body>
+          <Body id={`version-${r.revision}-result`}>{t('history.result', { result: then(r.evaluation.result as TextCaseView) })}</Body>
           {r.revision !== c.revision && <Button id={`version-${r.revision}-open`} quiet label={t('history.open')} onPress={() => openOld(r)} />}
         </Card>
       ))}
