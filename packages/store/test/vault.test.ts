@@ -4,9 +4,9 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { StoreError, literalQuery } from '../src/index.ts';
+import { StoreError, literalQuery, type SavedDocument } from '../src/index.ts';
 import { openVault } from './node-db.ts';
-import { dateFact, du, evaluation, no, text, yes } from './samples.ts';
+import { claimOf, dateFact, du, evaluation, no, pageOf, paper, text, yes } from './samples.ts';
 
 const SUP = 'ons-tus-2024/staff-management/supervisors', ALL = 'ons-tus-2024/staff-management/overall';
 const folder = () => { const f = mkdtempSync(join(tmpdir(), 'unfoldit-vault-')); return { path: join(f, 'vault.db'), f, gone: () => rmSync(f, { recursive: true, force: true }) }; };
@@ -167,4 +167,91 @@ test('filters and pins', async () => {
   const ids = async (f: Parameters<typeof vault.listCases>[0]) => (await vault.listCases(f)).map((c) => c.id);
   await vault.pin('c2', true);
   assert.deepEqual([await ids('all'), await ids('attention'), await ids('examples'), await ids('mine')], [['c2', 'c1', 't1'], ['c1'], ['c2', 'c1'], ['t1']]);
+});
+
+// Phase 5: a paper of pages
+test('a paper of three pages comes back whole, with its claim on page 3 and the line the user typed', () => reopened(async (open) => {
+  let { vault } = await open();
+  const made = paper('paper', 3, { documents: [pageOf('paper', 1), pageOf('paper', 2), pageOf('paper', 3, { lines: [{ line: 1, text: 'Quasar rated 65% of time', box: null, lineId: 'paper-page-3/1/1', source: 'page', state: 'read' }, { line: 2, text: 'Fixed by hand: 62%', box: null, lineId: 'paper-page-3/1/2', source: 'user', state: 'read' }, { line: 3, text: null, box: '[0,0.2,1,0.1]', lineId: 'paper-page-3/1/3', source: 'page', state: 'uncertain', detail: { readings: [{ from: 'latin', text: 'Nebula 61%' }] } }], claims: [claimOf('paper-page-3', { lines: ['paper-page-3/1/1', 'paper-page-3/1/2'] })] })] });
+  assert.deepEqual(await vault.createCase(made), { ok: true, revision: 1 });
+  ({ vault } = await open());
+  const c = (await vault.openCase('paper'))!, third = c.documents[2]!;
+  assert.deepEqual([c.form, c.kind, c.documents.map((d) => d.pageId), c.documents.map((d) => d.title)], ['document', 'text', ['paper-page-1', 'paper-page-2', 'paper-page-3'], ['Page 1', 'Page 2', 'Page 3']]);
+  assert.deepEqual(c.documents, made.documents, 'every field of every page, line and claim is the same');
+  assert.deepEqual(third.claims, made.documents[2]!.claims);
+  assert.deepEqual(c.documents[0]!.claims!.length + c.documents[1]!.claims!.length, 2);
+  assert.deepEqual(third.lines.map((l) => [l.source, l.state, l.text]), [['page', 'read', 'Quasar rated 65% of time'], ['user', 'read', 'Fixed by hand: 62%'], ['page', 'uncertain', null]]);
+  assert.deepEqual(third.lines[2]!.detail, { readings: [{ from: 'latin', text: 'Nebula 61%' }] });
+  assert.deepEqual((await vault.listCases('mine')).map((x) => [x.id, x.form]), [['paper', 'document']]);
+  assert.deepEqual((await vault.search('Quasar')).map((x) => x.id), ['paper'], 'a word from page 3');
+  assert.deepEqual((await vault.search('Nebula')).concat(await vault.search('Zebra1')), [], 'a word that was only an uncertain reading is never found');
+  assert.deepEqual((await vault.search('Typed1')).length, 1, 'what the user typed is found');
+}));
+test('a revision writes new rows only for the pages that changed', async () => {
+  const { vault, db } = await openVault(), count = async (t: string) => Number((await db.all(`SELECT count(*) AS n FROM ${t}`))[0]!['n']);
+  await vault.createCase(paper('big', 40));
+  assert.deepEqual([await count('document'), await count('document_line'), await count('read_claim')], [40, 120, 40]);
+  const fixed = pageOf('big', 7, { id: 'big-page-7@2', reading: 2, lines: [{ line: 1, text: 'Alpha7 says 65% of staff agreed.', box: null, lineId: 'big-page-7/2/1', source: 'user', state: 'read' }], claims: [claimOf('big-page-7', { raw: '65%' })] });
+  assert.deepEqual(await vault.savePages('big', 1, [fixed], { note: { kind: 'edit' }, evaluation: evaluation({ status: 'read', result: {} }) }), { ok: true, revision: 2 });
+  assert.deepEqual([await count('document'), await count('document_line'), await count('read_claim')], [41, 121, 41], 'one new page, one line, one claim');
+  const now = (await vault.openCase('big'))!, was = await vault.documentsAt('big', 1);
+  assert.deepEqual(now.documents.map((d) => d.id).filter((id) => id !== 'big-page-7@2').length, 39);
+  assert.equal(now.documents[6]!.lines[0]!.source, 'user'); assert.equal(now.documents[6]!.position, 6, 'it keeps its place');
+  assert.deepEqual(now.documents.map((d) => d.pageId), was.map((d) => d.pageId));
+  assert.equal(was[6]!.lines[0]!.text, 'Alpha7 says 62% of staff agreed.', 'the old version keeps its own words');
+  assert.deepEqual((await vault.search('Alpha7')).length, 1);
+  assert.deepEqual(await vault.savePages('big', 1, [fixed], { note: { kind: 'edit' }, evaluation: evaluation() }), { ok: false, reason: 'conflict' });
+  assert.deepEqual(await vault.savePages('nobody', 1, [fixed], { note: { kind: 'edit' }, evaluation: evaluation() }), { ok: false, reason: 'gone' });
+});
+test('the order of pages can change without writing a single line again, and a page can go', async () => {
+  const { vault, db } = await openVault(), count = async (t: string) => Number((await db.all(`SELECT count(*) AS n FROM ${t}`))[0]!['n']);
+  await vault.createCase(paper('p', 4));
+  const moved = (n: number, position: number, id: string, from: string): SavedDocument => ({ ...pageOf('p', n), id, position, lines: [], claims: [], contentOf: from });
+  await vault.savePages('p', 1, [moved(1, 1, 'p-page-1@2', 'p-page-1@1'), moved(2, 0, 'p-page-2@2', 'p-page-2@1')], { note: { kind: 'edit' }, evaluation: evaluation() });
+  assert.deepEqual([await count('document'), await count('document_line'), await count('read_claim')], [6, 12, 4]);
+  const order = async (r: number) => (await vault.documentsAt('p', r)).map((d) => d.pageId!.slice(-1));
+  assert.deepEqual([await order(1), await order(2)], [['1', '2', '3', '4'], ['2', '1', '3', '4']]);
+  const second = (await vault.documentsAt('p', 2))[1]!;
+  assert.deepEqual([second.lines.length, second.claims!.length, second.lines[0]!.text, second.contentOf], [3, 1, 'Alpha1 says 62% of staff agreed.', 'p-page-1@1']);
+  await vault.savePages('p', 2, [moved(1, 0, 'p-page-1@3', 'p-page-1@2'), moved(2, 1, 'p-page-2@3', 'p-page-2@2')], { note: { kind: 'edit' }, evaluation: evaluation(), removed: ['p-page-4'] });
+  assert.deepEqual([await order(2), await order(3)], [['2', '1', '3', '4'], ['1', '2', '3']]);
+  assert.equal((await vault.documentsAt('p', 3))[0]!.contentOf, 'p-page-1@1', 'a moved page names the version that holds its words, not another move');
+  assert.equal((await vault.search('Alpha4')).length, 0, 'a page that went is not searched'); assert.equal((await vault.search('Alpha1')).length, 1);
+  assert.equal((await vault.openCase('p'))!.documents[0]!.lines[2]!.source, 'user');
+});
+for (const [what, at, mode] of [['in the middle of a 40-page save', 'INSERT INTO read_claim', 'create'], ['at the first line of a 40-page save', 'INSERT INTO document_line', 'create'], ['before the commit of a 40-page save', '^COMMIT', 'create'], ['in the middle of the correction of three pages', 'INSERT INTO read_claim', 'revise'], ['before the commit of a correction', '^COMMIT', 'revise']] as const) {
+  test(`the process is killed ${what}: all of it or none`, async () => {
+    const d = folder(), child = join(import.meta.dirname, 'killed-paper.ts');
+    try {
+      const r = spawnSync(process.execPath, [child, d.path, at, mode], { encoding: 'utf8' });
+      assert.ok(r.signal === 'SIGKILL' || r.status !== 0, 'it was killed'); assert.doesNotMatch(r.stdout, /finished/); assert.doesNotMatch(r.stderr, /Error/);
+      const { vault, db } = await openVault(d.path), count = async (t: string) => Number((await db.all(`SELECT count(*) AS n FROM ${t}`))[0]!['n']);
+      assert.equal((await vault.openCase('old'))!.documents[0]!.lines.length, 2);
+      assert.equal((await db.all('PRAGMA integrity_check'))[0]!['integrity_check'], 'ok');
+      if (mode === 'create') {
+        assert.equal(await vault.openCase('big'), null); assert.deepEqual(await vault.search('Alpha1'), []);
+        assert.deepEqual([await count('document'), await count('document_line'), await count('read_claim'), await count('case_revision')], [1, 2, 0, 1]);
+      } else {
+        const big = (await vault.openCase('big'))!;
+        assert.deepEqual([big.revision, big.documents.length, big.documents[2]!.reading, await count('document'), await count('read_claim')], [1, 40, 1, 41, 40]);
+      }
+      await vault.close();
+    } finally { d.gone(); }
+  });
+}
+test('disk full while a paper is saved: a named failure, and nothing of it', async () => {
+  for (const failOn of [/INSERT INTO document \(/, /INSERT INTO document_line/, /INSERT INTO read_claim/, /INSERT INTO search_index/, /^COMMIT/]) {
+    const broken: { failOn?: RegExp } = {}, { vault, db } = await openVault(':memory:', broken), count = async (t: string) => Number((await db.all(`SELECT count(*) AS n FROM ${t}`))[0]!['n']);
+    await vault.createCase(du('old'));
+    broken.failOn = failOn;
+    await assert.rejects(vault.createCase(paper('big', 40)), (e) => e instanceof StoreError && e.reason === 'full', String(failOn));
+    delete broken.failOn;
+    assert.deepEqual([await vault.openCase('big'), (await vault.openCase('old'))!.documents[0]!.lines.length, await count('document'), await count('document_line'), await count('read_claim')], [null, 2, 1, 2, 0], String(failOn));
+    assert.deepEqual(await vault.createCase(paper('big', 40)), { ok: true, revision: 1 });
+    broken.failOn = failOn;
+    await assert.rejects(vault.savePages('big', 1, [pageOf('big', 2, { id: 'big-page-2@2', reading: 2 })], { note: { kind: 'edit' }, evaluation: evaluation() }), (e) => e instanceof StoreError && e.reason === 'full', String(failOn));
+    delete broken.failOn;
+    const big = (await vault.openCase('big'))!;
+    assert.deepEqual([big.revision, big.documents[1]!.id, await count('document')], [1, 'big-page-2@1', 41], String(failOn));
+  }
 });

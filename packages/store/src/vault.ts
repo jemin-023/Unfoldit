@@ -1,5 +1,5 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import { expiryOf, matchReceipt, unresolved, type Approval, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
+import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { literalQuery, spelled } from './search.ts';
 
@@ -7,8 +7,25 @@ export type CaseKind = 'du' | 'ons' | 'text';
 export type CaseForm = 'text' | 'document';
 export type Goal = 'explain' | 'check';
 export interface SavedFact { name: string; state: 'known' | 'absent' | 'unread' | 'unavailable' | 'disputed' | 'inapplicable'; type: 'number' | 'date' | 'boolean' | 'text' | null; value: string | null; standing: 'actual' | 'hypothetical'; source: string }
-export interface SavedLine { line: number; text: string | null; box: string | null }
-export interface SavedDocument { id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[] }
+/**
+ * `lineId`, `source`, `state` and `detail` are for the lines of a page. An uncertain line holds no text, as an unread one does not,
+ * so that nothing older can take a doubtful reading for a certain one. Its readings are in `detail`.
+ */
+export interface SavedLine { line: number; text: string | null; box: string | null; lineId?: string; source?: 'page' | 'user'; state?: 'read' | 'uncertain' | 'unread'; detail?: unknown }
+/** What was found on a page. The fields are those of a `ReadClaim`, so one can be passed as it is. */
+export interface SavedClaim {
+  id: string; occurrence: number; kind: string; raw: string;
+  value: Field<unknown>; label: Field<unknown>; group: Field<unknown>; period: Field<unknown>;
+  lines: readonly string[]; block: unknown; box: PageBox | null; doubts: readonly unknown[]; source: string;
+}
+/**
+ * `pageId` and what follows it are for a page of a paper. One page has one `pageId` and a new `id` for each version, and position belongs to the version.
+ * A version that only moved has no lines of its own: `contentOf` names the version whose lines and claims it shows.
+ */
+export interface SavedDocument {
+  id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[];
+  pageId?: string; position?: number; reading?: number; transform?: PageTransform | null; fileId?: string | null; detail?: unknown; contentOf?: string; claims?: SavedClaim[];
+}
 export interface SavedEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: Record<string, string>; status: string; attention: boolean; result: unknown }
 /** What changed, as a code and values. It is put into words only on the screen. */
 export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'accept' | 'decline' | 'undo' | 'edit'; [value: string]: Param }
@@ -17,7 +34,9 @@ export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string
   /** The demo set it belongs to. Only such a case ever takes in made-up updates. */
   scenarioId?: string;
   /** Updates that were already here when the case was made. */
-  events?: EventRecord[]; reviews?: PassageReview[] }
+  events?: EventRecord[]; reviews?: PassageReview[];
+  /** `document`: a paper of pages. Left out: text. */
+  form?: CaseForm }
 export interface Change {
   note: ChangeNote; evaluation: SavedEvaluation;
   /** All facts of the new revision. Left out: the same as before. */
@@ -28,6 +47,8 @@ export interface Change {
   links?: Link[]; reviews?: PassageReview[];
   /** Every figure of the text as it is read now. One that is not saved yet is added. */
   uses?: SavedUse[];
+  /** Pages that are no longer part of the paper. */
+  removed?: readonly string[];
 }
 export interface Relinked { links: Link[]; evaluation: SavedEvaluation; uses?: SavedUse[]; reviews?: PassageReview[] }
 export interface SavedUse {
@@ -117,7 +138,7 @@ export class Vault {
       // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save.
       if (!(await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId))) return { ok: false, reason: 'gone' };
     }
-    await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id) VALUES (?,?,?,?,1,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null);
+    await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id, form) VALUES (?,?,?,?,1,?,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null, c.form ?? 'text');
     await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
     await this.#documents(tx, c.id, 1, c.documents);
     await this.#facts(tx, c.id, 1, c.facts);
@@ -132,6 +153,22 @@ export class Vault {
   /** Refused when the case moved on since `expected` was read, so nothing is overwritten unseen. */
   async saveRevision(caseId: string, expected: number, change: Change): Promise<Saved> {
     return this.#next(caseId, expected, change.note, (tx, revision) => this.#body(tx, caseId, expected, revision, change));
+  }
+
+  /**
+   * A new version of a paper. Only the pages in `changed` get new rows, and only they are closed; every other page stays as it is.
+   * A page that keeps its place keeps its position, and one that moved says so in `position`.
+   */
+  async savePages(caseId: string, expected: number, changed: readonly SavedDocument[], change: Change): Promise<Saved> {
+    return this.#next(caseId, expected, change.note, async (tx, revision) => {
+      if (changed.some((d) => d.pageId === undefined)) throw new Error('a page needs its page ID');
+      const places = new Map((await tx.all<{ pageId: string; position: number }>('SELECT page_id AS pageId, position FROM document WHERE case_id = ? AND page_id IS NOT NULL AND until IS NULL', caseId)).map((r) => [r.pageId, r.position]));
+      let next = Math.max(-1, ...places.values()) + 1;
+      for (const pageId of [...(change.removed ?? []), ...changed.map((d) => d.pageId!)]) await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND page_id = ? AND until IS NULL', revision, caseId, pageId);
+      await this.#documents(tx, caseId, revision, changed.map((d) => ({ ...d, position: d.position ?? places.get(d.pageId!) ?? next++ })));
+      const { documents: _, ...rest } = change;
+      return this.#body(tx, caseId, expected, revision, rest);
+    });
   }
 
   /**
@@ -411,13 +448,54 @@ export class Vault {
   }
   async #documents(tx: Db, id: string, revision: number, list: readonly SavedDocument[]) {
     for (const [i, d] of list.entries()) {
-      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since) VALUES (?,?,?,?,?,?,?,?)', d.id, id, i, d.kind, d.sourceId, d.sourceDigest, d.title, revision);
-      for (const l of d.lines) await tx.run('INSERT INTO document_line (document_id, line, state, text, box) VALUES (?,?,?,?,?)', d.id, l.line, l.text === null ? 'unread' : 'read', l.text, l.box);
+      // A moved page shows the words of the version that first held them, never of another move.
+      const root = d.contentOf === undefined ? null : (await tx.all<{ root: string }>('SELECT COALESCE(content_of, id) AS root FROM document WHERE id = ? AND case_id = ?', d.contentOf, id))[0]?.root;
+      if (root === undefined) throw new Error('a page must show the words of a page of this case');
+      if (root !== null && (d.lines.length || d.claims?.length)) throw new Error('a page that moved holds no words of its own');
+      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since, page_id, reading, transform, file_id, detail, content_of) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        d.id, id, d.position ?? i, d.kind, d.sourceId, d.sourceDigest, d.title, revision, d.pageId ?? null, d.reading ?? null, d.transform === undefined ? null : JSON.stringify(d.transform), d.fileId ?? null, d.detail === undefined ? null : JSON.stringify(d.detail), root);
+      for (const l of d.lines) await this.#line(tx, d.id, l);
+      for (const k of d.claims ?? []) await this.#claim(tx, d.id, k);
     }
   }
+  async #line(tx: Db, documentId: string, l: SavedLine) {
+    if (l.state === 'uncertain' && l.text !== null) throw new Error('an uncertain line holds no text');
+    if (l.state === 'read' && l.text === null) throw new Error('a line that was read holds its text');
+    const envelope = l.state === 'uncertain' || l.detail !== undefined ? JSON.stringify({ state: l.state ?? (l.text === null ? 'unread' : 'read'), data: l.detail ?? null }) : null;
+    await tx.run('INSERT INTO document_line (document_id, line, state, text, box, line_id, source, detail) VALUES (?,?,?,?,?,?,?,?)', documentId, l.line, l.text === null ? 'unread' : 'read', l.text, l.box, l.lineId ?? null, l.source ?? 'page', envelope);
+  }
+  async #claim(tx: Db, documentId: string, k: SavedClaim) {
+    const body = (f: Field<unknown>) => (f.state === 'known' ? JSON.stringify({ value: f.value, evidence: f.evidence }) : null);
+    await tx.run('INSERT INTO read_claim (id, document_id, occurrence, kind, raw, value_state, value_body, label_state, label_body, group_state, group_body, period_state, period_body, doubts, source, lines, block, box) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+      k.id, documentId, k.occurrence, k.kind, k.raw, k.value.state, body(k.value), k.label.state, body(k.label), k.group.state, body(k.group), k.period.state, body(k.period), JSON.stringify(k.doubts), k.source, JSON.stringify(k.lines), JSON.stringify(k.block ?? null), JSON.stringify(k.box));
+  }
   async #readDocuments(tx: Db, id: string, revision: number): Promise<SavedDocument[]> {
-    const docs = await tx.all<Omit<SavedDocument, 'lines'>>('SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position', id, revision, revision);
-    return Promise.all(docs.map(async (d) => ({ ...d, lines: await tx.all<SavedLine>('SELECT line, text, box FROM document_line WHERE document_id = ? ORDER BY line', d.id) })));
+    const docs = await tx.all<Omit<SavedDocument, 'lines' | 'transform' | 'detail'> & { pageId: string | null; position: number; reading: number | null; transform: string | null; fileId: string | null; detail: string | null; contentOf: string | null }>(
+      'SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title, page_id AS pageId, position, reading, transform, file_id AS fileId, detail, content_of AS contentOf FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position, rowid', id, revision, revision);
+    return Promise.all(docs.map(async (d) => {
+      const content = d.contentOf ?? d.id;
+      const lines = (await tx.all<{ line: number; text: string | null; box: string | null; lineId: string | null; source: 'page' | 'user'; detail: string | null }>('SELECT line, text, box, line_id AS lineId, source, detail FROM document_line WHERE document_id = ? ORDER BY line', content)).map((l): SavedLine => {
+        if (l.lineId === null && l.detail === null && l.source === 'page') return { line: l.line, text: l.text, box: l.box };
+        const e = l.detail === null ? null : (JSON.parse(l.detail) as { state: 'read' | 'uncertain' | 'unread'; data: unknown });
+        return { line: l.line, text: l.text, box: l.box, ...(l.lineId === null ? {} : { lineId: l.lineId }), source: l.source, state: e?.state ?? (l.text === null ? 'unread' : 'read'), ...(e && e.data !== null ? { detail: e.data } : {}) };
+      });
+      const base = { id: d.id, kind: d.kind, sourceId: d.sourceId, sourceDigest: d.sourceDigest, title: d.title, lines };
+      if (d.pageId === null) return base;
+      return {
+        ...base, pageId: d.pageId, position: d.position, ...(d.reading === null ? {} : { reading: d.reading }), transform: d.transform === null ? null : (JSON.parse(d.transform) as PageTransform), fileId: d.fileId,
+        ...(d.detail === null ? {} : { detail: JSON.parse(d.detail) as unknown }), ...(d.contentOf === null ? {} : { contentOf: d.contentOf }), claims: await this.#claims(tx, content),
+      };
+    }));
+  }
+  async #claims(tx: Db, documentId: string): Promise<SavedClaim[]> {
+    const rows = await tx.all<Record<string, string | number | null>>('SELECT * FROM read_claim WHERE document_id = ? ORDER BY rowid', documentId);
+    const field = (state: string, body: string | null): Field<unknown> => (state === 'known' ? ({ state: 'known', ...(JSON.parse(body!) as { value: unknown; evidence: string[] }) }) : ({ state } as Field<unknown>));
+    return rows.map((r) => ({
+      id: r['id'] as string, occurrence: r['occurrence'] as number, kind: r['kind'] as string, raw: r['raw'] as string,
+      value: field(r['value_state'] as string, r['value_body'] as string | null), label: field(r['label_state'] as string, r['label_body'] as string | null),
+      group: field(r['group_state'] as string, r['group_body'] as string | null), period: field(r['period_state'] as string, r['period_body'] as string | null),
+      lines: JSON.parse(r['lines'] as string) as string[], block: JSON.parse(r['block'] as string) as unknown, box: JSON.parse(r['box'] as string) as PageBox | null, doubts: JSON.parse(r['doubts'] as string) as unknown[], source: r['source'] as string,
+    }));
   }
   async #facts(tx: Db, id: string, revision: number, facts: readonly SavedFact[]) {
     for (const f of facts) await tx.run('INSERT INTO fact (case_id, revision, name, state, type, value, standing, source) VALUES (?,?,?,?,?,?,?,?)', id, revision, f.name, f.state, f.type, f.value, f.standing, f.source);
