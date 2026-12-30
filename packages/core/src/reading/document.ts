@@ -34,6 +34,17 @@ const PHONE_RE = /(?:\+?\d[\d\s()-]{6,}\d)/g;
 const MATERIAL_RE = /[₹$£€%]|\b(?:rs|inr|rupees?|lakh|crore|fee|fees|amount|total|penalty|deposit|date|deadline|must|shall|unless|except|only|if|due|refund|payable)\b|रुपये|शुल्क|राशि|जुर्माना|तिथि|दिनांक|प्रतिशत|\d/iu;
 const isMaterial = (t: string | null): boolean => t !== null && MATERIAL_RE.test(withoutPlaces(t).replace(PHONE_RE, (m) => (digits(m).length >= 7 ? ' ' : m)));
 
+/** The one claim to show first: a figure in a sentence that was explained, with a name of its own, comes before the date a letter was written on. */
+export function mainClaim(view: Pick<DocumentView, 'claims' | 'sections'>): ReadClaim | null {
+  const explained = new Map(view.sections.map((s) => [s.block.id, s.explanation] as const));
+  const weight = (c: ReadClaim): number => {
+    const e = explained.get(c.block);
+    return (c.kind === 'identifier' ? -9 : 0) + (e?.state === 'explained' ? (e.parts.some((p) => p.move === 'deadline' || p.move === 'amount' || p.move === 'must') ? 4 : 2) : 0)
+      + (c.label.state === 'known' ? 2 : 0) + (c.kind === 'date' || c.kind === 'money' ? 1 : 0) + (c.value.state === 'known' ? 1 : 0);
+  };
+  return view.claims.reduce<ReadClaim | null>((best, c) => (best === null || weight(c) > weight(best) ? c : best), null);
+}
+
 /** A line that was typed in place of a doubtful or missing one. */
 function applyTyped(page: ReadPage, typed: readonly TypedLine[]): ReadPage {
   const mine = typed.filter((t) => t.pageId === page.pageId);
@@ -145,8 +156,8 @@ export function readDocument(input: { pages: readonly RawPage[]; typed: readonly
     : findings.some((f) => f.kind === 'weekday-mismatch') ? 'check-date'
     : findings.some((f) => f.kind === 'page-missing' || f.kind === 'annex-missing') ? 'add-page'
     : 'none-needed';
-  const warning: DocumentView['warning'] = doubtful ? 'parts-unread' : findings.some((f) => f.kind === 'hidden-text-differs' || f.kind === 'hidden-text-not-compared') ? 'hidden-text' : 'not-a-decision';
-  const first = plain[0] ?? claims[0];
+  const warning: DocumentView['warning'] = nothing || attention && doubtful || coverage.unread + coverage.gaps > 0 ? 'parts-unread' : findings.some((f) => f.kind === 'hidden-text-differs') ? 'hidden-text' : 'not-a-decision';
+  const first = mainClaim({ claims, sections });
 
   const view: DocumentView = {
     kind: 'document', level: sections.some((s) => s.explanation.state === 'explained') ? 'explained' : 'found',

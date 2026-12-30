@@ -1,8 +1,8 @@
 /** One saved paper: Answer, Evidence, Plan and History. Private pages are drawn natively via SealedPage, never as base64. */
-import type { DocumentView, Finding, LineRef, PageBox, ReadClaim, ReadLine } from '@unfoldit/core';
+import { mainClaim, type DocumentView, type Finding, type LineRef, type PageBox, type ReadClaim, type ReadLine } from '@unfoldit/core';
 import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SealedPage } from '../../modules/vault/src/capture';
 import { showAs } from '../capture';
 import { openPaper, typeLine, type PaperPage } from '../case/document';
@@ -83,7 +83,7 @@ export function DocumentCase({
   work: (f: () => Promise<void>) => void;
 }) {
   const { t, date, language } = useApp(), titleOf = useTitle(), { width } = useWindowDimensions();
-  const [tab, setTab] = useState<View4>(c.goal === 'explain' ? 'evidence' : 'answer');
+  const [tab, setTab] = useState<View4>('answer');
   const [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
   const [pageIdx, setPageIdx] = useState(0);
   const [selectedLine, setSelectedLine] = useState<LineRef | null>(null);
@@ -130,7 +130,9 @@ export function DocumentCase({
   };
 
   const live = old === null;
-  const primaryClaim = view.claims.find((cl) => cl.kind !== 'identifier') ?? view.claims[0] ?? null;
+  const primaryClaim = mainClaim(view);
+  const mainText = primaryClaim ? view.sections.find((x) => x.block.id === primaryClaim.block)?.block.text : undefined;
+  const meaning = view.sections.flatMap((x) => (x.explanation.state === 'explained' ? sayExplanation(language, x.explanation) : []));
   const sourceRef = view.source ?? primaryClaim?.lines[0] ?? null;
   const sourceHit = findLine(pages, sourceRef);
   const activeLine = currentPage ? (currentPage.page.lines.find((l) => l.id === selectedLine) ?? null) : null;
@@ -184,9 +186,9 @@ export function DocumentCase({
           <Card id="doc-answer" tone={view.attention ? 'attention' : 'good'} eyebrow={t('doc.mainFinding')}>
             {primaryClaim ? (
               <>
-                <Big id="doc-headline">{claimHeadline(primaryClaim, t('doc.claimUnread'))}</Big>
-                <Body id="doc-claim-label">{t('doc.claimSourceLabel', { label: fieldWords(primaryClaim.label, t('doc.claimUnknown'), t('doc.claimUnread')) })}</Body>
-                <Body id="doc-claim-group">{t('doc.claimSourceGroup', { group: fieldWords(primaryClaim.group, t('doc.claimUnknown'), t('doc.claimUnread')) })}</Body>
+                <Big id="doc-headline">{primaryClaim.kind === 'date' && primaryClaim.value.state === 'known' && primaryClaim.value.value.type === 'date' ? date(primaryClaim.value.value.value) : claimHeadline(primaryClaim, t('doc.claimUnread'))}</Big>
+                {primaryClaim.label.state !== 'absent' && <Body id="doc-claim-label">{t('doc.claimSourceLabel', { label: fieldWords(primaryClaim.label, t('doc.claimUnknown'), t('doc.claimUnread')) })}</Body>}
+                {primaryClaim.group.state !== 'absent' && <Body id="doc-claim-group">{t('doc.claimSourceGroup', { group: fieldWords(primaryClaim.group, t('doc.claimUnknown'), t('doc.claimUnread')) })}</Body>}
               </>
             ) : (
               <>
@@ -198,6 +200,13 @@ export function DocumentCase({
             <Status id="doc-level" sign={LEVEL_SIGN[view.level]} words={t(`level.${view.level}`)} />
             <Body id="doc-as-of">{t('doc.asOf', { date: date(view.asOf) })}</Body>
           </Card>
+
+          {meaning.length > 0 && (
+            <Card id="doc-meaning" eyebrow={t('doc.meaning')}>
+              {meaning.slice(0, 6).map((m, i) => <Pressable key={i} testID={`doc-meaning-${i + 1}`} accessibilityRole="button" accessibilityHint={t('doc.openEvidence')} onPress={() => jumpToLine(m.lines[0] ?? null)}><Body>{`${i + 1}. ${m.text}`}</Body></Pressable>)}
+              {meaning.length > 6 && <Body>{t('doc.meaningMore', { count: meaning.length - 6 })}</Body>}
+            </Card>
+          )}
 
           <Card id="doc-not-decision" tone="card">
             <Status sign="○" words={t('doc.notDecision')} />
@@ -213,7 +222,7 @@ export function DocumentCase({
               <Strong>{`${t('doc.sourceLine')} · ${t('doc.page', { number: sourceHit.page.position + 1 })}`}</Strong>
               {sourceHit.line.state === 'uncertain' && <Status sign="?" words={t('doc.uncertain')} />}
               {sourceHit.line.state === 'unread' && <Status sign="▨" words={t('doc.unread')} />}
-              <Quote id="doc-source-quote">{sourceHit.line.text ?? t('doc.unread')}</Quote>
+              <Quote id="doc-source-quote">{mainText ?? sourceHit.line.text ?? t('doc.unread')}</Quote>
               <Status sign="›" words={t('doc.openEvidence')} />
             </Tap>
           )}
@@ -237,11 +246,11 @@ export function DocumentCase({
             )}
           </Card>
 
-          <Card id="doc-warning-card" tone="attention" eyebrow={t('doc.warnings')}>
+          {view.warning !== 'not-a-decision' && <Card id="doc-warning-card" tone="attention" eyebrow={t('doc.warnings')}>
             <Status id="doc-warning" sign="!" words={t(`doc.warning.${view.warning}` as Key)} />
-          </Card>
+          </Card>}
 
-          {view.findings.map((f, i) => {
+          {view.findings.filter((f) => f.kind !== 'hidden-text-not-compared').map((f, i) => {
             const said = findingText(f, t, date);
             return (
               <Card key={`${f.kind}-${i}`} id={`doc-finding-${i}`} tone="attention">

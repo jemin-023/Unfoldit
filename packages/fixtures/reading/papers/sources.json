@@ -10,5 +10,9 @@
   "papers/hindi-notice.expected.json": {
     "origin": "made-up",
     "sha256": "002f42d0875a43a30ca961b3f70cd0519bd1da1f63af095e61f9a0089f695db7"
+  },
+  "papers/demo-notice.pdf": {
+    "origin": "made-up",
+    "sha256": "13af29bfc28a3ea7326aca134909186417e21f7af77bd15a0a2a6c30cb6da93a"
   }
 }
