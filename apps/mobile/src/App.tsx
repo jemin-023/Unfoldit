@@ -18,7 +18,8 @@ import { BrokenScreen, LockedScreen, ProtectAgain } from './screens/unlock';
 import { AppProvider, session, useApp, useSession } from './session';
 import { colour } from './theme';
 import { Roomy } from './ui';
-import { reviewAfterUnlock, savePublic } from './updates';
+import native from '../modules/vault/src';
+import { followBackground, reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
@@ -28,7 +29,7 @@ export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider><
 
 function Frame() {
   const { covered, t } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions(), [, redraw] = useState(0);
-  useEffect(() => { savePublic().catch(() => undefined); return reviewAfterUnlock(() => redraw((n) => n + 1)); }, []);
+  useEffect(() => { savePublic().catch(() => undefined); const again = () => redraw((n) => n + 1), offs = [reviewAfterUnlock(again), followBackground(again)]; return () => { for (const off of offs) off(); }; }, []);
   return (
     <Roomy.Provider value={fontScale >= 1.4}>
       <StatusBar style="dark" />
@@ -48,9 +49,11 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
+  const [tab, setTab] = useState<Tab>(() => (native.noticeTapped() ? 'updates' : 'home')), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
+  // The notification was tapped while the app was still open behind it.
+  useEffect(() => { const tap = native.addListener('onNoticeTapped', () => { if (native.noticeTapped()) { setRoute(null); setTab('updates'); } }); return () => tap.remove(); }, []);
   // Files that no draft names any more are wiped now, because only an open vault knows them.
   useEffect(() => { session.run(sweep).catch(() => undefined); }, []);
   useEffect(() => {

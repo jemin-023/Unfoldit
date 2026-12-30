@@ -28,15 +28,16 @@ class Source:
     """Parts of file names that are looked at on every check. The other files take turns."""
 
 
-def load_registry(db: sqlite3.Connection, path: Path = REGISTRY) -> None:
+def load_registry(db: sqlite3.Connection, path: Path | None = None) -> None:
     """Adds and changes sources. What was found out about them stays. One that is no longer named here is not asked again."""
+    path = path or (Path(os.environ["UNFOLDIT_REGISTRY"]) if os.environ.get("UNFOLDIT_REGISTRY") else REGISTRY)
     entries = json.loads(path.read_text(encoding="utf-8"))
     if path == REGISTRY and os.environ.get("UNFOLDIT_TEST_SOURCE") == "1":
         entries += json.loads(path.with_name("registry.test.json").read_text(encoding="utf-8"))
     known = {e["id"] for e in entries}
     for e in entries:
         u = urlsplit(e["url"])
-        if u.scheme not in ("https", "http") or u.hostname not in e["hosts"] or (u.scheme == "http" and e["bundle"] != "demo-1") or not set(e["about"]["cites"]) <= known or set(e["about"]) != set(ABOUT):
+        if u.scheme not in ("https", "http") or u.hostname not in e["hosts"] or (u.scheme == "http" and e["bundle"] not in ("demo-1", "test-1")) or (e["bundle"] == "test-1") != (path != REGISTRY) or not set(e["about"]["cites"]) <= known or set(e["about"]) != set(ABOUT):
             raise ValueError(f"{e['id']}: not a valid source")
     with writing(db):
         db.execute("UPDATE source SET paused = 1")

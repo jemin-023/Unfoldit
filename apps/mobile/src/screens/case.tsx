@@ -3,7 +3,7 @@ import { draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswer
 import type { Change, OpenCase, RevisionRow, SavedDocument, SuppliedSource } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
-import { acceptChange, answerCoverage, askedNow, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
+import { acceptChange, answerCoverage, askedNow, isReplay, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
 import { DU, madeUpPage, page as realPage } from '../case/example';
 import type { Paper } from '../case/compare';
 import { placeIn } from '../case/files';
@@ -98,7 +98,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         <Card id="demo" tone="attention" title={t('demo.tag')}>
           <Body>{t('demo.text')}</Body>
           {next && <Notice id="demo-next-result">{t(next)}</Notice>}
-          {!old && <Button id="demo-next" label={t('demo.next')} disabled={busy} onPress={() => work(async () => { setNext(null); const r = await session.run((v) => updates.nextForDemo(v, c.scenarioId!)); await load(); setNext(r === 'loaded' ? 'demo.loaded' : r === 'no-more' ? 'demo.noMore' : 'updates.refused'); })} />}
+          {!old && !isReplay(c) && <Button id="demo-next" label={t('demo.next')} disabled={busy} onPress={() => work(async () => { setNext(null); const r = await session.run((v) => updates.nextForDemo(v, c.scenarioId!)); await load(); setNext(r === 'loaded' ? 'demo.loaded' : r === 'no-more' ? 'demo.noMore' : 'updates.refused'); })} />}
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
@@ -113,7 +113,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
         <>
-          {!c.scenarioId && <WatchCard c={c} changed={() => work(load)} />}
+          {(!c.scenarioId || isReplay(c)) && <WatchCard c={c} changed={() => work(load)} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
           {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}

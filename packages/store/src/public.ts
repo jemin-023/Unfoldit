@@ -36,12 +36,14 @@ export async function keepPage(db: Db, page: Extract<CheckedPage, { ok: true }>,
         const same = (await tx.all<{ digest: string; event: string }>('SELECT digest, event FROM feed_event WHERE bundle = ? AND (seq = ? OR event_id = ?)', page.bundle, event.seq, event.id));
         if (same.length) { if (same.length > 1 || same[0]!.event !== JSON.stringify(event)) throw new Refused('changed-content'); continue; }
         if (event.seq !== last + 1) throw new Refused('gap');
-        const old = (await tx.all<{ digest: string }>('SELECT digest FROM release WHERE source_id = ? AND version = ?', release.source, release.version))[0];
+        // A made-up release may bear the name and day of a real one. It is kept beside it, never in its place.
+        const sourceId = release.simulated ? `${event.bundle}/${release.source}` : release.source;
+        const old = (await tx.all<{ digest: string }>('SELECT digest FROM release WHERE source_id = ? AND version = ?', sourceId, release.version))[0];
         if (old && old.digest !== event.digest) throw new Refused('changed-content');
         if (!old) {
           // Made-up releases never touch the standing of a real one.
           if (!release.simulated) await tx.run("UPDATE release SET status = 'replaced' WHERE source_id = ? AND status = 'current'", release.source);
-          await tx.run(PUT, ...row({ sourceId: release.source, version: release.version, title: release.title, issuer: release.issuer, issued: release.published, observed: release.retrieved, digest: event.digest, status: release.simulated ? 'synthetic' : release.type === 'withdrawal' ? 'withdrawn' : 'current', body: text }));
+          await tx.run(PUT, ...row({ sourceId, version: release.version, title: release.title, issuer: release.issuer, issued: release.published, observed: release.retrieved, digest: event.digest, status: release.simulated ? 'synthetic' : release.type === 'withdrawal' ? 'withdrawn' : 'current', body: text }));
         }
         await tx.run('INSERT INTO feed_event (bundle, seq, event_id, digest, event, release, received_at) VALUES (?,?,?,?,?,?,?)', page.bundle, event.seq, event.id, event.digest, JSON.stringify(event), text, at);
         last = event.seq; count++;
@@ -62,6 +64,13 @@ export async function manifestOf(db: Db, bundle: string): Promise<KeptManifest |
   return (await db.all<KeptManifest & Record<string, never>>('SELECT seq, made, expires, directory_digest AS directoryDigest, directory FROM feed_manifest WHERE bundle = ?', bundle))[0] ?? null;
 }
 export async function withdrawnKeys(db: Db): Promise<string[]> { return (await db.all<{ key: string }>('SELECT key FROM withdrawn_key ORDER BY key')).map((r) => r.key); }
+/** Takes one test list away. The caller makes sure that it is one. */
+export async function forgetBundle(db: Db, bundle: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const t of ['feed_event', 'feed_cursor', 'feed_manifest']) await tx.run(`DELETE FROM ${t} WHERE bundle = ?`, bundle);
+    await tx.run('DELETE FROM release WHERE substr(source_id, 1, ?) = ?', bundle.length + 1, `${bundle}/`);
+  });
+}
 /** Only after everything the list promises was kept. */
 export async function keepManifest(db: Db, m: Manifest, directory: string, at: string): Promise<void> {
   await db.transaction(async (tx) => {

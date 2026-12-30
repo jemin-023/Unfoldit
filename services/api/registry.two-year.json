@@ -1,0 +1,64 @@
+[
+  {
+    "id": "ons-tus-2024",
+    "bundle": "test-1",
+    "adapter": "ons",
+    "url": "http://127.0.0.1:8770/economy/economicoutputandproductivity/publicservicesproductivity/bulletins/timeuseinthepublicsectorgreatbritain/furtheranalysisfebruary2024",
+    "hosts": [
+      "127.0.0.1"
+    ],
+    "minutes": 1440,
+    "review_hours": 48,
+    "stand_in": "Second reviewer",
+    "always": [],
+    "about": {
+      "title": "Time use in the public sector, Great Britain: further analysis, February 2024",
+      "publisher": "Office for National Statistics",
+      "names": [
+        "Office for National Statistics",
+        "ONS",
+        "public service online Time Use Study"
+      ],
+      "identifiers": [
+        "furtheranalysisfebruary2024",
+        "timeuseinthepublicsectorgreatbritain"
+      ],
+      "formerUrls": [],
+      "series": "timeuseinthepublicsectorgreatbritain",
+      "region": "Great Britain",
+      "period": "February 2024",
+      "cites": []
+    }
+  },
+  {
+    "id": "idas-2024",
+    "bundle": "test-1",
+    "adapter": "files",
+    "url": "http://127.0.0.1:8770/idas",
+    "hosts": [
+      "127.0.0.1"
+    ],
+    "minutes": 1440,
+    "review_hours": 48,
+    "stand_in": "Second reviewer",
+    "always": [
+      "/idas/"
+    ],
+    "about": {
+      "title": "India Digital Access Survey 2024 (made up)",
+      "publisher": "Institute for Digital Measurement",
+      "names": [
+        "India Digital Access Survey",
+        "IDAS"
+      ],
+      "identifiers": [
+        "IDM-IDAS-2024"
+      ],
+      "formerUrls": [],
+      "series": "idas",
+      "region": "India",
+      "period": "2024",
+      "cites": []
+    }
+  }
+]

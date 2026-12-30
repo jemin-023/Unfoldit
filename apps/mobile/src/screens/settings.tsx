@@ -8,6 +8,7 @@ import { ListenSettings } from '../listen';
 import { deleteAll, session, useApp, useSession, useWork } from '../session';
 import { VAULT_FILE } from '../store/expo-db';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
+import { BackgroundCard } from './freshness';
 import { CodeSetup } from './unlock';
 
 const mb = (bytes: number) => (bytes / 1024 / 1024 < 10 ? Math.max(0.1, bytes / 1024 / 1024).toFixed(1) : String(Math.round(bytes / 1024 / 1024)));
@@ -25,6 +26,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
         <Choices id="language" chosen={language} onChoose={setLanguage} items={[{ key: 'en', label: 'English' }, { key: 'hi', label: 'हिन्दी' }]} />
         <Body>{t('set.languageText')}</Body>
       </Card>
+      <BackgroundCard />
       <ListenSettings />
       <Card title={t('set.lock')}>
         <Status id="lock-state" sign={lockOn ? '✓' : '○'} words={t(lockOn ? 'set.lockOn' : 'set.lockOff')} />

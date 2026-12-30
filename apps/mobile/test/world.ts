@@ -34,6 +34,14 @@ export async function world(get: Get = packagedGet, broken: Broken = {}) {
   const updates = new Updates({ get: (p) => { asked.push(p); return sign(p); }, digest, verify, now: clock.now, publicDb: async () => pub });
   return { vault, db, pub, updates, asked, clock, get: async (id: string) => (await vault.openCase(id))! };
 }
+/** A phone whose publisher is a real server. `steps`: a vault and a public database as an earlier version left them, upgraded only when `upgrade` is called. */
+export async function phoneWith(o: { get: Get; verify: (key: string, text: string, signature: string) => Promise<boolean>; at: string; bundle: string; steps?: number }) {
+  let at = new Date(o.at);
+  const now = () => at, pub = new Connection(nodeRaw()), db = new Connection(nodeRaw()), box = { get: o.get }; await migrate(pub, PUBLIC_STEPS); await prepareVault(db, false); await migrate(db, VAULT_STEPS.slice(0, o.steps ?? VAULT_STEPS.length));
+  const start = () => { const u = new Updates({ get: (p) => box.get(p), digest, verify: o.verify, now, publicDb: async () => pub }); u.testBundle = o.bundle; return u; };
+  const phone = { db, pub, box, vault: new Vault(db, now), updates: start(), clock: (iso: string) => { at = new Date(iso); }, upgrade: () => migrate(db, VAULT_STEPS), restart: () => { phone.updates = start(); phone.vault = new Vault(db, now); }, get: async (id: string) => (await phone.vault.openCase(id))! };
+  return phone;
+}
 /** A vault as an earlier phase left it, opened by the app of today. */
 export async function upgraded(file = 'phase-02-text.json', steps = 1): Promise<{ vault: Vault; db: Connection }> {
   const db = new Connection(nodeRaw()); await prepareVault(db, false); await migrate(db, VAULT_STEPS.slice(0, steps));

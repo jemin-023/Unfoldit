@@ -1,6 +1,6 @@
 /** What was checked, when, and what it meant for each case. "Checked, no changes" and "unable to check" never look the same. */
 import type { Cursor, Scenario, UpdateLogRow } from '@unfoldit/store';
-import { DEMO_BUNDLE, releaseLine } from '@unfoldit/core';
+import { DEMO_BUNDLE, PUBLIC_BUNDLE, releaseLine } from '@unfoldit/core';
 import { Fragment, useEffect, useState } from 'react';
 import type { Route } from '../App';
 import type { Key } from '../i18n';
@@ -8,23 +8,25 @@ import { Listen } from '../listen';
 import { RECORDINGS, SCRIPT } from '../listen-lines';
 import { localDay, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Status, Strong, Tap } from '../ui';
-import { updates } from '../updates';
+import { checkNow, updates } from '../updates';
+import { freshness, type Freshness } from '../freshness';
 import type { Listing } from '../watch';
+import { FreshnessCard } from './freshness';
 import { useTitle } from './home';
 import { SourceList } from './watch';
 
-interface Shown { cursor: Cursor; log: UpdateLogRow[]; demos: Scenario[]; listing: Listing | null; made: Listing | null }
+interface Shown { cursor: Cursor; log: UpdateLogRow[]; demos: Scenario[]; listing: Listing | null; made: Listing | null; fresh: Freshness }
 export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
   const { t, date, language } = useApp(), { busy, message, work } = useWork(), title = useTitle();
   const [shown, setShown] = useState<Shown | null>(null), [result, setResult] = useState<{ sign: string; words: Key; tone: 'good' | 'attention' } | null>(null);
-  const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios(), listing: await updates.listing(), made: await updates.listing(DEMO_BUNDLE) })));
+  const load = async () => setShown(await session.run(async (v) => ({ cursor: await updates.state(), log: await v.updateLog(), demos: await v.scenarios(), listing: await updates.listing(), made: await updates.listing(DEMO_BUNDLE), fresh: freshness({ directory: (await updates.listing())?.directory ?? null, cursor: await updates.state(), evaluated: await v.evaluated(PUBLIC_BUNDLE), pausedWaiting: await updates.pausedWaiting(v) }) })));
   useEffect(() => { work(load); }, []);
   const check = () => work(async () => {
     setResult(null);
-    const r = await updates.check(), changed = await session.run((v) => updates.review(v));
+    const r = await checkNow(), changed = await session.run((v) => updates.review(v));
     setResult(!r.ok ? { sign: '!', tone: 'attention', words: r.problem === 'unavailable' ? 'updates.unable' : 'updates.refused' } : r.added || changed ? { sign: '●', tone: 'good', words: 'updates.arrived' } : { sign: '✓', tone: 'good', words: 'updates.nothingNew' });
     // The made-up list beside it. Whether it is there says nothing about the real one.
-    if (shown?.demos.length) await updates.receive(DEMO_BUNDLE);
+    if (shown?.demos.some((d) => d.bundle === DEMO_BUNDLE)) await updates.receive(DEMO_BUNDLE);
     await load();
   });
   const days = shown ? [...new Set(shown.log.map((r) => localDay(r.at)))] : [], c = shown?.cursor;
@@ -38,6 +40,7 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
         <Button id="check-updates" label={t(busy ? 'common.working' : 'updates.check')} disabled={busy} onPress={check} />
         <Body>{t('updates.sends')}</Body>
       </Card>
+      {shown && <FreshnessCard f={shown.fresh} />}
       <SourceList id="sources" listing={shown?.listing ?? null} />
       {!!shown?.made?.directory.sources.length && <SourceList id="sources-demo" listing={shown.made} madeUp />}
       {days.map((day) => (

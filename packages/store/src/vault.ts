@@ -164,6 +164,7 @@ export class Vault {
       for (const key of waiting) await tx.run('INSERT OR IGNORE INTO skipped_event (case_id, event_id, at) VALUES (?,?,?)', caseId, key, this.#stamp());
     });
   }
+  async pausedWatches(): Promise<{ caseId: string; source: string }[]> { return this.#db.all<{ caseId: string; source: string }>('SELECT case_id AS caseId, source_id AS source FROM watch WHERE paused_at IS NOT NULL AND stopped_at IS NULL'); }
   async skipped(caseId: string): Promise<string[]> { return (await this.#db.all<{ key: string }>('SELECT event_id AS key FROM skipped_event WHERE case_id = ? ORDER BY at, event_id', caseId)).map((r) => r.key); }
   async watches(caseId: string): Promise<WatchRow[]> {
     const rows = await this.#db.all<Omit<WatchRow, 'corrections' | 'releases'> & { corrections: number; releases: number }>('SELECT source_id AS source, coverage, chosen_at AS chosenAt, stopped_at AS stoppedAt, corrections, releases, paused_at AS pausedAt FROM watch WHERE case_id = ? ORDER BY chosen_at, source_id', caseId);
@@ -434,6 +435,13 @@ export class Vault {
       await tx.run('INSERT OR REPLACE INTO deletion (id, deleted_at) VALUES (?,?)', id, this.#stamp());
       return true;
     });
+  }
+
+  /** Of one demo set: its cases and its position. */
+  async deleteScenario(id: string): Promise<void> { for (const c of await this.#db.all<{ id: string }>('SELECT id FROM case_ WHERE scenario_id = ?', id)) await this.deleteCase(c.id); }
+  /** On this phone only: when each update was taken in, announced and seen. */
+  async delays(): Promise<{ key: string; appliedAt: string; alertAt: string | null; seenAt: string | null }[]> {
+    return this.#db.all<{ key: string; appliedAt: string; alertAt: string | null; seenAt: string | null }>("SELECT e.event_id AS key, e.applied_at AS appliedAt, a.made_at AS alertAt, a.seen_at AS seenAt FROM applied_event e LEFT JOIN alert a ON a.case_id = e.case_id AND a.event_id = e.event_id WHERE e.outcome = 'reviewed' ORDER BY e.applied_at DESC LIMIT 50");
   }
 
   // Unfinished text

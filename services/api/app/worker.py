@@ -21,6 +21,7 @@ from .watcher import check_source
 
 
 def prepare(db: sqlite3.Connection) -> None:
+    publisher.refuse_future()
     load_registry(db)
     publisher.seed(db)
 

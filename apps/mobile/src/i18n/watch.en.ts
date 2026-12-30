@@ -7,5 +7,5 @@ export const watchEn = {
   'watch.about': 'Tell me about', 'watch.corrections': 'Corrections to this edition', 'watch.releases': 'New editions', 'watch.oneKind': 'One of the two stays on. To hear nothing, use “Stop watching”.', 'watch.quiet': 'Corrections still reach this paper, but without an alert.',
   'watch.pause': 'Pause', 'watch.paused': 'You paused this. Your paper is not compared with new updates of this source until you resume.', 'watch.waiting': 'Updates waiting: {count}.', 'watch.catchUp': 'Resume and catch up', 'watch.fromNow': 'Resume from now on', 'watch.skipped': 'Updates you skipped: {count}, up to {date}. This paper was not compared with them.',
   'watch.none': 'Monitoring unavailable', 'watch.noneText': 'Your paper is saved, but UnfoldIt does not check its source.', 'watch.noList': 'Not checked yet', 'watch.noListText': 'Check for updates once to get the list of sources UnfoldIt checks. The list is the same for everybody.',
-  'watch.when': 'This phone gets news only when you open UnfoldIt and tap Check for updates.', 'watch.sources': 'Sources UnfoldIt checks', 'watch.sourcesText': 'These are all of them. A paper from anywhere else is not checked.',
+  'watch.sources': 'Sources UnfoldIt checks', 'watch.sourcesText': 'These are all of them. A paper from anywhere else is not checked.',
 } as const;

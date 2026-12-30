@@ -5,6 +5,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { localDay, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Row, Status, Strong } from '../ui';
 import { updates } from '../updates';
+import { BackgroundCard, useBackgroundState } from './freshness';
 import { firstKinds, watchView, type Listing, type WatchItem } from '../watch';
 
 const SIGN: Record<WatchState, string> = { checked: '✓', unable: '!', overdue: '!', stale: '!', paused: '‖', unavailable: '–' };
@@ -18,8 +19,8 @@ const Tick = ({ id, on, label, disabled, press }: { id: string; on: boolean; lab
 
 /** `changed`: the paper itself may be another one now, because it caught up. */
 export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) {
-  const { t, date } = useApp(), { busy, message, work } = useWork(), [items, setItems] = useState<WatchItem[] | null>(null), [held, setHeld] = useState<Record<string, Awaited<ReturnType<typeof updates.held>>>>({});
-  const load = async () => { const listing = await updates.listing(), rows: WatchRow[] = await session.run((v) => v.watches(c.id));
+  const { t, date } = useApp(), background = useBackgroundState(), { busy, message, work } = useWork(), [items, setItems] = useState<WatchItem[] | null>(null), [held, setHeld] = useState<Record<string, Awaited<ReturnType<typeof updates.held>>>>({});
+  const load = async () => { const listing = await updates.listing(updates.bundleOf(c)), rows: WatchRow[] = await session.run((v) => v.watches(c.id));
     setHeld(Object.fromEntries(await Promise.all(rows.map(async (r) => [r.source, await session.run((v) => updates.held(v, c, r.source))] as const)))); setItems(watchView(c, rows, listing, new Date().toISOString())); };
   useEffect(() => { work(load); }, [c.id, c.revision]);
   if (!items) return null;
@@ -31,6 +32,7 @@ export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) 
   const start = (source: string, coverage: WatchRow['coverage']) => work(async () => { await session.run((v) => v.watch(c.id, source, coverage, firstKinds(c))); await caught(); });
   const stop = (source: string) => work(async () => { await session.run((v) => v.stopWatch(c.id, source)); await load(); });
   return (
+    <>
     <Card id="watch" title={t('watch.title')}>
       {message && <Notice>{t(message)}</Notice>}
       {items.map((i, n) => (
@@ -66,8 +68,10 @@ export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) 
           {i.kind === 'no-list' && <><Status id="watch-no-list" sign="○" words={t('watch.noList')} /><Body>{t('watch.noListText')}</Body></>}
         </Fragment>
       ))}
-      {items.some((i) => i.kind === 'watching') && <Body>{t('watch.when')}</Body>}
+      {items.some((i) => i.kind === 'watching') && <Body id="watch-when">{t(background)}</Body>}
     </Card>
+    {items.some((i) => i.kind === 'watching') && <BackgroundCard offer />}
+    </>
   );
 }
 

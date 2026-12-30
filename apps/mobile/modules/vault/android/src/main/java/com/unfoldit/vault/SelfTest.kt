@@ -184,5 +184,48 @@ internal class SelfTest(private val base: File) {
       holds(p, key, now)
       if (fresh != null) refused("wrong-code") { keys(p).openRecovery(if (now == old) fresh!! else old) }
     }
+    feed()
+  }
+
+  /** A made-up list, signed with a key that lives only here. */
+  private suspend fun feed() {
+    val pair = java.security.KeyPairGenerator.getInstance("EC").run { initialize(java.security.spec.ECGenParameterSpec("secp256r1")); generateKeyPair() }
+    val now = java.time.Instant.parse("2026-12-30T10:00:00Z")
+    fun sign(text: String) = android.util.Base64.encodeToString(java.security.Signature.getInstance("SHA256withECDSA").run { initSign(pair.private); update(text.toByteArray()); sign() }, android.util.Base64.NO_WRAP)
+    val verify = { key: String, text: String, signature: String -> key == "k9" && try { java.security.Signature.getInstance("SHA256withECDSA").run { initVerify(pair.public); update(text.toByteArray()); verify(android.util.Base64.decode(signature, android.util.Base64.DEFAULT)) } } catch (e: Exception) { false } }
+    val release = """{"made":"up"}"""
+    val directory = """{"sources":[]}"""
+    fun server(more: JSONObject.() -> Unit = {}, body: String = release, wrong: Boolean = false): (String) -> String = { path ->
+      val text = JSONObject().put("schema", 1).put("bundle", "made-up-1").put("seq", 1).put("chain", "0".repeat(64)).put("directory", PublicFeed.sha256(directory.toByteArray())).put("made", "2026-12-30T09:00:00Z").put("expires", "2027-01-06T09:00:00Z").put("revokedKeys", org.json.JSONArray()).apply(more).toString()
+      when {
+        path.endsWith("/manifest") -> JSONObject().put("text", text).put("signature", sign(if (wrong) "$text " else text)).put("key", "k9").toString()
+        path.contains("/events?after=0&") -> """{"events":[{"seq":1,"release":"r","bytes":${release.length},"digest":"${PublicFeed.sha256(release.toByteArray())}"}]}"""
+        path.contains("/releases/") -> body
+        path.contains("/directories/") -> directory
+        else -> throw java.io.IOException("not here")
+      }
+    }
+    fun look(get: (String) -> String, held: Held = Held.NOTHING) = FeedCheck.look("made-up-1", held, now, get, verify)
+    suspend fun no(name: String, get: (String) -> String, held: Held = Held.NOTHING) = check("the background check refuses: $name") { val got = try { look(get, held); "nothing" } catch (e: NotTrusted) { "refused" } catch (e: java.io.IOException) { "refused" }; same(got, "refused") }
+    check("the background check keeps a good list, exactly as it came") {
+      val box = Inbox(File(base, "inbox"))
+      val found = look(server())!!
+      check(found.more && found.seq == 1 && found.answers.size == 4)
+      box.write("made-up-1", found.answers); same(box.read("made-up-1"), found.answers)
+      same(look(server(), Held(1, "2026-12-30T09:00:00Z", emptySet())), null)
+      try { box.write("made-up-1", mapOf("a" to "b")) { throw Crash() } } catch (_: Crash) {}
+      same(box.read("made-up-1"), found.answers)
+      box.clear("made-up-1"); same(box.read("made-up-1"), null)
+    }
+    no("a wrong signature", server(wrong = true))
+    no("a withdrawn key", server(), Held(0, "", setOf("k9")))
+    no("a list that withdraws its own key", server({ put("revokedKeys", org.json.JSONArray(listOf("k9"))) }))
+    no("another list", server({ put("bundle", "public-1") }))
+    no("a list that ran out", server({ put("expires", "2026-12-30T09:59:59Z") }))
+    no("a lower number", server(), Held(2, "2026-12-30T08:00:00Z", emptySet()))
+    no("an older list", server(), Held(1, "2026-12-30T09:30:00Z", emptySet()))
+    no("a changed release", server(body = """{"made":"UP"}"""))
+    no("a promise of more than there is", server({ put("seq", 2) }))
+    no("too much", { path -> if (path.endsWith("/manifest")) server()(path) else "x".repeat(Inbox.LIMIT + 1) })
   }
 }

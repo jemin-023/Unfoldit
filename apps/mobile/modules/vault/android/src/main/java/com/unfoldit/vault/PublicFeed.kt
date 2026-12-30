@@ -56,6 +56,7 @@ internal object PublicFeed {
       c.readTimeout = 10_000
       c.setRequestProperty("User-Agent", "UnfoldIt")
       c.setRequestProperty("Accept", "application/json")
+      if (c.responseCode == 429) throw TooMany(c.getHeaderField("Retry-After")?.toLongOrNull() ?: 600)
       if (c.responseCode != 200) throw IOException("status ${c.responseCode}")
       val out = ByteArrayOutputStream()
       c.inputStream.use { input ->

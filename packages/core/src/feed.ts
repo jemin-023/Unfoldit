@@ -75,7 +75,9 @@ export function readRelease(text: string): FeedRelease | null {
   return good ? (r as unknown as FeedRelease) : null;
 }
 
-export interface PageInput { bundle: string; after: number; page: string; releases: ReadonlyMap<string, string>; digest: (text: string) => Promise<{ sha256: string; bytes: number }> }
+export interface PageInput { bundle: string; after: number; page: string; releases: ReadonlyMap<string, string>; digest: (text: string) => Promise<{ sha256: string; bytes: number }>;
+  /** Another list that may hold made-up updates. Only the self-test app names one. */
+  madeUp?: string }
 export async function checkPage(input: PageInput): Promise<CheckedPage> {
   const no = (problem: FeedProblem): CheckedPage => ({ ok: false, problem }), p = readPage(input.page);
   if (!p) return no('schema');
@@ -91,7 +93,7 @@ export async function checkPage(input: PageInput): Promise<CheckedPage> {
     const release = readRelease(text);
     if (!release) return no('schema');
     if (release.id !== event.release || release.source !== event.source || release.version !== event.revision || release.type !== event.type || release.retrieved !== event.retrieved || release.simulated !== event.simulated) return no('other-release');
-    if (release.simulated && event.bundle !== DEMO_BUNDLE) return no('simulated-in-public');
+    if (release.simulated && event.bundle !== DEMO_BUNDLE && event.bundle !== input.madeUp) return no('simulated-in-public');
     events.push({ event, release, text });
   }
   return { ok: true, bundle: p.bundle, after: p.after, events, next: p.next, more: p.more };
@@ -110,7 +112,7 @@ export function sourceEvents(event: FeedEvent, release: FeedRelease, evidence: r
     const [source, ...rest] = change.claimId.split('/'), claimId = change.kind === 'new-edition' ? [`${source}-${change.period.year}${change.period.month ? `-${String(change.period.month).padStart(2, '0')}` : ''}`, ...rest].join('/') : change.claimId;
     const version: EvidenceVersion = { id: `${claimId}@${published}`, claimId, value: dec(change.value), anchor: change.anchor, origin: release.simulated ? 'synthetic' : 'archived', times: { published: known(published), observed: known(seen), effective: { state: 'inapplicable' }, known: known(seen), action: { state: 'absent' } } };
     if (change.kind === 'correction') return [{ id: event.id, kind: 'correction', claimId: change.claimId, version }];
-    return [{ id: event.id, kind: 'later-release', claimId: change.claimId, claim: { ...old!, id: claimId, sourceId: claimId.split('/')[0]!, period: change.period }, version, comparable: change.comparable, difference: change.difference || (change.comparable === null ? 'Nobody has checked if both were measured the same way.' : '') }];
+    return [{ id: event.id, kind: 'later-release', claimId: change.claimId, claim: { ...old!, id: claimId, sourceId: claimId.split('/')[0]!, period: change.period }, version, comparable: change.comparable, difference: change.difference.replace(/\s+/g, ' ') || (change.comparable === null ? 'Nobody has checked if both were measured the same way.' : '') }];
   }
   return change.kind === 'withdrawal' ? change.claimIds.map((claimId) => ({ id: event.id, kind: 'withdrawal' as const, claimId })) : [];
 }

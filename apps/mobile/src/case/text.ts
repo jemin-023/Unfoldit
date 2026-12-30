@@ -17,7 +17,7 @@ interface Sources { entries: SourceEntry[]; claims: ReturnType<typeof readSource
 const load = (entries: SourceEntry[]): Sources => { const s = readSources(entries); const base = s.evidence.filter((e) => e.id !== BY_UPDATE); return { entries, claims: s.claims, all: s.evidence, base, ranker: claimRanker(s.claims, base) }; };
 const MAIN = load([...ons.sources, ...pool.sources] as unknown as SourceEntry[]), SURVEY = load(survey.sources as unknown as SourceEntry[]);
 /** The made-up survey text of a demo has its own two made-up sources. Nothing else is ever compared with them. */
-const sourcesOf = (c: { kind: string; scenarioId?: string | null }): Sources => (c.kind === 'text' && c.scenarioId ? SURVEY : MAIN);
+const sourcesOf = (c: { kind: string; scenarioId?: string | null }): Sources => (c.kind === 'text' && c.scenarioId && !isReplay(c) ? SURVEY : MAIN);
 export const entries = [...MAIN.entries, ...SURVEY.entries], claims = [...MAIN.claims, ...SURVEY.claims];
 export const entriesFor = (c: { kind: string; scenarioId?: string | null }) => sourcesOf(c).entries;
 export const onsText = demo.text, surveyText = survey.text;
@@ -38,6 +38,8 @@ export const document = (id: string, title: string, text: string, of?: { fileId:
 };
 export type Relink = (choices: ReadonlyMap<string, readonly LinkChoice[]>) => Relinked;
 
+/** A test with a publisher of its own: it reads the ordinary sources and may be watched, unlike a demo. Only the self-test app makes one. */
+export const isReplay = (c: { scenarioId?: string | null }) => !!c.scenarioId?.startsWith('replay-');
 /** A text with everything that decides what is shown for it. */
 interface State {
   sources: Sources; draft: Draft | { kind: 'refused'; reason: 'too-long' | 'unsupported-input' };
