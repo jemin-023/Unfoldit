@@ -1,6 +1,6 @@
 # Phase 4 sign-off: voice explanation (F21)
 
-**Status: waiting for the user's phone check.** Nothing is merged, tagged or pushed.
+**Status: signed off by the user on 30 December 2026.**
 
 ## Four separate results
 
@@ -114,6 +114,6 @@ If the phone voice says "not verified", the phone or its speech app was updated 
 
 ## User sign-off
 
-Name and date:
+Name and date: Tarun Ahuja, 30 December 2026
 
-Result:
+Result: The 8-step phone check on the pilot app passed, as reported by the user. Given in chat: "All 8 passed", after being told the four results, the known limits and what was not tested.
