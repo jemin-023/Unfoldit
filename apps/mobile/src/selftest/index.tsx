@@ -57,6 +57,26 @@ async function lockTrial(say: (line: string) => void, next: (what: string) => Pr
 /** True in the self-test app: no real address is ever filled in there. */
 export const TEST_APP = true;
 
+/** An alarm a short time from now. Its ID starts with "trial", so the plans' own list does not replace it, and it may come at night. */
+function ReminderTrialCard() {
+  const [shown, setShown] = useState('Not set');
+  const look = () => { const r = vault.reminderState(); setShown(`Set: ${r.count}. Next: ${r.next ? new Date(r.next).toLocaleTimeString() : 'none'}. Last shown: ${r.lastShown ? new Date(r.lastShown).toLocaleString() : 'never'}. Notifications: ${vault.noticeState()}`); };
+  const set = async () => {
+    if (vault.noticeState() !== 'allowed') await vault.askNotice();
+    const at = new Date(Math.ceil((Date.now() + 120_000) / 60_000) * 60_000), two = (n: number) => String(n).padStart(2, '0');
+    vault.setReminders([{ id: `trial-${at.getTime()}`, at: `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}T${two(at.getHours())}:${two(at.getMinutes())}`, notAfter: null }], 'A reminder is due. Open UnfoldIt.');
+    look();
+  };
+  return (
+    <Card title="Self-test: reminders and other apps" tone="attention">
+      <Button id="reminder-trial" label="Reminder in 2 minutes" onPress={() => { void set(); }} />
+      <Button id="reminder-state" quiet label="Show what is set" onPress={look} />
+      <Body id="reminder-result">{shown}</Body>
+      <Button id="dialler-trial" quiet label="Open the dialler, no number" onPress={() => { vault.openDialler(''); }} />
+    </Card>
+  );
+}
+
 export function SelfTestCard() {
   const [keys, setKeys] = useState('Not run');
   const [trial, setTrial] = useState('Not run');
@@ -78,6 +98,7 @@ export function SelfTestCard() {
   return (
     <>
       <TwoYearCard />
+      <ReminderTrialCard />
       <Card title="Self-test: vault keys" tone="attention">
         <Button id="keys-run" label="Test the keys" onPress={() => { void runKeys(); }} />
         <Body id="keys-result">{keys}</Body>

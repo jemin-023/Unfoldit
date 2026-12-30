@@ -56,9 +56,13 @@ internal object Reminders {
 
   /** Replaces all. A time that has already gone is left out: the user is in the app and sees it there. */
   @Synchronized fun set(context: Context, items: List<Map<String, Any?>>, words: String) {
-    list(context).forEach { manager(context).cancel(alarm(context, it.id)) }
-    prefs(context).edit().putString("words", words).apply()
-    keep(context, items.map { One(it["id"] as String, it["at"] as String, (it["notAfter"] as Number?)?.toLong()) }.filter { time(it) > System.currentTimeMillis() })
+    val old = list(context)
+    old.forEach { manager(context).cancel(alarm(context, it.id)) }
+    val new = items.map { One(it["id"] as String, it["at"] as String, (it["notAfter"] as Number?)?.toLong()) }
+    // The self-test app's trial stays when the plans' list is replaced. Deleting everything (no words) removes it too.
+    val trial = if (words.isEmpty() || new.any { it.id.startsWith("trial") }) emptyList() else old.filter { it.id.startsWith("trial") }
+    if (words.isNotEmpty()) prefs(context).edit().putString("words", words).apply()
+    keep(context, (new + trial).filter { time(it) > System.currentTimeMillis() })
     restore(context, false)
   }
   /** After a restart, a clock or zone change, an update or a force stop. `missed`: show what came due while the phone was off. */
