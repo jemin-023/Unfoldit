@@ -19,7 +19,7 @@ async function bundle(name, env) {
   return { js: readFileSync(out, 'utf8'), names: files.join('\n'), digests: files.map(digest) };
 }
 const PROOF = ['Export proof report', 'NativeProof', 'phase0-proof', 'Move extended date to 21 December'];
-const TEST = ["'7e57'", 'phase-02-sample', 'Start the lock trial', 'saveUntilKilled', 'Pause private review until the app is closed', 'Measure a long file', 'test-1', 'Start the Two Year Test'];
+const TEST = ["'7e57'", 'phase-02-sample', 'Start the lock trial', 'saveUntilKilled', 'Pause private review until the app is closed', 'Measure a long file', 'test-1', 'Start the Two Year Test', 'Run Phase 11 checks'];
 const sample = digest(join(import.meta.dirname, '../packages/fixtures/vaults/phase-02-sample.db'));
 const errors = [];
 try {
