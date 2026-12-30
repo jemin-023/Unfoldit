@@ -58,7 +58,7 @@ test('both languages say the same dates, figures, "not", "only", "or" and "if"',
 });
 test('an entry fits only its own page version, words and script', () => {
   const clear = asked(page(COVERED_ID, false)), covered = asked(page(COVERED_ID, true));
-  const recordings = entries.map((e): Recording => ({ id: e.id, scriptDigest: e.scriptDigest, file: 'x.mp3', soundDigest: 'x', seconds: 1, approvedOn: '2026-12-30', model: 'm', speaker: 's', pace: 1, words: e.shown }));
+  const recordings = entries.map((e): Recording => ({ id: e.id, scriptDigest: e.scriptDigest, file: 'x.mp3', soundDigest: 'x', approvedOn: '2026-12-30', model: 'm', speaker: 's', pace: 1 }));
   assert.ok(pageLines(clear, 'en', entries, recordings).every((x) => x.recording));
   const clearIds = new Set(pageLines(clear, 'en', entries, recordings).map((x) => x.id));
   assert.ok(pageLines(covered, 'en', entries, recordings).every((x) => !clearIds.has(x.id)));

@@ -74,7 +74,7 @@ export interface ScriptEntry {
   version: string; covered: boolean; lines: number[]; language: SpeechLanguage; scriptVersion: number; shown: string; spoken: string;
   scriptDigest: string;
 }
-export interface Recording { id: string; scriptDigest: string; file: string; soundDigest: string; seconds: number; approvedOn: string; model: string; speaker: string; pace: number; words: string }
+export interface Recording { id: string; scriptDigest: string; file: string; soundDigest: string; approvedOn: string; model: string; speaker: string; pace: number }
 export interface PublicLine extends SpeechLine { entry: ScriptEntry; recording: Recording | null }
 
 export interface PageAsked { source: string; version: string; covered: boolean; meanings: readonly { lines: readonly number[]; en: string; hi: string }[] }

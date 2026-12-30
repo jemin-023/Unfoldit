@@ -21,6 +21,9 @@ node_modules/
 /packages/*/dist/
 /services/*/dist/
 /services/api/.venv/
+/services/api/data/
+/services/api/made/
+/services/api/spend/*.lock
 /build-output/
 __pycache__/
 .pytest_cache/

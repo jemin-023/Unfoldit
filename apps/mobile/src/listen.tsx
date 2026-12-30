@@ -1,6 +1,7 @@
 /** The Listen bar. Every line is on the screen as text, whether or not it can be heard. */
 import { stillPublic, type PublicLine, type SpeechLanguage, type SpeechLine } from '@unfoldit/core';
 import approvalFile from '@unfoldit/fixtures/speech/voice-approvals.json' with { type: 'json' };
+import gone from '@unfoldit/fixtures/speech/withdrawn.json' with { type: 'json' };
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -23,8 +24,8 @@ export const listener = new Listener({ play: start, silence: () => native.silenc
 native.addListener('onSound', (e) => listener.event(e));
 
 // What everything rests on. Android has already stopped the sound when the app is left or locked; this covers what only the app knows.
-let withdrawn = { sources: new Set<string>(), releases: new Set<string>() }, generation = session.generation;
-const reread = () => updates.here().then((l) => { withdrawn = { sources: new Set(l.filter((e) => e.event.type === 'withdrawal' && !e.event.simulated).map((e) => e.event.source)), releases: new Set() }; }, () => undefined);
+let withdrawn = { sources: new Set<string>(gone.sources), releases: new Set<string>(gone.releases) }, generation = session.generation;
+const reread = () => updates.here().then((l) => { withdrawn = { sources: new Set([...gone.sources, ...l.filter((e) => e.event.type === 'withdrawal' && !e.event.simulated).map((e) => e.event.source)]), releases: new Set(gone.releases) }; }, () => undefined);
 updates.onChange(() => { listener.interrupt('changed'); void reread(); });
 session.subscribe(() => { if (session.generation !== generation) { generation = session.generation; listener.interrupt('changed'); } });
 

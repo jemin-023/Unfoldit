@@ -11,5 +11,6 @@ def test_health() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_private_speech_does_not_exist() -> None:
-    assert client.post("/v1/private-speech", json={"text": "x"}).status_code == 404
+def test_private_speech_is_disabled() -> None:
+    r = client.post("/v1/private-speech", json={"text": "x"})
+    assert (r.status_code, r.json()) == (403, {"detail": "disabled"})

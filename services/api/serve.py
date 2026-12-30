@@ -14,10 +14,10 @@ client = TestClient(app, follow_redirects=False)
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
-        r = client.get(self.path) if self.path.startswith("/v1/") else None
+        r = client.get(self.path, headers={"X-Installation": self.headers.get("X-Installation", "")}) if self.path.startswith("/v1/") else None
         status, body = (r.status_code, r.content) if r is not None else (404, b"")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", r.headers.get("content-type", "application/json") if r is not None else "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>UnfoldIt recordings</title>
+<style>
+body{font:17px/1.5 system-ui,"Nirmala UI",sans-serif;background:#eff4f7;color:#132733;margin:0 auto;padding:24px;max-width:860px}
+h1{margin:0 0 4px}section{margin-top:28px}.card{background:#fff;border-radius:12px;padding:14px 16px;margin:10px 0;border-left:6px solid #c7d3da}
+.approved{border-color:#1c7a4a}.wrong{border-color:#b3372f}.small{color:#4c626f;font-size:14px}button{font:inherit;padding:8px 14px;border-radius:9px;border:1.5px solid #125d7e;background:#fff;color:#125d7e;cursor:pointer;margin:6px 6px 0 0}
+button.main{background:#125d7e;color:#fff}button:disabled{opacity:.4;cursor:default}audio{width:100%;margin-top:8px}.said{font-size:20px}
+</style>
+<h1>UnfoldIt recordings</h1><p id="count"></p><p id="note" class="small" role="status"></p><main id="main"></main>
+<script>
+const token='__TOKEN__',main=document.getElementById('main'),heard=new Set();let data;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const player=(file,ended)=>{const a=el('audio',{controls:true,preload:'none',src:'/sound/'+file});a.onended=ended||null;a.onplay=()=>document.querySelectorAll('audio').forEach(x=>x!==a&&x.pause());return a};
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'x-token':token},body:JSON.stringify(body)});document.getElementById('note').textContent=r.ok?'Saved.':'Not saved. The page was out of date, so look again.';if(r.ok||r.status===409){data=await r.json();const y=scrollY;draw();scrollTo(0,y)}}
+const NAMES={en:'English',hi:'Hindi'};
+function draw(){
+  main.replaceChildren();const made=data.lines.filter(l=>l.sound),ok=data.lines.filter(l=>l.state==='approved');
+  document.getElementById('count').textContent=`${ok.length} of ${data.lines.length} approved. ${data.lines.filter(l=>l.state==='wrong').length} marked wrong.`;
+  if(data.samples.length&&(made.length===0||!data.voices.en||!data.voices.hi))for(const l of ['en','hi']){
+    const s=el('section',{},el('h2',{textContent:`1. Choose the ${NAMES[l]} voice`}));
+    for(const v of [...new Set(data.samples.filter(m=>m.language===l).map(m=>m.speaker))]){
+      const c=el('div',{className:'card'+(data.voices[l]===v?' approved':'')},el('b',{textContent:v}));
+      for(const m of data.samples.filter(x=>x.speaker===v&&x.language===l))c.append(el('div',{className:'small',textContent:m.text}),player(m.file));
+      c.append(el('button',{className:'main',textContent:data.voices[l]===v?'✓ Chosen':'Choose this voice',onclick:()=>post('/voice',{language:l,speaker:v})}));s.append(c)}
+    main.append(s)}
+  if(made.length)for(const l of ['en','hi']){
+    const s=el('section',{},el('h2',{textContent:`${NAMES[l]}: listen to every line`}));
+    for(const x of data.lines.filter(x=>x.language===l)){
+      const key=x.id+(x.sound?x.sound.digest:''),yes=el('button',{className:'main',textContent:x.state==='approved'?'✓ Approved':'Approve',disabled:!x.sound||(!heard.has(key)&&x.state!=='approved')}),no=el('button',{textContent:x.state==='wrong'?'✕ Marked wrong':'Something is wrong',disabled:!x.sound});
+      const mark=state=>post('/mark',{id:x.id,scriptDigest:x.scriptDigest,soundDigest:x.sound.digest,state});yes.onclick=()=>mark('approved');no.onclick=()=>mark('wrong');
+      const c=el('div',{className:'card '+x.state},el('div',{className:'small',textContent:x.id+(x.covered?' · covered page':'')}),el('div',{className:'said',textContent:x.shown}));
+      if(x.shown!==x.spoken)c.append(el('div',{className:'small',textContent:'Must sound like: '+x.spoken}));
+      c.append(x.sound?player(x.sound.file,()=>{heard.add(key);yes.disabled=false}):el('div',{className:'small',textContent:'Not made yet.'}),yes,no);s.append(c)}
+    main.append(s)}
+  if(!data.samples.length&&!made.length)main.append(el('p',{textContent:'Nothing has been recorded yet.'}))}
+fetch('/data').then(r=>r.json()).then(d=>{data=d;draw()});
+</script></html>
