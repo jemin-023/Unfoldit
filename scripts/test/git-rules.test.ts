@@ -17,6 +17,8 @@ test('agent credentials are caught while empty environment entries are allowed',
   for (const name of ['TAVILY_API_KEY', 'UPSTASH_REDIS_REST_TOKEN', 'AGENT_SIGNING_KEY', 'AGENT_SCORER_TOKEN', 'AGENT_DEMO_TOKEN']) {
     assert.ok(secretIn(name + '=abcdefghijklmnop'), name);
     assert.equal(secretIn(name + '='), null, name);
+    assert.equal(secretIn(name + '=\r\nANOTHER_ENVIRONMENT_VARIABLE='), null, name);
+    assert.ok(secretIn(JSON.stringify({ [name]: 'abcdefghijklmnop' })), name);
   }
   assert.equal(secretIn('prefix: ' + 'tvly-' + 'abcdefghijklmnop'), 'provider key');
 });

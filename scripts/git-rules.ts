@@ -14,9 +14,9 @@ export function forbidden(path: string): string | null {
 const PATTERNS: [RegExp, string][] = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key text'],
   [/(?:storePassword|keyPassword)\s*[=:]\s*["']?(?!android\b)[A-Za-z0-9+/=_-]{8,}/, 'signing password'],
-  [/(?:SARVAM|OPENAI|GEMINI|ANTHROPIC|TAVILY)_API_KEY\s*[=:]\s*["']?[A-Za-z0-9_-]{12,}/, 'provider key'],
+  [/\b(?:SARVAM|OPENAI|GEMINI|ANTHROPIC|TAVILY)_API_KEY["']?[ \t]*[=:][ \t]*["']?[A-Za-z0-9_-]{12,}/, 'provider key'],
   [/\btvly-[A-Za-z0-9_-]{12,}/, 'provider key'],
-  [/(?:AGENT_(?:SIGNING_KEY|SCORER_TOKEN|DEMO_TOKEN)|UPSTASH_REDIS_REST_TOKEN)\s*[=:]\s*["']?[A-Za-z0-9+/_=-]{12,}/, 'agent secret'],
+  [/\b(?:AGENT_(?:SIGNING_KEY|SCORER_TOKEN|DEMO_TOKEN)|UPSTASH_REDIS_REST_TOKEN)["']?[ \t]*[=:][ \t]*["']?[A-Za-z0-9+/_=-]{12,}/, 'agent secret'],
 ];
 export const secretIn = (text: string): string | null => PATTERNS.find(([re]) => re.test(text))?.[1] ?? null;
 

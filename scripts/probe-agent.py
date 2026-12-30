@@ -63,9 +63,9 @@ class Probe:
 
     def call(self, group, endpoint, body, score):
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        # No refunds during the probe. Reserve at ₹100/M each way plus GST,
-        # with extra input room for service framing, even after a failed response.
-        worst = 118 * (len(payload) + 1024 + body.get("max_tokens", 0))
+        # Use ₹20/M input and ₹70/M output plus GST, rounded up in micro-rupees
+        # per token. Reserve room for framing as well as the full completion.
+        worst = 24 * (len(payload) + 1024) + 83 * body.get("max_tokens", 0)
         if len(self.results) >= 40 or self.reserved_micro_rupees + worst > 5_000_000:
             raise SystemExit("Probe ceiling reached. No further calls made.")
         self.reserved_micro_rupees += worst
@@ -92,6 +92,8 @@ class Probe:
                     if type(usage.get(name)) is int and usage[name] >= 0:
                         row[meaning] = usage[name]
                         break
+        if "in" in row and "out" in row:
+            self.reserved_micro_rupees += 24 * row["in"] + 83 * row["out"] - worst
         if probability is not None:
             row["probability"] = probability
         if http_status is not None:
@@ -234,7 +236,7 @@ def main():
     valid = Counter(row["group"].split("/")[0] for row in probe.results if row["status"] == "valid")
     passed = complete and max(valid["tools-off"], valid["tools-low"]) >= 9 and valid["records"] == 5
     print(json.dumps({"calls": len(probe.results), "valid": dict(valid), "gate_passed": passed,
-                      "reserved_inr": probe.reserved_micro_rupees / 1_000_000}))
+                      "booked_inr": probe.reserved_micro_rupees / 1_000_000}))
     return 0 if passed else 1
 
 
