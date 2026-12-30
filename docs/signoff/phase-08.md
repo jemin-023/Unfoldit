@@ -1,6 +1,6 @@
 # Phase 8 sign-off
 
-**Status: built and working on the test phone. Not yet signed off by the user, not merged to `main`.** vivo V2437, Android 16, 30 December 2026. Build `edb9050ffa-202612301901` for push, `3106f7c91a-202612301842` for the rest (UnfoldIt Test, public and made-up papers only). Hackathon scope: moderate tests.
+**Status: built and working on the test phone. Merged to `main` on the owner's word.** vivo V2437, Android 16, 30 December 2026. Build `edb9050ffa-202612301901` for push, `3106f7c91a-202612301842` for the rest (UnfoldIt Test, public and made-up papers only). Hackathon scope: moderate tests.
 
 ## Background trials
 The update server was reached over the USB cable. Autostart was left as the phone had it.
@@ -51,7 +51,7 @@ Only UnfoldIt Test is registered. The pilot app needs its own entry before it ca
 - **Both review roles were played by a script.** For real use they must be two people.
 
 ## Open
-- **Natural change: not yet observed.** The live connection was not run again in this phase.
+- **Natural change: not yet observed.** The live connection was run once, on 30 December 2026, 13:43 to 13:44 UTC: ONS article, ONS dataset and DU admissions all answered, nothing to review. That proves only that checking works. A second check after an interval, and an address that fails, were not tried live.
 - **Historical replay not done.** It needs a draft about the ONS figures that the project has never seen.
 - Airplane mode was not repeated: the PC was online through this phone. The demo ran without an update server instead.
 - Taken over from Phase 6: the linking bar is not met, and PDF papers cannot be compared.
