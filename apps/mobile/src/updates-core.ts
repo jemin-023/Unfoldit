@@ -1,0 +1,105 @@
+/**
+ * Public updates and what they mean for the saved cases. Receiving is public work. Reviewing is private, needs the open vault,
+ * and is tried again after every unlock until each case has taken in each update once.
+ */
+import { DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, checkPage, readPage, type FeedProblem } from '@unfoldit/core';
+import { StoreError, cursor, keepPage, noteFailure, received, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
+import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
+import { moveNotice } from './case/build.ts';
+import { takeIn } from './case/text.ts';
+
+export type Get = (path: string) => Promise<string>;
+export type Digest = (text: string) => Promise<{ sha256: string; bytes: number }>;
+export type CheckResult = { ok: true; added: number } | { ok: false; problem: 'unavailable' | 'changed-content' | FeedProblem };
+export interface Tools { get: Get; digest: Digest; now: () => Date; publicDb: () => Promise<Connection> }
+
+/** The files that come with the app, answered as the publisher would. They pass the same checks. */
+export const packagedGet: Get = async (path) => {
+  const page = /^\/v1\/bundles\/([a-z0-9-]+)\/events\?after=(\d+)&limit=(\d+)$/.exec(path), release = /^\/v1\/releases\/([a-z0-9.-]+)$/.exec(path);
+  if (release) { const text = (packaged.releases as Record<string, string>)[release[1]!]; if (text) return text; }
+  const list = page && (packaged.bundles as Record<string, { seq: number }[]>)[page[1]!];
+  if (!page || !list) throw new Error('not here');
+  const after = Number(page[2]), events = list.filter((e) => e.seq > after).slice(0, Number(page[3])), next = events.at(-1)?.seq ?? after;
+  return JSON.stringify({ bundle: page[1], after, events, next, more: list.some((e) => e.seq > next) });
+};
+
+export class Updates {
+  readonly #tools: Tools;
+  #db: Promise<Connection> | null = null;
+  #last: Promise<unknown> = Promise.resolve();
+  /** Only the self-test app sets this, to receive an update without reviewing it yet. */
+  paused = false;
+  constructor(tools: Tools) { this.#tools = tools; }
+  db(): Promise<Connection> { return (this.#db ??= this.#tools.publicDb().catch((e: unknown) => { this.#db = null; throw e; })); }
+
+  /** One at a time: keeping new updates, taking them into cases, and reserving a send never overlap. */
+  alone<T>(work: () => Promise<T>): Promise<T> { const job = this.#last.then(work); this.#last = job.catch(() => undefined); return job; }
+
+  /** Asks for what is new since the last number. The request is the same whatever cases there are. */
+  async receive(bundle: string, get: Get = this.#tools.get): Promise<CheckResult> {
+    const db = await this.db(), stamp = () => this.#tools.now().toISOString();
+    const fail = async (problem: Exclude<CheckResult, { ok: true }>['problem']): Promise<CheckResult> => { await noteFailure(db, bundle, problem, stamp()); return { ok: false, problem }; };
+    let added = 0;
+    for (let turn = 0; turn < 50; turn++) {
+      const { seq } = await cursor(db, bundle), releases = new Map<string, string>();
+      let page: string;
+      try {
+        page = await get(`/v1/bundles/${bundle}/events?after=${seq}&limit=${PAGE_LIMIT}`);
+        for (const e of readPage(page)?.events ?? []) if (e.bytes <= MAX_RELEASE_BYTES && !releases.has(e.release)) releases.set(e.release, await get(`/v1/releases/${e.release}`));
+      } catch { return fail('unavailable'); }
+      const checked = await checkPage({ bundle, after: seq, page, releases, digest: this.#tools.digest });
+      if (!checked.ok) return fail(checked.problem);
+      const kept = await this.alone(() => keepPage(db, checked, stamp()));
+      if (!kept.ok) return fail(kept.problem);
+      added += kept.added;
+      if (!checked.more) return { ok: true, added };
+    }
+    return fail('gap');
+  }
+  check(): Promise<CheckResult> { return this.receive(PUBLIC_BUNDLE); }
+  async state(): Promise<Cursor> { return cursor(await this.db(), PUBLIC_BUNDLE); }
+  /** What everybody has been told so far. A new text is compared with this from the start. */
+  async here(): Promise<EventRecord[]> { return received(await this.db(), PUBLIC_BUNDLE); }
+
+  /** The next made-up update of one demo set, from the PC if it is there and otherwise from the packaged copy. */
+  async nextForDemo(vault: Vault, id: string): Promise<'loaded' | 'no-more' | 'failed'> {
+    const scenario = (await vault.scenarios()).find((s) => s.id === id);
+    if (!scenario) return 'failed';
+    const db = await this.db(), waiting = async () => (await received(db, DEMO_BUNDLE)).some((e) => e.seq === scenario.position + 1);
+    if (!(await waiting())) { await this.receive(DEMO_BUNDLE); if (!(await waiting())) { const r = await this.receive(DEMO_BUNDLE, packagedGet); if (!r.ok) return 'failed'; } }
+    if (!(await waiting())) return 'no-more';
+    await vault.advance(id, scenario.position);
+    await this.review(vault);
+    return 'loaded';
+  }
+
+  /** What a case has not taken in yet, oldest first. A made-up update reaches only its own demo, and only as far as that demo is. */
+  async #pending(vault: Vault, c: Pick<OpenCase, 'scenarioId' | 'events'>): Promise<EventRecord[]> {
+    const db = await this.db(), scenario = c.scenarioId ? (await vault.scenarios()).find((s) => s.id === c.scenarioId) : null, taken = new Set(c.events.map((e) => e.key));
+    const list = c.scenarioId ? (scenario ? (await received(db, scenario.bundle)).filter((e) => e.seq <= scenario.position) : []) : await received(db, PUBLIC_BUNDLE);
+    return list.filter((e) => !taken.has(e.key));
+  }
+  async #take(vault: Vault, id: string): Promise<number> {
+    let changed = 0;
+    for (let turn = 0; turn < 100; turn++) {
+      const c = await vault.openCase(id);
+      if (!c) return changed;
+      const e = (await this.#pending(vault, c))[0];
+      if (!e) return changed;
+      const change = c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
+      if (r.ok && change) changed++; // a conflict means somebody saved in between, so it is worked out again
+    }
+    return changed;
+  }
+  /** Every case, each update in a transaction of its own. Stops when the vault closes, and goes on after the next unlock. */
+  review(vault: Vault): Promise<number> {
+    return this.alone(async () => {
+      if (this.paused) return 0;
+      let changed = 0;
+      try { for (const c of await vault.listCases()) changed += await this.#take(vault, c.id); } catch (e) { if (!(e instanceof StoreError && e.reason === 'closed')) throw e; }
+      return changed;
+    });
+  }
+  /** For a send: takes in what waits for this case, then runs the given work with nothing able to come in between. */
+  afterWaiting<T>(vault: Vault, id: string, work: () => Promise<T>): Promise<T> { return this.alone(async () => { await this.#take(vault, id); return work(); }); }
+}

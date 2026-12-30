@@ -86,6 +86,42 @@ export const VAULT_STEPS: readonly Step[] = [[
   `CREATE VIRTUAL TABLE search_index USING fts5(words, case_id UNINDEXED, tokenize = "${TOKENIZER}")`,
   // Without this, deleted words stay readable inside the index until it is next merged.
   "INSERT INTO search_index (search_index, rank) VALUES ('secure-delete', 1)",
+], [
+  // Phase 3. A demo set replays the made-up updates from its own position.
+  'CREATE TABLE scenario (id TEXT PRIMARY KEY, bundle TEXT NOT NULL, position INTEGER NOT NULL CHECK (position >= 0), created_at TEXT NOT NULL) STRICT',
+  'ALTER TABLE case_ ADD COLUMN scenario_id TEXT REFERENCES scenario(id)',
+  // Texts saved in Phase 2 were compared with the corrected figure from the start. Everything newer learns it from an update.
+  "ALTER TABLE case_ ADD COLUMN basis TEXT NOT NULL DEFAULT 'feed' CHECK (basis IN ('feed','corrected'))",
+  "UPDATE case_ SET basis = 'corrected' WHERE kind = 'text'",
+  // One figure of the user's text, whatever place it has in each version. `words` is how it read before the user changed it by hand.
+  'CREATE TABLE passage (id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, words TEXT NOT NULL) STRICT',
+  `CREATE TABLE passage_place (
+    use_id TEXT PRIMARY KEY REFERENCES statement_use(id) ON DELETE CASCADE, passage_id TEXT NOT NULL REFERENCES passage(id) ON DELETE CASCADE,
+    document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE, UNIQUE (passage_id, document_id)) STRICT`,
+  'INSERT INTO passage SELECT u.id, d.case_id, u.words FROM statement_use u JOIN document d ON d.id = u.document_id',
+  'INSERT INTO passage_place SELECT id, id, document_id FROM statement_use',
+  // An older row has no feed and no digest. It stays, and never counts as one of the new updates.
+  'ALTER TABLE applied_event ADD COLUMN bundle TEXT', 'ALTER TABLE applied_event ADD COLUMN seq INTEGER', 'ALTER TABLE applied_event ADD COLUMN digest TEXT',
+  "ALTER TABLE applied_event ADD COLUMN outcome TEXT CHECK (outcome IN ('reviewed','irrelevant'))", 'ALTER TABLE applied_event ADD COLUMN revision INTEGER',
+  'ALTER TABLE applied_event ADD COLUMN event TEXT', 'ALTER TABLE applied_event ADD COLUMN release TEXT',
+  `CREATE TABLE passage_review (
+    passage_id TEXT NOT NULL REFERENCES passage(id) ON DELETE CASCADE, event_id TEXT NOT NULL, evidence TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('open','accepted','declined','none')), revision INTEGER NOT NULL, PRIMARY KEY (passage_id, event_id)) STRICT`,
+  'ALTER TABLE edit_decision ADD COLUMN passage_id TEXT REFERENCES passage(id) ON DELETE CASCADE', 'ALTER TABLE edit_decision ADD COLUMN revision INTEGER', 'ALTER TABLE edit_decision ADD COLUMN old_text TEXT',
+  "ALTER TABLE edit_decision ADD COLUMN part TEXT CHECK (part IN ('figure','side'))", 'ALTER TABLE edit_decision ADD COLUMN claim_id TEXT', 'ALTER TABLE edit_decision ADD COLUMN from_version TEXT', 'ALTER TABLE edit_decision ADD COLUMN undone_revision INTEGER',
+  // The question to the office. Every change of it counts one up, and an approval is for one count only.
+  `CREATE TABLE office_draft (
+    case_id TEXT PRIMARY KEY REFERENCES case_(id) ON DELETE CASCADE, generation INTEGER NOT NULL, consent INTEGER NOT NULL, content TEXT NOT NULL, updated_at TEXT NOT NULL) STRICT`,
+  `CREATE TABLE approval (
+    id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, content TEXT NOT NULL, approved_at TEXT NOT NULL, expires_at TEXT NOT NULL) STRICT`,
+  "CREATE TRIGGER approval_is_fixed BEFORE UPDATE ON approval BEGIN SELECT RAISE(ABORT, 'an approval never changes'); END",
+  'CREATE TABLE approval_end (approval_id TEXT PRIMARY KEY REFERENCES approval(id) ON DELETE CASCADE, reason TEXT NOT NULL, ended_at TEXT NOT NULL) STRICT',
+  `CREATE TABLE attempt (
+    id TEXT PRIMARY KEY, approval_id TEXT NOT NULL UNIQUE REFERENCES approval(id) ON DELETE CASCADE, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, subject TEXT NOT NULL,
+    reference TEXT NOT NULL UNIQUE, office TEXT NOT NULL CHECK (office IN ('unknown','arrived')), user_said TEXT CHECK (user_said IN ('arrived','not-arrived')), created_at TEXT NOT NULL, said_at TEXT) STRICT`,
+  // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
+  "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
+  'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
 ]];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
@@ -94,4 +130,10 @@ export const PUBLIC_STEPS: readonly Step[] = [[
     source_id TEXT NOT NULL, version TEXT NOT NULL, title TEXT NOT NULL, issuer TEXT NOT NULL, issued TEXT NOT NULL, observed TEXT NOT NULL,
     digest TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('current','replaced','withdrawn','synthetic')), body TEXT NOT NULL,
     PRIMARY KEY (source_id, version)) STRICT`,
+], [
+  `CREATE TABLE feed_event (
+    bundle TEXT NOT NULL, seq INTEGER NOT NULL CHECK (seq >= 1), event_id TEXT NOT NULL, digest TEXT NOT NULL, event TEXT NOT NULL, release TEXT NOT NULL, received_at TEXT NOT NULL,
+    PRIMARY KEY (bundle, seq), UNIQUE (bundle, event_id)) STRICT`,
+  // `checked_at` is the last check that worked. A failed one is noted beside it and takes nothing away.
+  'CREATE TABLE feed_cursor (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, checked_at TEXT, failed_at TEXT, problem TEXT) STRICT',
 ]];

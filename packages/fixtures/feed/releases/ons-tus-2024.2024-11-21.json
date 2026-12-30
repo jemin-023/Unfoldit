@@ -1,0 +1,9 @@
+{
+  "schema": 1, "id": "ons-tus-2024.2024-11-21", "source": "ons-tus-2024", "version": "2024-11-21", "type": "correction", "simulated": false,
+  "title": "Time use in the public sector, Great Britain: further analysis, February 2024", "issuer": "Office for National Statistics", "published": "2024-11-21", "retrieved": "2026-12-29",
+  "change": { "kind": "correction", "claimId": "ons-tus-2024/staff-management/supervisors", "value": "65", "anchor": "Section 5, corrected 21 November 2024" },
+  "note": {
+    "en": "The ONS corrected the figure for supervisors from 62% to 65%. The earlier 62% is known from the correction notice. That earlier edition itself is not archived here.",
+    "hi": "ONS ने सुपरवाइज़रों का आँकड़ा 62% से सुधारकर 65% किया। पुराना 62% सुधार की सूचना से पता है। वह पुराना संस्करण खुद यहाँ सहेजा हुआ नहीं है।"
+  }
+}

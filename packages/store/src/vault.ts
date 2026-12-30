@@ -1,5 +1,5 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import type { Asked, Link, LinkChoice, Use } from '@unfoldit/core';
+import type { Asked, FeedEvent, FeedRelease, Link, LinkChoice, Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { literalQuery, spelled } from './search.ts';
 
@@ -10,9 +10,13 @@ export interface SavedLine { line: number; text: string | null; box: string | nu
 export interface SavedDocument { id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[] }
 export interface SavedEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: Record<string, string>; status: string; attention: boolean; result: unknown }
 /** What changed, as a code and values. It is put into words only on the screen. */
-export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link'; [value: string]: Param }
+export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'accept' | 'decline' | 'undo' | 'edit'; [value: string]: Param }
 
-export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string; documents: SavedDocument[]; facts: SavedFact[]; evaluation: SavedEvaluation; uses?: SavedUse[]; links?: Link[]; stagingId?: string }
+export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string; documents: SavedDocument[]; facts: SavedFact[]; evaluation: SavedEvaluation; uses?: SavedUse[]; links?: Link[]; stagingId?: string;
+  /** The demo set it belongs to. Only such a case ever takes in made-up updates. */
+  scenarioId?: string;
+  /** Updates that were already here when the case was made. */
+  events?: EventRecord[]; reviews?: PassageReview[] }
 export interface Change {
   note: ChangeNote; evaluation: SavedEvaluation;
   /** All facts of the new revision. Left out: the same as before. */
@@ -20,20 +24,41 @@ export interface Change {
   /** All documents of the new revision. Left out: the same as before. */
   documents?: SavedDocument[];
   asked?: Asked;
+  links?: Link[]; reviews?: PassageReview[];
+  /** Every figure of the text as it is read now. One that is not saved yet is added. */
+  uses?: SavedUse[];
 }
-export interface SavedUse { id: string; documentId: string; start: number; end: number; operation: string; words: string; statement: string }
-export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string }
+export interface Relinked { links: Link[]; evaluation: SavedEvaluation; uses?: SavedUse[]; reviews?: PassageReview[] }
+export interface SavedUse {
+  id: string; documentId: string; start: number; end: number; operation: string; words: string; statement: string;
+  /** The same figure in every version of the text. Left out for a new one. */
+  passageId?: string;
+  /** How the passage read before the user changed it by hand. */
+  before?: string;
+}
+/** One update, as a case took it in. The public text is kept with it, so the case can be worked out again on its own. */
+export interface EventRecord { key: string; bundle: string; seq: number; digest: string; event: FeedEvent; release: FeedRelease; releaseText: string }
+export interface AppliedEvent extends EventRecord { outcome: 'reviewed' | 'irrelevant'; revision: number }
+export type ReviewState = 'open' | 'accepted' | 'declined' | 'none';
+/** This passage was checked with this evidence, and this is where it stands. */
+export interface PassageReview { passageId: string; eventId: string; evidence: string; state: ReviewState }
+export interface EditRow { seq: number; useId: string | null; passageId: string; evidenceVersionId: string; claimId: string; fromVersion: string; part: 'figure' | 'side'; oldText: string; newText: string; revision: number; undone: boolean }
+export type NewEdit = Omit<EditRow, 'seq' | 'revision' | 'undone' | 'useId'> & { useId: string };
+/** A new version of the text with everything that belongs to it. */
+export interface TextChange { note: ChangeNote; document: SavedDocument; uses: SavedUse[]; links: Link[]; reviews: PassageReview[]; evaluation: SavedEvaluation; edit?: NewEdit; undo?: number }
+export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string; scenarioId: string | null; basis: 'feed' | 'corrected' }
 export interface RevisionRow { revision: number; note: ChangeNote; createdAt: string; evaluation: SavedEvaluation }
-export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]> }
+export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[] }
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
+export interface Scenario { id: string; bundle: string; position: number }
 export interface Staged<T> { id: string; payload: T; createdAt: number }
 
 /** The place in the document is the identity. The same words anywhere else are another use. */
 export const useId = (documentId: string, u: Pick<Use, 'start' | 'end' | 'operation'>): string => `${documentId}:${u.start}-${u.end}:${u.operation}`;
 export const DRAFT_HOURS = 24;
 
-const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, e.status
+const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, e.status
   FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision`;
 type RawCase = Omit<CaseRow, 'attention' | 'pinned'> & { attention: number; pinned: number };
 const caseRow = (r: RawCase): CaseRow => ({ ...r, attention: r.attention === 1, pinned: r.pinned === 1 });
@@ -63,57 +88,100 @@ export class Vault {
 
   // Cases
 
-  async createCase(c: NewCase): Promise<Saved> {
-    const at = this.#stamp();
-    return this.#db.transaction(async (tx) => {
-      if (c.stagingId) {
-        // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save.
-        if (!(await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId))) return { ok: false, reason: 'gone' };
-      }
-      await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at) VALUES (?,?,?,?,1,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at);
-      await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
-      await this.#documents(tx, c.id, 1, c.documents);
-      await this.#facts(tx, c.id, 1, c.facts);
-      for (const u of c.uses ?? []) await tx.run('INSERT INTO statement_use (id, document_id, start, end, operation, words, statement) VALUES (?,?,?,?,?,?,?)', u.id, u.documentId, u.start, u.end, u.operation, u.words, u.statement);
-      await this.#links(tx, c.links ?? []);
-      await this.#index(tx, c.id);
-      return { ok: true, revision: 1 };
+  async createCase(c: NewCase): Promise<Saved> { return this.#db.transaction((tx) => this.#create(tx, c)); }
+  /** A demo set: its own position in the made-up updates, and its cases, all together. */
+  async createDemo(scenario: Scenario, cases: readonly NewCase[]): Promise<void> {
+    await this.#db.transaction(async (tx) => {
+      await tx.run('INSERT INTO scenario (id, bundle, position, created_at) VALUES (?,?,?,?)', scenario.id, scenario.bundle, scenario.position, this.#stamp());
+      for (const c of cases) await this.#create(tx, { ...c, scenarioId: scenario.id });
     });
+  }
+  async scenarios(): Promise<Scenario[]> { return this.#db.all<Scenario & Record<string, never>>('SELECT id, bundle, position FROM scenario ORDER BY created_at, id'); }
+  /** The next made-up update may now reach the cases of this demo. Never goes back. */
+  async advance(id: string, from: number): Promise<boolean> { return (await this.#db.run('UPDATE scenario SET position = position + 1 WHERE id = ? AND position = ?', id, from)) === 1; }
+
+  async #create(tx: Db, c: NewCase): Promise<Saved> {
+    const at = this.#stamp();
+    if (c.stagingId) {
+      // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save.
+      if (!(await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId))) return { ok: false, reason: 'gone' };
+    }
+    await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id) VALUES (?,?,?,?,1,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null);
+    await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
+    await this.#documents(tx, c.id, 1, c.documents);
+    await this.#facts(tx, c.id, 1, c.facts);
+    await this.#uses(tx, c.id, c.uses ?? []);
+    await this.#links(tx, c.links ?? []);
+    for (const e of c.events ?? []) await this.#event(tx, c.id, e, 'reviewed', 1);
+    await this.#reviews(tx, 1, c.reviews ?? []);
+    await this.#index(tx, c.id);
+    return { ok: true, revision: 1 };
   }
 
   /** Refused when the case moved on since `expected` was read, so nothing is overwritten unseen. */
   async saveRevision(caseId: string, expected: number, change: Change): Promise<Saved> {
-    return this.#next(caseId, expected, change.note, async (tx, revision) => {
-      if (change.documents) {
-        await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND until IS NULL', revision, caseId);
-        await this.#documents(tx, caseId, revision, change.documents);
-      }
-      if (change.facts) await this.#facts(tx, caseId, revision, change.facts);
-      else await tx.run('INSERT INTO fact SELECT case_id, ?, name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ?', revision, caseId, expected);
-      if (change.asked) await tx.run('INSERT INTO question_asked (case_id, revision, fact, reply, created_at) VALUES (?,?,?,?,?)', caseId, revision, change.asked.fact, change.asked.reply, this.#stamp());
-      return change.evaluation;
-    });
+    return this.#next(caseId, expected, change.note, (tx, revision) => this.#body(tx, caseId, expected, revision, change));
   }
 
   /**
    * Adds one decision about one use. `relink` works out every link again from all current decisions, inside the same transaction,
    * so what is saved always belongs to what was decided.
    */
-  async decideLink(caseId: string, expected: number, use: string, choice: LinkChoice, relink: (choices: Map<string, LinkChoice[]>) => { links: Link[]; evaluation: SavedEvaluation }): Promise<Saved> {
+  async decideLink(caseId: string, expected: number, use: string, choice: LinkChoice, relink: (choices: Map<string, LinkChoice[]>) => Relinked): Promise<Saved> {
     const words = (await this.#db.all<{ words: string }>('SELECT u.words FROM statement_use u JOIN document d ON d.id = u.document_id WHERE u.id = ? AND d.case_id = ?', use, caseId))[0]?.words;
     if (words === undefined) return { ok: false, reason: 'gone' };
     return this.#next(caseId, expected, { kind: 'link', choice: choice.choice, words }, async (tx, revision) => {
       const [claim, version] = choice.choice === 'reset' ? [null, null] : [choice.claimId, choice.evidenceVersionId];
       await tx.run('INSERT INTO link_decision (use_id, revision, choice, claim_id, evidence_version_id, created_at) VALUES (?,?,?,?,?,?)', use, revision, choice.choice, claim, version, this.#stamp());
       const next = relink(await this.#choices(tx, caseId));
-      await this.#links(tx, next.links);
+      // A newer reader may have found a figure that was not there when the case was saved.
+      await this.#uses(tx, caseId, await this.#missing(tx, caseId, next.uses ?? []));
+      await this.#links(tx, next.links); await this.#reviews(tx, revision, next.reviews ?? []);
       return next.evaluation;
     });
+  }
+
+  // Updates and edits
+
+  /** Takes in one update, once. With a change it makes a new version; without one it is only noted that nothing here depends on it. */
+  async applyEvent(caseId: string, expected: number, e: EventRecord, change: Change | null): Promise<Saved & { already?: true }> {
+    const seen = async (tx: Db) => (await tx.all('SELECT 1 AS n FROM applied_event WHERE event_id = ? AND case_id = ?', e.key, caseId)).length > 0;
+    if (!change) return this.#db.transaction(async (tx) => {
+      const now = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', caseId))[0]?.revision;
+      if (now === undefined) return { ok: false, reason: 'gone' };
+      if (await seen(tx)) return { ok: true, revision: now, already: true };
+      if (now !== expected) return { ok: false, reason: 'conflict' };
+      await this.#event(tx, caseId, e, 'irrelevant', now);
+      return { ok: true, revision: now };
+    });
+    return this.#next(caseId, expected, change.note, async (tx, revision) => {
+      if (await seen(tx)) throw new Error('taken in already'); // the version check comes first, so this cannot happen without a fault
+      if (change.uses) await this.#uses(tx, caseId, await this.#missing(tx, caseId, change.uses));
+      await this.#event(tx, caseId, e, 'reviewed', revision);
+      return this.#body(tx, caseId, expected, revision, change);
+    });
+  }
+  /** New text, places, links, decisions, result, search and History, all in one. */
+  async saveText(caseId: string, expected: number, c: TextChange): Promise<Saved> {
+    return this.#next(caseId, expected, c.note, async (tx, revision) => {
+      await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND until IS NULL', revision, caseId);
+      await this.#documents(tx, caseId, revision, [c.document]);
+      await tx.run('INSERT INTO fact SELECT case_id, ?, name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ?', revision, caseId, expected);
+      await this.#uses(tx, caseId, c.uses); await this.#links(tx, c.links);
+      if (c.edit) await this.#edit(tx, revision, c.edit, 'accept');
+      if (c.undo !== undefined && !(await tx.run("UPDATE edit_decision SET undone_revision = ? WHERE seq = ? AND choice = 'accept' AND undone_revision IS NULL AND passage_id IN (SELECT id FROM passage WHERE case_id = ?)", revision, c.undo, caseId))) throw new Error('nothing to undo');
+      await this.#reviews(tx, revision, c.reviews);
+      return c.evaluation;
+    });
+  }
+  /** The text stays as it is, and this proposal does not come back for this evidence. */
+  async declineEdit(caseId: string, expected: number, edit: NewEdit, change: Pick<Change, 'note' | 'evaluation' | 'reviews' | 'links'>): Promise<Saved> {
+    return this.#next(caseId, expected, change.note, async (tx, revision) => { await this.#edit(tx, revision, edit, 'decline'); return this.#body(tx, caseId, expected, revision, change); });
   }
   resetLink(caseId: string, expected: number, use: string, relink: Parameters<Vault['decideLink']>[4]) { return this.decideLink(caseId, expected, use, { choice: 'reset' }, relink); }
 
   async listCases(filter: Filter = 'all'): Promise<CaseRow[]> {
-    const where = { all: '', attention: 'WHERE c.attention = 1', examples: "WHERE c.kind <> 'text'", mine: "WHERE c.kind = 'text'" }[filter];
+    const where = { all: '', attention: 'WHERE c.attention = 1', examples: "WHERE c.kind <> 'text' OR c.scenario_id IS NOT NULL", mine: "WHERE c.kind = 'text' AND c.scenario_id IS NULL" }[filter];
     return (await this.#db.all<RawCase>(`${CASE} ${where} ORDER BY c.pinned DESC, c.updated_at DESC, c.id`)).map(caseRow);
   }
 
@@ -122,9 +190,16 @@ export class Vault {
       const row = (await tx.all<RawCase>(`${CASE} WHERE c.id = ?`, id))[0];
       if (!row) return null;
       const c = caseRow(row), evaluation = (await tx.all<RawEvaluation>('SELECT checked_on AS checkedOn, rules_version AS rulesVersion, source_versions AS sourceVersions, status, result FROM evaluation WHERE case_id = ? AND revision = ?', id, c.revision))[0]!;
-      const uses = await tx.all<SavedUse>('SELECT u.id, u.document_id AS documentId, u.start, u.end, u.operation, u.words, u.statement FROM statement_use u JOIN document d ON d.id = u.document_id WHERE d.case_id = ? AND d.until IS NULL ORDER BY u.start, u.end', id);
+      const uses = await tx.all<SavedUse>('SELECT u.id, u.document_id AS documentId, u.start, u.end, u.operation, u.words, u.statement, p.id AS passageId, p.words AS before FROM statement_use u JOIN document d ON d.id = u.document_id JOIN passage_place pp ON pp.use_id = u.id JOIN passage p ON p.id = pp.passage_id WHERE d.case_id = ? AND d.until IS NULL ORDER BY u.start, u.end', id);
       const links = await tx.all<{ link: string }>('SELECT l.link FROM use_link l JOIN statement_use u ON u.id = l.use_id JOIN document d ON d.id = u.document_id WHERE d.case_id = ? AND d.until IS NULL ORDER BY u.start, u.end', id);
+      const edits = await tx.all<Omit<EditRow, 'undone'> & { undone: number; choice: string }>(
+        `SELECT e.seq, cur.id AS useId, e.passage_id AS passageId, e.evidence_version_id AS evidenceVersionId, e.claim_id AS claimId, e.from_version AS fromVersion, e.part, e.old_text AS oldText, e.new_text AS newText, e.revision, e.choice, e.undone_revision IS NOT NULL AS undone
+         FROM edit_decision e JOIN passage p ON p.id = e.passage_id LEFT JOIN (SELECT u.id, pp.passage_id FROM statement_use u JOIN passage_place pp ON pp.use_id = u.id JOIN document d ON d.id = u.document_id WHERE d.until IS NULL) cur ON cur.passage_id = p.id
+         WHERE p.case_id = ? ORDER BY e.seq`, id);
       return {
+        events: await this.#events(tx, id), edits: edits.filter((e) => e.choice === 'accept').map(({ choice: _, ...e }) => ({ ...e, undone: e.undone === 1 })),
+        declined: edits.flatMap((e) => (e.choice === 'decline' && e.useId ? [{ useId: e.useId, evidenceVersionId: e.evidenceVersionId }] : [])),
+        reviews: await tx.all<PassageReview & Record<string, never>>('SELECT r.passage_id AS passageId, r.event_id AS eventId, r.evidence, r.state FROM passage_review r JOIN passage p ON p.id = r.passage_id WHERE p.case_id = ? ORDER BY r.event_id, r.passage_id', id),
         ...c, evaluation: evaluationRow(evaluation, c.attention), uses, links: links.map((l) => JSON.parse(l.link) as Link), choices: await this.#choices(tx, id),
         documents: await this.#readDocuments(tx, id, c.revision),
         facts: await tx.all<SavedFact>('SELECT name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ? ORDER BY name', id, c.revision),
@@ -156,6 +231,7 @@ export class Vault {
     return this.#db.transaction(async (tx) => {
       await tx.run('DELETE FROM search_index WHERE case_id = ?', id);
       if (!(await tx.run('DELETE FROM case_ WHERE id = ?', id))) return false;
+      await tx.run('DELETE FROM scenario WHERE id NOT IN (SELECT scenario_id FROM case_ WHERE scenario_id IS NOT NULL)');
       await tx.run('INSERT OR REPLACE INTO deletion (id, deleted_at) VALUES (?,?)', id, this.#stamp());
       return true;
     });
@@ -183,6 +259,44 @@ export class Vault {
   async set(name: string, value: string): Promise<void> { await this.#db.run('INSERT INTO setting (name, value) VALUES (?,?) ON CONFLICT (name) DO UPDATE SET value = excluded.value', name, value); }
 
   // Parts of a transaction
+
+  async #uses(tx: Db, caseId: string, uses: readonly SavedUse[]) {
+    for (const u of uses) {
+      const passage = u.passageId ?? u.id;
+      await tx.run('INSERT INTO statement_use (id, document_id, start, end, operation, words, statement) VALUES (?,?,?,?,?,?,?)', u.id, u.documentId, u.start, u.end, u.operation, u.words, u.statement);
+      await tx.run('INSERT INTO passage (id, case_id, words) VALUES (?,?,?) ON CONFLICT (id) DO UPDATE SET words = excluded.words', passage, caseId, u.before ?? u.words);
+      await tx.run('INSERT INTO passage_place (use_id, passage_id, document_id) VALUES (?,?,?)', u.id, passage, u.documentId);
+    }
+  }
+  async #missing(tx: Db, caseId: string, uses: readonly SavedUse[]): Promise<SavedUse[]> {
+    const known = new Set((await tx.all<{ id: string }>('SELECT u.id FROM statement_use u JOIN document d ON d.id = u.document_id WHERE d.case_id = ?', caseId)).map((u) => u.id));
+    return uses.filter((u) => !known.has(u.id));
+  }
+  async #event(tx: Db, caseId: string, e: EventRecord, outcome: AppliedEvent['outcome'], revision: number) {
+    await tx.run('INSERT INTO applied_event (event_id, case_id, applied_at, bundle, seq, digest, outcome, revision, event, release) VALUES (?,?,?,?,?,?,?,?,?,?)', e.key, caseId, this.#stamp(), e.bundle, e.seq, e.digest, outcome, revision, JSON.stringify(e.event), e.releaseText);
+  }
+  /** Only updates from a feed. A row from before Phase 3 has no feed. */
+  async #events(tx: Db, caseId: string): Promise<AppliedEvent[]> {
+    const rows = await tx.all<{ key: string; bundle: string; seq: number; digest: string; outcome: AppliedEvent['outcome']; revision: number; event: string; release: string }>('SELECT event_id AS key, bundle, seq, digest, outcome, revision, event, release FROM applied_event WHERE case_id = ? AND bundle IS NOT NULL ORDER BY bundle, seq', caseId);
+    return rows.map((r) => ({ ...r, event: JSON.parse(r.event) as FeedEvent, release: JSON.parse(r.release) as FeedRelease, releaseText: r.release }));
+  }
+  async #reviews(tx: Db, revision: number, list: readonly PassageReview[]) {
+    for (const r of list) await tx.run('INSERT INTO passage_review (passage_id, event_id, evidence, state, revision) VALUES (?,?,?,?,?) ON CONFLICT (passage_id, event_id) DO UPDATE SET evidence = excluded.evidence, state = excluded.state, revision = excluded.revision', r.passageId, r.eventId, r.evidence, r.state, revision);
+  }
+  async #edit(tx: Db, revision: number, e: NewEdit, choice: 'accept' | 'decline') {
+    await tx.run('INSERT INTO edit_decision (use_id, evidence_version_id, new_text, choice, created_at, passage_id, revision, old_text, part, claim_id, from_version) VALUES (?,?,?,?,?,?,?,?,?,?,?)', e.useId, e.evidenceVersionId, e.newText, choice, this.#stamp(), e.passageId, revision, e.oldText, e.part, e.claimId, e.fromVersion);
+  }
+  async #body(tx: Db, caseId: string, expected: number, revision: number, change: Partial<Change> & Pick<Change, 'evaluation'>): Promise<SavedEvaluation> {
+    if (change.documents) {
+      await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND until IS NULL', revision, caseId);
+      await this.#documents(tx, caseId, revision, change.documents);
+    }
+    if (change.facts) await this.#facts(tx, caseId, revision, change.facts);
+    else await tx.run('INSERT INTO fact SELECT case_id, ?, name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ?', revision, caseId, expected);
+    if (change.asked) await tx.run('INSERT INTO question_asked (case_id, revision, fact, reply, created_at) VALUES (?,?,?,?,?)', caseId, revision, change.asked.fact, change.asked.reply, this.#stamp());
+    await this.#links(tx, change.links ?? []); await this.#reviews(tx, revision, change.reviews ?? []);
+    return change.evaluation;
+  }
 
   async #next(caseId: string, expected: number, note: ChangeNote, work: (tx: Db, revision: number) => Promise<SavedEvaluation>): Promise<Saved> {
     return this.#db.transaction(async (tx) => {
@@ -223,7 +337,10 @@ export class Vault {
   }
   async #choices(tx: Db, id: string): Promise<Map<string, LinkChoice[]>> {
     const rows = await tx.all<{ use: string; choice: 'confirm' | 'reject' | 'reset'; claimId: string | null; evidenceVersionId: string | null }>(
-      'SELECT l.use_id AS use, l.choice, l.claim_id AS claimId, l.evidence_version_id AS evidenceVersionId FROM link_decision l JOIN statement_use u ON u.id = l.use_id JOIN document d ON d.id = u.document_id WHERE d.case_id = ? ORDER BY l.seq', id);
+      // A decision was made about a place in one version. It belongs to the passage, wherever that is now.
+      `SELECT cur.use_id AS use, l.choice, l.claim_id AS claimId, l.evidence_version_id AS evidenceVersionId
+       FROM link_decision l JOIN passage_place was ON was.use_id = l.use_id JOIN passage_place cur ON cur.passage_id = was.passage_id JOIN document d ON d.id = cur.document_id
+       WHERE d.case_id = ? AND d.until IS NULL ORDER BY l.seq`, id);
     const out = new Map<string, LinkChoice[]>();
     for (const r of rows) out.set(r.use, [...(out.get(r.use) ?? []), r.choice === 'reset' ? { choice: 'reset' } : { choice: r.choice, claimId: r.claimId!, evidenceVersionId: r.evidenceVersionId! }]);
     return out;

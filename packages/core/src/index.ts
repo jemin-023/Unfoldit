@@ -14,3 +14,6 @@ export * from './propagate.ts';
 export * from './controller.ts';
 export * from './link-choices.ts';
 export * from './case-view.ts';
+export * from './feed.ts';
+export * from './patch.ts';
+export * from './approval.ts';

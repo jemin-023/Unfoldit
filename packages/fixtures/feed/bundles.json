@@ -1,0 +1,11 @@
+{
+  "note": "Which releases each public feed holds, in order. `out` is when the test publisher lets an event out. Only the publisher on the PC reads it.",
+  "public-1": [
+    { "id": "ons-2024-11-21-supervisors", "release": "ons-tus-2024.2024-11-21", "scope": "supervisors", "out": "2024-11-21T09:30:00Z" }
+  ],
+  "demo-1": [
+    { "id": "ons-2024-11-21-supervisors", "release": "ons-tus-2024.2024-11-21", "scope": "supervisors", "out": "2024-11-21T09:30:00Z" },
+    { "id": "demo-du-2026-12-16", "release": "demo-du.2026-12-16", "scope": "extended-date", "out": "2026-12-16T09:00:00Z" },
+    { "id": "demo-harbour-withdrawn", "release": "harbour-2025.withdrawn", "scope": "all", "out": "2026-12-17T09:00:00Z" }
+  ]
+}

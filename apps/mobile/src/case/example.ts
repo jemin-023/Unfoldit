@@ -33,6 +33,11 @@ export function page(id: string, covered: boolean): PageRecord {
     meanings: [...meanings.pages[id]!.filter((m) => !m.lines.some((x) => taken.has(x))), ...own].sort((a, b) => a.lines[0]! - b.lines[0]!),
   };
 }
+/** A made-up notice from a demo update. It has no picture, and every line says what it is. */
+export const madeUpPage = (n: Notice): PageRecord => {
+  const quote = n.fields['lastAdmissionDate']?.quote ?? '';
+  return { id: n.id, covered: false, asset: '', page: 1, title: n.title, issued: n.issued, digest: `made-up-${n.issued}`, covers: [], lines: [{ line: 1, text: n.title, boxes: [] }, { line: 2, text: quote, boxes: [] }], fields: { lastAdmissionDate: [2] }, meanings: [{ lines: [1, 2], en: 'Made up for this demo. No such notice exists.', hi: 'यह इस डेमो के लिए बनाया गया है। ऐसा कोई नोटिस असल में नहीं है।' }] };
+};
 export const pages = (covered: boolean): PageRecord[] => PAGE_IDS.map((id) => page(id, covered && id === COVERED_ID));
 
 /** The notices as records. With the cover, the date is not in the record at all, only the fact that it is unread. */

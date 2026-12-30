@@ -1,0 +1,30 @@
+{
+  "note": "Two made-up surveys, used only by the made-up survey text of \"Try the demo\". They are never compared with a user's own text.",
+  "text": "Reading in Harbour Town\n\nThe Harbour Reading Survey 2025 found that 57% of residents visited a library [1].\n\nIn the same year, 48% of residents borrowed a book [1][2].\n\nReferences\n[1] Harbour Reading Survey 2025\n[2] Brookside Library Count 2025\n",
+  "sources": [
+    {
+      "id": "harbour-2025", "synthetic": true, "title": "Harbour Reading Survey 2025", "publisher": "Harbour Institute (made up)", "published": "2025-04-02", "observed": "2026-12-29",
+      "names": ["Harbour Reading Survey", "Reading Survey", "Harbour Institute"], "identifiers": [],
+      "period": { "label": "2025", "year": 2025, "month": null }, "geography": "Harbour Town", "geographyNames": ["Harbour Town"], "method": "postal survey", "methodNames": ["postal survey"],
+      "metrics": {
+        "visit": { "label": "Share of residents who visited a library", "words": [["visited a library", "library visits", "visit a library"]], "unit": "percent", "denominator": "people" },
+        "borrow": { "label": "Share of residents who borrowed a book", "words": [["borrowed a book", "borrowed books", "borrow a book"]], "unit": "percent", "denominator": "people" }
+      },
+      "groups": { "overall": { "label": "all residents", "whole": true, "plainNames": ["residents"], "names": ["all residents", "overall"] } },
+      "excerpt": ["57% of all residents visited a library.", "48% of all residents borrowed a book."],
+      "claims": [
+        { "metric": "visit", "group": "overall", "value": "57", "anchor": "Table 1" },
+        { "metric": "borrow", "group": "overall", "value": "48", "anchor": "Table 2" }
+      ]
+    },
+    {
+      "id": "brookside-2025", "synthetic": true, "title": "Brookside Library Count 2025", "publisher": "Brookside Trust (made up)", "published": "2025-06-11", "observed": "2026-12-29",
+      "names": ["Brookside Library Count", "Library Count", "Brookside Trust"], "identifiers": [],
+      "period": { "label": "2025", "year": 2025, "month": null }, "geography": "Harbour Town", "geographyNames": ["Harbour Town"], "method": "library records", "methodNames": ["library records"],
+      "metrics": { "borrow": { "label": "Share of residents who borrowed a book", "words": [["borrowed a book", "borrowed books", "borrow a book"]], "unit": "percent", "denominator": "people" } },
+      "groups": { "overall": { "label": "all residents", "whole": true, "plainNames": ["residents"], "names": ["all residents", "overall"] } },
+      "excerpt": ["48% of all residents borrowed a book."],
+      "claims": [{ "metric": "borrow", "group": "overall", "value": "48", "anchor": "Page 3" }]
+    }
+  ]
+}

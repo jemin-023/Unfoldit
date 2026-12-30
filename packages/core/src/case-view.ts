@@ -114,16 +114,30 @@ export interface DraftRow {
   /** There is something to take back. */
   resettable: boolean;
 }
+export interface DraftEffect {
+  useId: string; action: Effect['action']; from: string | null; to: string | null; reason: string; history: string | null;
+  /** For a change that can be accepted: the evidence it rests on, and which part of the passage it replaces. */
+  offer?: { evidenceVersionId: string; claimId: string; fromVersion: string; part: 'figure' | 'side' };
+  /** The passage as it read before the user changed it by hand. */
+  original?: string;
+}
+/** `earlier-figure`: the update was here before the text was. Nothing is said to have just arrived. */
+export interface DraftUpdate { key: string; how: 'arrived' | 'earlier-figure' | 'checked'; type: string; title: string; published: string; simulated: boolean; note: { en: string; hi: string } }
 export interface DraftView {
   kind: 'draft'; level: Level; status: 'read' | 'no-figures' | 'too-long' | 'unsupported';
   asOf: string; rows: DraftRow[]; linked: number; open: number; none: number;
-  effects: { useId: string; action: Effect['action']; from: string | null; to: string | null; reason: string; history: string | null }[];
-  action: 'answer-suggestions' | 'none-needed'; warning: 'sample-sources' | 'read-only-effects'; attention: boolean;
+  effects: DraftEffect[];
+  /** The updates this result rests on. Left out in a result from before Phase 3, which is for reading only. */
+  updates?: DraftUpdate[];
+  /** Pairs of passages that no longer fit each other, by use. */
+  clashes?: string[][];
+  action: 'answer-suggestions' | 'none-needed'; warning: 'sample-sources' | 'read-only-effects' | 'your-choice' | 'demo-sources'; attention: boolean;
 }
 export interface DraftInput { draft: Draft | { kind: 'refused'; reason: 'too-long' | 'unsupported-input' }; links: readonly Link[]; claims: readonly Claim[]; evidence: readonly EvidenceVersion[]; checkedOn: string; decided?: ReadonlySet<string>; effects?: readonly Effect[] }
 
 export function draftCase(input: DraftInput): DraftView {
   const { draft, claims, evidence } = input, effects = (input.effects ?? []).map((e) => ({ useId: e.useId, action: e.action, from: e.span?.text ?? null, to: e.newText, reason: e.reason, history: e.history }));
+  const waiting = effects.some((e) => ['change', 'ask', 'unsupported', 'blocked', 'flag-current'].includes(e.action));
   const base = { kind: 'draft' as const, level: 'found' as const, asOf: input.checkedOn, effects, warning: effects.length ? 'read-only-effects' as const : 'sample-sources' as const };
   if (draft.kind === 'refused') return { ...base, status: draft.reason === 'too-long' ? 'too-long' : 'unsupported', rows: [], linked: 0, open: 0, none: 0, action: 'none-needed', attention: false };
   const offer = (claimId: string | undefined, versionId?: string): Offer | null => {
@@ -136,6 +150,6 @@ export function draftCase(input: DraftInput): DraftView {
     return { useId: u.id, start: u.start, end: u.end, words: u.expectedText, status: l.status, linked: s ? offer(s.claimId, s.evidenceVersionId) : null, offer: asked ? offer(l.candidates[0]) : null, reasons: l.reasons, resettable: l.status === 'automatic' || l.status === 'confirmed' || l.status === 'rejected' || !!input.decided?.has(u.id) };
   });
   const count = (...s: LinkStatus[]) => rows.filter((r) => s.includes(r.status)).length;
-  return { ...base, status: rows.length ? 'read' : 'no-figures', rows, linked: count('automatic', 'confirmed'), open: count('not-sure'), none: count('no-link', 'rejected'), action: rows.some((r) => r.offer) ? 'answer-suggestions' : 'none-needed', attention: rows.some((r) => r.offer) };
+  return { ...base, status: rows.length ? 'read' : 'no-figures', rows, linked: count('automatic', 'confirmed'), open: count('not-sure'), none: count('no-link', 'rejected'), action: rows.some((r) => r.offer) ? 'answer-suggestions' : 'none-needed', attention: rows.some((r) => r.offer) || waiting };
 }
 export type CaseView = DuView | DraftView;

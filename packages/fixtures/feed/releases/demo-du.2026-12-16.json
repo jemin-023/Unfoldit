@@ -1,0 +1,16 @@
+{
+  "schema": 1, "id": "demo-du.2026-12-16", "source": "demo-du", "version": "2026-12-16", "type": "date-change", "simulated": true,
+  "title": "Made-up notice: extended date moved to 21 December 2026", "issuer": "UnfoldIt test publisher", "published": "2026-12-16", "retrieved": "2026-12-29",
+  "change": {
+    "kind": "notice",
+    "notice": {
+      "id": "demo-du-2026-12-16", "title": "Made-up notice: extended date moved", "issuer": "UnfoldIt test publisher", "event": "phd-admission-2026-27", "phase": "Phase I", "issued": "2026-12-16", "extends": "du-2026-12-15",
+      "scope": { "kind": "group", "label": "few departments, not named", "fact": "officialCoverage" },
+      "fields": { "lastAdmissionDate": { "value": { "type": "date", "value": "2026-12-21" }, "quote": "MADE UP FOR THIS DEMO: the last date for few departments is moved to Monday, December 21, 2026." } }
+    }
+  },
+  "note": {
+    "en": "Made up for this demo: the extended date for a few departments moves from 20 to 21 December 2026.",
+    "hi": "इस डेमो के लिए बनाया गया: कुछ विभागों की बढ़ी हुई तारीख 20 से 21 दिसंबर 2026 हो जाती है।"
+  }
+}

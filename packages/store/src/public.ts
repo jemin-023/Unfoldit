@@ -1,14 +1,58 @@
-/** Public sources, the same for every user. This is all that may be touched while the app is locked. */
+/** Public sources and updates, the same for every user. This is all that may be touched while the app is locked. */
+import type { CheckedPage, FeedEvent, FeedRelease } from '@unfoldit/core';
 import type { Db } from './db.ts';
 
 export interface Release { sourceId: string; version: string; title: string; issuer: string; issued: string; observed: string; digest: string; status: 'current' | 'replaced' | 'withdrawn' | 'synthetic'; body: string }
+const PUT = 'INSERT INTO release (source_id, version, title, issuer, issued, observed, digest, status, body) VALUES (?,?,?,?,?,?,?,?,?)';
+const row = (r: Release) => [r.sourceId, r.version, r.title, r.issuer, r.issued, r.observed, r.digest, r.status, r.body];
 
+/** Adds what is missing. What is there already stays exactly as it is, so a start of the app never makes a replaced release current again. */
 export async function putReleases(db: Db, releases: readonly Release[]): Promise<void> {
-  await db.transaction(async (tx) => {
-    // A version never changes once it is saved. Only its status may.
-    for (const r of releases) await tx.run('INSERT INTO release (source_id, version, title, issuer, issued, observed, digest, status, body) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT DO UPDATE SET status = excluded.status WHERE digest = excluded.digest',
-      r.sourceId, r.version, r.title, r.issuer, r.issued, r.observed, r.digest, r.status, r.body);
-  });
+  await db.transaction(async (tx) => { for (const r of releases) await tx.run(`${PUT} ON CONFLICT DO NOTHING`, ...row(r)); });
 }
 export const releases = (db: Db): Promise<Release[]> =>
   db.all<Release>('SELECT source_id AS sourceId, version, title, issuer, issued, observed, digest, status, body FROM release ORDER BY source_id, version');
+
+export interface Received { bundle: string; seq: number; key: string; digest: string; event: FeedEvent; release: FeedRelease; releaseText: string; receivedAt: string }
+export interface Cursor { seq: number; checkedAt: string | null; failedAt: string | null; problem: string | null }
+export type Kept = { ok: true; added: number } | { ok: false; problem: 'gap' | 'changed-content' };
+
+export async function cursor(db: Db, bundle: string): Promise<Cursor> {
+  return (await db.all<Cursor & Record<string, never>>('SELECT seq, checked_at AS checkedAt, failed_at AS failedAt, problem FROM feed_cursor WHERE bundle = ?', bundle))[0] ?? { seq: 0, checkedAt: null, failedAt: null, problem: null };
+}
+export async function received(db: Db, bundle: string): Promise<Received[]> {
+  const rows = await db.all<{ seq: number; eventId: string; digest: string; event: string; release: string; receivedAt: string }>('SELECT seq, event_id AS eventId, digest, event, release, received_at AS receivedAt FROM feed_event WHERE bundle = ? ORDER BY seq', bundle);
+  return rows.map((r) => ({ bundle, seq: r.seq, key: `${bundle}#${r.eventId}`, digest: r.digest, event: JSON.parse(r.event) as FeedEvent, release: JSON.parse(r.release) as FeedRelease, releaseText: r.release, receivedAt: r.receivedAt }));
+}
+class Refused extends Error { readonly problem: 'gap' | 'changed-content'; constructor(problem: Refused['problem']) { super(problem); this.problem = problem; } }
+/** One checked page: its releases, its events and the new number together, or nothing. */
+export async function keepPage(db: Db, page: Extract<CheckedPage, { ok: true }>, at: string): Promise<Kept> {
+  try {
+    const added = await db.transaction(async (tx) => {
+      const now = (await cursor(tx, page.bundle)).seq;
+      if (page.after > now) throw new Refused('gap');
+      let last = now, count = 0;
+      for (const { event, release, text } of page.events) {
+        const same = (await tx.all<{ digest: string; event: string }>('SELECT digest, event FROM feed_event WHERE bundle = ? AND (seq = ? OR event_id = ?)', page.bundle, event.seq, event.id));
+        if (same.length) { if (same.length > 1 || same[0]!.event !== JSON.stringify(event)) throw new Refused('changed-content'); continue; }
+        if (event.seq !== last + 1) throw new Refused('gap');
+        const old = (await tx.all<{ digest: string }>('SELECT digest FROM release WHERE source_id = ? AND version = ?', release.source, release.version))[0];
+        if (old && old.digest !== event.digest) throw new Refused('changed-content');
+        if (!old) {
+          // Made-up releases never touch the standing of a real one.
+          if (!release.simulated) await tx.run("UPDATE release SET status = 'replaced' WHERE source_id = ? AND status = 'current'", release.source);
+          await tx.run(PUT, ...row({ sourceId: release.source, version: release.version, title: release.title, issuer: release.issuer, issued: release.published, observed: release.retrieved, digest: event.digest, status: release.simulated ? 'synthetic' : release.type === 'withdrawal' ? 'withdrawn' : 'current', body: text }));
+        }
+        await tx.run('INSERT INTO feed_event (bundle, seq, event_id, digest, event, release, received_at) VALUES (?,?,?,?,?,?,?)', page.bundle, event.seq, event.id, event.digest, JSON.stringify(event), text, at);
+        last = event.seq; count++;
+      }
+      await tx.run('INSERT INTO feed_cursor (bundle, seq, checked_at) VALUES (?,?,?) ON CONFLICT (bundle) DO UPDATE SET seq = excluded.seq, checked_at = excluded.checked_at, failed_at = NULL, problem = NULL', page.bundle, last, at);
+      return count;
+    });
+    return { ok: true, added };
+  } catch (e) { if (e instanceof Refused) return { ok: false, problem: e.problem }; throw e; }
+}
+/** A check that did not work. The number and the last good check stay. */
+export async function noteFailure(db: Db, bundle: string, problem: string, at: string): Promise<void> {
+  await db.run('INSERT INTO feed_cursor (bundle, seq, failed_at, problem) VALUES (?,0,?,?) ON CONFLICT (bundle) DO UPDATE SET failed_at = excluded.failed_at, problem = excluded.problem', bundle, at, problem);
+}

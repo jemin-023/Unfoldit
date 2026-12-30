@@ -1,0 +1,9 @@
+{
+  "schema": 1, "id": "harbour-2025.withdrawn", "source": "harbour-2025", "version": "withdrawn", "type": "withdrawal", "simulated": true,
+  "title": "Made-up withdrawal: Harbour Reading Survey 2025", "issuer": "UnfoldIt test publisher", "published": "2026-12-17", "retrieved": "2026-12-29",
+  "change": { "kind": "withdrawal", "claimIds": ["harbour-2025/visit/overall", "harbour-2025/borrow/overall"] },
+  "note": {
+    "en": "Made up for this demo: the Harbour Reading Survey 2025 was withdrawn by its publisher.",
+    "hi": "इस डेमो के लिए बनाया गया: Harbour Reading Survey 2025 को उसके प्रकाशक ने वापस ले लिया।"
+  }
+}

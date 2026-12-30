@@ -20,7 +20,7 @@ test('DU: save, change the date, answer, and find it all in the history', async 
   assert.deepEqual([du(await get('c')).percents, du(await get('c')).hypothetical, factsOf(await get('c')).coverage], [['100'], true, 'yes']);
   assert.equal((await get('c')).facts.find((f) => f.name === 'officialCoverage')!.standing, 'hypothetical');
   await vault.saveRevision('c', 2, changeDate(await get('c'), '2026-12-22')!);
-  assert.deepEqual([du(await get('c')).percents, factsOf(await get('c'))], [['50'], { date: '2026-12-22', coverage: 'not-answered', covered: false }]);
+  assert.deepEqual([du(await get('c')).percents, factsOf(await get('c'))], [['50'], { date: '2026-12-22', coverage: 'not-answered', covered: false, moved: [] }]);
   assert.deepEqual((await vault.history('c')).map((h) => du(h).percents.join('/')), ['50', '100', '50/100']);
 });
 test('DU: asked twice, then no more', async () => {
@@ -42,12 +42,11 @@ test('covered page: nothing of the date anywhere, then a new version shows it', 
   assert.deepEqual([du(await get('c')).percents, factsOf(await get('c')).covered, (await vault.search('Sunday')).length], [['100'], false, 1]);
   assert.equal((await vault.documentsAt('c', 1)).at(-1)!.lines.filter((l) => l.text === null).length, 1);
 });
-test('ONS: the links are those from before the correction, and its effects are listed', async () => {
+test('ONS: a new example starts before the correction, with nothing listed yet', async () => {
   const { vault, get } = await saved();
   await vault.createCase(newTextCase('o', 'ons', 'check', 'ONS', 'Example', onsText));
-  const v = draft(await get('o')), count = (a: string) => v.effects.filter((e) => e.action === a).length;
-  assert.deepEqual([count('change'), count('refresh'), count('keep'), count('ask'), count('untouched')], [2, 1, 2, 1, 1]);
-  assert.equal(v.warning, 'read-only-effects');
+  const v = draft(await get('o'));
+  assert.deepEqual([v.effects, v.linked, v.warning], [[], 5, 'sample-sources']);
   assert.equal(textOf((await get('o')).documents), onsText);
 });
 test('own text: No is still No after opening again, and links work from the saved text', async () => {
