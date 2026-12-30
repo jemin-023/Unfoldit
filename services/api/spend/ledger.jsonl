@@ -1,0 +1,48 @@
+{"op": "09eb31339d4e4517a6dd44d06f623f43", "state": "reserved", "entry": "sample.aparna_en_edtech.du-2026-12-15.10", "at": "2026-12-30T08:08:22+00:00", "model": "bulbul:v4-flash", "characters": 101, "cost": 23836}
+{"op": "09eb31339d4e4517a6dd44d06f623f43", "state": "made", "entry": "sample.aparna_en_edtech.du-2026-12-15.10", "at": "2026-12-30T08:08:24+00:00"}
+{"op": "6e7b77235f754d9faec39329503df843", "state": "reserved", "entry": "sample.aparna_en_edtech.du-2026-12-15.15", "at": "2026-12-30T08:08:24+00:00", "model": "bulbul:v4-flash", "characters": 121, "cost": 28556}
+{"op": "6e7b77235f754d9faec39329503df843", "state": "made", "entry": "sample.aparna_en_edtech.du-2026-12-15.15", "at": "2026-12-30T08:08:26+00:00"}
+{"op": "6070f20b64044ec290e57a561ac7fb9b", "state": "reserved", "entry": "sample.aparna_en_edtech.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:26+00:00", "model": "bulbul:v4-flash", "characters": 209, "cost": 49324}
+{"op": "6070f20b64044ec290e57a561ac7fb9b", "state": "made", "entry": "sample.aparna_en_edtech.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:28+00:00"}
+{"op": "0d5a1249f3e04f8c8a495c1d1460ca49", "state": "reserved", "entry": "sample.simran_en_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:28+00:00", "model": "bulbul:v4-flash", "characters": 101, "cost": 23836}
+{"op": "0d5a1249f3e04f8c8a495c1d1460ca49", "state": "made", "entry": "sample.simran_en_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:29+00:00"}
+{"op": "a5e2380fda22498c814dccbcd2789308", "state": "reserved", "entry": "sample.simran_en_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:29+00:00", "model": "bulbul:v4-flash", "characters": 121, "cost": 28556}
+{"op": "a5e2380fda22498c814dccbcd2789308", "state": "made", "entry": "sample.simran_en_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:30+00:00"}
+{"op": "1a1ab55ad37842ab8aab7588e7eb9d8c", "state": "reserved", "entry": "sample.simran_en_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:30+00:00", "model": "bulbul:v4-flash", "characters": 209, "cost": 49324}
+{"op": "1a1ab55ad37842ab8aab7588e7eb9d8c", "state": "made", "entry": "sample.simran_en_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:32+00:00"}
+{"op": "5ae68450704e454e8f5d7761753f5466", "state": "reserved", "entry": "sample.shubh_en_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:32+00:00", "model": "bulbul:v4-flash", "characters": 101, "cost": 23836}
+{"op": "5ae68450704e454e8f5d7761753f5466", "state": "made", "entry": "sample.shubh_en_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:33+00:00"}
+{"op": "58b870b361a744048e2afeeaa0003b2a", "state": "reserved", "entry": "sample.shubh_en_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:33+00:00", "model": "bulbul:v4-flash", "characters": 121, "cost": 28556}
+{"op": "58b870b361a744048e2afeeaa0003b2a", "state": "made", "entry": "sample.shubh_en_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:35+00:00"}
+{"op": "9a6256a3359141ca840868345b26eccc", "state": "reserved", "entry": "sample.shubh_en_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:35+00:00", "model": "bulbul:v4-flash", "characters": 209, "cost": 49324}
+{"op": "9a6256a3359141ca840868345b26eccc", "state": "made", "entry": "sample.shubh_en_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:38+00:00"}
+{"op": "4aedc2b991ec411bb81bc18f4bb12901", "state": "reserved", "entry": "sample.shubh_en_numbers.du-2026-12-15.10", "at": "2026-12-30T08:08:38+00:00", "model": "bulbul:v4-flash", "characters": 101, "cost": 23836}
+{"op": "4aedc2b991ec411bb81bc18f4bb12901", "state": "made", "entry": "sample.shubh_en_numbers.du-2026-12-15.10", "at": "2026-12-30T08:08:39+00:00"}
+{"op": "ce99c45f1757457c8b4f786b12dbcbbb", "state": "reserved", "entry": "sample.shubh_en_numbers.du-2026-12-15.15", "at": "2026-12-30T08:08:39+00:00", "model": "bulbul:v4-flash", "characters": 121, "cost": 28556}
+{"op": "ce99c45f1757457c8b4f786b12dbcbbb", "state": "made", "entry": "sample.shubh_en_numbers.du-2026-12-15.15", "at": "2026-12-30T08:08:40+00:00"}
+{"op": "00ce3af0d9b84d6facff108ccc8c8e0a", "state": "reserved", "entry": "sample.shubh_en_numbers.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:40+00:00", "model": "bulbul:v4-flash", "characters": 209, "cost": 49324}
+{"op": "00ce3af0d9b84d6facff108ccc8c8e0a", "state": "made", "entry": "sample.shubh_en_numbers.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:42+00:00"}
+{"op": "9e861eb349084b24b0806cab19c94258", "state": "reserved", "entry": "sample.aparna_hi_customer.du-2026-12-15.10", "at": "2026-12-30T08:08:42+00:00", "model": "bulbul:v4-flash", "characters": 109, "cost": 25724}
+{"op": "9e861eb349084b24b0806cab19c94258", "state": "made", "entry": "sample.aparna_hi_customer.du-2026-12-15.10", "at": "2026-12-30T08:08:44+00:00"}
+{"op": "171aacfacc834afb9f4c8eeab7bcead4", "state": "reserved", "entry": "sample.aparna_hi_customer.du-2026-12-15.15", "at": "2026-12-30T08:08:44+00:00", "model": "bulbul:v4-flash", "characters": 110, "cost": 25960}
+{"op": "171aacfacc834afb9f4c8eeab7bcead4", "state": "made", "entry": "sample.aparna_hi_customer.du-2026-12-15.15", "at": "2026-12-30T08:08:45+00:00"}
+{"op": "a8a3845188eb438094186ec826e4548d", "state": "reserved", "entry": "sample.aparna_hi_customer.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:45+00:00", "model": "bulbul:v4-flash", "characters": 167, "cost": 39412}
+{"op": "a8a3845188eb438094186ec826e4548d", "state": "made", "entry": "sample.aparna_hi_customer.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:47+00:00"}
+{"op": "fabe329829174354be33f711c2f45de6", "state": "reserved", "entry": "sample.simran_hi_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:47+00:00", "model": "bulbul:v4-flash", "characters": 109, "cost": 25724}
+{"op": "fabe329829174354be33f711c2f45de6", "state": "made", "entry": "sample.simran_hi_narration.du-2026-12-15.10", "at": "2026-12-30T08:08:48+00:00"}
+{"op": "5bc1b7b26a4e4891809c9896ba0d48e1", "state": "reserved", "entry": "sample.simran_hi_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:48+00:00", "model": "bulbul:v4-flash", "characters": 110, "cost": 25960}
+{"op": "5bc1b7b26a4e4891809c9896ba0d48e1", "state": "made", "entry": "sample.simran_hi_narration.du-2026-12-15.15", "at": "2026-12-30T08:08:49+00:00"}
+{"op": "1b33efc999a64e08ad11e630a363ae94", "state": "reserved", "entry": "sample.simran_hi_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:49+00:00", "model": "bulbul:v4-flash", "characters": 167, "cost": 39412}
+{"op": "1b33efc999a64e08ad11e630a363ae94", "state": "made", "entry": "sample.simran_hi_narration.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:51+00:00"}
+{"op": "5b43a8c7e24944d6ba6736370e1f7b76", "state": "reserved", "entry": "sample.shubh_hi_customer.du-2026-12-15.10", "at": "2026-12-30T08:08:51+00:00", "model": "bulbul:v4-flash", "characters": 109, "cost": 25724}
+{"op": "5b43a8c7e24944d6ba6736370e1f7b76", "state": "made", "entry": "sample.shubh_hi_customer.du-2026-12-15.10", "at": "2026-12-30T08:08:52+00:00"}
+{"op": "e9fb81084dd54adc8d12a4c5ba787d96", "state": "reserved", "entry": "sample.shubh_hi_customer.du-2026-12-15.15", "at": "2026-12-30T08:08:52+00:00", "model": "bulbul:v4-flash", "characters": 110, "cost": 25960}
+{"op": "e9fb81084dd54adc8d12a4c5ba787d96", "state": "made", "entry": "sample.shubh_hi_customer.du-2026-12-15.15", "at": "2026-12-30T08:08:54+00:00"}
+{"op": "b1c00ad2719f4bcca1155211f38310ba", "state": "reserved", "entry": "sample.shubh_hi_customer.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:54+00:00", "model": "bulbul:v4-flash", "characters": 167, "cost": 39412}
+{"op": "b1c00ad2719f4bcca1155211f38310ba", "state": "made", "entry": "sample.shubh_hi_customer.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:55+00:00"}
+{"op": "0d175b55812849b6a06e482a4cdfc5db", "state": "reserved", "entry": "sample.ratan_hi_documentary.du-2026-12-15.10", "at": "2026-12-30T08:08:55+00:00", "model": "bulbul:v4-flash", "characters": 109, "cost": 25724}
+{"op": "0d175b55812849b6a06e482a4cdfc5db", "state": "made", "entry": "sample.ratan_hi_documentary.du-2026-12-15.10", "at": "2026-12-30T08:08:56+00:00"}
+{"op": "7d90906fb1cc46a9ac18b486f71dae7c", "state": "reserved", "entry": "sample.ratan_hi_documentary.du-2026-12-15.15", "at": "2026-12-30T08:08:56+00:00", "model": "bulbul:v4-flash", "characters": 110, "cost": 25960}
+{"op": "7d90906fb1cc46a9ac18b486f71dae7c", "state": "made", "entry": "sample.ratan_hi_documentary.du-2026-12-15.15", "at": "2026-12-30T08:08:57+00:00"}
+{"op": "2a2885f4464e492dbfcfec2d5520bc7a", "state": "reserved", "entry": "sample.ratan_hi_documentary.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:57+00:00", "model": "bulbul:v4-flash", "characters": 167, "cost": 39412}
+{"op": "2a2885f4464e492dbfcfec2d5520bc7a", "state": "made", "entry": "sample.ratan_hi_documentary.ons-tus-2024.2024-11-21.note", "at": "2026-12-30T08:08:59+00:00"}
