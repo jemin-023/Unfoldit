@@ -1,5 +1,5 @@
 import { ArrowRight, Layers, Maximize2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArchitectureSection } from '../components/ArchitectureSection';
 import { CherryBlossoms } from '../components/CherryBlossoms';
 import { ForensicSection } from '../components/ForensicSection';
@@ -104,7 +104,33 @@ const APP_CARDS: {
 export function HomePage({ onNavigate }: HomePageProps) {
   const [layerIdx, setLayerIdx] = useState(0);
   const [zoomShot, setZoomShot] = useState<EvidenceShot | null>(null);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const currentNotice = DU_NOTICE_CHAIN[layerIdx] ?? DU_NOTICE_CHAIN[0];
+
+  // Explicitly trigger muted hero video playback on every remount / return to Home
+  useEffect(() => {
+    const v = heroVideoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    const tryPlay = () => {
+      if (v.paused) {
+        v.play().catch(() => {});
+      }
+    };
+    tryPlay();
+    v.addEventListener('loadeddata', tryPlay);
+    v.addEventListener('canplay', tryPlay);
+    const onVis = () => {
+      if (!document.hidden) tryPlay();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      v.removeEventListener('loadeddata', tryPlay);
+      v.removeEventListener('canplay', tryPlay);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
 
   const cycleNotice = () => {
     setLayerIdx((i) => (i + 1) % DU_NOTICE_CHAIN.length);
@@ -131,6 +157,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
         {/* Optional looping background video (configured in src/config/links.ts -> PROJECT_LINKS.heroVideo) */}
         {PROJECT_LINKS.heroVideo && (
           <video
+            key={PROJECT_LINKS.heroVideo}
+            ref={heroVideoRef}
             autoPlay
             loop
             muted
