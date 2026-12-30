@@ -4,3 +4,5 @@ export type {
   Proposed, RunLimits, StopReason, Suggestion, SumResult, TraceRow, Usage, UserQuestion, WebSource,
 } from './types.ts';
 export { partsOfPaper, pastedPaper, toAgentPaper, type AgentPaper } from './paper.ts';
+export { Hider } from './hide.ts';
+export { checkRecord, joinRecords } from './record.ts';

@@ -56,4 +56,4 @@ export type {
   Alias, AnswerPart, CheckedRecord, Fact, FactId, FactView, FieldKind, ModelFailure, ModelReply, PaperRecord,
   Proposed, RunLimits, StopReason, Suggestion, SumResult, TraceRow, Usage, UserQuestion, WebSource,
 } from './agent/index.ts';
-export { partsOfPaper, pastedPaper, toAgentPaper, type AgentPaper } from './agent/index.ts';
+export { checkRecord, Hider, joinRecords, partsOfPaper, pastedPaper, toAgentPaper, type AgentPaper } from './agent/index.ts';

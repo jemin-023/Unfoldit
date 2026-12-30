@@ -2,12 +2,15 @@ import type { Hash } from '../manifest.ts';
 import { checkPages } from '../reading/checks.ts';
 import { groupRows, layoutSections } from '../reading/layout.ts';
 import type { LineRef, ReadLine, ReadPage } from '../reading/page.ts';
+import { inferDateOrder } from '../reading/parse-value.ts';
 import type { AgentCell, AgentRow, Alias } from './types.ts';
 
 export interface AgentPaper {
   rows: AgentRow[];
   refs: ReadonlyMap<Alias, LineRef>;
   words: ReadonlyMap<Alias, ReadLine>;
+  positions: ReadonlyMap<Alias, number>;
+  dateOrder: 'dmy' | 'mdy' | null;
   unread: number;
   digest: string;
 }
@@ -27,6 +30,7 @@ export async function toAgentPaper(pages: readonly ReadPage[], hash: Hash): Prom
   const rows: AgentRow[] = [];
   const refs = new Map<Alias, LineRef>();
   const words = new Map<Alias, ReadLine>();
+  const positions = new Map<Alias, number>();
   let blockNumber = 0;
 
   for (const { page, blocks } of sections) {
@@ -46,6 +50,7 @@ export async function toAgentPaper(pages: readonly ReadPage[], hash: Hash): Prom
       if (first === undefined) continue;
       const cells = row.map((line) => {
         const cell = cellOf(page, line);
+        positions.set(cell.alias, positions.size);
         refs.set(cell.alias, line.id);
         words.set(cell.alias, line);
         return cell;
@@ -60,7 +65,7 @@ export async function toAgentPaper(pages: readonly ReadPage[], hash: Hash): Prom
   const unread = rows.reduce((count, row) => count + unreadCells(row), gaps.length + missingPages.length);
   const revisions = pages.map(({ pageId, reading }) => [pageId, reading]);
   const digest = await hash(JSON.stringify({ revisions, rows, gaps, missingPages }));
-  return { rows, refs, words, unread, digest };
+  return { rows, refs, words, positions, dateOrder: inferDateOrder(pages), unread, digest };
 }
 
 function unreadCells(row: AgentRow): number {
@@ -73,6 +78,7 @@ export async function pastedPaper(text: string, hash: Hash): Promise<AgentPaper>
   const rows: AgentRow[] = [];
   const refs = new Map<Alias, LineRef>();
   const words = new Map<Alias, ReadLine>();
+  const positions = new Map<Alias, number>();
   let block = 1;
   for (const [index, text] of lines.entries()) {
     if (text.trim() === '') {
@@ -86,11 +92,13 @@ export async function pastedPaper(text: string, hash: Hash): Promise<AgentPaper>
     };
     const cell = cellOf(1, line);
     refs.set(cell.alias, line.id);
+    positions.set(cell.alias, positions.size);
     words.set(cell.alias, line);
     rows.push({ page: 1, block: `b${block}`, cells: [cell] });
   }
   const digest = await hash(JSON.stringify(rows));
-  return { rows, refs, words, unread: 0, digest };
+  const dateOrder = inferDateOrder([{ pageId: 'pasted', reading: 1, lines: [...words.values()], gaps: [], hidden: 'none' }]);
+  return { rows, refs, words, positions, dateOrder, unread: 0, digest };
 }
 
 /** Limits each Reader request to whole rows while retaining the document's overall coverage. */

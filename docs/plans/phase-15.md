@@ -493,7 +493,7 @@ export interface RunLimits { turns: number; research: number; questions: number;
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
 ### Task 2: Lines out, checked record in
-The local Reader input adapter is implemented for OCR pages and pasted text. The tests check visual receipt rows, separate prose columns, coverage, source references and whole-row batches. Redaction and checked model records remain part of this task.
+The local Reader adapter, redaction preview, value parser and record checker are implemented. The tests cover receipt rows, prose columns, source references, hidden lines, invented values, ambiguous dates and exact receipt sums across batches. Model label review belongs to Task 4, and consent and phone integration belong to Task 7.
 
 **Files:** create `packages/core/src/agent/paper.ts`, `packages/core/src/agent/hide.ts`, `packages/core/src/agent/record.ts`, `packages/core/src/reading/parse-value.ts`, tests `agent-paper.test.ts`, `agent-hide.test.ts`, `agent-record.test.ts`; change `reading/claims.ts` (`extractFromText` and what it needs move out in one piece, nothing else changes), `reading/layout.ts` (export `groupRows`), `agent/index.ts`.
 
@@ -512,7 +512,7 @@ joinRecords(parts: readonly CheckedRecord[]): CheckedRecord
 - [ ] Failing tests: item and price on two OCR lines land in one row; a notice with two columns of text is not joined across; an unread line keeps its place as ▨; an alias always leads back to its line; pasted text gives the same shape; a part never cuts a row, and joined parts equal the whole.
 - [ ] Failing tests for `Hider`: phone, e-mail, Aadhaar, PAN, card, UPI, account and vehicle number, also with spaces and in Hindi digits; amounts, dates and years stay; the same number gets the same name in the paper and in a question; `back` gives the exact original; a hidden line is gone from every part.
 - [ ] Failing tests for `checkRecord`: a value that is not on the cited line is removed and counted; "1,392.40", "Rs. 1392.40", "१,३९२.४०" are the same amount; "1,00,000" is one lakh; "up to ₹500", "about 10%" and "not ₹500" are not plain values; 03/04/2027 has two readings, and one when 25/04/2027 stands on the same paper; `30/12/26` and `30-Dec-26` are 30 December 2026, marked as assumed; a doubt beside the value does not touch it, one on it does; a sum over a table column that fits, one that does not, one with a doubtful cell and one with an unread cell; `null`, text, a deep object and 10,000 fields are refused without a crash; the text of an instruction can only become a quote.
-- [ ] Build it. All reading tests still pass unchanged. Commit.
+- [x] Build it. All reading tests still pass unchanged. Commit.
 
 ### Task 3: The calculator
 **Files:** create `packages/core/src/agent/calculate.ts`, `packages/core/src/multiply.ts` (exact product and quotient, since `values.ts` is frozen), `packages/core/test/agent-calculate.test.ts`; change `rules.ts` with its test, `agent/index.ts`.
