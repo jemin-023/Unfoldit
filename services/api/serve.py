@@ -2,6 +2,7 @@
 
 uv run python serve.py            all three
 uv run python serve.py --quiet    without the worker, so that no site is asked
+uv run python serve.py --assistant    also read-only public records for an assistant on this PC, on 127.0.0.1:8767
 
 Only 8765 may ever be given to a tunnel.
 """
@@ -39,6 +40,13 @@ def main() -> None:
     staff = uvicorn.Server(uvicorn.Config(staff_main.app, host="127.0.0.1", port=8766, log_level="warning", access_log=False))
     staff.install_signal_handlers = lambda: None
     threading.Thread(target=staff.run, daemon=True).start()
+    if "--assistant" in sys.argv:
+        from app.assistant_main import app as assistant
+
+        helper = uvicorn.Server(uvicorn.Config(assistant, host="127.0.0.1", port=8767, log_level="warning", access_log=False))
+        helper.install_signal_handlers = lambda: None
+        threading.Thread(target=helper.run, daemon=True).start()
+        print("Assistants: http://127.0.0.1:8767/mcp   (public records, read only)", flush=True)
     print("Updates: http://127.0.0.1:8765   Review: http://127.0.0.1:8766   (Ctrl+C stops both)", flush=True)
     try:
         uvicorn.run(public, host="127.0.0.1", port=8765, log_level="warning", access_log=False)

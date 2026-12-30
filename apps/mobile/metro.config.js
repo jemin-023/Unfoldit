@@ -1,6 +1,8 @@
 const { getDefaultConfig } = require('expo/metro-config');
 const path = require('node:path');
 
+// Words that no speaker has approved are offered only in the self-test app.
+process.env.EXPO_PUBLIC_DRAFTS = process.env.UNFOLDIT_SELFTEST === '1' ? '1' : '0';
 const config = getDefaultConfig(__dirname);
 // Public builds get an empty stand-in, so the proof and export screens are not in them at all.
 const diagnostics = path.join(__dirname, 'src', 'diagnostics', process.env.UNFOLDIT_PUBLIC === '1' ? 'absent.ts' : 'index.tsx');

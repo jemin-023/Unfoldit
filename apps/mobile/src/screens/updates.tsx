@@ -1,4 +1,5 @@
 /** What was checked, when, and what it meant for each case. "Checked, no changes" and "unable to check" never look the same. */
+import { noteLanguage } from '../i18n/languages';
 import type { Cursor, Scenario, UpdateLogRow } from '@unfoldit/store';
 import { DEMO_BUNDLE, PUBLIC_BUNDLE, releaseLine } from '@unfoldit/core';
 import { Fragment, useEffect, useState } from 'react';
@@ -52,7 +53,7 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
               <Strong>{title(r)}</Strong>
               {r.event.simulated && <Status sign="!" words={t('demo.madeUp')} />}
               <Status sign={r.outcome === 'reviewed' ? '●' : '○'} words={t(r.outcome === 'reviewed' ? 'updates.reviewed' : 'updates.irrelevant')} />
-              <Body>{r.release.note[language]}</Body>
+              <Body>{r.release.note[noteLanguage(language)]}</Body>
             </Tap>
             {/* The fixed public note only. The case beside it is private and is not said. Once per release. */}
             {all.findIndex((x) => x.release.id === r.release.id) === i && <Listen id={`listen-${r.release.id}`} about="public" label={`${t('listen.open')} · ${r.release.title}`} what={`release/${r.release.id}/${r.event.digest}`} lines={(l) => { const x = releaseLine({ id: r.release.id, digest: r.event.digest, note: r.release.note }, l, SCRIPT, RECORDINGS); return x ? [x] : []; }} />}

@@ -1,37 +1,14 @@
 """The public side. This is the only part that may ever be reached from outside this PC."""
 
 import time
-from collections import deque
 
 from fastapi import FastAPI, Request, Response
 
 from .backup import router as backup
+from .limit import Limit
 from .publisher import router
 from .speech import router as speech
-
-EACH, ALL, WINDOW = 60, 600, 60.0
-
-
-class Limit:
-    """How often in the last minute, by address and in total. Kept in memory only and never written down."""
-
-    def __init__(self, each: int = EACH, all: int = ALL) -> None:
-        self.most_each, self.most_all = each, all
-        self.all: deque[tuple[float, str]] = deque()
-        self.each: dict[str, int] = {}
-
-    def allows(self, who: str, now: float) -> bool:
-        while self.all and self.all[0][0] <= now - WINDOW:
-            _, old = self.all.popleft()
-            self.each[old] -= 1
-            if not self.each[old]:
-                del self.each[old]
-        if len(self.all) >= self.most_all or self.each.get(who, 0) >= self.most_each:
-            return False
-        self.all.append((now, who))
-        self.each[who] = self.each.get(who, 0) + 1
-        return True
-
+from .status import router as status
 
 app = FastAPI(title="UnfoldIt API", version="0.0.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.state.limit = Limit()
@@ -53,6 +30,7 @@ async def limited(request: Request, go):
 app.include_router(router)
 app.include_router(speech)
 app.include_router(backup)
+app.include_router(status)
 
 
 @app.get("/health")

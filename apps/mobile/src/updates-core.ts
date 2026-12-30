@@ -8,6 +8,7 @@ import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice } from './case/build.ts';
 import { isReplay, takeIn } from './case/text.ts';
 import { reach, type Reach } from './reach.ts';
+import type { Told } from './status-core.ts';
 
 export type Get = (path: string) => Promise<string>;
 export type Digest = (text: string) => Promise<{ sha256: string; bytes: number }>;
@@ -153,6 +154,8 @@ export class Updates {
   async missed(vault: Vault, bundle: string = PUBLIC_BUNDLE): Promise<Awaited<ReturnType<Vault['missed']>>> { return vault.missed(bundle, await gapsOf(await this.db(), bundle)); }
   /** What everybody has been told so far. A new text is compared with this from the start. */
   async here(): Promise<EventRecord[]> { return (await received(await this.db(), PUBLIC_BUNDLE)).filter((e) => reach(e, null) !== 'leave'); }
+  /** Every public update that is here, also a new edition that no paper takes in, and whether none in between is missing. */
+  async told(bundle: string = PUBLIC_BUNDLE): Promise<Told> { const db = await this.db(); return { events: (await received(db, bundle)).map((e) => ({ ...e.event, published: e.release.published })), complete: (await gapsOf(db, bundle)).length === 0 }; }
   /** The list a case listens to. A demo has one of its own, and so has a test. */
   bundleOf(c: Pick<OpenCase, 'scenarioId'>): string { return isReplay(c) && this.testBundle ? this.testBundle : PUBLIC_BUNDLE; }
   async pausedWaiting(vault: Vault): Promise<number> {

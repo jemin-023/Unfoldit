@@ -1,4 +1,5 @@
 /** The Listen bar. Every line is on the screen as text, whether or not it can be heard. */
+import { noteLanguage } from './i18n/languages';
 import { stillPublic, type PublicLine, type SpeechLanguage, type SpeechLine } from '@unfoldit/core';
 import approvalFile from '@unfoldit/fixtures/speech/voice-approvals.json' with { type: 'json' };
 import gone from '@unfoldit/fixtures/speech/withdrawn.json' with { type: 'json' };
@@ -64,7 +65,7 @@ interface Props {
 }
 export function Listen({ id, what, label, about, lines, onHeard }: Props) {
   const { t, language: own } = useApp(), me = useId(), open = useOwner() === me, l = useListener();
-  const [language, setLanguage] = useState<SpeechLanguage>(own), [ask, setAsk] = useState(false), states = useVoiceStates(open && about === 'private');
+  const [language, setLanguage] = useState<SpeechLanguage>(noteLanguage(own)), [ask, setAsk] = useState(false), states = useVoiceStates(open && about === 'private');
   const ready = about === 'public' || states !== null, key = `${what}@${language}@${about === 'private' ? JSON.stringify(states) : ''}`;
   const made = open && ready ? (about === 'public' ? publicWays(lines(language) as readonly PublicLine[]) : privateWays(lines(language), states)) : [];
   useEffect(() => {

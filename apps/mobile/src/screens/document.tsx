@@ -1,7 +1,10 @@
 /** One saved paper: Answer, Evidence, Plan and History. Private pages are drawn natively via SealedPage, never as base64. */
+import { noteLanguage } from '../i18n/languages';
 import { mainClaim, type DocumentView, type Finding, type LineRef, type PageBox, type ReadClaim, type ReadLine } from '@unfoldit/core';
 import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { addStep, claimStep } from '../case/plan';
+import { AskCard, type Asking } from './ask';
+import { DatesCard } from './dates';
 import { PlanPart } from './plan';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -89,6 +92,7 @@ export function DocumentCase({
   const { t, date, language } = useApp(), titleOf = useTitle(), { width } = useWindowDimensions();
   const [tab, setTab] = useState<View4>('answer');
   const [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
+  const [asking, setAsking] = useState<Asking>({ typed: '', asked: null });
   const [pageIdx, setPageIdx] = useState(0);
   const [selectedLine, setSelectedLine] = useState<LineRef | null>(null);
   const [wide, setWide] = useState(false);
@@ -191,7 +195,7 @@ export function DocumentCase({
             <Card key={e.key} id={`doc-news-${i}`} tone="attention" eyebrow={t('doc.news')}>
               <Strong>{e.release.title}</Strong>
               <Body>{t('doc.newsDate', { date: date(e.release.published) })}</Body>
-              <Body>{e.release.note[language]}</Body>
+              <Body>{e.release.note[noteLanguage(language)]}</Body>
               <Status sign="?" words={t('doc.newsLimit')} />
             </Card>
           ))}
@@ -230,6 +234,8 @@ export function DocumentCase({
               {meaning.length > 6 && <Body>{t('doc.meaningMore', { count: meaning.length - 6 })}</Body>}
             </Card>
           )}
+
+          <AskCard view={view} pages={pages} asking={asking} set={setAsking} open={jumpToLine} />
 
           <Card id="doc-not-decision" tone="card">
             <Status sign="○" words={t('doc.notDecision')} />
@@ -484,7 +490,7 @@ export function DocumentCase({
         </>
       )}
 
-      {tab === 'plan' && <DocumentPlan view={view} c={c} pages={pages} live={live} />}
+      {tab === 'plan' && <DocumentPlan view={view} c={c} pages={pages} live={live} open={jumpToLine} />}
 
       {tab === 'history' && (
         <DocumentHistory
@@ -522,7 +528,7 @@ function MatchCard({ m: { page, match }, many }: { m: PageMatch; many: boolean }
   );
 }
 
-function DocumentPlan({ view, c, pages, live }: { view: DocumentView; c: OpenCase; pages: readonly PaperPage[]; live: boolean }) {
+function DocumentPlan({ view, c, pages, live, open }: { view: DocumentView; c: OpenCase; pages: readonly PaperPage[]; live: boolean; open: (line: LineRef) => void }) {
   const { t } = useApp(), { busy, message, work } = useWork(), [added, setAdded] = useState(0);
   const dates = view.claims.filter((cl) => cl.kind === 'date');
   const add = (d: ReadClaim) => work(async () => {
@@ -548,7 +554,7 @@ function DocumentPlan({ view, c, pages, live }: { view: DocumentView; c: OpenCas
           ))
         )}
       </Card>
-      {live && <PlanPart key={added} c={c} />}
+      {live ? <PlanPart key={added} c={c} view={view} openDate={open} /> : <DatesCard view={view} steps={[]} facts={{}} open={open} />}
     </>
   );
 }

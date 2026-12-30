@@ -7,7 +7,8 @@ import pytest
 
 from app.db import open_db
 from app.fetch import Fetched
-from app.main import Limit, app
+from app.limit import Limit
+from app.main import app
 from app.registry import load_registry, source_of
 
 RAW = Path(__file__).resolve().parents[3] / "packages" / "fixtures" / "raw"
