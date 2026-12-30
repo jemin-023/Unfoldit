@@ -1,6 +1,6 @@
 // The permissions a finished app must have and may have. One list, used by check-apk.mjs and by the PowerShell check.
 const REQUIRED = ['android.permission.USE_BIOMETRIC']; // without it Android refuses the unlock prompt
-const ALLOWED = [...REQUIRED, 'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.FOREGROUND_SERVICE', 'android.permission.CAMERA', 'android.permission.POST_NOTIFICATIONS']; // CAMERA: pictures are taken inside the app and stay in memory
+const ALLOWED = [...REQUIRED, 'android.permission.INTERNET', 'android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.FOREGROUND_SERVICE', 'android.permission.CAMERA', 'com.google.android.c2dm.permission.RECEIVE', 'android.permission.POST_NOTIFICATIONS']; // CAMERA: pictures are taken inside the app and stay in memory
 
 /** One sentence per problem, or an empty list. */
 export function permissionProblems(permissions: readonly string[], appId: string): string[] {

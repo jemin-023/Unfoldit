@@ -48,3 +48,14 @@ test('when a look is due, and when background checks seem to be stopped', () => 
   assert.deepEqual([isDue(null, now), isDue('2026-12-30T09:59:00Z', now), isDue('2026-12-30T09:59:01Z', now)], [true, true, false]);
   assert.deepEqual([isAsleep(null, now), isAsleep('2026-12-29T10:00:00Z', now), isAsleep('2026-12-29T10:00:01Z', now)], [true, true, false]);
 });
+
+test('push hints: left out without settings, and a hint only says "look now"', () => {
+  const at = (p: string) => readFileSync(new URL(`../modules/vault/android/${p}`, import.meta.url), 'utf8');
+  const plain = at('src/nopush/java/com/unfoldit/vault/Hints.kt'), push = at('src/push/java/com/unfoldit/vault/Hints.kt'), xml = at('src/push/service.xml');
+  assert.doesNotMatch(plain, /com\.google|firebase\./);
+  // Neither what is in the message nor the phone's push address is ever read.
+  assert.doesNotMatch(push, /message\.|onNewToken|getToken|\.token\b/);
+  for (const off of ['firebase_messaging_auto_init_enabled', 'delivery_metrics_exported_to_big_query_enabled', 'firebase_data_collection_default_enabled']) assert.match(xml, new RegExp(`${off}" android:value="false"`));
+  assert.match(xml, /FirebaseInitProvider" tools:node="remove"/);
+  assert.match(at('build.gradle'), /if \(push\) implementation 'com\.google\.firebase:firebase-messaging:/);
+});

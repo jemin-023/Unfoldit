@@ -71,7 +71,7 @@ class VaultModule : Module() {
     // Checks while the app is closed. Every function here takes list names and settings only, never anything about a paper.
     Function("scheduleChecks") { o: Map<String, Any?> -> checks.set(o["on"] as Boolean, o["unmeteredOnly"] as Boolean, (o["bundles"] as List<*>).map { it as String }, o["words"] as String) }
     Function("listenTo") { bundles: List<String> -> checks.listenTo(bundles) }
-    Function("checks") { mapOf("decided" to checks.decided, "on" to checks.on, "unmeteredOnly" to checks.unmeteredOnly, "bundles" to checks.bundles, "announced" to checks.announced) }
+    Function("checks") { mapOf("decided" to checks.decided, "on" to checks.on, "unmeteredOnly" to checks.unmeteredOnly, "bundles" to checks.bundles, "announced" to checks.announced, "push" to Hints.AVAILABLE) }
     Function("checkSoon") { delaySeconds: Int -> checks.soon(delaySeconds.toLong()) }
     AsyncFunction("readInbox") { bundle: String -> checks.inbox.read(bundle) }
     AsyncFunction("clearInbox") { bundle: String -> checks.inbox.clear(bundle) }

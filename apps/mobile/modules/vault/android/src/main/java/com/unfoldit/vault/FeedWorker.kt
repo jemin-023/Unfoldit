@@ -85,6 +85,7 @@ internal class Checks(private val context: Context) {
     require(bundles.isNotEmpty() && bundles.all(Inbox.BUNDLE::matches)) { "not a list name" }
     store.edit().putBoolean("on", on).putBoolean("unmetered", unmeteredOnly).putString("bundles", bundles.joinToString(" ")).putString("words", words.take(120)).commit()
     val work = WorkManager.getInstance(context)
+    Hints.follow(context, on)
     if (!on) { work.cancelUniqueWork(EVERY); work.cancelUniqueWork(SOON); UpdateNotice.remove(context); inbox.clearAll(); return }
     work.enqueueUniquePeriodicWork(EVERY, ExistingPeriodicWorkPolicy.UPDATE, PeriodicWorkRequest.Builder(FeedWorker::class.java, 6, TimeUnit.HOURS)
       .setConstraints(needs()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES).build())

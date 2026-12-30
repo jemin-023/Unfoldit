@@ -45,7 +45,7 @@ export function BackgroundCard({ offer }: { offer?: boolean }) {
   if (offer && c.decided) return null;
   if (offer) return (
     <Card id="background-offer" tone="attention" title={t('back.title')}>
-      <Body>{t('back.text')}</Body><Body>{t('back.noticeText')}</Body>
+      <Body>{t('back.text')}</Body>{c.push && <Body>{t('back.push')}</Body>}<Body>{t('back.noticeText')}</Body>
       <Row>
         <Button id="background-yes" label={t('back.yes')} disabled={busy} onPress={() => work(async () => { set(true); if (native.noticeState() === 'not-asked') setNotice(await native.askNotice()); })} />
         <Button id="background-no" quiet label={t('back.no')} disabled={busy} onPress={() => set(false)} />
@@ -56,7 +56,7 @@ export function BackgroundCard({ offer }: { offer?: boolean }) {
     <Card id="background" title={t('back.title')}>
       <Status id="background-state" sign={c.on ? '✓' : '○'} words={t(c.on ? 'back.isOn' : 'back.isOff')} />
       <Button id="background-switch" {...(c.on ? { quiet: true } : {})} label={t(c.on ? 'back.turnOff' : 'back.turnOn')} disabled={busy} onPress={() => set(!c.on)} />
-      <Body>{t('back.text')}</Body>
+      <Body>{t('back.text')}</Body>{c.push && <Body>{t('back.push')}</Body>}
       {c.on && <>
         <Button id="background-wifi" quiet label={`${c.unmeteredOnly ? '☑' : '☐'} ${t('back.wifi')}`} onPress={() => set(true, !c.unmeteredOnly)} />
         <Strong>{t('back.lastLook')}</Strong><Body id="background-look">{look ? `${moment(look.at)} · ${t(`back.look.${look.result}`)}` : t('fresh.never')}</Body>
