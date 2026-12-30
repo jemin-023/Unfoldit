@@ -1,0 +1,109 @@
+{
+  "frozen": "ba2e0075bd42294c1b93907208323b56fae142d8",
+  "ais": [
+    "ChatGPT",
+    "Gemini Helium",
+    "Gemini Neon"
+  ],
+  "checks": [
+    {
+      "name": "Drafts",
+      "value": "12",
+      "bar": "at least 8",
+      "ok": true
+    },
+    {
+      "name": "Clear uses",
+      "value": "10",
+      "bar": "at least 20",
+      "ok": false
+    },
+    {
+      "name": "\"No link\" uses",
+      "value": "338",
+      "bar": "at least 12",
+      "ok": true
+    },
+    {
+      "name": "Unclear uses",
+      "value": "0",
+      "bar": "at least 8",
+      "ok": false
+    },
+    {
+      "name": "Unclear, group missing",
+      "value": "0",
+      "bar": "at least 4",
+      "ok": false
+    },
+    {
+      "name": "Wrong automatic links",
+      "value": "1",
+      "bar": "0",
+      "ok": false
+    },
+    {
+      "name": "Clear uses linked to the exact claim",
+      "value": "0 of 10 (0%)",
+      "bar": "at least 70%",
+      "ok": false
+    },
+    {
+      "name": "Clear uses called \"no link\"",
+      "value": "0 of 10 (0%)",
+      "bar": "at most 10%",
+      "ok": true
+    },
+    {
+      "name": "Group missing, but dismissed",
+      "value": "0",
+      "bar": "0",
+      "ok": true
+    },
+    {
+      "name": "Other unclear uses dismissed",
+      "value": "0",
+      "bar": "at most 1",
+      "ok": true
+    }
+  ],
+  "table": {
+    "clear": {
+      "correct": 0,
+      "wrong": 0,
+      "not-sure": 10,
+      "no-link": 0,
+      "missing": 0
+    },
+    "no-link": {
+      "correct": 0,
+      "wrong": 1,
+      "not-sure": 319,
+      "no-link": 10,
+      "missing": 8
+    },
+    "group-missing": {
+      "correct": 0,
+      "wrong": 0,
+      "not-sure": 0,
+      "no-link": 0,
+      "missing": 0
+    },
+    "unclear": {
+      "correct": 0,
+      "wrong": 0,
+      "not-sure": 0,
+      "no-link": 0,
+      "missing": 0
+    }
+  },
+  "extra": 0,
+  "passed": false,
+  "enough": false,
+  "adjudication": {
+    "decisions": "1N 2N 3N 4A18 5A21 6B18 7B21 8N 9N 10N 11N 12N 13N",
+    "by": "Codex",
+    "userDelegated": true,
+    "count": 13
+  }
+}

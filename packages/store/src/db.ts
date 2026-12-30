@@ -1,5 +1,5 @@
 /** The smallest database interface the app needs, and one connection that does one thing at a time. */
-export type Param = string | number | null;
+export type Param = string | number | null | Uint8Array;
 export type Row = Record<string, Param>;
 /** What a database library has to offer. On the phone it is SQLCipher, in tests Node's own SQLite. */
 export interface Raw {

@@ -8,6 +8,7 @@ import type { Key } from './i18n';
 import { CaseScreen } from './screens/case';
 import { Cases } from './screens/cases';
 import { waitingExport } from './export';
+import { waitingFile } from './office';
 import { Home } from './screens/home';
 import { Intake } from './screens/intake';
 import { PaperIntake } from './screens/paper';
@@ -21,7 +22,7 @@ import { reviewAfterUnlock, savePublic } from './updates';
 
 const TABS = ['home', 'cases', 'updates', 'settings'] as const;
 type Tab = (typeof TABS)[number];
-export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; shared?: string } | { at: 'paper'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
+export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; shared?: string; file?: true } | { at: 'paper'; draftId?: string } | { at: 'proof' } | { at: 'engine' };
 
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
@@ -47,7 +48,7 @@ function Frame() {
 
 function Open() {
   const { t } = useApp(), { fontScale } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(); return id ? { at: 'case', id } : null; });
+  const [tab, setTab] = useState<Tab>('home'), [route, setRoute] = useState<Route | null>(() => { const id = waitingExport(), file = waitingFile(); return file ? ('caseId' in file ? { at: 'case', id: file.caseId } : { at: 'add', file: true }) : id ? { at: 'case', id } : null; });
   const back = useCallback(() => setRoute(null), []);
 
   // Files that no draft names any more are wiped now, because only an open vault knows them.
@@ -67,7 +68,7 @@ function Open() {
     <>
       <View style={s.fill}>
         {route?.at === 'case' ? <CaseScreen key={route.id} id={route.id} back={back} />
-          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} {...(route.shared ? { shared: route.shared } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
+          : route?.at === 'add' ? <Intake {...(route.draftId ? { draftId: route.draftId } : {})} {...(route.shared ? { shared: route.shared } : {})} {...(route.file ? { file: true } : {})} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'paper' ? <PaperIntake {...(route.draftId ? { draftId: route.draftId } : { start: 'waiting' as const })} back={back} open={(id) => setRoute({ at: 'case', id })} />
             : route?.at === 'proof' ? <ProofScreen /> : route?.at === 'engine' ? <EngineScreen />
               : tab === 'home' ? <Home go={setRoute} /> : tab === 'cases' ? <Cases go={setRoute} /> : tab === 'updates' ? <UpdatesScreen go={setRoute} /> : <Settings go={setRoute} />}

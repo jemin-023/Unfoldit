@@ -1,0 +1,1637 @@
+{
+ "note": "Public releases, typed in by hand for the unseen test of Phase 6. Each figure was checked against its sentence on the page.",
+ "pairs": [
+  [
+   "ons-smoking-2022",
+   "ons-smoking-2023"
+  ],
+  [
+   "ncmp-2023",
+   "ncmp-2024"
+  ]
+ ],
+ "sources": [
+  {
+   "id": "ons-smoking-2023",
+   "synthetic": false,
+   "title": "Adult smoking habits in the UK: 2023",
+   "publisher": "Office for National Statistics",
+   "published": "2024-10-01",
+   "observed": "2026-12-30",
+   "names": [
+    "Adult smoking habits in the UK",
+    "Annual Population Survey",
+    "APS",
+    "Office for National Statistics",
+    "ONS",
+    "Opinions and Lifestyle Survey",
+    "OPN"
+   ],
+   "identifiers": [
+    "adultsmokinghabitsingreatbritain/2023"
+   ],
+   "period": {
+    "label": "2023",
+    "year": 2023,
+    "month": null
+   },
+   "geography": "United Kingdom",
+   "geographyNames": [
+    "UK",
+    "United Kingdom",
+    "Great Britain",
+    "GB"
+   ],
+   "method": "Annual Population Survey and Opinions and Lifestyle Survey",
+   "methodNames": [
+    "Annual Population Survey",
+    "APS"
+   ],
+   "metrics": {
+    "smoking": {
+     "label": "Share of people who smoke",
+     "words": [
+      [
+       "smoking prevalence",
+       "prevalence of smoking",
+       "current smokers",
+       "current smoker",
+       "smoked cigarettes",
+       "smoke cigarettes",
+       "smoking rate",
+       "smoking rates",
+       "smoke",
+       "smoked",
+       "smoker",
+       "smokers",
+       "smoking"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "vaping": {
+     "label": "Share of people who use an e-cigarette daily or occasionally",
+     "words": [
+      [
+       "e-cigarette",
+       "e-cigarettes",
+       "vape",
+       "vapes",
+       "vaped",
+       "vaping",
+       "vapers"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "vaping-daily": {
+     "label": "Share of people who use an e-cigarette daily",
+     "words": [
+      [
+       "e-cigarette",
+       "e-cigarettes",
+       "vape",
+       "vapes",
+       "vaped",
+       "vaping",
+       "vapers"
+      ],
+      [
+       "daily",
+       "every day"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "want-to-quit": {
+     "label": "Share of current smokers who intend to quit",
+     "words": [
+      [
+       "quit",
+       "quitting",
+       "stop smoking",
+       "give up"
+      ],
+      [
+       "intend",
+       "intended",
+       "intending",
+       "intention",
+       "want",
+       "wanted"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    }
+   },
+   "groups": {
+    "all": {
+     "label": "all adults in the UK",
+     "whole": true,
+     "names": [
+      "all adults",
+      "all adults in the uk",
+      "uk average",
+      "uk prevalence",
+      "uk population",
+      "adults in the uk",
+      "uk adults",
+      "adult population"
+     ],
+     "plainNames": [
+      "adults",
+      "uk",
+      "united kingdom",
+      "great britain"
+     ]
+    },
+    "england": {
+     "label": "adults in England",
+     "names": [
+      "england",
+      "english adults",
+      "england average"
+     ]
+    },
+    "wales": {
+     "label": "adults in Wales",
+     "names": [
+      "wales",
+      "welsh adults"
+     ]
+    },
+    "scotland": {
+     "label": "adults in Scotland",
+     "names": [
+      "scotland",
+      "scottish adults"
+     ]
+    },
+    "ni": {
+     "label": "adults in Northern Ireland",
+     "names": [
+      "northern ireland"
+     ]
+    },
+    "men": {
+     "label": "men",
+     "names": [
+      "men",
+      "males",
+      "male"
+     ]
+    },
+    "women": {
+     "label": "women",
+     "names": [
+      "women",
+      "females",
+      "female"
+     ]
+    },
+    "young": {
+     "label": "people aged 18 to 24",
+     "names": [
+      "aged 18 to 24",
+      "18 to 24 year olds",
+      "18-24 year olds",
+      "aged 18-24",
+      "18 to 24"
+     ]
+    },
+    "age-25-34": {
+     "label": "people aged 25 to 34",
+     "names": [
+      "aged 25 to 34",
+      "25 to 34 year olds",
+      "25-34 year olds",
+      "aged 25-34",
+      "25 to 34"
+     ]
+    },
+    "old": {
+     "label": "people aged 65 and over",
+     "names": [
+      "aged 65 years and over",
+      "aged 65 and over",
+      "65 and over",
+      "over 65s"
+     ]
+    },
+    "age-16-24": {
+     "label": "people aged 16 to 24",
+     "names": [
+      "aged 16 to 24",
+      "16 to 24 year olds",
+      "16-24 year olds",
+      "aged 16-24",
+      "16 to 24"
+     ]
+    },
+    "unemployed": {
+     "label": "unemployed people",
+     "names": [
+      "unemployed"
+     ]
+    },
+    "employed": {
+     "label": "people in paid employment",
+     "names": [
+      "in paid employment",
+      "paid employment",
+      "employed"
+     ]
+    },
+    "inactive": {
+     "label": "economically inactive people",
+     "names": [
+      "economically inactive"
+     ]
+    },
+    "manual": {
+     "label": "people in routine and manual occupations",
+     "names": [
+      "routine and manual occupations",
+      "routine and manual workers",
+      "routine and manual jobs",
+      "routine and manual"
+     ]
+    },
+    "managers": {
+     "label": "people in managerial and professional occupations",
+     "names": [
+      "managerial and professional occupations",
+      "managerial and professional"
+     ]
+    },
+    "no-qualifications": {
+     "label": "people with no qualifications",
+     "names": [
+      "no qualifications",
+      "without qualifications"
+     ]
+    },
+    "degree": {
+     "label": "people with a degree",
+     "names": [
+      "degree or equivalent",
+      "with a degree",
+      "degree"
+     ]
+    }
+   },
+   "excerpt": [
+    "Main points; Sections 3, 5, 6 and 7."
+   ],
+   "claims": [
+    {
+     "metric": "smoking",
+     "group": "all",
+     "value": "11.9",
+     "anchor": "In 2023, 11.9% of adults aged 18 years or over (6.0 million people) were current smokers"
+    },
+    {
+     "metric": "smoking",
+     "group": "england",
+     "value": "11.6",
+     "anchor": "England was 11.6%"
+    },
+    {
+     "metric": "smoking",
+     "group": "wales",
+     "value": "12.6",
+     "anchor": "Wales was 12.6%"
+    },
+    {
+     "metric": "smoking",
+     "group": "scotland",
+     "value": "13.5",
+     "anchor": "Scotland was 13.5%"
+    },
+    {
+     "metric": "smoking",
+     "group": "ni",
+     "value": "13.3",
+     "anchor": "Northern Ireland was 13.3%"
+    },
+    {
+     "metric": "smoking",
+     "group": "men",
+     "value": "13.7",
+     "anchor": "Around 3.4 million men (13.7%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "women",
+     "value": "10.1",
+     "anchor": "around 2.6 million women (10.1%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "age-25-34",
+     "value": "14.0",
+     "anchor": "those aged 25 to 34 years were most likely to smoke (14.0%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "old",
+     "value": "8.2",
+     "anchor": "those aged 65 years and over were least likely to smoke (8.2%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "young",
+     "value": "9.8",
+     "anchor": "between 2011 (25.7%) and 2023 (9.8%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "unemployed",
+     "value": "19.7",
+     "anchor": "a higher proportion of current smokers (19.7%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "employed",
+     "value": "11.4",
+     "anchor": "in paid employment (11.4%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "inactive",
+     "value": "12.2",
+     "anchor": "economically inactive (12.2%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "manual",
+     "value": "20.2",
+     "anchor": "20.2% were current smokers, compared with 7.9%"
+    },
+    {
+     "metric": "smoking",
+     "group": "managers",
+     "value": "7.9",
+     "anchor": "7.9% of “managerial and professional occupations”"
+    },
+    {
+     "metric": "smoking",
+     "group": "no-qualifications",
+     "value": "27.4",
+     "anchor": "Of people who had no qualifications, 27.4% were current smokers in 2023"
+    },
+    {
+     "metric": "smoking",
+     "group": "degree",
+     "value": "5.8",
+     "anchor": "had the lowest percentage of current smokers (5.8%)"
+    },
+    {
+     "metric": "vaping",
+     "group": "all",
+     "value": "9.8",
+     "anchor": "Around 5.1 million adults aged 16 years and over (9.8%) currently use an e-cigarette"
+    },
+    {
+     "metric": "vaping",
+     "group": "men",
+     "value": "11.0",
+     "anchor": "men (11.0%), compared with women (8.5%)"
+    },
+    {
+     "metric": "vaping",
+     "group": "women",
+     "value": "8.5",
+     "anchor": "men (11.0%), compared with women (8.5%)"
+    },
+    {
+     "metric": "vaping",
+     "group": "age-16-24",
+     "value": "15.8",
+     "anchor": "people aged 16 to 24 years (15.8%)"
+    },
+    {
+     "metric": "vaping-daily",
+     "group": "all",
+     "value": "5.9",
+     "anchor": "An estimated 5.9% of people aged 16 years and over in Great Britain reported using an e-cigarette daily"
+    },
+    {
+     "metric": "want-to-quit",
+     "group": "all",
+     "value": "55.9",
+     "anchor": "Of the people who currently smoked in 2023, 55.9% intended to quit smoking"
+    }
+   ]
+  },
+  {
+   "id": "ons-smoking-2022",
+   "synthetic": false,
+   "title": "Adult smoking habits in the UK: 2022",
+   "publisher": "Office for National Statistics",
+   "published": "2023-09-05",
+   "observed": "2026-12-30",
+   "names": [
+    "Adult smoking habits in the UK",
+    "Annual Population Survey",
+    "APS",
+    "Office for National Statistics",
+    "ONS",
+    "Opinions and Lifestyle Survey",
+    "OPN"
+   ],
+   "identifiers": [
+    "adultsmokinghabitsingreatbritain/2022"
+   ],
+   "period": {
+    "label": "2022",
+    "year": 2022,
+    "month": null
+   },
+   "geography": "United Kingdom",
+   "geographyNames": [
+    "UK",
+    "United Kingdom",
+    "Great Britain",
+    "GB"
+   ],
+   "method": "Annual Population Survey and Opinions and Lifestyle Survey",
+   "methodNames": [
+    "Annual Population Survey",
+    "APS"
+   ],
+   "metrics": {
+    "smoking": {
+     "label": "Share of people who smoke",
+     "words": [
+      [
+       "smoking prevalence",
+       "prevalence of smoking",
+       "current smokers",
+       "current smoker",
+       "smoked cigarettes",
+       "smoke cigarettes",
+       "smoking rate",
+       "smoking rates",
+       "smoke",
+       "smoked",
+       "smoker",
+       "smokers",
+       "smoking"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "vaping": {
+     "label": "Share of people who use an e-cigarette daily or occasionally",
+     "words": [
+      [
+       "e-cigarette",
+       "e-cigarettes",
+       "vape",
+       "vapes",
+       "vaped",
+       "vaping",
+       "vapers"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "vaping-daily": {
+     "label": "Share of people who use an e-cigarette daily",
+     "words": [
+      [
+       "e-cigarette",
+       "e-cigarettes",
+       "vape",
+       "vapes",
+       "vaped",
+       "vaping",
+       "vapers"
+      ],
+      [
+       "daily",
+       "every day"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    },
+    "want-to-quit": {
+     "label": "Share of current smokers who intend to quit",
+     "words": [
+      [
+       "quit",
+       "quitting",
+       "stop smoking",
+       "give up"
+      ],
+      [
+       "intend",
+       "intended",
+       "intending",
+       "intention",
+       "want",
+       "wanted"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    }
+   },
+   "groups": {
+    "all": {
+     "label": "all adults in the UK",
+     "whole": true,
+     "names": [
+      "all adults",
+      "all adults in the uk",
+      "uk average",
+      "uk prevalence",
+      "uk population",
+      "adults in the uk",
+      "uk adults",
+      "adult population"
+     ],
+     "plainNames": [
+      "adults",
+      "uk",
+      "united kingdom",
+      "great britain"
+     ]
+    },
+    "england": {
+     "label": "adults in England",
+     "names": [
+      "england",
+      "english adults",
+      "england average"
+     ]
+    },
+    "wales": {
+     "label": "adults in Wales",
+     "names": [
+      "wales",
+      "welsh adults"
+     ]
+    },
+    "scotland": {
+     "label": "adults in Scotland",
+     "names": [
+      "scotland",
+      "scottish adults"
+     ]
+    },
+    "ni": {
+     "label": "adults in Northern Ireland",
+     "names": [
+      "northern ireland"
+     ]
+    },
+    "men": {
+     "label": "men",
+     "names": [
+      "men",
+      "males",
+      "male"
+     ]
+    },
+    "women": {
+     "label": "women",
+     "names": [
+      "women",
+      "females",
+      "female"
+     ]
+    },
+    "young": {
+     "label": "people aged 18 to 24",
+     "names": [
+      "aged 18 to 24",
+      "18 to 24 year olds",
+      "18-24 year olds",
+      "aged 18-24",
+      "18 to 24"
+     ]
+    },
+    "age-25-34": {
+     "label": "people aged 25 to 34",
+     "names": [
+      "aged 25 to 34",
+      "25 to 34 year olds",
+      "25-34 year olds",
+      "aged 25-34",
+      "25 to 34"
+     ]
+    },
+    "old": {
+     "label": "people aged 65 and over",
+     "names": [
+      "aged 65 years and over",
+      "aged 65 and over",
+      "65 and over",
+      "over 65s"
+     ]
+    },
+    "age-16-24": {
+     "label": "people aged 16 to 24",
+     "names": [
+      "aged 16 to 24",
+      "16 to 24 year olds",
+      "16-24 year olds",
+      "aged 16-24",
+      "16 to 24"
+     ]
+    },
+    "unemployed": {
+     "label": "unemployed people",
+     "names": [
+      "unemployed"
+     ]
+    },
+    "employed": {
+     "label": "people in paid employment",
+     "names": [
+      "in paid employment",
+      "paid employment",
+      "employed"
+     ]
+    },
+    "inactive": {
+     "label": "economically inactive people",
+     "names": [
+      "economically inactive"
+     ]
+    },
+    "manual": {
+     "label": "people in routine and manual occupations",
+     "names": [
+      "routine and manual occupations",
+      "routine and manual workers",
+      "routine and manual jobs",
+      "routine and manual"
+     ]
+    },
+    "managers": {
+     "label": "people in managerial and professional occupations",
+     "names": [
+      "managerial and professional occupations",
+      "managerial and professional"
+     ]
+    },
+    "no-qualifications": {
+     "label": "people with no qualifications",
+     "names": [
+      "no qualifications",
+      "without qualifications"
+     ]
+    },
+    "degree": {
+     "label": "people with a degree",
+     "names": [
+      "degree or equivalent",
+      "with a degree",
+      "degree"
+     ]
+    }
+   },
+   "excerpt": [
+    "Main points; Sections 2 to 6."
+   ],
+   "claims": [
+    {
+     "metric": "smoking",
+     "group": "all",
+     "value": "12.9",
+     "anchor": "the proportion of current smokers in the UK in 2022 was 12.9%"
+    },
+    {
+     "metric": "smoking",
+     "group": "england",
+     "value": "12.7",
+     "anchor": "England had the lowest proportion of current smokers with 12.7%"
+    },
+    {
+     "metric": "smoking",
+     "group": "wales",
+     "value": "14.1",
+     "anchor": "the proportion of current smokers in Wales was 14.1%"
+    },
+    {
+     "metric": "smoking",
+     "group": "scotland",
+     "value": "13.9",
+     "anchor": "in Scotland the proportion was 13.9%"
+    },
+    {
+     "metric": "smoking",
+     "group": "ni",
+     "value": "14.0",
+     "anchor": "in Northern Ireland the proportion was 14.0%"
+    },
+    {
+     "metric": "smoking",
+     "group": "men",
+     "value": "14.6",
+     "anchor": "Across the UK, 14.6% of men"
+    },
+    {
+     "metric": "smoking",
+     "group": "women",
+     "value": "11.2",
+     "anchor": "11.2% of women (around 2.8 million)"
+    },
+    {
+     "metric": "smoking",
+     "group": "age-25-34",
+     "value": "16.3",
+     "anchor": "Those aged 25 to 34 years continued to have the highest proportion of current smokers (16.3%"
+    },
+    {
+     "metric": "smoking",
+     "group": "old",
+     "value": "8.3",
+     "anchor": "Those aged 65 years and over continued to have the lowest proportion of current smokers (8.3%"
+    },
+    {
+     "metric": "smoking",
+     "group": "young",
+     "value": "11.6",
+     "anchor": "25.7% of this group smoked in 2011 compared with 11.6% in 2022"
+    },
+    {
+     "metric": "smoking",
+     "group": "unemployed",
+     "value": "20.5",
+     "anchor": "a higher proportion of current smokers (20.5%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "employed",
+     "value": "12.7",
+     "anchor": "in paid employment (12.7%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "inactive",
+     "value": "12.7",
+     "anchor": "economically inactive (12.7%)"
+    },
+    {
+     "metric": "smoking",
+     "group": "manual",
+     "value": "22.8",
+     "anchor": "22.8% were current smokers, compared with 8.3%"
+    },
+    {
+     "metric": "smoking",
+     "group": "managers",
+     "value": "8.3",
+     "anchor": "8.3% of \"managerial and professional occupations\""
+    },
+    {
+     "metric": "smoking",
+     "group": "no-qualifications",
+     "value": "27.2",
+     "anchor": "In 2022, 27.2% of people who had no qualifications were current smokers"
+    },
+    {
+     "metric": "smoking",
+     "group": "degree",
+     "value": "6.5",
+     "anchor": "had the lowest proportion of current smokers (6.5%)"
+    },
+    {
+     "metric": "vaping",
+     "group": "all",
+     "value": "8.7",
+     "anchor": "In Great Britain, 8.7% of Opinions and Lifestyle Survey (OPN) respondents"
+    },
+    {
+     "metric": "vaping",
+     "group": "men",
+     "value": "9.5",
+     "anchor": "reported vaping daily or as an occasional user (9.5%)"
+    },
+    {
+     "metric": "vaping",
+     "group": "women",
+     "value": "7.9",
+     "anchor": "compared with women (7.9%) in 2022"
+    },
+    {
+     "metric": "vaping",
+     "group": "age-16-24",
+     "value": "15.5",
+     "anchor": "daily or occasional vapers in 2022 increased to 15.5%"
+    },
+    {
+     "metric": "vaping-daily",
+     "group": "all",
+     "value": "5.2",
+     "anchor": "In 2022, 5.2% of survey respondents reported that they were currently daily users"
+    },
+    {
+     "metric": "want-to-quit",
+     "group": "all",
+     "value": "45.4",
+     "anchor": "Of the people who currently smoked, 45.4% stated that they intended to quit smoking"
+    }
+   ]
+  },
+  {
+   "id": "ncmp-2024",
+   "synthetic": false,
+   "title": "Obesity Profile: statistical commentary, school year 2023 to 2024",
+   "publisher": "Office for Health Improvement and Disparities",
+   "published": "2024-11-05",
+   "observed": "2026-12-30",
+   "names": [
+    "National Child Measurement Programme",
+    "NCMP",
+    "Obesity Profile",
+    "Office for Health Improvement and Disparities",
+    "OHID"
+   ],
+   "identifiers": [
+    "obesity-profile-november-2024-update"
+   ],
+   "period": {
+    "label": "2023 to 2024",
+    "year": 2024,
+    "month": null
+   },
+   "geography": "England",
+   "geographyNames": [
+    "England",
+    "English"
+   ],
+   "method": "height and weight measured in schools",
+   "methodNames": [
+    "National Child Measurement Programme",
+    "NCMP"
+   ],
+   "metrics": {
+    "obesity": {
+     "label": "Share of children living with obesity",
+     "words": [
+      [
+       "obesity",
+       "obese",
+       "childhood obesity",
+       "child obesity"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    }
+   },
+   "groups": {
+    "reception": {
+     "label": "reception children",
+     "dim": "age",
+     "names": [
+      "reception children",
+      "reception aged children",
+      "reception-aged children",
+      "reception age children",
+      "children in reception",
+      "reception year",
+      "reception",
+      "aged 4 to 5",
+      "aged 4-5",
+      "4 to 5 year olds",
+      "4-5 year olds",
+      "four and five year olds",
+      "four to five year olds"
+     ]
+    },
+    "year6": {
+     "label": "year 6 children",
+     "dim": "age",
+     "names": [
+      "year 6 children",
+      "year 6 aged children",
+      "children in year 6",
+      "year 6",
+      "year six",
+      "aged 10 to 11",
+      "aged 10-11",
+      "10 to 11 year olds",
+      "10-11 year olds",
+      "10 and 11 year olds"
+     ]
+    },
+    "most": {
+     "label": "the most deprived areas",
+     "dim": "area",
+     "names": [
+      "most deprived areas",
+      "most deprived area",
+      "most deprived"
+     ]
+    },
+    "least": {
+     "label": "the least deprived areas",
+     "dim": "area",
+     "names": [
+      "least deprived areas",
+      "least deprived area",
+      "least deprived"
+     ]
+    },
+    "south-west": {
+     "label": "the South West",
+     "dim": "area",
+     "names": [
+      "south west"
+     ]
+    },
+    "south-east": {
+     "label": "the South East",
+     "dim": "area",
+     "names": [
+      "south east"
+     ]
+    },
+    "east": {
+     "label": "the East of England",
+     "dim": "area",
+     "names": [
+      "east of england"
+     ]
+    },
+    "west-midlands": {
+     "label": "the West Midlands",
+     "dim": "area",
+     "names": [
+      "west midlands"
+     ]
+    },
+    "north-east": {
+     "label": "the North East",
+     "dim": "area",
+     "names": [
+      "north east"
+     ]
+    },
+    "yorkshire": {
+     "label": "Yorkshire and the Humber",
+     "dim": "area",
+     "names": [
+      "yorkshire and the humber",
+      "yorkshire and humber"
+     ]
+    },
+    "north-west": {
+     "label": "the North West",
+     "dim": "area",
+     "names": [
+      "north west"
+     ]
+    },
+    "london": {
+     "label": "London",
+     "dim": "area",
+     "names": [
+      "london"
+     ]
+    },
+    "reception-most": {
+     "label": "reception children in the most deprived areas",
+     "names": [],
+     "parts": [
+      "reception",
+      "most"
+     ]
+    },
+    "reception-least": {
+     "label": "reception children in the least deprived areas",
+     "names": [],
+     "parts": [
+      "reception",
+      "least"
+     ]
+    },
+    "reception-south-west": {
+     "label": "reception children in the South West",
+     "names": [],
+     "parts": [
+      "reception",
+      "south-west"
+     ]
+    },
+    "reception-south-east": {
+     "label": "reception children in the South East",
+     "names": [],
+     "parts": [
+      "reception",
+      "south-east"
+     ]
+    },
+    "reception-east": {
+     "label": "reception children in the East of England",
+     "names": [],
+     "parts": [
+      "reception",
+      "east"
+     ]
+    },
+    "reception-west-midlands": {
+     "label": "reception children in the West Midlands",
+     "names": [],
+     "parts": [
+      "reception",
+      "west-midlands"
+     ]
+    },
+    "reception-north-east": {
+     "label": "reception children in the North East",
+     "names": [],
+     "parts": [
+      "reception",
+      "north-east"
+     ]
+    },
+    "reception-yorkshire": {
+     "label": "reception children in Yorkshire and the Humber",
+     "names": [],
+     "parts": [
+      "reception",
+      "yorkshire"
+     ]
+    },
+    "reception-north-west": {
+     "label": "reception children in the North West",
+     "names": [],
+     "parts": [
+      "reception",
+      "north-west"
+     ]
+    },
+    "reception-london": {
+     "label": "reception children in London",
+     "names": [],
+     "parts": [
+      "reception",
+      "london"
+     ]
+    },
+    "year6-most": {
+     "label": "year 6 children in the most deprived areas",
+     "names": [],
+     "parts": [
+      "year6",
+      "most"
+     ]
+    },
+    "year6-least": {
+     "label": "year 6 children in the least deprived areas",
+     "names": [],
+     "parts": [
+      "year6",
+      "least"
+     ]
+    },
+    "year6-south-west": {
+     "label": "year 6 children in the South West",
+     "names": [],
+     "parts": [
+      "year6",
+      "south-west"
+     ]
+    },
+    "year6-south-east": {
+     "label": "year 6 children in the South East",
+     "names": [],
+     "parts": [
+      "year6",
+      "south-east"
+     ]
+    },
+    "year6-east": {
+     "label": "year 6 children in the East of England",
+     "names": [],
+     "parts": [
+      "year6",
+      "east"
+     ]
+    },
+    "year6-west-midlands": {
+     "label": "year 6 children in the West Midlands",
+     "names": [],
+     "parts": [
+      "year6",
+      "west-midlands"
+     ]
+    },
+    "year6-north-east": {
+     "label": "year 6 children in the North East",
+     "names": [],
+     "parts": [
+      "year6",
+      "north-east"
+     ]
+    },
+    "year6-yorkshire": {
+     "label": "year 6 children in Yorkshire and the Humber",
+     "names": [],
+     "parts": [
+      "year6",
+      "yorkshire"
+     ]
+    },
+    "year6-north-west": {
+     "label": "year 6 children in the North West",
+     "names": [],
+     "parts": [
+      "year6",
+      "north-west"
+     ]
+    },
+    "year6-london": {
+     "label": "year 6 children in London",
+     "names": [],
+     "parts": [
+      "year6",
+      "london"
+     ]
+    }
+   },
+   "excerpt": [
+    "Main findings."
+   ],
+   "claims": [
+    {
+     "metric": "obesity",
+     "group": "reception",
+     "value": "9.6",
+     "anchor": "obesity prevalence for reception children was 9.6%"
+    },
+    {
+     "metric": "obesity",
+     "group": "year6",
+     "value": "22.1",
+     "anchor": "obesity prevalence for year 6 children was 22.1%"
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-most",
+     "value": "12.9",
+     "anchor": "12.9% of children in reception from the most deprived areas were living with obesity"
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-least",
+     "value": "6.0",
+     "anchor": "compared with 6.0% of children in the least deprived areas"
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-most",
+     "value": "29.2",
+     "anchor": "29.2% of children from the most deprived areas were living with obesity"
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-least",
+     "value": "13.0",
+     "anchor": "compared with 13.0% of children in the least deprived areas"
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-south-west",
+     "value": "8.8",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-south-east",
+     "value": "8.6",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-east",
+     "value": "8.4",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-west-midlands",
+     "value": "10.9",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-north-east",
+     "value": "10.8",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-yorkshire",
+     "value": "10.7",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "reception-north-west",
+     "value": "10.1",
+     "anchor": "In 2023 to 2024, prevalence of obesity among reception children was lowest in the south west (8.8%), south east (8.6%) and east of England (8.4%), and highest in the West Midlands (10.9%), north east (10.8%), Yorkshire and the Humber (10.7%), and north west (10.1%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-east",
+     "value": "20.0",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-south-east",
+     "value": "19.2",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-south-west",
+     "value": "19.1",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-north-east",
+     "value": "24.5",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-west-midlands",
+     "value": "24.4",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-london",
+     "value": "24.0",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-yorkshire",
+     "value": "23.6",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    },
+    {
+     "metric": "obesity",
+     "group": "year6-north-west",
+     "value": "23.3",
+     "anchor": "Among year 6 children in 2023 to 2024, prevalence of obesity was lowest in the east of England (20.0%), south east (19.2%), and south west (19.1%), and highest in the north east (24.5%), West Midlands (24.4%), London (24.0%), Yorkshire and the Humber (23.6%), and north west (23.3%)."
+    }
+   ]
+  },
+  {
+   "id": "ncmp-2023",
+   "synthetic": false,
+   "title": "Obesity Profile: statistical commentary, school year 2022 to 2023",
+   "publisher": "Office for Health Improvement and Disparities",
+   "published": "2023-11-07",
+   "observed": "2026-12-30",
+   "names": [
+    "National Child Measurement Programme",
+    "NCMP",
+    "Obesity Profile",
+    "Office for Health Improvement and Disparities",
+    "OHID"
+   ],
+   "identifiers": [
+    "obesity-profile-november-2023-update"
+   ],
+   "period": {
+    "label": "2022 to 2023",
+    "year": 2023,
+    "month": null
+   },
+   "geography": "England",
+   "geographyNames": [
+    "England",
+    "English"
+   ],
+   "method": "height and weight measured in schools",
+   "methodNames": [
+    "National Child Measurement Programme",
+    "NCMP"
+   ],
+   "metrics": {
+    "obesity": {
+     "label": "Share of children living with obesity",
+     "words": [
+      [
+       "obesity",
+       "obese",
+       "childhood obesity",
+       "child obesity"
+      ]
+     ],
+     "unit": "percent",
+     "denominator": "people"
+    }
+   },
+   "groups": {
+    "reception": {
+     "label": "reception children",
+     "dim": "age",
+     "names": [
+      "reception children",
+      "reception aged children",
+      "reception-aged children",
+      "reception age children",
+      "children in reception",
+      "reception year",
+      "reception",
+      "aged 4 to 5",
+      "aged 4-5",
+      "4 to 5 year olds",
+      "4-5 year olds",
+      "four and five year olds",
+      "four to five year olds"
+     ]
+    },
+    "year6": {
+     "label": "year 6 children",
+     "dim": "age",
+     "names": [
+      "year 6 children",
+      "year 6 aged children",
+      "children in year 6",
+      "year 6",
+      "year six",
+      "aged 10 to 11",
+      "aged 10-11",
+      "10 to 11 year olds",
+      "10-11 year olds",
+      "10 and 11 year olds"
+     ]
+    },
+    "most": {
+     "label": "the most deprived areas",
+     "dim": "area",
+     "names": [
+      "most deprived areas",
+      "most deprived area",
+      "most deprived"
+     ]
+    },
+    "least": {
+     "label": "the least deprived areas",
+     "dim": "area",
+     "names": [
+      "least deprived areas",
+      "least deprived area",
+      "least deprived"
+     ]
+    },
+    "south-west": {
+     "label": "the South West",
+     "dim": "area",
+     "names": [
+      "south west"
+     ]
+    },
+    "south-east": {
+     "label": "the South East",
+     "dim": "area",
+     "names": [
+      "south east"
+     ]
+    },
+    "east": {
+     "label": "the East of England",
+     "dim": "area",
+     "names": [
+      "east of england"
+     ]
+    },
+    "west-midlands": {
+     "label": "the West Midlands",
+     "dim": "area",
+     "names": [
+      "west midlands"
+     ]
+    },
+    "north-east": {
+     "label": "the North East",
+     "dim": "area",
+     "names": [
+      "north east"
+     ]
+    },
+    "yorkshire": {
+     "label": "Yorkshire and the Humber",
+     "dim": "area",
+     "names": [
+      "yorkshire and the humber",
+      "yorkshire and humber"
+     ]
+    },
+    "north-west": {
+     "label": "the North West",
+     "dim": "area",
+     "names": [
+      "north west"
+     ]
+    },
+    "london": {
+     "label": "London",
+     "dim": "area",
+     "names": [
+      "london"
+     ]
+    },
+    "reception-most": {
+     "label": "reception children in the most deprived areas",
+     "names": [],
+     "parts": [
+      "reception",
+      "most"
+     ]
+    },
+    "reception-least": {
+     "label": "reception children in the least deprived areas",
+     "names": [],
+     "parts": [
+      "reception",
+      "least"
+     ]
+    },
+    "reception-south-west": {
+     "label": "reception children in the South West",
+     "names": [],
+     "parts": [
+      "reception",
+      "south-west"
+     ]
+    },
+    "reception-south-east": {
+     "label": "reception children in the South East",
+     "names": [],
+     "parts": [
+      "reception",
+      "south-east"
+     ]
+    },
+    "reception-east": {
+     "label": "reception children in the East of England",
+     "names": [],
+     "parts": [
+      "reception",
+      "east"
+     ]
+    },
+    "reception-west-midlands": {
+     "label": "reception children in the West Midlands",
+     "names": [],
+     "parts": [
+      "reception",
+      "west-midlands"
+     ]
+    },
+    "reception-north-east": {
+     "label": "reception children in the North East",
+     "names": [],
+     "parts": [
+      "reception",
+      "north-east"
+     ]
+    },
+    "reception-yorkshire": {
+     "label": "reception children in Yorkshire and the Humber",
+     "names": [],
+     "parts": [
+      "reception",
+      "yorkshire"
+     ]
+    },
+    "reception-north-west": {
+     "label": "reception children in the North West",
+     "names": [],
+     "parts": [
+      "reception",
+      "north-west"
+     ]
+    },
+    "reception-london": {
+     "label": "reception children in London",
+     "names": [],
+     "parts": [
+      "reception",
+      "london"
+     ]
+    },
+    "year6-most": {
+     "label": "year 6 children in the most deprived areas",
+     "names": [],
+     "parts": [
+      "year6",
+      "most"
+     ]
+    },
+    "year6-least": {
+     "label": "year 6 children in the least deprived areas",
+     "names": [],
+     "parts": [
+      "year6",
+      "least"
+     ]
+    },
+    "year6-south-west": {
+     "label": "year 6 children in the South West",
+     "names": [],
+     "parts": [
+      "year6",
+      "south-west"
+     ]
+    },
+    "year6-south-east": {
+     "label": "year 6 children in the South East",
+     "names": [],
+     "parts": [
+      "year6",
+      "south-east"
+     ]
+    },
+    "year6-east": {
+     "label": "year 6 children in the East of England",
+     "names": [],
+     "parts": [
+      "year6",
+      "east"
+     ]
+    },
+    "year6-west-midlands": {
+     "label": "year 6 children in the West Midlands",
+     "names": [],
+     "parts": [
+      "year6",
+      "west-midlands"
+     ]
+    },
+    "year6-north-east": {
+     "label": "year 6 children in the North East",
+     "names": [],
+     "parts": [
+      "year6",
+      "north-east"
+     ]
+    },
+    "year6-yorkshire": {
+     "label": "year 6 children in Yorkshire and the Humber",
+     "names": [],
+     "parts": [
+      "year6",
+      "yorkshire"
+     ]
+    },
+    "year6-north-west": {
+     "label": "year 6 children in the North West",
+     "names": [],
+     "parts": [
+      "year6",
+      "north-west"
+     ]
+    },
+    "year6-london": {
+     "label": "year 6 children in London",
+     "names": [],
+     "parts": [
+      "year6",
+      "london"
+     ]
+    }
+   },
+   "excerpt": [
+    "Main findings."
+   ],
+   "claims": [
+    {
+     "metric": "obesity",
+     "group": "reception",
+     "value": "9.2",
+     "anchor": "in 2022 to 2023 the observed obesity prevalence (9.2%)"
+    },
+    {
+     "metric": "obesity",
+     "group": "year6",
+     "value": "22.7",
+     "anchor": "decrease to 22.7%"
+    }
+   ]
+  }
+ ]
+}

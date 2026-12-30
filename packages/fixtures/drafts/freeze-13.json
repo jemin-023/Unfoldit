@@ -1,0 +1,27 @@
+{
+  "name": "public-13",
+  "kind": "unseen",
+  "note": "Fixed before any of the six test papers was opened.",
+  "commit": "ba2e0075bd42294c1b93907208323b56fae142d8",
+  "frozenAt": "2026-12-30T09:59:00.447Z",
+  "files": {
+    "packages/core/src/values.ts": "1fc982a164236452b0362c2da2bbdd287805e0db1d59b9cac24685a7f332fc9d",
+    "packages/core/src/model.ts": "9956f8622e5691391f184ea8e533655ab3f26a9d8f07d73b642e4e58227d3d69",
+    "packages/core/src/draft.ts": "2fa13b0e44fb12f554b725ae2490b1929bfff296b0fb239a92a5c19b2b80df55",
+    "packages/core/src/long.ts": "129d6d41b2f95fc4242e5c00dc1fe79bd471ed2738a1cc459acddb0e9e5ddf9f",
+    "packages/core/src/words.ts": "eb7e781981ea04061a296d3ca79f687e7e6e29dcf5e09368dd36362fe58a0fab",
+    "packages/core/src/linker.ts": "74330bc65c0cf160f323f13afa747ba47df282dc8fa7a1c93ad2bfe714e95bc7",
+    "packages/core/src/score.ts": "e3ea505155139aa18924658fb364c0db625a67b7fed1ad3e1ab3509a94d2acc7",
+    "packages/fixtures/records/public-sources.json": "c9e691d62d0d23a3743226c1760ad419c55438231b899a2c8084519a10fbcbb6",
+    "scripts/public-docs.ts": "ae296a42d9ce48e6ea4fadf6f810efb8c829871f4c8d3d22b470a6f405e6329d",
+    "scripts/public-test.ts": "3b047b2e646fc2d83d72e40f2d3c1d1ffa50391958b05bd5d622d7ca99e8c69e"
+  },
+  "papers": {
+    "t1.html": "048644f7140bb8c2f0d5daef26c87cdab718be574b83721cc41332132a8786f1",
+    "t2.html": "100298072448d2659d3f784b6ef3c90d7ade14d1a4583859d39db4295a5cbe72",
+    "t3.html": "8cca089e8cc20e1e694a8c20977d89f3d7bb6cfcb5376b44c7b0d25c51568be7",
+    "t4.html": "aafc60c40a1a4e6a9ffbc1ee9b2e5262f9deda7e2a2fdd55a6b1099c6ece8044",
+    "t5.pdf": "4a58c62486d6b5284f13a029d605f42ecd04aa5875f3725cec29d5375c5d9b17",
+    "t6.html": "65cae798ef8d950f67428117d49c4e4e1ea07f2858f415a83ddc5055cf000e02"
+  }
+}

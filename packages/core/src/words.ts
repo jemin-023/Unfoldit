@@ -2,6 +2,77 @@
 
 const set = (text: string) => new Set(text.trim().split(/\s+/));
 
+/** Words whose subject is a figure, a text or a trend, never a person's view or habit. "The 20% peak underscores ..." still reports the 20%. */
+export const OF_FIGURES = set(`
+underscore underline illustrate demonstrate exemplify emphasise reinforce reflect signal signify denote depict summarise substantiate corroborate contradict quantify equate correspond constitute comprise
+plummet plateau fluctuate stagnate stabilise accelerate decelerate surge soar slump rebound dip shrink widen lengthen shorten stretch diverge converge oscillate accumulate persist prevail
+breach surpass outstrip outpace overshoot undershoot exceed approach near encompass span straddle
+prevalence baseline base benchmark magnitude increment decrement uplift uptick upturn downturn surplus shortfall deficit outlier midpoint endpoint maximum minimum subtotal aggregate tally
+numerical statistical quantitative cumulative incremental proportional annualised approximate respective corresponding
+numerically statistically cumulatively proportionally incrementally
+`);
+
+/** Everyday words of reports and news: verbs, abstract nouns, adjectives and adverbs. Written as a general list, without looking at which words had stopped a link. Words that can name a group or a place are left out on purpose. They only show that a word is no other group or place. They never settle what is measured: "easy" is as much an opinion as "very important". */
+export const EVERYDAY = set(`
+ability able absence absolute absolutely abstract accelerate acceptable accessible accuracy accurate accurately achieve acknowledge act action actively activity actually acute add addition
+additionally address adequate adequately adjacent advance advanced advantage adverse adversely advice affect aggregate aid allow alter alternative ambition ambitious ample analogy angle announce
+announcement annualised answer anticipate appearance application appreciate approach appropriate approximate argue argument arise arrange aside aspect assert assess assessment assign assumption attain
+attempt attribute average avoid await aware awareness awfully awkward badly barrier base baseline basic basically basis bear become beg beginning behave beneficial benefit bit blame block blunt bold
+boost breach break breakthrough brief briefly broader build calculation capture careful carefully carry catch cause caution cautious cautiously caveat cease celebrate central centrally challenge
+chance characterise characteristic chart cheap check choose chronic circumstance circumstantial cite clarify clarity clear closely coherent collection collective collectively combination combine
+comment commentary commit commitment commonly commonplace comparator compelling complete completely complex complexity component comprehensive comprehensively comprise concentrate concept concern
+concerning conclusive concrete conditional conduct confidence confident confusing confusion connect conscious consecutive consensus consequence consequent consequently conservative consideration
+consist consistency consistent consistently constant constantly constitute constraint construct contain content context contextual continue continuity continuous contribute contribution controversial
+convenient conversely convert convincing correct correctly count coverage create credible crisis criterion critical critically criticise crucial crucially crude cue cumulative currently curve cut
+cycle danger date daunting deal debate decade decide decision decisive deep deepen deeply deficit define definite definitely definition delay deliberate deliberately deliver demand demonstrate densely
+deny depend dependence dependent derive description descriptive deserve design desirable desperate detail detailed detect determinant determine detrimental develop development deviate deviation devote
+different differently difficult dimension direct direction disappear disappointing discernible disclaimer discover discrepancy discuss discussion disparity display disproportionate disproportionately
+distinct distinction distinctive distribution dominate downward dramatically drastic drastically draw drift driver due durable duration dynamic eager ease easily easy echo effect effective effectively
+effectiveness efficiency efficient efficiently effort element elevated eligible eliminate embedded emerging eminent emphasis emphasise enable encourage encouraging endpoint enhance enjoy enormously
+ensure enter entire equal equality equally equate equity erratic error especially essential establish evaluate event evolution evolve evolving examine excellent exception exceptional exceptionally
+excess excessive exclusive exclusively exist existence expand expectation expense explain explanation explicit explicitly exploratory explore expose express expression extend extended extensive
+extensively extent extract extraordinary extreme extremely facilitate factor fail failure fair fairly famously fast favour feasible feature feed feedback field fight fill final fine finish firm firmly
+fit fittingly fix fixed flawed fluctuate fluctuation fluid focus footnote form formally format formula fortunately foundation frame framework freely frequency fresh fuel fulfil fully function
+fundamental fundamentally gain gather generate generic gently genuine genuinely glaring globally good govern gradient gradual granular grasp grave great greatly gross growth guidance guide halt handle
+handy happen happily hardly harmful hazard head heading heavily heavy help helpful hidden hide highlight highly hinder hint historic historical honest honestly hopeful hopefully horizon huge hugely
+hurdle ideal ideally identical identify ignore illustrate illustration imbalance immediate immense immensely imminent impact impartial imperfect implement implicit importance impose impressive
+impressively improve improvement inaccurate inadequate incline inclusive incomplete inconsistent incorrect incremental independently index indication indicative indicator indirect inequality inequity
+inevitable inevitably inferior influence influential inform informally information informative inherent inherently inherit initial initiate initiative input insight inspire instance instantly
+instruction insufficient intend intense intensely intensive intention interim intermediate intermittent internal internally interpret interpretation interval intriguing intrinsic introduce
+introduction invaluable invest investigate investment invite ironically irregular isolated issue iteration join joint jointly judge judgement jump justifiably justification justify knowledge lack
+largely lasting late lately launch layer leading legitimate lend length lengthy lesser let lie lift likelihood limitation linear link list literal little load logic logical logically long look loose
+loosely lose loss lost lower magnitude maintain manage manageable manifest marginally massive massively meaningfully measure mechanism meet mere merely merit method methodology metric mildly milestone
+mind minimally misleading missing mixture mode model moderate moderately modestly momentarily momentum monitor monumental mood motivate motivation movement multiply mutual narrow narrowly nationally
+natural nearby nearly neat neatly necessarily necessary need negative negatively neglect negligible neutral newly nominal nominally norm normal normally notion number numerical objective objectively
+observation observe obtain occasion occasional occupy occur occurrence oddly odds offer officially ongoing open openly operate operational opportunity oppose opposite optimal option optional order
+ordinarily ordinary organise origin original originally originate outdated outlay outlier outline outlook outpace outright outstanding outstrip outweigh overdue overlap overtake overview overwhelming
+overwhelmingly pace painfully paragraph parallel parameter partial partially particular pass passive patchy patently peak perceptible perception perfect perfectly perform performance permanent
+permanently permit persist persistence persistent persistently persuade pertinent phase phenomenon pick picture pivotal plainly plan plateau plausible plausibly play please pleasing plot plummet pose
+position positive positively possess possibly potential potentially powerful practical practically pragmatic precise precision predictable prediction predominate prefer preferably preliminarily
+preliminary prepare present preserve press pressure presumably prevail prevalent prevent principal principle prior priority probability problematic procedure proceed process produce profile profoundly
+progress progression progressively projection prolonged prominence prominent prominently promise promising promote prompt promptly proof proper properly property proportionally proportionately
+prospect prove provision provisional proxy publicly pull pure purely purpose push qualitative quantify quantitative quantity quick quiet quietly radically raise random randomly range ranking rapid
+rare rarely ratio raw reach react reaction readily ready realise reality reasonable reasonably reassuring recall receive recognise recommend recommendation reconsider recover recurring reduce
+reduction redundant refer reference refine refined reflect refuse regard regardless regrettably reinforce reject relate relationship relative release relentlessly relevance relevant reliability
+reliable reliably relieve reluctant reluctantly rely remark remind reminder remotely remove repeat repeated repeatedly replace representative reputedly require required resemble reserve residual
+resilient resist resolve response responsibility responsible restore restrict restrictive result resulting retain retreat return reverse revise revision rhythm rigid rigorous rigorously risky robust
+role rough roughly rounded routinely row rule run sad sadly safely satisfactory save scale scarce scattered scenario scope search seasonal secondary secure seek seemingly select selection selective
+selectively send sensible sensibly sensitive sensitivity separate sequence series serious seriously set setback setting severe severely shallow shape sheer shift shock short shortfall shrink sign
+signal significance similarity simultaneously sit situation skew slim slow slowdown smooth smoothly snapshot soar solely solid solidly solution solve sophisticated sparse speak special specially
+specific speculation speculative speed spell spike stabilise stability stage stagnant stagnate stagnation stake standalone standard standpoint start state statement statistical statistically status
+steep steeply steer stem step stick sticky stop straightforward strand strategy strength strengthen stretch strict strictly strike strikingly strongly structural structure struggle stubborn stubbornly
+stunning style subjective subsequent subset subtle subtly succeed success successful successfully sudden suddenly suffer sufficient sufficiently suggestion suitable sum summarise superficial superior
+supplementary supply support supportive supposedly surge surplus surprise surround survive susceptible suspect sustain sustainability sustainable sustained sweep sweepingly swiftly symbolic symptom
+systematic systematically tackle talk tangible temporarily tend tendency tension tentative tentatively test text thankfully theoretically theory thorough thoroughly threat tide tie tier tight tightly
+timeline timely timing tool total touch tough track traditional traditionally trajectory transform transient transition translate transparency transparent treat tremendous triangle tricky trigger
+troubling true truly try turbulent turn turnaround twist ultimate unacceptable unaffected unambiguously unaware uncertain uncertainty unclear uncomfortable undeniable underlie underline underlying
+undermine underpin underscore understand understandable understandably understanding undertake undoubtedly unequal unequally unexpected unexpectedly unfavourable unfortunate unfortunately uniform
+uniformly unintended unique universal universally unknown unmet unnecessary unprecedented unpredictable unrelated unresolved unusual unusually upcoming update uphold upturn upward urge urgency usable
+useful usefully usefulness utterly vague valid validity valuable variability variable variance variation variety vary vast vastly verifiably version viable virtually visible visibly visualise vividly
+volatile volatility volume wait wane warning warrant watch wave weaken weakness weigh weighted wholly widely widen widespread willing win wise witness wonder workable worse worsen worth worthwhile
+write yearly yield
+`);
+
 /** Ordinary words that do not name a group, a place or a source. */
 export const COMMON = set(`
 a an the this that these those it its they their them there here he she his her we our us i my you your one ones both each every either any some all many few several other others such same own
@@ -24,6 +95,12 @@ average typical monthly weekly daily annual yearly
 
 /** Words for people and households that do not end in "s". Other plurals are caught by their ending. */
 export const PEOPLE = set(`men women children people youth staff police clergy faculty workforce public elderly retired unemployed disabled poor rich rural urban suburban male female young older younger senior junior boy girl man woman child person`);
+
+/** Words that tie a figure to one place. A source about a whole country does not have that figure, unless it uses the word itself. */
+export const LOCAL = set(`local locally regional region borough county district ward wards parish constituency neighbourhood city town village council trust school schools hospital surgery practice estate`);
+
+/** Nouns that turn the measure before them into something else: a smoking budget, smoking deaths, obesity surgery. */
+export const TURNS = set(`budget budgets funding spending cost costs expenditure income sales tax taxes death deaths admission admissions disease diseases illness illnesses referral referrals treatment treatments surgery medication service services clinic clinics support cessation ban bans law laws policy policies campaign campaigns advert adverts advertising product products bill bills claim claims complaint complaints participation programme programmes intervention interventions status history`);
 
 /** Words after a group that make it smaller: "supervisors aged 50", "renters with children". */
 export const NARROWS = set(`aged with without earning living based whose employed born under over outside inside near`);

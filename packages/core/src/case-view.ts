@@ -6,6 +6,7 @@ import type { Notice, Role } from './notices.ts';
 import type { Asked } from './outcomes.ts';
 import type { Effect } from './propagate.ts';
 import type { Facts } from './rules.ts';
+import type { Passage } from './supplied.ts';
 import { runScenario, type RulePack } from './scenario.ts';
 import type { DocumentView } from './reading/document.ts';
 import { addDays, parseDate } from './values.ts';
@@ -104,12 +105,16 @@ export function whenAnswerChanges(input: Omit<DuInput, 'withdrawalDate'>, from: 
   return out;
 }
 
-export interface Offer { claimId: string; evidenceVersionId: string; value: string; unit: Unit }
+export interface Offer { claimId: string; evidenceVersionId: string; value: string; unit: Unit;
+  /** From a source the user added: its name and the exact sentence. */
+  own?: { title: string; sentence: string; paragraph: number } }
 export interface DraftRow {
   useId: string; start: number; end: number; words: string; status: LinkStatus;
   linked: Offer | null;
   /** The figure to ask about. A comparison follows its own figure, so it is never asked about by itself. */
   offer: Offer | null;
+  /** Others that it could be, best first. */
+  more?: Offer[];
   /** The linker's own reasons, in its words. The screen translates them, or says that it cannot. */
   reasons: string[];
   /** There is something to take back. */
@@ -134,7 +139,7 @@ export interface DraftView {
   clashes?: string[][];
   action: 'answer-suggestions' | 'none-needed'; warning: 'sample-sources' | 'read-only-effects' | 'your-choice' | 'demo-sources'; attention: boolean;
 }
-export interface DraftInput { draft: Draft | { kind: 'refused'; reason: 'too-long' | 'unsupported-input' }; links: readonly Link[]; claims: readonly Claim[]; evidence: readonly EvidenceVersion[]; checkedOn: string; decided?: ReadonlySet<string>; effects?: readonly Effect[] }
+export interface DraftInput { draft: Draft | { kind: 'refused'; reason: 'too-long' | 'unsupported-input' }; links: readonly Link[]; claims: readonly Claim[]; evidence: readonly EvidenceVersion[]; checkedOn: string; decided?: ReadonlySet<string>; effects?: readonly Effect[]; passages?: ReadonlyMap<string, Passage> }
 
 export function draftCase(input: DraftInput): DraftView {
   const { draft, claims, evidence } = input, effects = (input.effects ?? []).map((e) => ({ useId: e.useId, action: e.action, from: e.span?.text ?? null, to: e.newText, reason: e.reason, history: e.history }));
@@ -143,12 +148,13 @@ export function draftCase(input: DraftInput): DraftView {
   if (draft.kind === 'refused') return { ...base, status: draft.reason === 'too-long' ? 'too-long' : 'unsupported', rows: [], linked: 0, open: 0, none: 0, action: 'none-needed', attention: false };
   const offer = (claimId: string | undefined, versionId?: string): Offer | null => {
     const claim = claims.find((c) => c.id === claimId), e = claim && (versionId ? evidence.find((x) => x.id === versionId && x.claimId === claim.id) : currentEvidence(evidence, claim.id));
-    return claim && e ? { claimId: claim.id, evidenceVersionId: e.id, value: e.value, unit: claim.unit } : null;
+    const p = claim && input.passages?.get(claim.id);
+    return claim && e ? { claimId: claim.id, evidenceVersionId: e.id, value: e.value, unit: claim.unit, ...(p ? { own: { title: p.title, sentence: e.anchor, paragraph: p.paragraph } } : {}) } : null;
   };
   const rows = draft.uses.map((u): DraftRow => {
     const l = input.links.find((x) => x.useId === u.id)!, s = l.supportSets[0]?.[0];
-    const asked = l.status === 'not-sure' && u.operation !== 'compares' && u.operation !== 'majority';
-    return { useId: u.id, start: u.start, end: u.end, words: u.expectedText, status: l.status, linked: s ? offer(s.claimId, s.evidenceVersionId) : null, offer: asked ? offer(l.candidates[0]) : null, reasons: l.reasons, resettable: l.status === 'automatic' || l.status === 'confirmed' || l.status === 'rejected' || !!input.decided?.has(u.id) };
+    const asked = l.status === 'not-sure' && u.operation !== 'compares' && u.operation !== 'majority', more = asked ? l.candidates.slice(1, 3).flatMap((c) => offer(c) ?? []) : [];
+    return { useId: u.id, start: u.start, end: u.end, words: u.expectedText, status: l.status, linked: s ? offer(s.claimId, s.evidenceVersionId) : null, offer: asked ? offer(l.candidates[0]) : null, ...(more.length ? { more } : {}), reasons: l.reasons, resettable: l.status === 'automatic' || l.status === 'confirmed' || l.status === 'rejected' || !!input.decided?.has(u.id) };
   });
   const count = (...s: LinkStatus[]) => rows.filter((r) => s.includes(r.status)).length;
   return { ...base, status: rows.length ? 'read' : 'no-figures', rows, linked: count('automatic', 'confirmed'), open: count('not-sure'), none: count('no-link', 'rejected'), action: rows.some((r) => r.offer) ? 'answer-suggestions' : 'none-needed', attention: rows.some((r) => r.offer) || waiting };

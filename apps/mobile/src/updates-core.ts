@@ -153,7 +153,7 @@ export class Updates {
       if (!e) return changed;
       const link = this.documentLinker;
       if (c.form === 'document' && !link) return changed; // switched off while this was running
-      const change = c.form === 'document' ? link!(c, e) : c.kind === 'du' ? moveNotice(c, e) : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
+      const change = c.form === 'document' ? link!(c, e) : c.kind === 'du' ? moveNotice(c, e) : c.kind === 'compare' ? null : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
       if (r.ok && change) { changed++; this.#changed(); } // a conflict means somebody saved in between, so it is worked out again
     }
     return changed;

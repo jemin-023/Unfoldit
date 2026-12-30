@@ -5,12 +5,13 @@ import { paperEn } from './paper.en.ts';
 import { paperHi } from './paper.hi.ts';
 import { readEn } from './read.en.ts';
 import { readHi } from './read.hi.ts';
+import { en6, hi6, type Key6 } from './phase6.ts';
 import { watchEn } from './watch.en.ts';
 import { watchHi } from './watch.hi.ts';
-export type Key = keyof typeof en | keyof typeof readEn | keyof typeof paperEn | keyof typeof watchEn;
+export type Key = keyof typeof en | keyof typeof readEn | keyof typeof paperEn | keyof typeof watchEn | Key6;
 export type Language = 'en' | 'hi';
 export type Values = Readonly<Record<string, string | number>>;
-export const tables: Record<Language, Record<Key, string>> = { en: { ...en, ...readEn, ...paperEn, ...watchEn }, hi: { ...hi, ...readHi, ...paperHi, ...watchHi } };
+export const tables: Record<Language, Record<Key, string>> = { en: { ...en, ...readEn, ...paperEn, ...watchEn, ...en6 }, hi: { ...hi, ...readHi, ...paperHi, ...watchHi, ...hi6 } };
 
 export function translate(language: Language, key: Key, values: Values = {}): string {
   return tables[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {

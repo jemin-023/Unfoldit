@@ -75,6 +75,23 @@ export const WATCH_STEP: Step = [
     chosen_at TEXT NOT NULL, stopped_at TEXT, PRIMARY KEY (case_id, source_id)) STRICT`,
 ];
 
+/** Phase 6, renumbered: it comes after the pages of Phase 5 and the watches of Phase 7, which are on phones already. `document.file_id` names a picture of a page, so an Office file has its own column. */
+export const OFFICE_STEP: Step = [
+  // Phase 6. The original file, exactly as it was given. It is never changed; a changed copy is only ever written outside.
+  `CREATE TABLE file (
+    id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, name TEXT NOT NULL, format TEXT NOT NULL CHECK (format IN ('docx','xlsx','pptx')),
+    bytes BLOB NOT NULL, sha256 TEXT NOT NULL, created_at TEXT NOT NULL, CHECK (length(bytes) BETWEEN 1 AND 10485760)) STRICT`,
+  "CREATE TRIGGER file_is_fixed BEFORE UPDATE ON file BEGIN SELECT RAISE(ABORT, 'an original never changes'); END",
+  'ALTER TABLE document ADD COLUMN office_file_id TEXT REFERENCES file(id)', 'ALTER TABLE document ADD COLUMN unread TEXT',
+  // A comparison of two texts. The kind of the case stays 'text', so an older table needs no rebuilding.
+  "ALTER TABLE case_ ADD COLUMN pair TEXT CHECK (pair IN ('promise','invoice','checklist'))",
+  // Sources that the user added, for one case each. A newer version is added beside the older one.
+  'CREATE TABLE supplied_source (id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, title TEXT NOT NULL, removed INTEGER) STRICT',
+  `CREATE TABLE supplied_version (
+    source_id TEXT NOT NULL REFERENCES supplied_source(id) ON DELETE CASCADE, number INTEGER NOT NULL CHECK (number >= 1), revision INTEGER NOT NULL,
+    file_id TEXT REFERENCES file(id), text TEXT NOT NULL, added_on TEXT NOT NULL, PRIMARY KEY (source_id, number)) STRICT`,
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -179,7 +196,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP, WATCH_STEP];
+], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[
