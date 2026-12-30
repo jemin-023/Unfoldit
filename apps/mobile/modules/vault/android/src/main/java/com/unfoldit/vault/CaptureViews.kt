@@ -79,6 +79,8 @@ internal class CameraPaneView(context: Context, app: AppContext) : ExpoView(cont
   private var hint = ""
   private var before: IntArray? = null
   private var ended = false
+  /** React Native does not lay out views that are added later, as the camera picture is. Without this it never gets a size, and no photo is ever taken. */
+  override val shouldUseAndroidLayout = true
 
   init { addView(preview, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
