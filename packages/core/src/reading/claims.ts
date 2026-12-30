@@ -334,6 +334,21 @@ function sentenceSpan(text: string, start: number, end: number): { start: number
   return { start: sentStart, end: sentEnd, complete: (from >= 0 || start - MAX_SENTENCE <= 0) && (to >= 0 || end + MAX_SENTENCE >= text.length) };
 }
 
+/** Splits a text into sentences as [start, end) pairs; the full stop itself is left out. */
+export function splitSentences(text: string): [number, number][] {
+  const out: [number, number][] = [];
+  let from = 0;
+  for (let i = 0; i <= text.length; i += 1) {
+    if (i < text.length && !isSentenceEnd(text, i)) continue;
+    let a = from, b = i;
+    while (a < b && /\s/.test(text[a]!)) a += 1;
+    while (b > a && /\s/.test(text[b - 1]!)) b -= 1;
+    if (b > a) out.push([a, b]);
+    from = i + 1;
+  }
+  return out;
+}
+
 /** Finds sentence boundaries without breaking on abbreviations (Ph.D., No., Br., Ref., …) or decimals. */
 export function sentenceBounds(text: string, start: number, end: number): [number, number] {
   const s = sentenceSpan(text, start, end);
