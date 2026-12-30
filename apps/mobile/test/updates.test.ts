@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPage, eventKey } from '@unfoldit/core';
+import { checkPage, eventKey, parseDate, type DuView } from '@unfoldit/core';
 import { Vault, cursor, received, releases } from '@unfoldit/store';
 import { paper } from '../../../packages/store/test/samples.ts';
 import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
-import { newDuCase, newTextCase, onsText, relinkFor, surveyText, textOf } from '../src/case/build.ts';
+import { moveNotice, newDuCase, newTextCase, onsText, relinkFor, surveyText, textOf } from '../src/case/build.ts';
 import { Updates, packagedGet, type Get } from '../src/updates-core.ts';
 import { NEW, OLD, SEVEN, SUP, actions, digest, draft, du, upgraded, world } from './world.ts';
 import { execFileSync } from 'node:child_process';
@@ -125,6 +125,14 @@ test('demo cases: made-up updates stay in their own demo, from their own positio
   assert.deepEqual([(await w.get('plain')).revision, du(await w.get('plain')).reasons.find((r) => r.when === 'covered')!.dates, (await w.get('mine')).events.map((e) => e.key)], [1, ['2026-12-20'], ['public-1#ons-2024-11-21-supervisors']]);
 });
 
+test('a notice newer than the packaged pages moves the date too', async () => {
+  const w = await world(); await w.vault.createDemo({ id: 'n', bundle: 'demo-1', position: 0 }, [newDuCase('n-du', 'x', 'check', false)].map((c) => ({ ...c, scenarioId: 'n' })));
+  for (let i = 0; i < 2; i++) await w.updates.nextForDemo(w.vault, 'n');
+  const c = await w.get('n-du'), e = c.events.at(-1)!, old = e.release.change; assert.ok(old.kind === 'notice');
+  const notice = { ...old.notice, id: 'demo-du-2026-12-30', issued: '2026-12-30', extends: old.notice.id, fields: { lastAdmissionDate: { value: { type: 'date' as const, value: parseDate('2026-12-23')! }, quote: 'x' } } };
+  const v = moveNotice(c, { ...e, key: 'later', release: { ...e.release, change: { kind: 'notice', notice } } })!.evaluation;
+  assert.deepEqual([(v.result as DuView).reasons.find((r) => r.when === 'covered')!.dates, v.checkedOn], [['2026-12-23'], '2026-12-30']);
+});
 test('the request is the same whatever cases there are', async () => {
   const a = await world(), b = await world();
   await a.vault.createCase(own('secret', 'SECRETWORD 62%')); await b.vault.createCase(newDuCase('d', 'DU', 'check', false)); await b.vault.createCase(own('e'));

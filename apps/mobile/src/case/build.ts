@@ -16,10 +16,12 @@ export const EXAMPLE_DATE = '2026-12-18';
 /** `moved`: made-up notices that a demo case took in. */
 export interface DuFacts { date: string; coverage: Coverage; covered: boolean; moved: Notice[] }
 export const movedBy = (events: readonly Pick<EventRecord, 'release'>[]): Notice[] => events.flatMap((e) => (e.release.change.kind === 'notice' ? [e.release.change.notice] : []));
-export const duInput = (f: DuFacts, history: readonly Asked[]): DuInput => ({ ...DU, notices: [...noticesFor(f.covered), ...f.moved], withdrawalDate: f.date, coverage: f.coverage, history, checkedOn: CHECKED_ON });
+/** The answer is as recent as the newest notice in it. With the day of the packaged pages alone, a later notice would count as not yet known. */
+const asOf = (f: DuFacts): string => f.moved.reduce((day, n) => (n.issued > day ? n.issued : day), CHECKED_ON);
+export const duInput = (f: DuFacts, history: readonly Asked[]): DuInput => ({ ...DU, notices: [...noticesFor(f.covered), ...f.moved], withdrawalDate: f.date, coverage: f.coverage, history, checkedOn: asOf(f) });
 const duEvaluation = (f: DuFacts, history: readonly Asked[]): SavedEvaluation => {
   const view = duCase(duInput(f, history));
-  return { checkedOn: CHECKED_ON, rulesVersion: RULES_VERSION, sourceVersions: Object.fromEntries([...pages(f.covered).map((p) => [p.id, p.digest]), ...f.moved.map((n) => [n.id, n.issued])]), status: view.status, attention: view.attention, result: view };
+  return { checkedOn: asOf(f), rulesVersion: RULES_VERSION, sourceVersions: Object.fromEntries([...pages(f.covered).map((p) => [p.id, p.digest]), ...f.moved.map((n) => [n.id, n.issued])]), status: view.status, attention: view.attention, result: view };
 };
 const duFacts = (f: DuFacts): SavedFact[] => [
   { name: 'withdrawalDate', state: 'known', type: 'date', value: f.date, standing: 'actual', source: 'user' },

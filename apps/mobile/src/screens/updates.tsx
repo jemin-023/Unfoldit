@@ -55,7 +55,7 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
           ))}
         </Card>
       ))}
-      {shown && !days.length && <Card title={t('updates.none')}><Body>{t('updates.text')}</Body></Card>}
+      {shown && !days.length && !c?.checkedAt && <Card title={t('updates.none')}><Body>{t('updates.text')}</Body></Card>}
     </Page>
   );
 }
