@@ -57,9 +57,11 @@ const WEIGHT: Record<Effect['action'], number> = { unsupported: 7, blocked: 6, c
 /** What all events together mean for each use, one row for each. A declined change stays declined for that edition, however it would be written. */
 export type Reviewed = Effect & { event: SourceEvent };
 export function reviewText(i: { draft: Draft; links: readonly Link[]; base: readonly EvidenceVersion[]; events: readonly SourceEvent[]; declined: readonly Declined[] }): Reviewed[] {
-  const best = new Map<string, Reviewed>();
+  const best = new Map<string, Reviewed>(), outdated = new Map<string, string>();
   let known = [...i.base];
-  for (const event of i.events) {
+  for (const [n, event] of i.events.entries()) {
+    // Only the last correction of a figure counts. One that was corrected again must not be offered any more.
+    if (event.kind === 'correction' && i.events.slice(n + 1).some((x) => x.kind === 'correction' && x.claimId === event.claimId)) { known = applyEvent(known, event); continue; }
     const rests = (useId: string) => event.kind === 'correction' && i.links.find((l) => l.useId === useId)?.supportSets.flat().some((s) => s.evidenceVersionId === event.version.id);
     const said = event.kind === 'correction' ? i.declined.filter((d) => d.evidenceVersionId === event.version.id) : [];
     const first = propagate(i.draft, i.links, known, event, []);
@@ -69,7 +71,8 @@ export function reviewText(i: { draft: Draft; links: readonly Link[]; base: read
       // A newer figure by another method says two things about one place. They stay together in one row.
       const flag = event.kind === 'later-release' && all.some((x) => x.useId === one.useId && x.action === 'flag-current'), block = flag ? all.find((x) => x.useId === one.useId && x.action === 'blocked') : undefined;
       if (block === one) continue;
-      const e: Effect = block && one.action === 'flag-current' ? { ...one, reason: `${one.reason} ${block.reason}` } : one;
+      const e: Effect = block && one.action === 'flag-current' ? { ...one, reason: `${one.reason}\n${block.reason}` } : one;
+      if (e.action === 'flag-current') outdated.set(e.useId, e.reason);
       const row: Reviewed = e.action === 'refresh' && rests(e.useId) ? { ...e, event, action: 'keep', reason: ALREADY_NEW, history: null } : { ...e, event }, last = best.get(e.useId);
       // Of two that weigh the same, the one about this very figure says more.
       const own = i.links.find((l) => l.useId === e.useId)?.supportSets.flat().some((s) => s.claimId === event.claimId);
@@ -77,7 +80,8 @@ export function reviewText(i: { draft: Draft; links: readonly Link[]; base: read
     }
     known = applyEvent(known, event);
   }
-  return i.draft.uses.flatMap((u) => best.get(u.id) ?? []);
+  // Something weightier may come first for the same words. That a newer figure is out is still said beside it.
+  return i.draft.uses.flatMap((u) => { const row = best.get(u.id), also = outdated.get(u.id); return !row ? [] : also && row.action !== 'flag-current' ? { ...row, reason: `${row.reason}\n${also}` } : row; });
 }
 /** Whether an event has anything to say about this text. A case it does not touch gets no new version. */
 export const concerns = (effects: readonly Effect[]): boolean => effects.some((e) => !['keep', 'untouched'].includes(e.action) || /earlier edition|still supports/.test(e.reason));

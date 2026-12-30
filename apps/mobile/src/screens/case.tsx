@@ -43,7 +43,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   const [line, setLine] = useState<{ notice: string; lines: number[] } | null>(null), [sure, setSure] = useState(false);
   const [at, setAt] = useState<'case' | 'edit' | 'office' | 'source'>(waitingFile()?.for === 'source' ? 'source' : 'case'), [newer, setNewer] = useState<string | null>(() => { const w = waitingFile(); return w?.for === 'source' ? w.sourceId ?? null : null; }), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
   const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return back(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
-  useEffect(() => { work(load); }, [id]);
+  // Opening the paper is what counts as seeing its news.
+  useEffect(() => { work(async () => { await load(); await session.run((v) => v.seen(id)); }); }, [id]);
   useEffect(() => {
     const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
     return () => press.remove();
@@ -112,7 +113,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
         <>
-          {!c.scenarioId && <WatchCard c={c} />}
+          {!c.scenarioId && <WatchCard c={c} changed={() => work(load)} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
           {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}

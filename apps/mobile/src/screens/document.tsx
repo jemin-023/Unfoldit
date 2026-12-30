@@ -262,7 +262,7 @@ export function DocumentCase({
 
           {live && (
             <>
-              <WatchCard c={c} />
+              <WatchCard c={c} changed={() => work(reload)} />
               <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await reload(); })} />
               {sure ? (
                 <Card tone="errorCard">

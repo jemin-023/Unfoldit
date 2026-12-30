@@ -91,7 +91,7 @@ function show(s: State, links: readonly Link[]): { evaluation: SavedEvaluation; 
   const keyOf = (id: string) => isSupplied(id) ? id.slice(0, id.indexOf('/')) : s.events.find((e) => e.event.id === id)!.key;
   const reviews = effects.filter((e) => !['untouched'].includes(e.action)).map((e): PassageReview => {
     const evidence = 'version' in e.event ? e.event.version.id : `withdrawn:${e.event.claimId}`;
-    return { passageId: s.passage(e.useId), eventId: keyOf(e.event.id), evidence, state: s.accepted.has(e.useId) ? 'accepted' : s.declined.some((d) => d.useId === e.useId && d.evidenceVersionId === evidence) ? 'declined' : OPEN.includes(e.action) ? 'open' : 'none' };
+    return { passageId: s.passage(e.useId), eventId: keyOf(e.event.id), evidence, state: s.accepted.has(e.useId) && !OPEN.includes(e.action) ? 'accepted' : s.declined.some((d) => d.useId === e.useId && d.evidenceVersionId === evidence) ? 'declined' : OPEN.includes(e.action) ? 'open' : 'none' };
   });
   return { view, reviews, effects, evaluation: { checkedOn: CHECKED_ON, rulesVersion: LINKER_VERSION, sourceVersions: { ...Object.fromEntries(s.sources.entries.map((e) => [e.id, e.published])), ...Object.fromEntries(s.events.map((e) => [e.key, e.release.version])), ...Object.fromEntries(s.added.map((x) => [`mine-${x.id}`, x.removed ? 'removed' : String(x.versions.length)])) }, status: view.status, attention: view.attention, result: view } };
 }
@@ -148,12 +148,14 @@ export function relinkFor(c: OpenCase, decided?: string): Relink {
 export function takeIn(c: OpenCase, e: EventRecord): Change | null {
   refuseDocument(c, 'takeIn');
   if (c.kind === 'du') return null;
-  const old = stateOf(c), s = stateOf(c, { events: [...old.events, e] }), { draft } = s;
+  const old = stateOf(c), s = stateOf(c, { events: [...old.events, e].sort((a, b) => a.seq - b.seq) }), { draft } = s;
   if (draft.kind !== 'read' || !sourceEvents(e.event, e.release, s.sources.all, s.sources.claims).length) return null;
   const links = edited(c) ? draft.uses.map((u) => c.links.find((l) => l.useId === u.id) ?? link({ ...s, draft }).find((l) => l.useId === u.id)!) : link({ ...s, draft });
   if (!matters(edited(c) ? links : link({ ...old, draft }), links, review({ ...s, draft }, links))) return null;
   const { evaluation, reviews } = show(s, links);
-  return { note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, evaluation, links, reviews, uses: savedUses(draft, c.documents[0]!.id, draft.text) };
+  // What this one update means by itself. An older one that is still open is no news.
+  const asks = reviewText({ draft, links, base: after([...s.sources.base, ...s.supplied.base], happened(old)), events: sourceEvents(e.event, e.release, s.sources.all, s.sources.claims), declined: s.declined }).some((x) => OPEN.includes(x.action));
+  return { asks, note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, evaluation, links, reviews, uses: savedUses(draft, c.documents[0]!.id, draft.text) };
 }
 
 // Sources that the user adds

@@ -3,11 +3,12 @@ import { test } from 'node:test';
 import { readRelease } from '@unfoldit/core';
 import later from '@unfoldit/fixtures/records/later-year.json' with { type: 'json' };
 import { newTextCase, textOf } from '../src/case/build.ts';
+import { sayReason } from '../src/i18n/reasons.ts';
 import { LATER, actions, draft, edition, publisher, worldOf } from './world.ts';
 
 async function after(change: Parameters<typeof edition>[0], text = LATER) {
   const p = publisher('public-1', [edition(change)]), w = await worldOf(p);
-  await w.vault.createCase(newTextCase('c', 'text', 'check', 'c', 'c', text));
+  await w.vault.createCase(newTextCase('c', 'text', 'check', 'c', 'c', text)); await w.vault.watch('c', 'idas-2024', 'exact', { corrections: true, releases: true });
   assert.deepEqual(await w.updates.check(), { ok: true, added: 1 }); await w.updates.review(w.vault);
   return w.get('c');
 }
@@ -20,7 +21,8 @@ test('a new edition flags only what says "currently", and changes no word', asyn
 });
 test('another method, or one nobody checked, blocks a trend and says so beside the flag', async () => {
   const c = await after(later.changedMethod);
-  assert.deepEqual(actions(c), ['keep', 'flag-current']); assert.match(draft(c).effects[1]!.reason, /65%\. Do not call this a rise or a fall\. The 2026 survey asked by phone/);
+  assert.deepEqual(actions(c), ['keep', 'flag-current']); assert.match(draft(c).effects[1]!.reason, /65%\.\nDo not call this a rise or a fall\. The 2026 survey asked by phone/);
+  assert.match(sayReason('hi', draft(c).effects[1]!.reason)!, /बढ़त.*asked by phone/); assert.doesNotMatch(sayReason('hi', draft(c).effects[1]!.reason)!, /Do not/);
   assert.match(draft(await after({ comparable: null })).effects[1]!.reason, /Do not call this a rise or a fall\. Nobody has checked/);
 });
 test('a text that speaks only about its own year gets no new version', async () => {

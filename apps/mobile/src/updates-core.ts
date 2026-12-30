@@ -7,6 +7,7 @@ import { StoreError, cursor, keepManifest, keepPage, manifestOf, noteFailure, re
 import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice } from './case/build.ts';
 import { takeIn } from './case/text.ts';
+import { reach, type Reach } from './reach.ts';
 
 export type Get = (path: string) => Promise<string>;
 export type Digest = (text: string) => Promise<{ sha256: string; bytes: number }>;
@@ -122,7 +123,12 @@ export class Updates {
   check(): Promise<CheckResult> { return this.receive(PUBLIC_BUNDLE); }
   async state(): Promise<Cursor> { return cursor(await this.db(), PUBLIC_BUNDLE); }
   /** What everybody has been told so far. A new text is compared with this from the start. */
-  async here(): Promise<EventRecord[]> { return received(await this.db(), PUBLIC_BUNDLE); }
+  async here(): Promise<EventRecord[]> { return (await received(await this.db(), PUBLIC_BUNDLE)).filter((e) => reach(e, null) !== 'leave'); }
+  /** Updates of one source that a paused paper has not taken in, and what the user skipped before: how many, and up to which day. */
+  async held(vault: Vault, c: Pick<OpenCase, 'id' | 'events'>, source: string): Promise<{ waiting: string[]; skipped: { count: number; upTo: string } | null }> {
+    const of = (await received(await this.db(), PUBLIC_BUNDLE)).filter((e) => e.event.source === source), skipped = new Set(await vault.skipped(c.id)), taken = new Set(c.events.map((e) => e.key)), left = of.filter((e) => skipped.has(e.key));
+    return { waiting: of.filter((e) => !skipped.has(e.key) && !taken.has(e.key)).map((e) => e.key), skipped: left.length ? { count: left.length, upTo: left.at(-1)!.event.retrieved } : null };
+  }
 
   /** The next made-up update of one demo set, from the PC if it is there and otherwise from the packaged copy. */
   async nextForDemo(vault: Vault, id: string): Promise<'loaded' | 'no-more' | 'failed'> {
@@ -137,33 +143,40 @@ export class Updates {
   }
 
   /** What a case has not taken in yet, oldest first. A made-up update reaches only its own demo, and only as far as that demo is. */
-  async #pending(vault: Vault, c: Pick<OpenCase, 'scenarioId' | 'events'>): Promise<EventRecord[]> {
+  async #pending(vault: Vault, c: Pick<OpenCase, 'id' | 'scenarioId' | 'events'>): Promise<{ event: EventRecord; how: Reach }[]> {
     const db = await this.db(), scenario = c.scenarioId ? (await vault.scenarios()).find((s) => s.id === c.scenarioId) : null, taken = new Set(c.events.map((e) => e.key));
     const list = c.scenarioId ? (scenario ? (await received(db, scenario.bundle)).filter((e) => e.seq <= scenario.position) : []) : await received(db, PUBLIC_BUNDLE);
-    return list.filter((e) => !taken.has(e.key));
+    if (c.scenarioId) return list.filter((e) => !taken.has(e.key)).map((event) => ({ event, how: 'take-quietly' }));
+    const watches = new Map((await vault.watches(c.id)).map((w) => [w.source, w])), skipped = new Set(await vault.skipped(c.id));
+    return list.filter((e) => !taken.has(e.key) && !skipped.has(e.key)).map((event) => ({ event, how: reach(event, watches.get(event.event.source) ?? null) })).filter((x) => x.how === 'take' || x.how === 'take-quietly');
   }
-  async #take(vault: Vault, id: string): Promise<number> {
+  async #take(vault: Vault, id: string): Promise<{ changed: number; done: boolean }> {
     // A paper cannot be linked yet. It is left before the loop, so not even a note that nothing concerns it is written, and the update waits.
-    if ((await vault.formOf(id)) === 'document' && !this.documentLinker) return 0;
+    if ((await vault.formOf(id)) === 'document' && !this.documentLinker) return { changed: 0, done: true };
     let changed = 0;
-    for (let turn = 0; turn < 100; turn++) {
+    for (let turn = 0; turn < 1000; turn++) {
       const c = await vault.openCase(id);
-      if (!c) return changed;
-      const e = (await this.#pending(vault, c))[0];
-      if (!e) return changed;
+      if (!c) return { changed, done: true };
+      const next = (await this.#pending(vault, c))[0], e = next?.event;
+      if (!e) return { changed, done: true };
       const link = this.documentLinker;
-      if (c.form === 'document' && !link) return changed; // switched off while this was running
-      const change = c.form === 'document' ? link!(c, e) : c.kind === 'du' ? moveNotice(c, e) : c.kind === 'compare' ? null : takeIn(c, e), r = await vault.applyEvent(id, c.revision, e, change);
+      if (c.form === 'document' && !link) return { changed, done: true }; // switched off while this was running
+      const change = c.form === 'document' ? link!(c, e) : c.kind === 'du' ? moveNotice(c, e) : c.kind === 'compare' ? null : takeIn(c, e);
+      const r = await vault.applyEvent(id, c.revision, e, change, !!change?.asks && next!.how === 'take');
       if (r.ok && change) { changed++; this.#changed(); } // a conflict means somebody saved in between, so it is worked out again
     }
-    return changed;
+    return { changed, done: false };
   }
   /** Every case, each update in a transaction of its own. Stops when the vault closes, and goes on after the next unlock. */
   review(vault: Vault): Promise<number> {
     return this.alone(async () => {
       if (this.paused) return 0;
       let changed = 0;
-      try { for (const c of await vault.listCases()) changed += await this.#take(vault, c.id); } catch (e) { if (!(e instanceof StoreError && e.reason === 'closed')) throw e; }
+      try {
+        const { seq } = await this.state(); let all = true;
+        for (const c of await vault.listCases()) { const r = await this.#take(vault, c.id); changed += r.changed; all &&= r.done; }
+        if (all) await vault.markEvaluated(PUBLIC_BUNDLE, seq);
+      } catch (e) { if (!(e instanceof StoreError && e.reason === 'closed')) throw e; }
       return changed;
     });
   }

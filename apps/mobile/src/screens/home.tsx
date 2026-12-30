@@ -1,10 +1,11 @@
-import type { CaseRow, Staged } from '@unfoldit/store';
+import type { AlertGroup, CaseRow, Staged } from '@unfoldit/store';
 import { useEffect, useState } from 'react';
 import type { Route } from '../App';
 import { localDay, lowSpace, newId, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Page, Row, Status, Strong, Tap } from '../ui';
 import capture, { type Refused, type Waiting } from '../../modules/vault/src/capture';
 import { isPaper, sweep } from '../capture';
+import { Alerts } from './alerts';
 import { addDemo } from './intake';
 
 export const useTitle = () => { const { t } = useApp(); return (c: Pick<CaseRow, 'kind' | 'title' | 'scenarioId'>) => (c.kind === 'text' && c.scenarioId ? t('demo.survey') : c.kind === 'du' ? t('home.example.du') : c.kind === 'ons' ? t('home.example.ons') : c.title); };
@@ -24,8 +25,8 @@ export function CaseCard({ c, go, eyebrow }: { c: CaseRow; go: (r: Route) => voi
 
 export function Home({ go }: { go: (r: Route) => void }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
-  const [cases, setCases] = useState<CaseRow[] | null>(null), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false), [refused, setRefused] = useState<Refused | null>(null);
-  const load = async () => { setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
+  const [cases, setCases] = useState<CaseRow[] | null>(null), [alerts, setAlerts] = useState<AlertGroup[]>([]), [drafts, setDrafts] = useState<Staged<{ text: string }>[]>([]), [waiting, setWaiting] = useState<Waiting[]>([]), [lost, setLost] = useState(false), [refused, setRefused] = useState<Refused | null>(null);
+  const load = async () => { setAlerts(await session.run((v) => v.alerts())); setDrafts(await session.run((v) => v.staged<{ text: string }>())); setCases(await session.run((v) => v.listCases())); };
   useEffect(() => { work(load); }, []);
   // What came from the share menu, or was still on its way when the app locked.
   useEffect(() => { const look = () => { setWaiting(capture.shares()); const why = capture.shareRefused(); if (why) setRefused(why); }; setLost(capture.shareLost()); look(); const off = capture.onShare(look); return () => off.remove(); }, []);
@@ -59,6 +60,7 @@ export function Home({ go }: { go: (r: Route) => void }) {
           </Row>
         </Card>
       ))}
+      <Alerts groups={alerts} go={go} />
       {newest && <CaseCard c={newest} go={go} eyebrow={t('home.continue')} />}
       {open.length > 0 && <Strong>{t('home.questions')}</Strong>}
       {open.slice(0, 5).map((c) => <CaseCard key={c.id} c={c} go={go} />)}

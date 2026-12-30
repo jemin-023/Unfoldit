@@ -1,6 +1,7 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
 import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
+import { addAlert, openAlerts, type AlertGroup } from './alerts.ts';
 import * as files from './files.ts';
 import type { CaptureToken, Keep, PageChange, StagedPage, StoredFile } from './files.ts';
 import { literalQuery, spelled } from './search.ts';
@@ -64,6 +65,8 @@ export interface Change {
   /** Pages that are no longer part of the paper. */
   removed?: readonly string[];
   files?: OfficeFile[]; supplied?: SuppliedChange;
+  /** Of an update: it leaves something for the user to look at. Only then is there an alert. */
+  asks?: boolean;
 }
 export interface Relinked { links: Link[]; evaluation: SavedEvaluation; uses?: SavedUse[]; reviews?: PassageReview[] }
 export interface SavedUse {
@@ -91,7 +94,9 @@ export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: S
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
 export interface UpdateLogRow { caseId: string; at: string; outcome: AppliedEvent['outcome']; event: FeedEvent; release: FeedRelease; title: string; kind: CaseKind; scenarioId: string | null; attention: number }
-export interface WatchRow { source: string; coverage: 'exact' | 'approximate'; chosenAt: string; stoppedAt: string | null }
+/** What a watch tells about: corrections of the edition itself, and newer editions. */
+export interface WatchKinds { corrections: boolean; releases: boolean }
+export interface WatchRow extends WatchKinds { source: string; coverage: 'exact' | 'approximate'; chosenAt: string; stoppedAt: string | null; pausedAt: string | null }
 export interface Scenario { id: string; bundle: string; position: number }
 /** The question to the office as it stands, and everything that happened to it. What the user says and what the office says stay apart. */
 export interface OfficeState {
@@ -136,16 +141,42 @@ export class Vault {
 
   // Watching: a choice of the user for one saved paper. It is written here and nowhere else.
 
-  async watch(caseId: string, source: string, coverage: WatchRow['coverage']): Promise<void> {
-    await this.#db.run('INSERT INTO watch (case_id, source_id, coverage, chosen_at) VALUES (?,?,?,?) ON CONFLICT (case_id, source_id) DO UPDATE SET coverage = excluded.coverage, chosen_at = excluded.chosen_at, stopped_at = NULL', caseId, source, coverage, this.#stamp());
+  /** Corrections are on and new editions off, unless something else is said. */
+  async watch(caseId: string, source: string, coverage: WatchRow['coverage'], kinds: WatchKinds = { corrections: true, releases: false }): Promise<void> {
+    await this.#db.run('INSERT INTO watch (case_id, source_id, coverage, chosen_at, corrections, releases) VALUES (?,?,?,?,?,?) ON CONFLICT (case_id, source_id) DO UPDATE SET coverage = excluded.coverage, chosen_at = excluded.chosen_at, stopped_at = NULL, paused_at = NULL, corrections = excluded.corrections, releases = excluded.releases', caseId, source, coverage, this.#stamp(), kinds.corrections ? 1 : 0, kinds.releases ? 1 : 0);
   }
   /** Also for a source the user says is not theirs. */
   async stopWatch(caseId: string, source: string): Promise<void> {
     await this.#db.run("INSERT INTO watch (case_id, source_id, coverage, chosen_at, stopped_at) VALUES (?,?,'approximate',?,?) ON CONFLICT (case_id, source_id) DO UPDATE SET stopped_at = excluded.stopped_at", caseId, source, this.#stamp(), this.#stamp());
   }
-  async watches(caseId: string): Promise<WatchRow[]> {
-    return this.#db.all<WatchRow & Record<string, never>>('SELECT source_id AS source, coverage, chosen_at AS chosenAt, stopped_at AS stoppedAt FROM watch WHERE case_id = ? ORDER BY chosen_at, source_id', caseId);
+  /** What an active watch tells about. At least one kind; to hear nothing at all there is `stopWatch`. */
+  async chooseWatch(caseId: string, source: string, kinds: WatchKinds): Promise<void> {
+    if (!kinds.corrections && !kinds.releases) throw new Error('a watch needs one kind');
+    await this.#db.run('UPDATE watch SET corrections = ?, releases = ? WHERE case_id = ? AND source_id = ? AND stopped_at IS NULL', kinds.corrections ? 1 : 0, kinds.releases ? 1 : 0, caseId, source);
   }
+  async pauseWatch(caseId: string, source: string): Promise<void> {
+    await this.#db.run('UPDATE watch SET paused_at = ? WHERE case_id = ? AND source_id = ? AND stopped_at IS NULL AND paused_at IS NULL', this.#stamp(), caseId, source);
+  }
+  /** `waiting`: the updates that came during the pause. With `from-now` they are noted as skipped and never taken in. */
+  async resumeWatch(caseId: string, source: string, how: 'catch-up' | 'from-now', waiting: readonly string[]): Promise<void> {
+    await this.#db.transaction(async (tx) => {
+      if (!(await tx.run('UPDATE watch SET paused_at = NULL WHERE case_id = ? AND source_id = ? AND stopped_at IS NULL AND paused_at IS NOT NULL', caseId, source)) || how === 'catch-up') return;
+      for (const key of waiting) await tx.run('INSERT OR IGNORE INTO skipped_event (case_id, event_id, at) VALUES (?,?,?)', caseId, key, this.#stamp());
+    });
+  }
+  async skipped(caseId: string): Promise<string[]> { return (await this.#db.all<{ key: string }>('SELECT event_id AS key FROM skipped_event WHERE case_id = ? ORDER BY at, event_id', caseId)).map((r) => r.key); }
+  async watches(caseId: string): Promise<WatchRow[]> {
+    const rows = await this.#db.all<Omit<WatchRow, 'corrections' | 'releases'> & { corrections: number; releases: number }>('SELECT source_id AS source, coverage, chosen_at AS chosenAt, stopped_at AS stoppedAt, corrections, releases, paused_at AS pausedAt FROM watch WHERE case_id = ? ORDER BY chosen_at, source_id', caseId);
+    return rows.map((r) => ({ ...r, corrections: r.corrections === 1, releases: r.releases === 1 }));
+  }
+
+  // Alerts, and how far all cases were looked at
+
+  alerts(): Promise<AlertGroup[]> { return openAlerts(this.#db); }
+  async seen(caseId: string): Promise<void> { await this.#db.run('UPDATE alert SET seen_at = ? WHERE case_id = ? AND seen_at IS NULL', this.#stamp(), caseId); }
+  async evaluated(bundle: string): Promise<{ seq: number; at: string } | null> { return (await this.#db.all<{ seq: number; at: string }>('SELECT seq, at FROM evaluated WHERE bundle = ?', bundle))[0] ?? null; }
+  /** Only after every case was looked at. */
+  async markEvaluated(bundle: string, seq: number): Promise<void> { await this.#db.run('INSERT INTO evaluated (bundle, seq, at) VALUES (?,?,?) ON CONFLICT (bundle) DO UPDATE SET seq = excluded.seq, at = excluded.at', bundle, seq, this.#stamp()); }
 
   // Cases
 
@@ -228,7 +259,7 @@ export class Vault {
   // Updates and edits
 
   /** Takes in one update, once. With a change it makes a new version; without one it is only noted that nothing here depends on it. */
-  async applyEvent(caseId: string, expected: number, e: EventRecord, change: Change | null): Promise<Saved & { already?: true }> {
+  async applyEvent(caseId: string, expected: number, e: EventRecord, change: Change | null, alert = false): Promise<Saved & { already?: true }> {
     const seen = async (tx: Db) => (await tx.all('SELECT 1 AS n FROM applied_event WHERE event_id = ? AND case_id = ?', e.key, caseId)).length > 0;
     if (!change) return this.#db.transaction(async (tx) => {
       const now = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', caseId))[0]?.revision;
@@ -242,6 +273,7 @@ export class Vault {
       if (await seen(tx)) throw new Error('taken in already'); // the version check comes first, so this cannot happen without a fault
       if (change.uses) await this.#uses(tx, caseId, await this.#missing(tx, caseId, change.uses));
       await this.#event(tx, caseId, e, 'reviewed', revision);
+      if (alert) await addAlert(tx, caseId, e.key, revision, this.#stamp());
       return this.#body(tx, caseId, expected, revision, change);
     });
   }

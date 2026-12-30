@@ -102,6 +102,7 @@ export const REASONS: readonly (readonly [english: string, hindi: string])[] = [
   ['The source was withdrawn and nothing else supports this.', 'स्रोत वापस ले लिया गया और अब कोई दूसरा इसका समर्थन नहीं करता।'],
   ['A newer figure is out, but this one is still right for its own period.', 'नया आँकड़ा आ गया है, पर यह अपनी अवधि के लिए अब भी सही है।'],
   ['The text says this is current. A figure for {a} is out: {b}.', 'लेख इसे मौजूदा बताता है। {a} का आँकड़ा आ गया है: {b}।'],
+  ['Do not call this a rise or a fall. Nobody has checked if both were measured the same way.', 'इसे बढ़त या गिरावट न कहें। किसी ने नहीं जाँचा कि दोनों को एक ही तरीके से मापा गया था या नहीं।'],
   ['Do not call this a rise or a fall. {a}', 'इसे बढ़त या गिरावट न कहें। {a}'],
   ['It rests on several figures together, and one of them changed.', 'यह कई आँकड़ों पर एक साथ टिका है, और उनमें से एक बदल गया।'],
   ['The former figure is documented by the correction notice. The earlier edition itself is not archived.', 'पुराना आँकड़ा सुधार की सूचना में दर्ज है। पहले का संस्करण खुद सहेजा हुआ नहीं है।'],
@@ -119,6 +120,8 @@ export const REASONS: readonly (readonly [english: string, hindi: string])[] = [
 const rules = REASONS.map(([english, hindi]) => ({ hindi, form: new RegExp(`^${english.split(/\{\w\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)')}$`), names: [...english.matchAll(/\{(\w)\}/g)].map((m) => m[1]!) }));
 /** Null when the sentence is not known. The screen then says so and shows the original. */
 export function sayReason(language: Language, reason: string): string | null {
+  // Two reasons for one place stand on lines of their own. If one is not known, neither is said alone.
+  if (reason.includes('\n')) { const parts = reason.split('\n').map((r) => sayReason(language, r)); return parts.some((p) => p === null) ? null : parts.join(' '); }
   for (const r of rules) {
     const m = r.form.exec(reason);
     if (m) return language === 'en' ? reason : r.hindi.replace(/\{(\w)\}/g, (_, n: string) => m[r.names.indexOf(n) + 1]!);
