@@ -67,6 +67,12 @@ for (const n of ['assets/2026-12-15_extension.pdf', 'assets/2026-11-16_extension
 const abis = [...new Set(zip.names.filter((n) => /^lib\/[^/]+\//.test(n)).map((n) => n.split('/')[1]))].sort();
 if (abis.join(',') !== 'arm64-v8a') bad.push(`ABIs: ${abis.join(', ')}`);
 const js = zip.read('assets/index.android.bundle')?.toString('latin1');
+if (js) {
+  for (const marker of ['api.sarvam.ai', 'api-subscription-key', 'SARVAM_API_KEY', 'TAVILY_API_KEY',
+    'UPSTASH_REDIS_REST_TOKEN', 'Read any kind of document using only the supplied lines']) {
+    if (js.includes(marker)) bad.push(`private model configuration in the bundle: ${marker}`);
+  }
+}
 const sqlite = zip.read('lib/arm64-v8a/libexpo-sqlite.so');
 if (!sqlite) bad.push('no SQLite library'); else if (!sqlite.toString('latin1').includes('cipher_version')) bad.push('SQLCipher is not in the SQLite library');
 const hosts = zip.names.filter((n) => /^classes\d*\.dex$/.test(n) && zip.read(n).toString('latin1').includes('http://127.0.0.1:8765'));

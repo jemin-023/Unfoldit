@@ -515,6 +515,8 @@ joinRecords(parts: readonly CheckedRecord[]): CheckedRecord
 - [x] Build it. All reading tests still pass unchanged. Commit.
 
 ### Task 3: The calculator
+The local calculator now supports exact products, quotients, half-up rounding, unit checks, and calendar operations. The receipt, warranty and notice run tests exercise the same calculation and evidence code used by the app.
+
 **Files:** create `packages/core/src/agent/calculate.ts`, `packages/core/src/multiply.ts` (exact product and quotient, since `values.ts` is frozen), `packages/core/test/agent-calculate.test.ts`; change `rules.ts` with its test, `agent/index.ts`.
 
 **Produces:** new `Expr` parts `{ op: 'product'; items: Expr[] }`, `{ op: 'minus'; a: Expr; b: Expr }`, `{ op: 'divide'; a: Expr; b: Expr; places: number }`, `{ op: 'round'; item: Expr; places: number }` (half up, at most 6 places), `{ op: 'add-working-days'; date: Expr; days: Expr }` (Saturday and Sunday off, and the step says that no holidays are known), and
@@ -529,6 +531,8 @@ An argument is a fact id, a whole column (`t1.c4`), the result of an earlier ste
 - [ ] Build it. The older rule tests pass unchanged. Commit.
 
 ### Task 4: The run
+The first Reader-to-answer flow supports local line lookup, exact calculation, evidence slots and a separate Checker decision. The app currently ends a run when leaving the screen or switching away from the app. Follow-up questions during a run, research, draft and workflow suggestions remain open.
+
 **Files:** create `packages/core/src/agent/run.ts`, `packages/core/src/agent/read-paper.ts`, `packages/core/src/agent/answer.ts`, `packages/core/src/agent/query.ts`, `packages/core/test/agent-run.test.ts`, `agent-read.test.ts`, `agent-answer.test.ts`, `agent-query.test.ts`, `packages/core/test/fake-model.ts`, `packages/fixtures/agents/hostile.json`; change `controller.ts` with its test, `agent/index.ts`.
 
 **Produces:**
@@ -573,6 +577,10 @@ The app, the scorer and the tests all use `readPaper` and `driveRun`. A `TraceRo
 - [ ] Build it. `next` and `acceptResult` keep all their old tests. Commit.
 
 ### Task 5: The gateway
+The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The hosted counter store, demo budget reservation and live provider validation remain open.
+
+From `services/api`, the local command is `uv run --env-file .env python serve.py --agent`. The gateway reads `AGENT_ON`, `AGENT_PRIVATE`, the signing key and the provider key from its process settings. Keep private documents disabled while the provider review is open. For a synthetic-only USB test, the Android self-test build can use `UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768` with `adb reverse tcp:8768 tcp:8768`.
+
 **Files:** create `services/api/app/agent_main.py`, `services/api/app/agent/model.py`, `prompts.py`, `purse.py`, `store.py`, `routes.py`, `services/api/tests/test_agent.py`, `test_agent_purse.py`; change `serve.py` (`--agent`, port 8768, and the sentence that says only 8765 may be given to a tunnel).
 
 | Call | Does |
@@ -614,6 +622,8 @@ For the self-test app over the cable: `adb reverse tcp:8768 tcp:8768`, beside th
 - [ ] Build it. Types. Commit.
 
 ### Task 8: What the user sees
+An opt-in AI card is available for saved OCR papers and pasted or Office text when a gateway host is compiled in. It previews the text and question, lets the user hide lines, and requires consent for each run. Result paragraphs can open their saved OCR lines. It uses the existing document screens and keeps the local tools available.
+
 **Files:** create `apps/mobile/src/screens/agent.tsx`, `apps/mobile/src/i18n/agent.ts` (English and Hindi), `apps/mobile/test/agent-words.test.ts`; change `i18n/index.ts`, `screens/document.tsx`, `screens/case.tsx`, `screens/settings.tsx` (one card), `core/src/support.ts` with its test (which languages the agent takes).
 
 In `document.tsx` about five lines change: the import, and `AgentCard` in place of `AskCard` when there is an agent and the newest version is shown (`live`), otherwise `AskCard` as today. In `case.tsx` the same card for `kind === 'text'` without a scenario, for pasted text and Office files. All old sentences stay.
@@ -754,6 +764,8 @@ An isolated build named `phase15-phone-check` opened a fresh vault on Android 16
 Importing the original receipt image through the file picker produced six readable lines, three uncertain lines, and zero gaps. All three printed amounts were marked uncertain. The selected reading showed 8.00, 40.00 and 140.00. The source values were 80.00, 40.00 and 140.00. For the first amount, the Latin engine returned `INR 8.00` and the Devanagari engine returned `INR ৪8.৪`.
 
 In a separate replay with the three uncertain OCR readings, the local Phase 15 checker marked INR 48 against the printed INR 140 as a possible discrepancy. With the intended text it reported INR 120 against the printed INR 140 as a discrepancy. These are local checker results. The receipt fixture needs an OCR retest before it is used in the demo.
+
+The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These checks used synthetic documents and incurred no provider charges. Live provider results, hosted deployment and the remaining tools in this plan are open.
 
 # Sources
 

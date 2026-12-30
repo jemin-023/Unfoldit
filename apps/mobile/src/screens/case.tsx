@@ -16,6 +16,8 @@ import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
 import { DocumentCase } from './document';
+import { AgentCard } from './agent';
+import { configuredAgentHost } from '../agent/gateway';
 import { waitingFile } from '../office';
 import { sayPlace } from '../place';
 import { CompareScreen } from './compare';
@@ -113,6 +115,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
           : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
       )}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
+      {configuredAgentHost && !old && tab === 'answer' && c.kind === 'text' && !c.scenarioId &&
+        <AgentCard key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision} text={textOf(c.documents)} />}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}

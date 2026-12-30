@@ -15,15 +15,17 @@ Papers, photos, texts, cases, plans, reminders and receipts are kept in an encry
 | Backup, only if somebody turns it on | Our server | Encrypted parts. The server sees sizes, counts, times and the network address, and cannot read the content |
 | A public label, only if somebody opens it | Our server | The number of a public record. No case |
 | A report on that page, only if somebody sends it | Our server | The words that were shown before sending |
+| Optional AI reading, in a build and gateway that have it enabled, after the user approves a preview | UnfoldIt's agent gateway and Sarvam AI | The approved document lines, redacted question, and working evidence for that run. The preliminary redaction can miss names, addresses and identifiers. The user can hide more lines before sending |
 | A mail or a file that somebody hands on | The app and the person they chose | Exactly what they approved. Those can keep it |
 
-Questions to a paper, linking and reading aloud need no network. A phone voice is offered only if it was checked on that phone. Sending private text to a voice service is switched off, on the server too.
+The local paper question tool, linking and reading aloud need no network. The optional AI card uses the network only after approval. A phone voice is offered only if it was checked on that phone. Sending private text to a voice service is switched off, on the server too.
 
 ## Addresses in the code of the app
 
 | Address | Used for |
 |---|---|
 | `127.0.0.1:8765` | Our updates over the USB cable. A build for people gets an https address instead, given at the build |
+| `127.0.0.1:8768` | The isolated agent gateway over the USB cable. A connected build for people requires an HTTPS origin supplied at build time |
 | `example.com` | Only the self-test app, one empty request to show that its counter would notice traffic |
 | `www.googleapis.com` | Reading picked Drive files. Not connected in any build, and in no bundle |
 | `oauth2.googleapis.com` | Ending the access to Drive. The same |
@@ -35,7 +37,7 @@ Google's push library brings addresses of its own, which this table cannot show.
 | Permission | Why |
 |---|---|
 | `android.permission.USE_BIOMETRIC` | App lock |
-| `android.permission.INTERNET` | Updates and the backup |
+| `android.permission.INTERNET` | Updates, backup and optional AI reading |
 | `android.permission.ACCESS_NETWORK_STATE` | To check only when there is a network |
 | `android.permission.WAKE_LOCK` | To finish a check that has begun |
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Checks and reminders go on after a restart |
@@ -53,6 +55,7 @@ Google's push library brings addresses of its own, which this table cannot show.
 | Parts of an upload that was cut off | One day |
 | Reports about a public record | **Not decided.** Today for good, also after a person has closed them |
 | Network addresses | One minute, only in memory, to stop floods. The program writes no log of requests. A host in front of it may |
+| Agent gateway | The gateway sends text to the model and stores budget and rate counters locally. It does not write the document or question to the budget database. Confirm the provider's retention settings before enabling private documents for anyone outside the test |
 
 ## To be settled before strangers use it
 
