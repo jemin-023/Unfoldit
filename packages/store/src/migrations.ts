@@ -43,7 +43,8 @@ export const DOCUMENT_STEP: Step = [
   'ALTER TABLE document ADD COLUMN file_id TEXT REFERENCES stored_file(id) ON DELETE SET NULL',
   'ALTER TABLE document ADD COLUMN detail TEXT',
   // A version that only moved holds no lines of its own. Its words and claims are those of the version it names, the first one that held them.
-  'ALTER TABLE document ADD COLUMN content_of TEXT REFERENCES document(id) ON DELETE CASCADE',
+  // No ON DELETE action: the version that is shown must never be deleted along with the one that holds the words. A whole case still goes at once.
+  'ALTER TABLE document ADD COLUMN content_of TEXT REFERENCES document(id)',
   'CREATE INDEX document_page ON document(case_id, page_id)',
   'ALTER TABLE document_line ADD COLUMN line_id TEXT',
   "ALTER TABLE document_line ADD COLUMN source TEXT NOT NULL DEFAULT 'page' CHECK (source IN ('page','user'))",

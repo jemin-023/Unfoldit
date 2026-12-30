@@ -24,7 +24,11 @@ const generationOf = async (tx: Db, stagingId: string) => (await tx.all<{ genera
 
 /** A file starts as `writing`, so a crash between the file and its row leaves something the sweep can find. */
 export async function beginFile(db: Db, owner: { stagingId: string }, f: Pick<StoredFile, 'id' | 'kind' | 'mime' | 'pageId'>, at: string): Promise<void> {
-  await db.run("INSERT INTO stored_file (id, staging_id, kind, mime, page_id, state, created_at) VALUES (?,?,?,?,?,'writing',?)", f.id, owner.stagingId, f.kind, f.mime, f.pageId, at);
+  await db.transaction(async (tx) => {
+    // An ID that is waiting to be wiped may still have bytes on the disk, and the wipe would take the new file with it.
+    if ((await tx.all('SELECT 1 AS n FROM file_removal WHERE id = ?', f.id)).length) throw new Error('that file ID is on the removal list');
+    await tx.run("INSERT INTO stored_file (id, staging_id, kind, mime, page_id, state, created_at) VALUES (?,?,?,?,?,'writing',?)", f.id, owner.stagingId, f.kind, f.mime, f.pageId, at);
+  });
 }
 /** False when the owner is gone in the meantime. The file is then on the removal list already, and the caller wipes it. */
 export async function fileReady(db: Db, f: StoredFile): Promise<boolean> {

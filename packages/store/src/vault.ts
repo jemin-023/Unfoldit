@@ -138,11 +138,13 @@ export class Vault {
 
   async #create(tx: Db, c: NewCase): Promise<Saved> {
     const at = this.#stamp();
+    // An update is used up only by a linker, and a paper has none yet. Whoever calls this, the updates stay waiting.
+    if (c.form === 'document' && c.events?.length) throw new Error('a paper takes in no update yet');
     // The draft becomes the case. If it was cancelled in the meantime, there is nothing to save. It is deleted last: its files would go with it.
     if (c.stagingId && !(await tx.all('SELECT 1 AS n FROM staging WHERE id = ?', c.stagingId)).length) return { ok: false, reason: 'gone' };
     await tx.run('INSERT INTO case_ (id, kind, goal, title, revision, attention, created_at, updated_at, scenario_id, form) VALUES (?,?,?,?,1,?,?,?,?,?)', c.id, c.kind, c.goal, c.title, c.evaluation.attention ? 1 : 0, at, at, c.scenarioId ?? null, c.form ?? 'text');
     await this.#revision(tx, c.id, 1, { kind: 'created' }, at, c.evaluation);
-    await this.#documents(tx, c.id, 1, c.documents);
+    await this.#documents(tx, c.id, 1, c.documents, c.stagingId);
     await this.#facts(tx, c.id, 1, c.facts);
     await this.#uses(tx, c.id, c.uses ?? []);
     await this.#links(tx, c.links ?? []);
@@ -169,6 +171,7 @@ export class Vault {
       let next = Math.max(-1, ...places.values()) + 1;
       for (const pageId of [...(change.removed ?? []), ...changed.map((d) => d.pageId!)]) await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND page_id = ? AND until IS NULL', revision, caseId, pageId);
       await this.#documents(tx, caseId, revision, changed.map((d) => ({ ...d, position: d.position ?? places.get(d.pageId!) ?? next++ })));
+      if ((await tx.all('SELECT 1 AS n FROM document WHERE case_id = ? AND page_id IS NOT NULL AND until IS NULL GROUP BY position HAVING count(*) > 1', caseId)).length) throw new Error('two pages have the same position');
       const { documents: _, ...rest } = change;
       return this.#body(tx, caseId, expected, revision, rest);
     });
@@ -466,11 +469,14 @@ export class Vault {
   async #evaluation(tx: Db, id: string, revision: number, e: SavedEvaluation) {
     await tx.run('INSERT INTO evaluation (case_id, revision, checked_on, rules_version, source_versions, status, result) VALUES (?,?,?,?,?,?,?)', id, revision, e.checkedOn, e.rulesVersion, JSON.stringify(e.sourceVersions), e.status, JSON.stringify(e.result));
   }
-  async #documents(tx: Db, id: string, revision: number, list: readonly SavedDocument[]) {
+  async #documents(tx: Db, id: string, revision: number, list: readonly SavedDocument[], staging?: string) {
     for (const [i, d] of list.entries()) {
       // A moved page shows the words of the version that first held them, never of another move.
-      const root = d.contentOf === undefined ? null : (await tx.all<{ root: string }>('SELECT COALESCE(content_of, id) AS root FROM document WHERE id = ? AND case_id = ?', d.contentOf, id))[0]?.root;
-      if (root === undefined) throw new Error('a page must show the words of a page of this case');
+      const holder = d.contentOf === undefined ? null : (await tx.all<{ root: string; pageId: string | null }>('SELECT r.id AS root, r.page_id AS pageId FROM document c JOIN document r ON r.id = COALESCE(c.content_of, c.id) WHERE c.id = ? AND c.case_id = ?', d.contentOf, id))[0];
+      if (holder === undefined || (holder !== null && (d.pageId === undefined || holder.pageId !== d.pageId))) throw new Error('a page may only show the words of an earlier version of its own page');
+      const root = holder?.root ?? null;
+      // A picture is of this case, or of the draft it is made from, and is finished.
+      if (d.fileId && !(await tx.all('SELECT 1 AS n FROM stored_file WHERE id = ? AND state = \'ready\' AND (case_id = ? OR staging_id = ?)', d.fileId, id, staging ?? null)).length) throw new Error('a page names a file that is not a finished file of its own case');
       if (root !== null && (d.lines.length || d.claims?.length)) throw new Error('a page that moved holds no words of its own');
       await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since, page_id, reading, transform, file_id, detail, content_of) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         d.id, id, d.position ?? i, d.kind, d.sourceId, d.sourceDigest, d.title, revision, d.pageId ?? null, d.reading ?? null, d.transform === undefined ? null : JSON.stringify(d.transform), d.fileId ?? null, d.detail === undefined ? null : JSON.stringify(d.detail), root);

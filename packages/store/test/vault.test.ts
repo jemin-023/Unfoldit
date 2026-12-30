@@ -255,3 +255,57 @@ test('disk full while a paper is saved: a named failure, and nothing of it', asy
     assert.deepEqual([big.revision, big.documents[1]!.id, await count('document')], [1, 'big-page-2@1', 41], String(failOn));
   }
 });
+
+// Fix round 1
+const moved = (caseId: string, n: number, position: number, id: string, from: string): SavedDocument => ({ ...pageOf(caseId, n), id, position, lines: [], claims: [], contentOf: from });
+const stays = { note: { kind: 'edit' as const }, evaluation: evaluation() };
+const rows = async (db: Awaited<ReturnType<typeof openVault>>['db']) => Promise.all(['document', 'document_line', 'read_claim', 'case_revision'].map(async (t) => Number((await db.all(`SELECT count(*) AS n FROM ${t}`))[0]!['n'])));
+test('a page that moved may only show the words of its own page', async () => {
+  const { vault, db } = await openVault();
+  await vault.createCase(paper('p', 3)); await vault.createCase(paper('q', 1));
+  const was = await rows(db);
+  await assert.rejects(vault.savePages('p', 1, [moved('p', 1, 0, 'p-page-1@2', 'p-page-2@1')], stays), /own page/);
+  await assert.rejects(vault.savePages('p', 1, [moved('p', 1, 0, 'p-page-1@2', 'q-page-1@1')], stays), /own page/, 'a page of another case');
+  await assert.rejects(vault.savePages('p', 1, [moved('p', 1, 0, 'p-page-1@2', 'p-page-1@1'), moved('p', 2, 1, 'p-page-2@2', 'p-page-1@1')], stays), /own page/, 'the second of two is wrong');
+  assert.deepEqual(await rows(db), was, 'nothing was written');
+  assert.equal((await vault.openCase('p'))!.documents[0]!.lines[0]!.text, 'Alpha1 says 62% of staff agreed.');
+  assert.equal((await vault.savePages('p', 1, [moved('p', 1, 0, 'p-page-1@3', 'p-page-1@1')], stays)).ok, true, 'its own page is fine');
+});
+test('deleting a case with reordered pages works, and a root that is still shown cannot be deleted alone', async () => {
+  const { vault, db } = await openVault();
+  await vault.createCase(paper('p', 3));
+  await vault.savePages('p', 1, [moved('p', 1, 1, 'p-page-1@2', 'p-page-1@1'), moved('p', 2, 0, 'p-page-2@2', 'p-page-2@1')], stays);
+  await assert.rejects(db.run("DELETE FROM document WHERE id = 'p-page-1@1'"), (e) => e instanceof StoreError && e.reason === 'broken-link');
+  assert.deepEqual((await vault.openCase('p'))!.documents.map((d) => d.lines.length), [3, 3, 3]);
+  assert.equal(await vault.deleteCase('p'), true);
+  assert.deepEqual((await rows(db)).slice(0, 3), [0, 0, 0]);
+});
+test('a paper cannot be made with updates it has already taken in, and no two current pages share a position', async () => {
+  const { vault, db } = await openVault();
+  const event = { key: 'public-1#x', bundle: 'public-1', seq: 1, digest: 'd', event: {}, release: {}, releaseText: '{}' } as never;
+  await assert.rejects(vault.createCase(paper('p', 2, { events: [event] })), /update/);
+  assert.deepEqual([(await vault.listCases()).length, (await db.all('SELECT count(*) AS n FROM applied_event'))[0]!['n']], [0, 0]);
+  await vault.createCase(paper('p', 3));
+  const was = await rows(db);
+  await assert.rejects(vault.savePages('p', 1, [pageOf('p', 1, { id: 'p-page-1@2', position: 1 })], stays), /position/);
+  await assert.rejects(vault.savePages('p', 1, [pageOf('p', 1, { id: 'p-page-1@2', position: 5 }), pageOf('p', 2, { id: 'p-page-2@2', position: 5 })], stays), /position/);
+  assert.deepEqual(await rows(db), was);
+  assert.equal((await vault.savePages('p', 1, [pageOf('p', 1, { id: 'p-page-1@2', position: 1 }), pageOf('p', 2, { id: 'p-page-2@2', position: 0 })], stays)).ok, true, 'a swap is fine');
+});
+test('a page names only a ready file of its own case or draft', async () => {
+  const o = await openVault(), { vault } = o, f = (id: string) => ({ id, kind: 'page' as const, mime: 'image/webp', bytes: 5, sha256: 'x', pageId: null });
+  await vault.stage('d1', {}); await vault.stage('d2', {});
+  await vault.beginFile({ stagingId: 'd1' }, { id: 'mine', kind: 'page', mime: 'image/webp', pageId: null }); await vault.fileReady(f('mine'));
+  await vault.beginFile({ stagingId: 'd1' }, { id: 'slow', kind: 'page', mime: 'image/webp', pageId: null });
+  await vault.beginFile({ stagingId: 'd2' }, { id: 'other', kind: 'page', mime: 'image/webp', pageId: null }); await vault.fileReady(f('other'));
+  const made = (fileId: string | null, more = {}) => paper('p', 1, { stagingId: 'd1', keep: 'pages', documents: [pageOf('p', 1, { fileId })], ...more });
+  for (const bad of ['slow', 'other', 'nothing']) await assert.rejects(vault.createCase(made(bad)), /file/, bad);
+  await assert.rejects(vault.createCase(paper('p', 1, { documents: [pageOf('p', 1, { fileId: 'mine' })] })), /file/, 'no draft');
+  assert.equal(await vault.openCase('p'), null);
+  assert.deepEqual((await vault.stagedPages('d1')).generation, 1); assert.deepEqual(await vault.removals(), []);
+  assert.equal((await vault.createCase(made('mine'))).ok, true);
+  assert.equal((await vault.openCase('p'))!.documents[0]!.fileId, 'mine');
+  await assert.rejects(vault.savePages('p', 1, [pageOf('p', 1, { id: 'p-page-1@2', fileId: 'other' })], stays), /file/, 'a file of a draft is not a file of this case');
+  await vault.stage('d3', {}); await vault.beginFile({ stagingId: 'd3' }, { id: 'again', kind: 'page', mime: 'image/webp', pageId: null });
+  assert.equal((await vault.savePages('p', 1, [pageOf('p', 1, { id: 'p-page-1@2', fileId: 'mine' })], stays)).ok, true);
+});

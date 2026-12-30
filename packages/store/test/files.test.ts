@@ -162,3 +162,14 @@ test('disk full while a draft becomes a case: the draft and its files stay, and 
     assert.deepEqual(await o.vault.createCase(paper('paper', 2, { stagingId: 'd1', keep: 'pages' })), { ok: true, revision: 1 });
   }
 });
+
+test('a file ID that is waiting to be wiped is never given again', async () => {
+  const o = await openVault(), { vault } = o;
+  await draft(o, 'd1', ['p1']); await vault.cancelStaged('d1');
+  await vault.stage('d2', {});
+  await assert.rejects(vault.beginFile({ stagingId: 'd2' }, { id: 'd1-p1', kind: 'page', mime: 'image/webp', pageId: null }), /removal/);
+  assert.equal(await count(o, 'stored_file'), 0);
+  await vault.removed(['d1-p1']);
+  await vault.beginFile({ stagingId: 'd2' }, { id: 'd1-p1', kind: 'page', mime: 'image/webp', pageId: null });
+  assert.equal(await count(o, 'stored_file'), 1, 'once it is wiped, the ID is free');
+});
