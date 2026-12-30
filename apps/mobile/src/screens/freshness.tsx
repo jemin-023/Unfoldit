@@ -24,7 +24,7 @@ export function FreshnessCard({ f }: { f: Freshness }) {
       {line('source', 'fresh.source', f.sourceChecked)}
       {line('downloaded', 'fresh.downloaded', f.downloaded)}
       {line('evaluated', 'fresh.evaluated', f.evaluated, f.evaluated.waits ? `fresh.waits.${f.evaluated.waits}` : null)}
-      <Strong>{t('fresh.backup')}</Strong><Body id="fresh-backup">{t('fresh.noBackup')}</Body>
+      {f.backup ? line('backup', 'fresh.backup', f.backup) : <><Strong>{t('fresh.backup')}</Strong><Body id="fresh-backup">{t('fresh.noBackup')}</Body></>}
     </Card>
   );
 }

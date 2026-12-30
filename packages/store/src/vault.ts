@@ -2,6 +2,7 @@
 import { type CivilDate, type Handoff, type PlanStep, type Reply, expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { addAlert, openAlerts, type AlertGroup } from './alerts.ts';
+import { dumpCase, giveBack, missingTexts, putCase, type CaseDump, type Digest, type Level, type PutOptions } from './backup.ts';
 import { insertHandoff, patchStep, readHandoffs, readPlan, readReplies, waitingHandoffs, writePlan, type SavedPlan, type StepPatch } from './plan.ts';
 import type { Gap } from './public.ts';
 import * as files from './files.ts';
@@ -92,9 +93,13 @@ export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string
   /** A paper of photographed or shared pages. Always private. Everything else is text. */
   form: CaseForm; pair: Pair | null }
 export interface RevisionRow { revision: number; note: ChangeNote; createdAt: string; evaluation: SavedEvaluation }
-export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[]; files: FileInfo[]; supplied: SuppliedSource[] }
+export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[]; files: FileInfo[]; supplied: SuppliedSource[];
+  /** How many of its texts were not in the backup it came from. Until they are given again, it can be read but not worked out anew. */
+  missing: number;
+  /** It came from a backup of this time, and the user has not said yet whether anything was sent after it. */
+  restored: { cutoff: string } | null }
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
-export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
+export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' | 'text-missing' };
 export interface UpdateLogRow { caseId: string; at: string; outcome: AppliedEvent['outcome']; event: FeedEvent; release: FeedRelease; title: string; kind: CaseKind; scenarioId: string | null; attention: number }
 /** What a watch tells about: corrections of the edition itself, and newer editions. */
 export interface WatchKinds { corrections: boolean; releases: boolean }
@@ -112,6 +117,8 @@ export interface Staged<T> { id: string; payload: T; createdAt: number }
 /** The place in the document is the identity. The same words anywhere else are another use. */
 export const useId = (documentId: string, u: Pick<Use, 'start' | 'end' | 'operation'>): string => `${documentId}:${u.start}-${u.end}:${u.operation}`;
 export const DRAFT_HOURS = 24;
+/** The content of a case when this phone and the backup last agreed. A restored case is never quite the same as in the backup: its approval has ended. */
+export interface Agreed { here: string; there: string }
 
 const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, c.form, c.pair, e.status
   FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision`;
@@ -337,9 +344,10 @@ export class Vault {
     });
   }
   /** The approval names the exact draft and version that were on the screen. */
-  async approve(approval: Omit<Approval, 'approvedAt' | 'expiresAt'>): Promise<'approved' | 'changed' | 'unresolved'> {
+  async approve(approval: Omit<Approval, 'approvedAt' | 'expiresAt'>): Promise<'approved' | 'changed' | 'unresolved' | 'restored'> {
     return this.#db.transaction(async (tx) => {
       const now = await this.#office(tx, approval.caseId), revision = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', approval.caseId))[0]?.revision;
+      if ((await this.#restored(tx, approval.caseId))) return 'restored';
       if (now.attempts.some((a) => a.subject === approval.subject && unresolved(a))) return 'unresolved';
       if ((await readHandoffs(tx, approval.caseId)).some((h) => h.subject === approval.subject && h.userSaid === null)) return 'unresolved';
       if (!now.draft || revision !== approval.revision || now.draft.generation !== approval.generation || now.draft.consent !== approval.consent) return 'changed';
@@ -437,7 +445,7 @@ export class Vault {
         events: await this.#events(tx, id), edits: edits.filter((e) => e.choice === 'accept').map(({ choice: _, ...e }) => ({ ...e, undone: e.undone === 1 })),
         declined: edits.flatMap((e) => (e.choice === 'decline' && e.useId ? [{ useId: e.useId, evidenceVersionId: e.evidenceVersionId }] : [])),
         reviews: await tx.all<PassageReview & Record<string, never>>('SELECT r.passage_id AS passageId, r.event_id AS eventId, r.evidence, r.state FROM passage_review r JOIN passage p ON p.id = r.passage_id WHERE p.case_id = ? ORDER BY r.event_id, r.passage_id', id),
-        ...c, evaluation: evaluationRow(evaluation, c.attention), uses, links: links.map((l) => JSON.parse(l.link) as Link), choices: await this.#choices(tx, id),
+        ...c, missing: await missingTexts(tx, id), restored: await this.#restored(tx, id), evaluation: evaluationRow(evaluation, c.attention), uses, links: links.map((l) => JSON.parse(l.link) as Link), choices: await this.#choices(tx, id),
         documents: await this.#readDocuments(tx, id, c.revision),
         files: await tx.all<FileInfo & Record<string, never>>('SELECT id, name, format FROM file WHERE case_id = ? ORDER BY rowid', id), supplied: await this.#supplied(tx, id),
         facts: await tx.all<SavedFact>('SELECT name, state, type, value, standing, source FROM fact WHERE case_id = ? AND revision = ? ORDER BY name', id, c.revision),
@@ -502,6 +510,56 @@ export class Vault {
       return out;
     });
   }
+
+  // Backup
+
+  async #restored(tx: Db, id: string): Promise<{ cutoff: string } | null> { return (await tx.all<{ cutoff: string }>('SELECT cutoff FROM restored_note WHERE case_id = ? AND said_at IS NULL', id))[0] ?? null; }
+  /** The user has looked: what was sent after the backup is settled, as far as they know. */
+  async sayNothingSince(id: string): Promise<void> { await this.#db.run('UPDATE restored_note SET said_at = ? WHERE case_id = ? AND said_at IS NULL', this.#stamp(), id); }
+  exportCase(id: string, level: Level, digest: Digest): Promise<CaseDump | null> { return this.#db.transaction((tx) => dumpCase(tx, id, level, digest)); }
+  /** All of them or none. A case that is here stays as it is, and one that was deleted here does not come back. */
+  async restore(cases: readonly CaseDump[], o: PutOptions): Promise<{ added: string[]; here: string[]; deleted: string[] }> {
+    const added: string[] = [], here: string[] = [], deleted: string[] = [];
+    await this.#db.transaction(async (tx) => {
+      for (const d of cases) {
+        if ((await tx.all('SELECT 1 AS n FROM deletion WHERE id = ?', d.id)).length) deleted.push(d.id);
+        else if ((await tx.all('SELECT 1 AS n FROM case_ WHERE id = ?', d.id)).length) here.push(d.id);
+        else { await putCase(tx, d, o, this.#stamp()); await this.#index(tx, d.id); added.push(d.id); }
+      }
+    });
+    return { added, here, deleted };
+  }
+  /** The user chose the version of another phone for one case. */
+  replaceCase(d: CaseDump, o: PutOptions): Promise<void> {
+    return this.#db.transaction(async (tx) => {
+      await tx.run('DELETE FROM search_index WHERE case_id = ?', d.id); await tx.run('DELETE FROM case_ WHERE id = ?', d.id);
+      await putCase(tx, d, o, this.#stamp()); await this.#index(tx, d.id);
+      // The same files again: they must not be wiped as those of a deleted case.
+      await tx.run('DELETE FROM file_removal WHERE id IN (SELECT id FROM stored_file)');
+    });
+  }
+  /** Only exactly the same words: what was linked and decided belongs to them. */
+  reconnect(id: string, text: string, digest: Digest): Promise<'done' | 'some-left' | 'other-text'> {
+    return this.#db.transaction(async (tx) => { const r = await giveBack(tx, id, text, digest); if (r !== 'other-text') await this.#index(tx, id); return r; });
+  }
+  async lastBackup(): Promise<{ number: number; digest: string; made: string } | null> {
+    const r = (await this.#db.all<{ id: string; digest: string; made: string }>('SELECT id, manifest_digest AS digest, created_at AS made FROM backup_checkpoint ORDER BY CAST(id AS INTEGER) DESC LIMIT 1'))[0];
+    return r ? { number: Number(r.id), digest: r.digest, made: r.made } : null;
+  }
+  async backedUp(): Promise<Map<string, Agreed>> { return new Map((await this.#db.all<Agreed & { id: string }>('SELECT case_id AS id, here, there FROM backup_base ORDER BY case_id')).map(({ id, here, there }) => [id, { here, there }])); }
+  async noteAgreed(id: string, a: Agreed): Promise<void> { await this.#db.run('INSERT INTO backup_base (case_id, here, there) VALUES (?,?,?) ON CONFLICT (case_id) DO UPDATE SET here = excluded.here, there = excluded.there', id, a.here, a.there); }
+  /** After the server confirmed it. `cases`: the content of every case that this phone and the backup now agree on. */
+  async noteBackup(b: { number: number; digest: string; made: string; cases: ReadonlyMap<string, Agreed> }): Promise<void> {
+    await this.#db.transaction(async (tx) => {
+      await tx.run('DELETE FROM backup_checkpoint'); await tx.run('INSERT INTO backup_checkpoint (id, manifest_digest, created_at, confirmed_at) VALUES (?,?,?,?)', String(b.number), b.digest, b.made, this.#stamp());
+      await tx.run('DELETE FROM backup_base');
+      for (const [id, a] of b.cases) await tx.run('INSERT INTO backup_base (case_id, here, there) SELECT id, ?, ? FROM case_ WHERE id = ?', a.here, a.there, id);
+    });
+  }
+  async forgetBackup(): Promise<void> { await this.#db.transaction(async (tx) => { await tx.exec('DELETE FROM backup_checkpoint'); await tx.exec('DELETE FROM backup_base'); await tx.exec('UPDATE deletion SET told_at = NULL'); }); }
+  async deletedCases(): Promise<string[]> { return (await this.#db.all<{ id: string }>('SELECT id FROM deletion ORDER BY deleted_at, id')).map((r) => r.id); }
+  async untoldDeletions(): Promise<string[]> { return (await this.#db.all<{ id: string }>('SELECT id FROM deletion WHERE told_at IS NULL ORDER BY deleted_at, id')).map((r) => r.id); }
+  async deletionsTold(ids: readonly string[]): Promise<void> { for (const id of ids) await this.#db.run('UPDATE deletion SET told_at = ? WHERE id = ?', this.#stamp(), id); }
 
   // Unfinished text
 
@@ -600,6 +658,8 @@ export class Vault {
       const now = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', caseId))[0]?.revision;
       if (now === undefined) return { ok: false, reason: 'gone' };
       if (now !== expected) return { ok: false, reason: 'conflict' };
+      // Worked out without the words, everything would look as if it had been removed.
+      if (await missingTexts(tx, caseId)) return { ok: false, reason: 'text-missing' };
       const revision = expected + 1, at = this.#stamp();
       await tx.run('INSERT INTO case_revision (case_id, revision, change, created_at) VALUES (?,?,?,?)', caseId, revision, JSON.stringify(note), at);
       const e = await work(tx, revision);

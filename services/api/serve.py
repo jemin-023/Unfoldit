@@ -12,6 +12,7 @@ import threading
 import uvicorn
 
 from app import staff_main
+from app.backup import purge
 from app.db import open_db, writing
 from app.main import app as public
 from app.publisher import sign_all
@@ -28,6 +29,12 @@ def main() -> None:
     end = threading.Event()
     if "--quiet" not in sys.argv:
         threading.Thread(target=run, args=(end.is_set,), daemon=True).start()
+    def sweep() -> None:
+        while not end.wait(3600):
+            purge()
+
+    purge()
+    threading.Thread(target=sweep, daemon=True).start()
     # No access log: it would hold addresses of people.
     staff = uvicorn.Server(uvicorn.Config(staff_main.app, host="127.0.0.1", port=8766, log_level="warning", access_log=False))
     staff.install_signal_handlers = lambda: None

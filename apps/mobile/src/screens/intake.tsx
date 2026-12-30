@@ -17,6 +17,7 @@ import { NewCompare } from './compare';
 import { AddPaper } from './add-paper';
 import { BackButton, PagePicture } from './page';
 import { PaperIntake, type Start } from './paper';
+import { LostCard } from './lost';
 import { LockOffer } from './unlock';
 
 /** Saved under both names, so a search in either language finds it. */
@@ -121,13 +122,13 @@ export function Intake({ back, open, draftId, shared, file }: { back: () => void
   if (step === 'compare') return <NewCompare back={stop} open={open} />;
   if (step === 'file') return (
     <AddPaper eyebrow={t('add.eyebrow')} title={t('file.title')} purpose={{ for: 'case' }} paste={false} saveLabel={t('add.save')} canSave={!!goal} back={stop} save={saveFile}
-      intro={<>{warn}<Card id="lost-warning" tone="attention" title={t('lost.title')}><Body>{t('lost.text')}</Body></Card></>}
+      intro={<>{warn}<LostCard id="lost-warning" /></>}
       extra={<><Strong>{t('add.goal')}</Strong><Body>{t('add.goalText')}</Body><Choices id="goal" chosen={goal} onChoose={setGoal} items={[{ key: 'explain', label: t('add.explain') }, { key: 'check', label: t('add.check') }]} /></>} />
   );
   if (step === 'before') return (
     <Page eyebrow={t('add.eyebrow')} title={t('add.textTitle')}>
       {warn}
-      <Card id="lost-warning" tone="attention" title={t('lost.title')}><Body>{t('lost.text')}</Body></Card>
+      <LostCard id="lost-warning" />
       <Card title={t('add.keepTitle')}>
         <Body>{t('add.keepText')}</Body>
         <Row>{([['yes', 'add.keepYes'], ['no', 'add.keepNo']] as const).map(([k, words]) => <Button key={k} id={`keep-${k}`} quiet={k === 'no'} label={t(words)} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.set('keepDrafts', k)); startText(k === 'yes'); })} />)}</Row>

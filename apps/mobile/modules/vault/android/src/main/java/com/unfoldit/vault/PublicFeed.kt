@@ -14,7 +14,7 @@ import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 
 /**
- * The only request this app makes by itself: public updates, releases, the signed list of them and the public directory.
+ * The only requests this app makes by itself, apart from a backup that the user turned on (Backup.kt): public updates, releases, the signed list of them and the public directory.
  * The address is fixed when the app is built: this phone's own loopback address for the USB cable, or an https one. Nothing says who asks.
  */
 internal object PublicFeed {
@@ -29,7 +29,7 @@ internal object PublicFeed {
   private val PATHS = listOf(Regex("/v1/bundles/[a-z0-9-]{1,40}/events\\?after=\\d{1,9}&limit=\\d{1,2}"), Regex("/v1/releases/[a-z0-9][a-z0-9.-]{0,79}"),
     Regex("/v1/bundles/[a-z0-9-]{1,40}/manifest"), Regex("/v1/directories/[0-9a-f]{64}"))
 
-  private fun host(context: Context): String {
+  internal fun host(context: Context): String {
     val set = context.packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA).metaData?.getString("com.unfoldit.FEED_HOST") ?: CABLE
     require(set == CABLE || WEB.matches(set)) { "not an allowed address" }
     return set

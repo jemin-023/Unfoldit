@@ -22,6 +22,7 @@ import { CompareScreen } from './compare';
 import { OtherOffers, OwnOffer, OwnSources } from './own';
 import { AddPaper, FileCard } from './add-paper';
 import { useTitle } from './home';
+import { MissingText } from './missing';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
 import { PlanPart, today } from './plan';
@@ -52,6 +53,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
     return () => press.remove();
   }, [line, old, at]);
   if (!c) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
+  if (c.missing) return <MissingText c={c} title={titleOf(c)} reload={load} back={back} />;
   if (c.form === 'document') return <DocumentCase c={c} back={back} reload={load} busy={busy} message={message} say={say} work={work} />;
   if (!tab) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
 

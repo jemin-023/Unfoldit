@@ -22,7 +22,7 @@ def own_data(tmp_path, monkeypatch):
     """No test touches the real database of this PC."""
     monkeypatch.setenv("UNFOLDIT_API_DATA", str(tmp_path))
     monkeypatch.delenv("UNFOLDIT_TEST_SOURCE", raising=False)
-    app.state.limit = Limit()
+    app.state.limit, app.state.backup_limit = Limit(), Limit(1200, 6000)
 
 
 @pytest.fixture

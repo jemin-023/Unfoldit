@@ -20,3 +20,7 @@ test('downloaded but not compared: waits for the unlock, or because the user pau
   await w.updates.check(); assert.equal(await now(), 'unlock'); await w.updates.review(w.vault); assert.equal(await now(), 'paused');
   await w.vault.resumeWatch('c', 'idas-2024', 'catch-up', []); await w.updates.review(w.vault); assert.equal(await now(), null);
 });
+test('the last good backup stays beside a later failure', () => {
+  const f = (failed: string | null) => freshness({ directory: null, cursor, evaluated: null, pausedWaiting: 0, backup: { at: '2026-12-30T10:00:00Z', failed } }).backup;
+  assert.deepEqual([f('2026-12-30T11:00:00Z'), f('2026-12-30T09:00:00Z')], [{ at: '2026-12-30T10:00:00Z', failed: '2026-12-30T11:00:00Z' }, { at: '2026-12-30T10:00:00Z', failed: null }]);
+});

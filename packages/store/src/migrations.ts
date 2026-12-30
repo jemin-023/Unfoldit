@@ -129,6 +129,18 @@ export const HANDOFF_STEP: Step = [
     text TEXT NOT NULL, label TEXT NOT NULL CHECK (label IN ('answered','partial','evasive','unrelated','returned','rejected')), added_at TEXT NOT NULL) STRICT`,
 ];
 
+/** Phase 10: what a backup held, what a restored case still lacks, and which deletions the server was told. */
+export const BACKUP_STEP: Step = [
+  // The text of a case that came from an index-only backup. `sha256` is that of the whole text, or empty when it cannot be given again.
+  `CREATE TABLE missing_text (
+    id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, place TEXT NOT NULL CHECK (place IN ('document','source')), sha256 TEXT NOT NULL) STRICT`,
+  // The backup is from `cutoff`. Whether something was sent after it is asked once.
+  'CREATE TABLE restored_note (case_id TEXT PRIMARY KEY REFERENCES case_(id) ON DELETE CASCADE, cutoff TEXT NOT NULL, said_at TEXT) STRICT',
+  // The content of each case when this phone and the backup last agreed, here and there. It shows who changed a case since: this phone, another one, or both.
+  'CREATE TABLE backup_base (case_id TEXT PRIMARY KEY REFERENCES case_(id) ON DELETE CASCADE, here TEXT NOT NULL, there TEXT NOT NULL) STRICT',
+  'ALTER TABLE deletion ADD COLUMN told_at TEXT',
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -233,7 +245,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP, PLAN_STEP, HANDOFF_STEP];
+], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP, PLAN_STEP, HANDOFF_STEP, BACKUP_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[

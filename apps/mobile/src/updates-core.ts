@@ -195,6 +195,8 @@ export class Updates {
     for (let turn = 0; turn < 1000; turn++) {
       const c = await vault.openCase(id);
       if (!c) return { changed, done: true };
+      // Its words were not in the backup. The updates wait until they are given again, and nobody says that all cases were looked at.
+      if (c.missing) return { changed, done: false };
       const next = (await this.#pending(vault, c))[0], e = next?.event;
       if (!e) return { changed, done: true };
       const link = this.documentLinker;

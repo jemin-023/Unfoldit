@@ -97,7 +97,7 @@ test('deleting leaves only an ID and a time', () => reopened(async (open) => {
   assert.equal(await vault.deleteCase('t1'), true);
   assert.equal(await vault.deleteCase('t1'), false);
   assert.deepEqual(await vault.search('SECRETWORD'), []);
-  assert.deepEqual(await db.all('SELECT * FROM deletion'), [{ id: 't1', deleted_at: '2026-12-30T10:00:00.000Z' }]);
+  assert.deepEqual(await db.all('SELECT * FROM deletion'), [{ id: 't1', deleted_at: '2026-12-30T10:00:00.000Z', told_at: null }]);
   for (const [table, left] of [['case_', 1], ['case_revision', 1], ['document', 1], ['statement_use', 0], ['use_link', 0], ['link_decision', 0], ['search_index', 2]] as const) assert.equal((await db.all(`SELECT count(*) AS n FROM ${table}`))[0]!['n'], left, table);
   assert.equal((await db.all("SELECT v FROM search_index_config WHERE k = 'secure-delete'"))[0]!['v'], 1);
   ({ vault, db } = await open());

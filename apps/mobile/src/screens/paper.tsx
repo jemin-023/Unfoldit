@@ -10,6 +10,7 @@ import type { Key } from '../i18n';
 import { newId, session, useApp, useWork } from '../session';
 import { colour } from '../theme';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
+import { LostCard } from './lost';
 
 export type Start = 'camera' | 'file' | 'photos' | 'waiting';
 type Step = 'goal' | 'camera' | 'pages' | 'crop' | 'keep';
@@ -109,7 +110,7 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       {warn}
       <Choices id="keep" chosen={keep} onChoose={setKeep} items={(['original', 'pages', 'words'] as const).map((k) => ({ key: k, label: t(`paper.keep.${k}`) }))} />
       <Body>{t(`paper.keepText.${keep}`)}</Body>
-      <Card tone="attention" title={t('lost.title')}><Body>{t('paper.keepLocked')}</Body><Body>{t('lost.text')}</Body></Card>
+      <LostCard><Body>{t('paper.keepLocked')}</Body></LostCard>
       <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={() => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); })} />
       <Button id="paper-back" quiet label={t('paper.pages')} disabled={busy} onPress={() => setStep('pages')} />
     </Page>
