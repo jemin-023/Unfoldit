@@ -33,7 +33,8 @@ const matches = (want) => (n) => n.h > 20 && (want instanceof RegExp ? want.test
 /** Drags, holds, and lets go. The page is then at rest, so a tap that follows is not taken as "stop scrolling". */
 export function drag(down) {
   const [from, to] = down ? [2050, 350] : [350, 2050], move = (type, y) => `input motionevent ${type} 540 ${y}`;
-  sh([move('DOWN', from), move('MOVE', (from + to) / 2), move('MOVE', to), move('MOVE', to), move('UP', to)].join('; '));
+  // Several steps, as a finger makes them. With one or two, a text field under the finger keeps the whole movement.
+  sh([move('DOWN', from), ...[0.1, 0.3, 0.55, 0.8, 1, 1].map((x) => move('MOVE', Math.round(from + (to - from) * x))), move('UP', to)].join('; '));
 }
 
 /** Finds something on the screen, scrolling if asked. Throws when it is not there. */
