@@ -9,6 +9,7 @@ import {
   explainBlock,
   iou,
   layout,
+  matchNotice,
   mergeAll,
   readClaims,
   type DocumentView,
@@ -16,7 +17,9 @@ import {
   type Engine,
   type Finding,
   type Gap,
+  type KnownVersion,
   type LineRef,
+  type Match,
   type PageBox,
   type PageTransform,
   type RawWord,
@@ -25,7 +28,8 @@ import {
   type ReadPage,
   type TypedLine,
 } from '@unfoldit/core';
-import type { Change, Goal, Keep, NewCase, OpenCase, SavedClaim, SavedDocument, SavedEvaluation, SavedLine, StoredFile } from '@unfoldit/store';
+import type { Change, EventRecord, Goal, Keep, NewCase, OpenCase, SavedClaim, SavedDocument, SavedEvaluation, SavedLine, StoredFile } from '@unfoldit/store';
+import { KNOWN } from './example.ts';
 import { sayDate, translate, type Language } from '../i18n/index.ts';
 
 export const DOCUMENT_RULES_VERSION = 'document-read-1';
@@ -235,6 +239,19 @@ export function newDocumentCase(a: NewDocumentCaseInput): NewCase {
     ...(a.stagingId ? { stagingId: a.stagingId } : {}),
   };
 }
+
+/** The source of a watched paper published something. That is all that is said: the paper is not judged, and nothing in it changes. */
+export function paperNews(c: OpenCase, e: EventRecord): Change | null {
+  if (c.form !== 'document' || e.release.simulated) return null;
+  return { note: { kind: 'source-news', event: e.key, type: e.event.type, simulated: 0 }, evaluation: c.evaluation, asks: true };
+}
+
+export interface PageMatch { page: number; match: Exclude<Match, { kind: 'unknown' }> }
+/** Each page by itself against the notices whose whole text is in the app. Empty when none of them is like a notice we hold. */
+export const matchPages = (pages: readonly PaperPage[], known: readonly KnownVersion[] = KNOWN): PageMatch[] => pages.flatMap((p) => {
+  const match = matchNotice([...p.page.lines.map((l) => ({ text: l.text, doubtful: l.state !== 'read' }))], known);
+  return match.kind === 'unknown' ? [] : [{ page: p.position, match }];
+});
 
 export interface PaperPage {
   documentId: string;

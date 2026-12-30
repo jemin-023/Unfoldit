@@ -7,6 +7,7 @@ import { newId, session } from '../session';
 import { updates } from '../updates';
 import { ReaderTrialCard } from './reader-trial';
 import { officeChecks, officeTime } from './office-check';
+import { TwoYearCard } from './two-year';
 import { VoiceTrial } from './voice-trial';
 import { SAMPLE, afterKill, makeSample, openSample, saveUntilKilled, storeChecks, timings } from './store-check';
 
@@ -73,6 +74,7 @@ export function SelfTestCard() {
   };
   return (
     <>
+      <TwoYearCard />
       <Card title="Self-test: vault keys" tone="attention">
         <Button id="keys-run" label="Test the keys" onPress={() => { void runKeys(); }} />
         <Body id="keys-result">{keys}</Body>

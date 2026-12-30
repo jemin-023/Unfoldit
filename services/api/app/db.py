@@ -12,6 +12,9 @@ def data() -> Path:
 
 
 TABLES = """
+CREATE TABLE IF NOT EXISTS hint (
+  id INTEGER PRIMARY KEY, bundle TEXT NOT NULL, seq INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'waiting' CHECK (state IN ('waiting','sent','given-up')),
+  tries INTEGER NOT NULL DEFAULT 0, code INTEGER, next_try TEXT) STRICT;
 CREATE TABLE IF NOT EXISTS source (
   id TEXT PRIMARY KEY, bundle TEXT NOT NULL, adapter TEXT NOT NULL, url TEXT NOT NULL, hosts TEXT NOT NULL, minutes INTEGER NOT NULL, review_hours INTEGER NOT NULL,
   stand_in TEXT NOT NULL, about TEXT NOT NULL, always TEXT NOT NULL,

@@ -10,7 +10,7 @@ export interface VoiceApproval { language: string; voice: string; versionCode: n
 export type VoiceState = 'approved' | 'unapproved' | 'no-voice';
 export interface VoiceFacts { app: string; versionCode: number; versionName: string; phone: string; apps: string[]; signers: string[]; voices: { name: string; language: string; network: boolean; installed: boolean; quality: number }[] }
 
-declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void }> {
+declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onSound: (e: SoundEvent) => void; onInbox: () => void; onNoticeTapped: () => void }> {
   /** Each gives the playback ID, or -1. `after` is the line that just finished, or 0 for a press of a button. */
   playRecording(after: number, file: string, sha256: string, speed: number): number;
   playPhone(after: number, text: string, approval: VoiceApproval, speed: number): number;
@@ -66,9 +66,27 @@ declare class VaultModule extends NativeModule<{ onDeviceLocked: () => void; onS
   /** Like `writeCopy`, for a file. */
   writeFile(bytes: Uint8Array): Promise<'verified' | 'unverified' | 'failed' | 'no-place'>;
   dropPlace(): Promise<void>;
+  /** Checks while the app is closed, about every six hours. List names and settings only: nothing here can take a case, a source or a key. */
+  scheduleChecks(o: { on: boolean; unmeteredOnly: boolean; bundles: string[]; words: string }): void;
+  checks(): { decided: boolean; on: boolean; unmeteredOnly: boolean; bundles: string[]; announced: number; push: boolean };
+  listenTo(bundles: string[]): void;
+  checkSoon(delaySeconds: number): void;
+  /** Public path and body, exactly what the server sent. */
+  readInbox(bundle: string): Promise<Record<string, string> | null>;
+  clearInbox(bundle: string): Promise<void>;
+  /** What the next background check compares with. */
+  noteKept(bundle: string, seq: number, made: string, revoked: string[]): void;
+  lastLook(): Look | null;
+  forgetChecks(): void;
+  noticeState(): NoticeState;
+  askNotice(): Promise<NoticeState>;
+  noticeTapped(): boolean;
+  openAppSettings(): boolean;
   selfTest(): Promise<Record<string, string>>;
   useTrial(on: boolean): void;
   lastUnlock(): 'none' | 'biometric' | 'credential';
   removeLockedKey(): Promise<Answer<null>>;
 }
+export type NoticeState = 'allowed' | 'not-asked' | 'refused';
+export interface Look { at: string; result: 'new' | 'nothing-new' | 'unable' | 'refused' }
 export default requireNativeModule<VaultModule>('Vault');

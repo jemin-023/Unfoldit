@@ -17,7 +17,7 @@ interface Sources { entries: SourceEntry[]; claims: ReturnType<typeof readSource
 const load = (entries: SourceEntry[]): Sources => { const s = readSources(entries); const base = s.evidence.filter((e) => e.id !== BY_UPDATE); return { entries, claims: s.claims, all: s.evidence, base, ranker: claimRanker(s.claims, base) }; };
 const MAIN = load([...ons.sources, ...pool.sources] as unknown as SourceEntry[]), SURVEY = load(survey.sources as unknown as SourceEntry[]);
 /** The made-up survey text of a demo has its own two made-up sources. Nothing else is ever compared with them. */
-const sourcesOf = (c: { kind: string; scenarioId?: string | null }): Sources => (c.kind === 'text' && c.scenarioId ? SURVEY : MAIN);
+const sourcesOf = (c: { kind: string; scenarioId?: string | null }): Sources => (c.kind === 'text' && c.scenarioId && !isReplay(c) ? SURVEY : MAIN);
 export const entries = [...MAIN.entries, ...SURVEY.entries], claims = [...MAIN.claims, ...SURVEY.claims];
 export const entriesFor = (c: { kind: string; scenarioId?: string | null }) => sourcesOf(c).entries;
 export const onsText = demo.text, surveyText = survey.text;
@@ -38,6 +38,8 @@ export const document = (id: string, title: string, text: string, of?: { fileId:
 };
 export type Relink = (choices: ReadonlyMap<string, readonly LinkChoice[]>) => Relinked;
 
+/** A test with a publisher of its own: it reads the ordinary sources and may be watched, unlike a demo. Only the self-test app makes one. */
+export const isReplay = (c: { scenarioId?: string | null }) => !!c.scenarioId?.startsWith('replay-');
 /** A text with everything that decides what is shown for it. */
 interface State {
   sources: Sources; draft: Draft | { kind: 'refused'; reason: 'too-long' | 'unsupported-input' };
@@ -49,7 +51,7 @@ interface State {
   accepted: ReadonlySet<string>;
   added: readonly SuppliedSource[]; supplied: Supplied;
 }
-const happened = (s: Pick<State, 'events' | 'sources' | 'supplied'>): SourceEvent[] => [...s.events.flatMap((e) => sourceEvents(e.event, e.release, s.sources.all)), ...s.supplied.events];
+const happened = (s: Pick<State, 'events' | 'sources' | 'supplied'>): SourceEvent[] => [...s.events.flatMap((e) => sourceEvents(e.event, e.release, s.sources.all, s.sources.claims)), ...s.supplied.events];
 const rejectedBy = (choices: State['choices']) => (useId: string): ReadonlySet<string> => new Set(currentChoice(choices.get(useId) ?? []).rejected.map((r) => r.claimId));
 /** The draft with the names its uses have in the store. */
 function read(text: string, documentId: string): State['draft'] { const d = readLong(text, documentId); return d.kind === 'read' ? rename(d, (u) => useId(documentId, u)) : d; }
@@ -69,6 +71,8 @@ function ownUpdates(s: State): Shown {
     return [...x.versions.slice(1).flatMap((v) => at(`mine-${x.id}#${v.number}`, v.addedOn, { en: `You added a newer version of “${x.title}”.`, hi: `आपने “${x.title}” का नया संस्करण जोड़ा।` })), ...(x.removed ? at(`mine-${x.id}#removed`, x.versions.at(-1)!.addedOn, { en: `You removed “${x.title}”.`, hi: `आपने “${x.title}” को हटाया।` }) : [])];
   });
 }
+/** What waits for the user. */
+const OPEN: readonly string[] = ['change', 'ask', 'unsupported', 'flag-current', 'blocked'];
 function show(s: State, links: readonly Link[]): { evaluation: SavedEvaluation; reviews: PassageReview[]; view: DraftView; effects: Reviewed[] } {
   const { draft } = s, read = draft.kind === 'read', effects = read ? review({ ...s, draft }, links) : [], known = after([...s.sources.base, ...s.supplied.base], happened(s)), by = new Map(read ? draft.uses.map((u) => [u.id, u]) : []);
   const evidence = s.basis === 'corrected' && !s.events.length ? [...s.sources.all, ...s.supplied.all] : known.map(({ withdrawn: _, ...e }) => e);
@@ -81,15 +85,15 @@ function show(s: State, links: readonly Link[]): { evaluation: SavedEvaluation; 
       ...(e.action === 'change' && original !== undefined && original !== u.expectedText ? { original } : {}),
     };
   });
-  const acts = effects.some((e) => ['change', 'ask', 'unsupported'].includes(e.action) || s.accepted.has(e.useId));
+  const acts = effects.some((e) => OPEN.includes(e.action) || s.accepted.has(e.useId));
   const view: DraftView = {
     ...base, effects: rows, warning: s.demo && s.sources === SURVEY ? 'demo-sources' : rows.length ? 'your-choice' : 'sample-sources', clashes: read ? clashes(draft, links).map((c) => c.passages.map((p) => p.useId)) : [],
     updates: [...s.events.map((e): Shown[number] => ({ key: e.key, how: !s.early.has(e.key) ? 'arrived' : acts ? 'earlier-figure' : 'checked', type: e.event.type, title: e.release.title, published: e.release.published, simulated: e.event.simulated, note: e.release.note })), ...ownUpdates(s)],
   };
   const keyOf = (id: string) => isSupplied(id) ? id.slice(0, id.indexOf('/')) : s.events.find((e) => e.event.id === id)!.key;
   const reviews = effects.filter((e) => !['untouched'].includes(e.action)).map((e): PassageReview => {
-    const evidence = e.event.kind === 'correction' ? e.event.version.id : `withdrawn:${e.event.claimId}`;
-    return { passageId: s.passage(e.useId), eventId: keyOf(e.event.id), evidence, state: s.accepted.has(e.useId) ? 'accepted' : s.declined.some((d) => d.useId === e.useId && d.evidenceVersionId === evidence) ? 'declined' : ['change', 'ask', 'unsupported'].includes(e.action) ? 'open' : 'none' };
+    const evidence = 'version' in e.event ? e.event.version.id : `withdrawn:${e.event.claimId}`;
+    return { passageId: s.passage(e.useId), eventId: keyOf(e.event.id), evidence, state: s.accepted.has(e.useId) && !OPEN.includes(e.action) ? 'accepted' : s.declined.some((d) => d.useId === e.useId && d.evidenceVersionId === evidence) ? 'declined' : OPEN.includes(e.action) ? 'open' : 'none' };
   });
   return { view, reviews, effects, evaluation: { checkedOn: CHECKED_ON, rulesVersion: LINKER_VERSION, sourceVersions: { ...Object.fromEntries(s.sources.entries.map((e) => [e.id, e.published])), ...Object.fromEntries(s.events.map((e) => [e.key, e.release.version])), ...Object.fromEntries(s.added.map((x) => [`mine-${x.id}`, x.removed ? 'removed' : String(x.versions.length)])) }, status: view.status, attention: view.attention, result: view } };
 }
@@ -146,12 +150,14 @@ export function relinkFor(c: OpenCase, decided?: string): Relink {
 export function takeIn(c: OpenCase, e: EventRecord): Change | null {
   refuseDocument(c, 'takeIn');
   if (c.kind === 'du') return null;
-  const old = stateOf(c), s = stateOf(c, { events: [...old.events, e] }), { draft } = s;
-  if (draft.kind !== 'read' || !sourceEvents(e.event, e.release, s.sources.all).length) return null;
+  const old = stateOf(c), s = stateOf(c, { events: [...old.events, e].sort((a, b) => a.seq - b.seq) }), { draft } = s;
+  if (draft.kind !== 'read' || !sourceEvents(e.event, e.release, s.sources.all, s.sources.claims).length) return null;
   const links = edited(c) ? draft.uses.map((u) => c.links.find((l) => l.useId === u.id) ?? link({ ...s, draft }).find((l) => l.useId === u.id)!) : link({ ...s, draft });
   if (!matters(edited(c) ? links : link({ ...old, draft }), links, review({ ...s, draft }, links))) return null;
   const { evaluation, reviews } = show(s, links);
-  return { note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, evaluation, links, reviews, uses: savedUses(draft, c.documents[0]!.id, draft.text) };
+  // What this one update means by itself. An older one that is still open is no news.
+  const asks = reviewText({ draft, links, base: after([...s.sources.base, ...s.supplied.base], happened(old)), events: sourceEvents(e.event, e.release, s.sources.all, s.sources.claims), declined: s.declined }).some((x) => OPEN.includes(x.action));
+  return { asks, note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, evaluation, links, reviews, uses: savedUses(draft, c.documents[0]!.id, draft.text) };
 }
 
 // Sources that the user adds

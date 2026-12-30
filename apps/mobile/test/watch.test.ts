@@ -39,5 +39,5 @@ test('a source the list no longer has, and a list that ran out', async () => {
 });
 test('the public database has no place for a watch', async () => {
   const w = await saved(onsText); await w.vault.watch('c', 'ons-tus-2024', 'exact');
-  assert.deepEqual((await w.pub.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).map((r) => r.name), ['feed_cursor', 'feed_event', 'feed_manifest', 'release', 'withdrawn_key']);
+  assert.deepEqual((await w.pub.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")).map((r) => r.name), ['feed_cursor', 'feed_event', 'feed_gap', 'feed_manifest', 'release', 'withdrawn_key']);
 });

@@ -14,6 +14,9 @@ if [ "$variant" = debug ]; then type=Debug; else type=Release; [ -f "$UNFOLDIT_S
 # Where the app asks for public updates: the USB cable, or an https address without a path.
 feed_host="${UNFOLDIT_FEED_HOST:-http://127.0.0.1:8765}"
 [[ "$feed_host" = http://127.0.0.1:8765 || "$feed_host" =~ ^https://[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || { echo "UNFOLDIT_FEED_HOST must be https://name" >&2; exit 2; }
+# Push hints only if the settings of the Firebase app are there. They stay outside the repository.
+push_app="${UNFOLDIT_PUSH_APP:-$HOME/Android/unfoldit-keys/firebase-app.json}"; push=()
+if [ -f "$push_app" ]; then push=("-Punfoldit.pushApp=$push_app"); echo "push hints: settings found"; else echo "push hints: left out, no settings file"; fi
 export EXPO_PUBLIC_BUILD_ID="$build_id"  # stamped into the JavaScript, and compared with the app's own build ID
 if [ "$variant" = selftest ]; then export UNFOLDIT_SELFTEST=1; else export UNFOLDIT_SELFTEST=0; fi  # only the self-test app gets the test key and the sample vault
 [ -d "$repo/apps/mobile/android" ] || { echo "No android folder: run scripts/install.sh first" >&2; exit 1; }
@@ -21,7 +24,7 @@ tasks=(":app:assemble$type"); [ "$clean" = --clean ] && tasks=(clean "${tasks[@]
 log="$UNFOLDIT_TOOLS/temp/build-$variant.log"
 xmx="${UNFOLDIT_GRADLE_XMX:-3g}"
 cd "$repo/apps/mobile/android"
-if ! ./gradlew "${tasks[@]}" -Punfoldit.variant="$variant" -Punfoldit.buildId="$build_id" -Punfoldit.feedHost="$feed_host" --console=plain --no-daemon \
+if ! ./gradlew "${tasks[@]}" -Punfoldit.variant="$variant" -Punfoldit.buildId="$build_id" -Punfoldit.feedHost="$feed_host" "${push[@]}" --console=plain --no-daemon \
     --max-workers="${UNFOLDIT_GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx$xmx -XX:MaxMetaspaceSize=768m" "-Pkotlin.daemon.jvmargs=-Xmx1g" > "$log" 2>&1; then
   grep -E -A6 '^e: |What went wrong|FAILED' "$log" | tail -n 30 || true
   echo "Build failed. Full log: $log" >&2; exit 1

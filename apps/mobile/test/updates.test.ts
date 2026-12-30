@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkPage, eventKey, parseDate, type DuView } from '@unfoldit/core';
+import { checkPage, eventKey, parseDate, type DuView, type FeedRelease } from '@unfoldit/core';
 import { Vault, cursor, received, releases } from '@unfoldit/store';
 import { paper } from '../../../packages/store/test/samples.ts';
 import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice, newDuCase, newTextCase, onsText, relinkFor, surveyText, textOf } from '../src/case/build.ts';
+import { paperNews } from '../src/case/document.ts';
 import { Updates, packagedGet, type Get } from '../src/updates-core.ts';
-import { NEW, OLD, SEVEN, SUP, actions, digest, draft, du, upgraded, world } from './world.ts';
+import { NEW, OLD, SEVEN, SUP, actions, digest, draft, du, publisher, upgraded, world, worldOf } from './world.ts';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -196,7 +197,7 @@ async function withDocumentLinking<T>(updates: Updates, work: () => Promise<T>, 
 const restarted = (w: Awaited<ReturnType<typeof world>>) => ({ updates: new Updates({ get: async () => { throw new Error('no download after a restart'); }, digest, verify: async () => false, now: w.clock.now, publicDb: async () => w.pub }), vault: new Vault(w.db, w.clock.now) });
 test('an update that comes before linking exists is not used up', async () => {
   const w = await world(), calls: string[] = [];
-  await w.vault.createCase(aPaper('paper')); await w.vault.createCase(own('mine'));
+  await w.vault.createCase(aPaper('paper')); await w.vault.watch('paper', 'ons-tus-2024', 'exact'); await w.vault.createCase(own('mine'));
   assert.deepEqual(await w.updates.check(), { ok: true, added: 1 });
   assert.equal(await w.updates.review(w.vault), 1, 'a text beside it is reviewed as always');
   assert.deepEqual((await w.get('paper')).events, [], 'nothing recorded');
@@ -215,7 +216,7 @@ test('an update that comes before linking exists is not used up', async () => {
 test('a paper saved after the update waits for the same review', async () => {
   const w = await world();
   await w.updates.check(); await w.updates.review(w.vault);
-  await w.vault.createCase(aPaper('late'));
+  await w.vault.createCase(aPaper('late')); await w.vault.watch('late', 'ons-tus-2024', 'exact');
   await w.updates.review(w.vault); assert.deepEqual((await w.get('late')).events, []);
   await withDocumentLinking(w.updates, () => w.updates.afterWaiting(w.vault, 'late', async () => undefined));
   assert.equal((await w.get('late')).events.length, 1);
@@ -223,7 +224,7 @@ test('a paper saved after the update waits for the same review', async () => {
 });
 test('a failing linker is not a reason to record anything', async () => {
   const w = await world();
-  await w.vault.createCase(aPaper('paper')); await w.updates.check();
+  await w.vault.createCase(aPaper('paper')); await w.vault.watch('paper', 'ons-tus-2024', 'exact'); await w.updates.check();
   w.updates.documentLinker = () => { throw new Error('the linker broke'); };
   await assert.rejects(w.updates.review(w.vault), /the linker broke/);
   w.updates.documentLinker = null;
@@ -236,4 +237,31 @@ test('whoever is reading aloud is told when something new was kept or taken in, 
   await w.updates.check(); assert.equal(told, 1);
   await w.updates.check(); assert.equal(told, 1);
   off();
+});
+
+// Phase 8: real notices, and photographed papers that watch a source.
+const noticeOf = (id: string, until: string, more: { event?: string; simulated?: boolean } = {}): FeedRelease => ({ schema: 1, id: `du-admissions.${id}`, source: 'du-admissions', version: id, type: 'date-change', simulated: !!more.simulated, title: 'Extension', issuer: 'University of Delhi, Admission Branch', published: '2026-12-30', retrieved: '2026-12-30', note: { en: 'Moved.', hi: 'बदला।' },
+  change: { kind: 'notice', notice: { id: `du-${id}`, title: 'Extension', issuer: 'University of Delhi, Admission Branch', event: more.event ?? 'phd-admission-2026-27', phase: 'Phase I', issued: parseDate('2026-12-30')!, extends: 'du-2026-12-15', scope: { kind: 'group', label: 'few departments', fact: 'officialCoverage' }, fields: { lastAdmissionDate: { value: { type: 'date', value: parseDate(until)! }, quote: `till ${until}` } } } } });
+test('a real notice reaches a private case, and is not called made up', async () => {
+  const p = publisher('public-1', [noticeOf('2026-12-30', '2026-12-24')]), w = await worldOf(p);
+  await w.vault.createCase(newDuCase('d', 'DU', 'check', false)); await w.vault.createCase(newDuCase('quiet', 'DU', 'check', false)); await w.vault.watch('d', 'du-admissions', 'exact');
+  assert.ok((await w.updates.check()).ok); await w.updates.review(w.vault);
+  const c = await w.get('d'), page = c.documents.at(-1)!;
+  assert.deepEqual([c.revision, du(c).reasons.find((r) => r.when === 'covered')!.dates, page.sourceId, page.sourceDigest], [2, ['2026-12-24'], 'du-2026-12-30', 'update-2026-12-30']);
+  assert.deepEqual((await w.vault.alerts()).map((g) => g.caseId), ['d'], 'an alert only where the source is watched'); assert.equal((await w.get('quiet')).revision, 2);
+  await p.add(noticeOf('2026-12-30.2', '2026-12-29', { event: 'ug-admission' })); await w.updates.check(); await w.updates.review(w.vault);
+  assert.deepEqual([(await w.get('d')).revision, (await w.get('d')).events.at(-1)!.outcome], [2, 'irrelevant'], 'another event');
+  const e = c.events.at(-1)!; assert.equal(moveNotice(c, { ...e, key: 'again' }), null, 'the same notice twice');
+  assert.equal(moveNotice(c, { ...e, key: 'x', release: noticeOf('2026-12-31', '2026-12-31', { simulated: true }) }), null, 'made up, and not a demo');
+});
+test('a photographed paper is told that its source published something, and is not judged', async () => {
+  const w = await world(); w.updates.documentLinker = paperNews;
+  for (const id of ['watched', 'none', 'other']) await w.vault.createCase(aPaper(id));
+  await w.vault.watch('watched', 'ons-tus-2024', 'exact'); await w.vault.watch('other', 'du-admissions', 'exact');
+  const before = await w.get('watched'); await w.updates.check(); await w.updates.review(w.vault); await w.updates.review(w.vault);
+  const c = await w.get('watched'), { note } = (await w.vault.history('watched'))[0]!;
+  assert.deepEqual([c.revision, note.kind, c.events.length], [2, 'source-news', 1]); assert.deepEqual([c.documents, c.evaluation], [before.documents, before.evaluation]);
+  assert.deepEqual((await w.vault.alerts()).map((g) => [g.caseId, g.events.length]), [['watched', 1]]);
+  for (const id of ['none', 'other']) assert.deepEqual([(await w.get(id)).revision, (await w.get(id)).events], [1, []], id);
+  await w.vault.watch('none', 'ons-tus-2024', 'exact'); await w.updates.review(w.vault); assert.equal((await w.get('none')).revision, 2, 'a later choice still brings it');
 });

@@ -1,5 +1,5 @@
 /** The DU example as the app uses it: the notices, their lines, and a copy of one page with a made-up cover. */
-import type { Notice, RulePack } from '@unfoldit/core';
+import type { KnownVersion, Notice, RulePack } from '@unfoldit/core';
 import explained from '@unfoldit/fixtures/records/du-explained.json' with { type: 'json' };
 import linesFile from '@unfoldit/fixtures/records/du-lines.json' with { type: 'json' };
 import national from '@unfoldit/fixtures/records/national-comparison.json' with { type: 'json' };
@@ -33,11 +33,16 @@ export function page(id: string, covered: boolean): PageRecord {
     meanings: [...meanings.pages[id]!.filter((m) => !m.lines.some((x) => taken.has(x))), ...own].sort((a, b) => a.lines[0]! - b.lines[0]!),
   };
 }
-/** A made-up notice from a demo update. It has no picture, and every line says what it is. */
-export const madeUpPage = (n: Notice): PageRecord => {
+/** A notice that came with an update. `madeUp` is what the signed release says about itself. */
+export type Moved = Notice & { madeUp: boolean };
+/** It has no picture, only the title and the quoted words. A made-up one says so in every line. */
+export const movedPage = (n: Moved): PageRecord => {
   const quote = n.fields['lastAdmissionDate']?.quote ?? '';
-  return { id: n.id, covered: false, asset: '', page: 1, title: n.title, issued: n.issued, digest: `made-up-${n.issued}`, covers: [], lines: [{ line: 1, text: n.title, boxes: [] }, { line: 2, text: quote, boxes: [] }], fields: { lastAdmissionDate: [2] }, meanings: [{ lines: [1, 2], en: 'Made up for this demo. No such notice exists.', hi: 'यह इस डेमो के लिए बनाया गया है। ऐसा कोई नोटिस असल में नहीं है।' }] };
+  return { id: n.id, covered: false, asset: '', page: 1, title: n.title, issued: n.issued, digest: `${n.madeUp ? 'made-up' : 'update'}-${n.issued}`, covers: [], lines: [{ line: 1, text: n.title, boxes: [] }, { line: 2, text: quote, boxes: [] }], fields: { lastAdmissionDate: [2] }, meanings: [{ lines: [1, 2], ...(n.madeUp ? { en: 'Made up for this demo. No such notice exists.', hi: 'यह इस डेमो के लिए बनाया गया है। ऐसा कोई नोटिस असल में नहीं है।' } : { en: 'This came with an update. UnfoldIt has only the title and these words of the notice, not a picture of the page.', hi: 'यह एक अपडेट के साथ आया। UnfoldIt के पास नोटिस का सिर्फ़ शीर्षक और ये शब्द हैं, पन्ने की तस्वीर नहीं।' }) }] };
 };
+/** The notices whose whole text is in the app, to compare a photo with. */
+export const KNOWN: KnownVersion[] = notices.map((n) => ({ id: n.id, title: n.title, issuer: n.issuer, issued: n.issued, lines: raw.pages[n.id]!.lines.map((l) => l.text ?? '') }));
+export const KNOWN_UP_TO = notices.reduce((d, n) => (n.issued > d ? n.issued : d), '');
 export const pages = (covered: boolean): PageRecord[] => PAGE_IDS.map((id) => page(id, covered && id === COVERED_ID));
 
 /** The notices as records. With the cover, the date is not in the record at all, only the fact that it is unread. */

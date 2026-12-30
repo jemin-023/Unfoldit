@@ -92,6 +92,20 @@ export const OFFICE_STEP: Step = [
     file_id TEXT REFERENCES file(id), text TEXT NOT NULL, added_on TEXT NOT NULL, PRIMARY KEY (source_id, number)) STRICT`,
 ];
 
+/** Phase 8: what a watch should tell about, what the user skipped while it was paused, what they have not seen yet, and how far all cases were looked at. */
+/** The user read that updates of this list, up to this number, were missed. */
+export const GAP_STEP: Step = [
+  `CREATE TABLE gap_read (
+    case_id TEXT NOT NULL, source_id TEXT NOT NULL, bundle TEXT NOT NULL, to_seq INTEGER NOT NULL, at TEXT NOT NULL,
+    PRIMARY KEY (case_id, source_id, bundle), FOREIGN KEY (case_id, source_id) REFERENCES watch(case_id, source_id) ON DELETE CASCADE) STRICT`,
+];
+export const ALERT_STEP: Step = [
+  'ALTER TABLE watch ADD COLUMN corrections INTEGER NOT NULL DEFAULT 1 CHECK (corrections IN (0,1))', 'ALTER TABLE watch ADD COLUMN releases INTEGER NOT NULL DEFAULT 0 CHECK (releases IN (0,1))', 'ALTER TABLE watch ADD COLUMN paused_at TEXT',
+  'CREATE TABLE skipped_event (case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, event_id TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (case_id, event_id)) STRICT',
+  'CREATE TABLE alert (case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, event_id TEXT NOT NULL, revision INTEGER NOT NULL, made_at TEXT NOT NULL, seen_at TEXT, PRIMARY KEY (case_id, event_id)) STRICT',
+  'CREATE TABLE evaluated (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, at TEXT NOT NULL) STRICT',
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -196,7 +210,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP];
+], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[
@@ -214,4 +228,7 @@ export const PUBLIC_STEPS: readonly Step[] = [[
   // Phase 7. The last signed list, the public directory that came with it, and the keys that were withdrawn. A withdrawn key never comes back.
   'CREATE TABLE feed_manifest (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, made TEXT NOT NULL, expires TEXT NOT NULL, directory_digest TEXT NOT NULL, directory TEXT NOT NULL, kept_at TEXT NOT NULL) STRICT',
   'CREATE TABLE withdrawn_key (key TEXT PRIMARY KEY, since TEXT NOT NULL) STRICT',
+], [
+  // Phase 8. Numbers that were no longer offered when this phone asked. `chain` is the digest up to the last of them, so the list can go on from there.
+  'CREATE TABLE feed_gap (bundle TEXT NOT NULL, from_seq INTEGER NOT NULL, to_seq INTEGER NOT NULL CHECK (to_seq >= from_seq), chain TEXT NOT NULL, noted_at TEXT NOT NULL, PRIMARY KEY (bundle, from_seq)) STRICT',
 ]];

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { chainOf, checkManifest, checkPage, readDirectory, readPage, watchState } from '../packages/core/src/index.ts';
 
 const root = join(import.meta.dirname, '..'), api = join(root, 'services/api'), folder = mkdtempSync(join(tmpdir(), 'unfoldit-phase7-'));
-const env = { ...process.env, UNFOLDIT_API_DATA: folder, UNFOLDIT_TEST_SOURCE: '1', UNFOLDIT_FEED_KEY: join(folder, 'feed-k1.pem'), UNFOLDIT_PUBLISHER_CLOCK: '' };
+const env = { ...process.env, UNFOLDIT_API_DATA: folder, UNFOLDIT_TEST_SOURCE: '1', UNFOLDIT_FEED_KEY: join(folder, 'feed-k1.pem'), UNFOLDIT_PUBLISHER_CLOCK: '', UNFOLDIT_PUSH_KEY: join(folder, 'none.json') };
 delete env.UNFOLDIT_PUBLISHER_CLOCK;
 const py = (...a) => execFileSync('uv', ['run', '--no-sync', 'python', ...a], { cwd: api, env, encoding: 'utf8' }).trim(), site = (c) => execFileSync(process.execPath, [join(root, 'scripts/test-source.mjs'), c], { env });
 const wait = async (url) => { for (let n = 0; n < 100; n++) { try { await fetch(url); return; } catch { await new Promise((r) => setTimeout(r, 100)); } } throw new Error(`no answer from ${url}`); };

@@ -3,8 +3,8 @@ import { draftAnswerLines, duAnswerLines, duEvidenceLines, textLines, whenAnswer
 import type { Change, OpenCase, RevisionRow, SavedDocument, SuppliedSource } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
-import { acceptChange, answerCoverage, askedNow, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
-import { DU, madeUpPage, page as realPage } from '../case/example';
+import { acceptChange, answerCoverage, askedNow, isReplay, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
+import { DU, movedPage, page as realPage } from '../case/example';
 import type { Paper } from '../case/compare';
 import { placeIn } from '../case/files';
 import type { Key } from '../i18n';
@@ -35,7 +35,7 @@ interface OwnActs { add: (s?: SuppliedSource) => void; remove: (s: SuppliedSourc
 interface Parts { ask: () => void; c: OpenCase; shown: Shown; busy: boolean; save: Save; openLine: (noticeId: string, lines: number[]) => void }
 
 /** A notice of this case: one of the three real ones, or a made-up one from a demo update. */
-const pageFor = (c: OpenCase) => (id: string, covered: boolean) => { const n = movedBy(c.events).find((x) => x.id === id); return n ? madeUpPage(n) : realPage(id, covered); };
+const pageFor = (c: OpenCase) => (id: string, covered: boolean) => { const n = movedBy(c.events).find((x) => x.id === id); return n ? movedPage(n) : realPage(id, covered); };
 
 export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   const { t, date } = useApp(), { busy, message, say, work } = useWork(), titleOf = useTitle();
@@ -43,7 +43,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   const [line, setLine] = useState<{ notice: string; lines: number[] } | null>(null), [sure, setSure] = useState(false);
   const [at, setAt] = useState<'case' | 'edit' | 'office' | 'source'>(waitingFile()?.for === 'source' ? 'source' : 'case'), [newer, setNewer] = useState<string | null>(() => { const w = waitingFile(); return w?.for === 'source' ? w.sourceId ?? null : null; }), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
   const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return back(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
-  useEffect(() => { work(load); }, [id]);
+  // Opening the paper is what counts as seeing its news.
+  useEffect(() => { work(async () => { await load(); await session.run((v) => v.seen(id)); }); }, [id]);
   useEffect(() => {
     const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
     return () => press.remove();
@@ -97,13 +98,13 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         <Card id="demo" tone="attention" title={t('demo.tag')}>
           <Body>{t('demo.text')}</Body>
           {next && <Notice id="demo-next-result">{t(next)}</Notice>}
-          {!old && <Button id="demo-next" label={t('demo.next')} disabled={busy} onPress={() => work(async () => { setNext(null); const r = await session.run((v) => updates.nextForDemo(v, c.scenarioId!)); await load(); setNext(r === 'loaded' ? 'demo.loaded' : r === 'no-more' ? 'demo.noMore' : 'updates.refused'); })} />}
+          {!old && !isReplay(c) && <Button id="demo-next" label={t('demo.next')} disabled={busy} onPress={() => work(async () => { setNext(null); const r = await session.run((v) => updates.nextForDemo(v, c.scenarioId!)); await load(); setNext(r === 'loaded' ? 'demo.loaded' : r === 'no-more' ? 'demo.noMore' : 'updates.refused'); })} />}
         </Card>
       )}
       <Choices id="view" role="tab" chosen={tab} onChoose={(k) => { setTab(k); if (k === 'history') setOld(null); }} items={(['answer', 'evidence', 'plan', 'history'] as const).map((key) => ({ key, label: t(`case.${key}`) }))} />
       {(tab === 'answer' || tab === 'evidence') && (
         <Listen id="listen" about="private" what={`case/${c.id}/${shown.old ?? c.revision}/${tab}`} lines={(l) => (view.kind === 'du'
-          ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).map((n) => n.id)))
+          ? tab === 'answer' ? duAnswerLines(view, wording(l)) : duEvidenceLines(view, wording(l), new Set(movedBy(c.events).filter((n) => n.madeUp).map((n) => n.id)))
           : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
       )}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
@@ -112,7 +113,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
         <>
-          {!c.scenarioId && <WatchCard c={c} />}
+          {(!c.scenarioId || isReplay(c)) && <WatchCard c={c} changed={() => work(load)} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
           {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}
@@ -202,7 +203,7 @@ function DuAnswer({ c, shown, view, busy, save, openLine, ask }: Parts & { view:
   );
 }
 function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
-  const pageOf = pageFor(c);
+  const pageOf = pageFor(c), madeUp = new Set(movedBy(c.events).filter((n) => n.madeUp).map((n) => n.id));
   const { t, date } = useApp(), coveredNow = isCovered(shown.documents);
   return (
     <>
@@ -212,7 +213,7 @@ function DuEvidence({ c, shown, view, openLine }: Parts & { view: DuView }) {
         return (
           <Tap key={n.id} id={`notice-${n.id}`} tone={n.dateUnread ? 'attention' : 'card'} label={[t('du.notice', { date: date(n.issued) }), words, t(`du.role.${n.role}`), t('du.openPage')].join('. ')} onPress={() => openLine(n.id, at)}>
             <Strong>{t('du.notice', { date: date(n.issued) })}</Strong>
-            {!p.asset && <Status sign="!" words={t('demo.madeUp')} />}
+            {madeUp.has(n.id) && <Status sign="!" words={t('demo.madeUp')} />}
             <Status sign={n.dateUnread ? '▨' : '○'} words={words} />
             <Body>{t(`du.role.${n.role}`)}</Body>
             <Quote>{p.lines.filter((l) => at.includes(l.line)).map((l) => l.text ?? t('page.unread')).join(' ')}</Quote>

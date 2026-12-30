@@ -36,3 +36,11 @@ test('what is signed is still checked', async () => {
   for (const bad of [{ ...base, more: 1 }, { ...base, schema: 2 }, { ...base, seq: -1 }, { ...base, chain: 'x' }, { ...base, expires: 'soon' }, { ...base, revokedKeys: ['k1'] }]) assert.equal(await ask(signed(bad)), 'schema');
   for (const bad of ['', '[]', '{}', '{"text":1,"signature":"","key":"k1"}', { ...signed(base), extra: 1 }]) assert.equal(await ask(bad), 'schema');
 });
+test('a list that no longer offers the oldest updates', async () => {
+  const want = read('chain.json') as string[], two = { ...base, schema: 2, first: 3, base: want[2], chain: want[3] };
+  const r = await checkManifest({ body: JSON.stringify(signed(two)), bundle: 'demo-1', at: 1, now: '2026-12-31T00:00:00Z', revoked: [], verify }); assert.ok(r.ok); assert.deepEqual([r.manifest.first, await chainOf(events.slice(2), hash, r.manifest.base)], [3, want[3]]);
+  const one = await checkManifest({ body: JSON.stringify(signed(base)), bundle: 'demo-1', at: 1, now: '2026-12-31T00:00:00Z', revoked: [], verify }); assert.ok(one.ok && one.manifest.first === 1 && one.manifest.base === want[0]);
+  assert.equal(await ask(signed({ ...two, first: 4 })), 'ok', 'nothing at all is offered any more');
+  for (const bad of [{ first: 5 }, { first: 0 }, { first: 1 }, { first: '3' }, { base: 'x' }, { schema: 1 }, { schema: 3 }]) assert.equal(await ask(signed({ ...two, ...bad })), 'schema', JSON.stringify(bad));
+  assert.equal(await ask(signed({ ...base, schema: 2 })), 'schema');
+});

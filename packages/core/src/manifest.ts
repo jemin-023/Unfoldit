@@ -8,7 +8,8 @@ import type { FeedEvent } from './feed.ts';
 export type Verify = (key: string, text: string, signature: string) => Promise<boolean>;
 export type Hash = (text: string) => Promise<string>;
 export type ManifestProblem = 'signature' | 'schema' | 'other-bundle' | 'expired' | 'rollback' | 'chain';
-export interface Manifest { schema: 1; bundle: string; seq: number; chain: string; directory: string; made: string; expires: string; revokedKeys: string[] }
+/** `first`: the oldest update that is still offered. `base`: the digest over everything before it. In a list of schema 1 nothing was ever taken away. */
+export interface Manifest { bundle: string; seq: number; first: number; base: string; chain: string; directory: string; made: string; expires: string; revokedKeys: string[] }
 
 export const CHAIN_START = '0'.repeat(64);
 const FIELDS = ['id', 'seq', 'bundle', 'type', 'source', 'release', 'revision', 'scope', 'retrieved', 'simulated', 'bytes', 'digest'] as const;
@@ -27,9 +28,10 @@ export function record(text: unknown, names: readonly string[]): Record<string, 
   return typeof x === 'object' && x !== null && !Array.isArray(x) && Object.keys(x).length === names.length && names.every((n) => Object.hasOwn(x, n)) ? (x as Record<string, unknown>) : null;
 }
 function readManifest(text: string): Manifest | null {
-  const m = record(text, ['schema', 'bundle', 'seq', 'chain', 'directory', 'made', 'expires', 'revokedKeys']);
-  return m && m['schema'] === 1 && typeof m['bundle'] === 'string' && typeof m['seq'] === 'number' && Number.isSafeInteger(m['seq']) && m['seq'] >= 0 && [m['chain'], m['directory']].every((h) => typeof h === 'string' && HEX.test(h))
-    && isTime(m['made']) && isTime(m['expires']) && Array.isArray(m['revokedKeys']) && m['revokedKeys'].every((k) => typeof k === 'string' && KEY.test(k)) ? (m as unknown as Manifest) : null;
+  const names = ['schema', 'bundle', 'seq', 'chain', 'directory', 'made', 'expires', 'revokedKeys'], old = record(text, names), m = old ?? record(text, [...names, 'first', 'base']);
+  const { first, base } = old ? { first: 1, base: CHAIN_START } : (m ?? {});
+  return m && m['schema'] === (old ? 1 : 2) && typeof m['bundle'] === 'string' && typeof m['seq'] === 'number' && Number.isSafeInteger(m['seq']) && m['seq'] >= 0 && typeof first === 'number' && Number.isSafeInteger(first) && first >= 1 && first <= m['seq'] + 1 && (first > 1 || base === CHAIN_START) && [m['chain'], m['directory'], base].every((h) => typeof h === 'string' && HEX.test(h))
+    && isTime(m['made']) && isTime(m['expires']) && Array.isArray(m['revokedKeys']) && m['revokedKeys'].every((k) => typeof k === 'string' && KEY.test(k)) ? ({ ...m, first, base } as unknown as Manifest) : null;
 }
 
 /** `at` is the number of the last update this phone holds. `revoked` holds every key that an earlier, trusted manifest withdrew. */

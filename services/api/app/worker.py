@@ -10,7 +10,7 @@ import time
 from collections.abc import Callable
 from datetime import datetime
 
-from . import publisher
+from . import hints, publisher
 from .db import open_db, stamp, when, writing
 from .fetch import fetch
 from .jobs import finish, lease, plan_due
@@ -21,11 +21,12 @@ from .watcher import check_source
 
 
 def prepare(db: sqlite3.Connection) -> None:
+    publisher.refuse_future()
     load_registry(db)
     publisher.seed(db)
 
 
-def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: Callable = fetch, clock: Callable[[], datetime] = publisher.now) -> list[str]:
+def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: Callable = fetch, clock: Callable[[], datetime] = publisher.now, send: hints.Send | None = None) -> list[str]:
     """Everything that is due, one after the other. Says for each source only what happened, never what was on the page."""
     said, me = [], f"pid-{os.getpid()}"
     plan_due(db, clock())
@@ -34,6 +35,8 @@ def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: C
         said.append(f"{job.source}: {r.code}, {r.changes} to review" if r.kept else f"{job.source}: taken over by another worker")
     with writing(db):
         publisher.sign_all(db, key, revoked)
+    if send and (n := hints.send_hints(db, send, clock())):
+        said.append(f"push hints sent: {n}")
     return said
 
 
@@ -43,15 +46,17 @@ def status(db: sqlite3.Connection, now: datetime) -> list[str]:
         open_ = db.execute("SELECT count(*), coalesce(sum(due_at <= ?), 0) FROM proposal WHERE source = ? AND state IN ('new','written','approved')", (stamp(now), s["id"])).fetchone()
         done = [when(r["ended_at"]) - when(r["made_at"]) for r in db.execute("SELECT made_at, ended_at FROM proposal WHERE source = ? AND state = 'published'", (s["id"],))]
         out.append(f"{s['id']}: {'paused' if s['paused'] else s['problem'] or 'ok'}, last good {s['last_success'] or 'never'}, next {s['next_try'] or 'now'}, waiting {open_[0]}, overdue {open_[1]}, found to released {str(max(done)) if done else 'none yet'}")
+        for r in db.execute("SELECT made_at, ended_at, json_extract(release, '$.published') AS day FROM proposal WHERE source = ? AND state = 'published' ORDER BY ended_at DESC LIMIT 3", (s["id"],)):
+            out.append(f"  published {r['day']}, found {r['made_at']}, released {r['ended_at']}")
     return out
 
 
 def run(stop: Callable[[], bool], every: int = 20) -> None:
     """Beside the two web apps. One bad round never ends it."""
-    key, db = load_key(), open_db()
+    key, db, send = load_key(), open_db(), hints.sender()
     while not stop():
         try:
-            for line in once(db, key, revoked()):
+            for line in once(db, key, revoked(), send=send):
                 print(line, flush=True)
         except Exception as e:  # noqa: BLE001  the job's lease runs out, so it is tried again
             print(f"worker: {type(e).__name__}", flush=True)
@@ -66,9 +71,9 @@ def main() -> None:
     prepare(db)
     match sys.argv[1:]:
         case ["status"]:
-            print("\n".join(status(db, publisher.now())))
+            print("\n".join([*status(db, publisher.now()), hints.status(db)]))
         case ["once"]:
-            print("\n".join(once(db, load_key(), revoked())) or "nothing is due")
+            print("\n".join(once(db, load_key(), revoked(), send=hints.sender())) or "nothing is due")
         case ["check", name]:
             if not db.execute("UPDATE source SET next_try = NULL WHERE id = ? AND paused = 0", (name,)).rowcount:
                 sys.exit("no such source")

@@ -30,6 +30,8 @@ class VaultModule : Module() {
   private val one = Mutex()
   private var lastUnlock = "none"
   private var trial = false
+  @Volatile private var tapped = false
+  private val checks by lazy { Checks(context) }
   private val copy = SaveCopy()
   private var audio: Audio? = null
   private var voice: Voice? = null
@@ -54,14 +56,45 @@ class VaultModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("Vault")
-    Events("onDeviceLocked", "onSound")
+    Events("onDeviceLocked", "onSound", "onInbox", "onNoticeTapped")
 
     OnCreate {
+      Hints.atStart(context, checks.on)
+      FeedWorker.arrived = { sendEvent("onInbox", emptyMap<String, Any>()) }
       // Older phones cannot check who signed the speech app. There, everything stays as text.
       if (Build.VERSION.SDK_INT >= 28) audio = Audio(context) { id, what, why -> sendEvent("onSound", mapOf("id" to id, "type" to what, "reason" to why)) }.also { it.open(); voice = Voice(context, it); player = Player(context, it) }
       watch = LockWatch(context) { audio?.stop("locked"); sendEvent("onDeviceLocked", emptyMap<String, Any>()) }.also { it.start() }
     }
-    OnDestroy { audio?.close(); voice?.close(); audio = null; voice = null; player = null; watch?.stop(); watch = null }
+    OnActivityEntersForeground { UpdateNotice.inFront = true; UpdateNotice.remove(context) }
+    OnActivityEntersBackground { UpdateNotice.inFront = false }
+    OnNewIntent { intent -> if (intent.getBooleanExtra(UpdateNotice.TAPPED, false)) { tapped = true; intent.removeExtra(UpdateNotice.TAPPED); sendEvent("onNoticeTapped", emptyMap<String, Any>()) } }
+
+    // Checks while the app is closed. Every function here takes list names and settings only, never anything about a paper.
+    Function("scheduleChecks") { o: Map<String, Any?> -> checks.set(o["on"] as Boolean, o["unmeteredOnly"] as Boolean, (o["bundles"] as List<*>).map { it as String }, o["words"] as String) }
+    Function("listenTo") { bundles: List<String> -> checks.listenTo(bundles) }
+    Function("checks") { mapOf("decided" to checks.decided, "on" to checks.on, "unmeteredOnly" to checks.unmeteredOnly, "bundles" to checks.bundles, "announced" to checks.announced, "push" to Hints.AVAILABLE) }
+    Function("checkSoon") { delaySeconds: Int -> checks.soon(delaySeconds.toLong()) }
+    AsyncFunction("readInbox") { bundle: String -> checks.inbox.read(bundle) }
+    AsyncFunction("clearInbox") { bundle: String -> checks.inbox.clear(bundle) }
+    Function("noteKept") { bundle: String, seq: Int, made: String, revoked: List<String> -> checks.note(bundle, Held(seq, made, revoked.toSet())) }
+    Function("lastLook") { checks.lastLook() }
+    Function("forgetChecks") { checks.forget() }
+    Function("noticeState") { UpdateNotice.state(context) }
+    AsyncFunction("askNotice") { promise: Promise ->
+      val permissions = appContext.permissions
+      if (Build.VERSION.SDK_INT < 33 || permissions == null) promise.resolve(UpdateNotice.state(context))
+      else { checks.askedNotice = true; permissions.askForPermissions({ promise.resolve(UpdateNotice.state(context)) }, android.Manifest.permission.POST_NOTIFICATIONS) }
+    }
+    Function("openAppSettings") { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+    /** True once after the notification was tapped. */
+    Function("noticeTapped") {
+      val intent = appContext.currentActivity?.intent
+      val yes = tapped || intent?.getBooleanExtra(UpdateNotice.TAPPED, false) == true
+      tapped = false; intent?.removeExtra(UpdateNotice.TAPPED)
+      yes
+    }
+
+    OnDestroy { FeedWorker.arrived = null; audio?.close(); voice?.close(); audio = null; voice = null; player = null; watch?.stop(); watch = null }
 
     // Sound. Each call gives the playback ID, or -1 when nothing was started.
     Function("playRecording") { after: Int, file: String, sha256: String, speed: Double -> player?.play(after, file, sha256, speed.toFloat()) ?: -1 }

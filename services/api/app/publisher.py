@@ -9,23 +9,33 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import JSONResponse
 
 from .db import open_db, stamp, when, writing
 from .manifest import sign_bundle
 from .signing import Key
 
 FEED = Path(__file__).resolve().parents[3] / "packages" / "fixtures" / "feed"
-BUNDLES = ("public-1", "demo-1")
+BUNDLES = tuple(os.environ.get("UNFOLDIT_BUNDLES", "public-1,demo-1").split(","))
+"""A test names one list of its own, in a data folder of its own. Then the real list is not even known here."""
+if BUNDLES not in (("public-1", "demo-1"), ("test-1",)) or (BUNDLES == ("test-1",) and not os.environ.get("UNFOLDIT_API_DATA")):
+    raise ValueError("UNFOLDIT_BUNDLES may only be test-1, with a folder of its own in UNFOLDIT_API_DATA")
 router = APIRouter(prefix="/v1")
 
 
 def now() -> datetime:
     fixed = os.environ.get("UNFOLDIT_PUBLISHER_CLOCK")
     return datetime.fromisoformat(fixed) if fixed else datetime.now(UTC)
+
+
+def refuse_future() -> None:
+    """At the start of every program that signs. A phone refuses everything older than what it has seen, so a list from the future would silence the real one."""
+    if "public-1" in BUNDLES and now() > datetime.now(UTC) + timedelta(days=30):
+        raise ValueError("the real list is never signed with a clock in the future")
 
 
 def _load(name: str) -> dict:
@@ -37,7 +47,7 @@ def seed(db: sqlite3.Connection) -> None:
     feed, times = _load("feed.json"), _load("bundles.json")
     with writing(db):
         for bundle in BUNDLES:
-            for e, t in zip(feed["bundles"][bundle], times[bundle], strict=True):
+            for e, t in zip(feed["bundles"].get(bundle, []), times.get(bundle, []), strict=True):
                 row = (json.dumps(e, ensure_ascii=False), feed["releases"][e["release"]])
                 there = db.execute("SELECT event, release FROM event WHERE bundle = ? AND seq = ?", (bundle, e["seq"])).fetchone()
                 if there and tuple(there) != row:
@@ -65,6 +75,12 @@ def out(db: sqlite3.Connection, bundle: str) -> list[dict]:
     return events
 
 
+def oldest(bundle: str) -> int:
+    """The oldest update still offered. The real service keeps everything; UNFOLDIT_OLDEST=<bundle>:<n> is for tests."""
+    name, _, n = os.environ.get("UNFOLDIT_OLDEST", "").partition(":")
+    return int(n) if name == bundle else 1
+
+
 def _out(bundle: str) -> list[dict]:
     for db in service():
         return out(db, bundle)
@@ -73,15 +89,17 @@ def _out(bundle: str) -> list[dict]:
 
 def sign_all(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = ()) -> int:
     """Inside the transaction of the caller."""
-    return sum(sign_bundle(db, b, out(db, b), key, now(), revoked) for b in BUNDLES)
+    return sum(sign_bundle(db, b, out(db, b), key, now(), revoked, oldest(b)) for b in BUNDLES)
 
 
 Db = Depends(service)
 
 
 @router.get("/bundles/{bundle}/events")
-def events(bundle: str, after: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=20), db: sqlite3.Connection = Db) -> dict:
+def events(bundle: str, after: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=20), db: sqlite3.Connection = Db):
     rest = [e for e in out(db, bundle) if e["seq"] > after]
+    if after < oldest(bundle) - 1:
+        return JSONResponse({"first": oldest(bundle)}, status_code=410)
     page = rest[:limit]
     return {"bundle": bundle, "after": after, "events": page, "next": page[-1]["seq"] if page else after, "more": len(rest) > len(page)}
 

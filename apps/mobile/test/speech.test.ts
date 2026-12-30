@@ -6,7 +6,7 @@ import { draftAnswerLines, duAnswerLines, duCase, duEvidenceLines, pageLines, re
 import script from '@unfoldit/fixtures/speech/public-script.json' with { type: 'json' };
 import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { duInput, newTextCase, onsText } from '../src/case/build.ts';
-import { COVERED_ID, madeUpPage, page, pages } from '../src/case/example.ts';
+import { COVERED_ID, movedPage, page, pages } from '../src/case/example.ts';
 import { sayDate, translate, type Key, type Language } from '../src/i18n/index.ts';
 import { asked, wording } from '../src/listen-lines.ts';
 
@@ -66,8 +66,8 @@ test('an entry fits only its own page version, words and script', () => {
   assert.deepEqual(pageLines({ ...covered, version: clear.version }, 'en', entries, recordings), []);
   assert.equal(pageLines({ ...clear, meanings: clear.meanings.map((m) => ({ ...m, en: `${m.en} ` })) }, 'en', entries, recordings).length, 0);
   assert.ok(pageLines(clear, 'en', entries, recordings.map((r) => ({ ...r, scriptDigest: 'old' }))).every((x) => x.recording === null));
-  const made = JSON.parse(feed.releases['demo-du.2026-12-16']) as { change: { notice: Parameters<typeof madeUpPage>[0] } };
-  assert.deepEqual(pageLines(asked(madeUpPage(made.change.notice)), 'en', entries, recordings), []);
+  const made = JSON.parse(feed.releases['demo-du.2026-12-16']) as { change: { notice: Parameters<typeof movedPage>[0] } };
+  assert.deepEqual(pageLines(asked(movedPage({ ...made.change.notice, madeUp: true })), 'en', entries, recordings), []);
 });
 test('an update note is public only with its exact release, and says when it is made up', () => {
   for (const [id, text] of Object.entries(feed.releases)) {

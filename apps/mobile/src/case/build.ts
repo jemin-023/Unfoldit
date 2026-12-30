@@ -1,9 +1,9 @@
 /** Turns a choice on the screen into what is saved. The core works it out, the store keeps it, and nothing here is put into words. */
 import {
-  acceptResult, begin, createJob, duCase, next, parseDate, type Asked, type Coverage, type DuInput, type DuView, type Notice, type State,
+  acceptResult, begin, createJob, duCase, next, parseDate, type Asked, type Coverage, type DuInput, type DuView, type State,
 } from '@unfoldit/core';
 import type { Change, EventRecord, Goal, NewCase, OpenCase, SavedDocument, SavedEvaluation, SavedFact } from '@unfoldit/store';
-import { CHECKED_ON, DU, madeUpPage, noticesFor, pages } from './example.ts';
+import { CHECKED_ON, DU, PAGE_IDS, movedPage, noticesFor, pages, type Moved } from './example.ts';
 import { LINKER_VERSION, plainText } from './text.ts';
 
 export * from './text.ts';
@@ -13,9 +13,9 @@ export const EXAMPLE_DATE = '2026-12-18';
 
 // The DU example
 
-/** `moved`: made-up notices that a demo case took in. */
-export interface DuFacts { date: string; coverage: Coverage; covered: boolean; moved: Notice[] }
-export const movedBy = (events: readonly Pick<EventRecord, 'release'>[]): Notice[] => events.flatMap((e) => (e.release.change.kind === 'notice' ? [e.release.change.notice] : []));
+/** `moved`: notices that came with updates. In a demo they are made up. */
+export interface DuFacts { date: string; coverage: Coverage; covered: boolean; moved: Moved[] }
+export const movedBy = (events: readonly Pick<EventRecord, 'release'>[]): Moved[] => events.flatMap((e) => (e.release.change.kind === 'notice' ? [{ ...e.release.change.notice, madeUp: e.release.simulated }] : []));
 /** The answer is as recent as the newest notice in it. With the day of the packaged pages alone, a later notice would count as not yet known. */
 const asOf = (f: DuFacts): string => f.moved.reduce((day, n) => (n.issued > day ? n.issued : day), CHECKED_ON);
 export const duInput = (f: DuFacts, history: readonly Asked[]): DuInput => ({ ...DU, notices: [...noticesFor(f.covered), ...f.moved], withdrawalDate: f.date, coverage: f.coverage, history, checkedOn: asOf(f) });
@@ -29,7 +29,7 @@ const duFacts = (f: DuFacts): SavedFact[] => [
   f.coverage === 'yes' || f.coverage === 'no' ? { name: 'officialCoverage', state: 'known', type: 'boolean', value: String(f.coverage === 'yes'), standing: 'hypothetical', source: 'user' }
     : { name: 'officialCoverage', state: f.coverage === 'dont-know' ? 'unavailable' : 'absent', type: null, value: null, standing: 'hypothetical', source: 'user' },
 ];
-const duDocuments = (caseId: string, version: number, covered: boolean, moved: readonly Notice[]): SavedDocument[] => [...pages(covered), ...moved.map((n) => madeUpPage(n))].map((p) => ({
+const duDocuments = (caseId: string, version: number, covered: boolean, moved: readonly Moved[]): SavedDocument[] => [...pages(covered), ...moved.map(movedPage)].map((p) => ({
   id: `${caseId}/v${version}/${p.id}`, kind: 'notice', sourceId: p.id, sourceDigest: p.digest, title: p.title, lines: p.lines.map((l) => ({ line: l.line, text: l.text, box: JSON.stringify(l.boxes) })),
 }));
 export const isCovered = (documents: readonly SavedDocument[]) => documents.some((d) => d.sourceDigest?.endsWith('+cover'));
@@ -57,12 +57,15 @@ export function showClearPages(c: OpenCase): Change {
   const f = { ...factsOf(c), covered: false };
   return { note: { kind: 'pages' }, documents: duDocuments(c.id, c.revision + 1, false, f.moved), evaluation: duEvaluation(f, askedNow(c)) };
 }
-/** What a made-up notice does to a demo case. Null when it is about something else, or changes no date here. */
+/** What a new notice does to a case. Null when it is about something else, or is here already. A made-up one is only for a demo. */
 export function moveNotice(c: OpenCase, e: EventRecord): Change | null {
   const { change } = e.release;
-  if (c.kind !== 'du' || !c.scenarioId || change.kind !== 'notice' || change.notice.event !== DU.event || change.notice.phase !== DU.phase) return null;
-  const f = { ...factsOf(c), moved: [...factsOf(c).moved, change.notice] };
-  return { note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, documents: duDocuments(c.id, c.revision + 1, f.covered, f.moved), evaluation: duEvaluation(f, askedNow(c)) };
+  if (c.kind !== 'du' || change.kind !== 'notice' || (e.release.simulated && !c.scenarioId) || change.notice.event !== DU.event || change.notice.phase !== DU.phase) return null;
+  const now = factsOf(c), known = [...PAGE_IDS, ...now.moved.map((n) => n.id)];
+  if (known.includes(change.notice.id)) return null;
+  const f = { ...now, moved: [...now.moved, { ...change.notice, madeUp: e.release.simulated }] }, evaluation = duEvaluation(f, askedNow(c));
+  const answer = (v: DuView) => JSON.stringify([v.status, v.percents, v.reasons, v.warning]);
+  return { note: { kind: 'update', event: e.key, type: e.event.type, simulated: e.event.simulated ? 1 : 0 }, documents: duDocuments(c.id, c.revision + 1, f.covered, f.moved), evaluation, asks: answer(evaluation.result as DuView) !== answer(c.evaluation.result as DuView) };
 }
 /** What would happen on another day. Nothing about it is saved. */
 export const whatIf = (c: OpenCase, date: string): DuView => duCase(duInput({ ...factsOf(c), date, coverage: 'not-answered' }, []));
