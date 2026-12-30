@@ -98,7 +98,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   `CREATE TABLE passage_place (
     use_id TEXT PRIMARY KEY REFERENCES statement_use(id) ON DELETE CASCADE, passage_id TEXT NOT NULL REFERENCES passage(id) ON DELETE CASCADE,
     document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE, UNIQUE (passage_id, document_id)) STRICT`,
-  'INSERT INTO passage SELECT u.id, d.case_id, u.words FROM statement_use u JOIN document d ON d.id = u.document_id',
+  'INSERT INTO passage (id, case_id, words) SELECT u.id, d.case_id, u.words FROM statement_use u JOIN document d ON d.id = u.document_id',
   'INSERT INTO passage_place SELECT id, id, document_id FROM statement_use',
   // An older row has no feed and no digest. It stays, and never counts as one of the new updates.
   'ALTER TABLE applied_event ADD COLUMN bundle TEXT', 'ALTER TABLE applied_event ADD COLUMN seq INTEGER', 'ALTER TABLE applied_event ADD COLUMN digest TEXT',

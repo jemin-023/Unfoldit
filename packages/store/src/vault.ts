@@ -1,5 +1,5 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import type { Asked, FeedEvent, FeedRelease, Link, LinkChoice, Use } from '@unfoldit/core';
+import { expiryOf, matchReceipt, unresolved, type Approval, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { literalQuery, spelled } from './search.ts';
 
@@ -52,6 +52,13 @@ export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: S
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
 export interface Scenario { id: string; bundle: string; position: number }
+/** The question to the office as it stands, and everything that happened to it. What the user says and what the office says stay apart. */
+export interface OfficeState {
+  draft: (OfficeContent & { generation: number; consent: number }) | null;
+  /** The last approval, with the reason why it ended, if it did. */
+  approval: (Approval & { ended: Ended | null }) | null;
+  attempts: Attempt[]; receipts: Receipt[];
+}
 export interface Staged<T> { id: string; payload: T; createdAt: number }
 
 /** The place in the document is the identity. The same words anywhere else are another use. */
@@ -179,6 +186,78 @@ export class Vault {
     return this.#next(caseId, expected, change.note, async (tx, revision) => { await this.#edit(tx, revision, edit, 'decline'); return this.#body(tx, caseId, expected, revision, change); });
   }
   resetLink(caseId: string, expected: number, use: string, relink: Parameters<Vault['decideLink']>[4]) { return this.decideLink(caseId, expected, use, { choice: 'reset' }, relink); }
+
+  // The question to the office
+
+  async #office(tx: Db, id: string): Promise<OfficeState> {
+    const d = (await tx.all<{ generation: number; consent: number; content: string }>('SELECT generation, consent, content FROM office_draft WHERE case_id = ?', id))[0];
+    const a = (await tx.all<{ content: string; reason: Ended | null }>('SELECT a.content, e.reason FROM approval a LEFT JOIN approval_end e ON e.approval_id = a.id WHERE a.case_id = ? ORDER BY a.rowid DESC LIMIT 1', id))[0];
+    return {
+      draft: d ? { ...(JSON.parse(d.content) as OfficeContent), generation: d.generation, consent: d.consent } : null, approval: a ? { ...(JSON.parse(a.content) as Approval), ended: a.reason } : null,
+      attempts: await tx.all<Attempt & Record<string, never>>('SELECT id, approval_id AS approvalId, case_id AS caseId, subject, reference, office, user_said AS userSaid, created_at AS createdAt FROM attempt WHERE case_id = ? ORDER BY rowid', id),
+      // Receipts from before Phase 3 name no attempt. They stay in the vault and settle nothing here.
+      receipts: (await tx.all<{ detail: string }>('SELECT detail FROM receipt WHERE case_id = ? AND attempt_id IS NOT NULL ORDER BY rowid', id)).map((r) => JSON.parse(r.detail) as Receipt),
+    };
+  }
+  office(id: string): Promise<OfficeState> { return this.#db.transaction((tx) => this.#office(tx, id)); }
+  async #end(tx: Db, id: string, reason: Ended) { await tx.run('INSERT INTO approval_end (approval_id, reason, ended_at) SELECT id, ?, ? FROM approval WHERE case_id = ? AND id NOT IN (SELECT approval_id FROM approval_end)', reason, this.#stamp(), id); }
+
+  /** Every change of the draft ends an approval in the same save, so changing it back later does not bring the approval back. */
+  async saveOffice(id: string, content: OfficeContent, reason: Ended, consentChanged = false): Promise<boolean> {
+    return this.#db.transaction(async (tx) => {
+      if (!(await tx.all('SELECT 1 AS n FROM case_ WHERE id = ?', id)).length) return false;
+      await tx.run('INSERT INTO office_draft (case_id, generation, consent, content, updated_at) VALUES (?,1,1,?,?) ON CONFLICT (case_id) DO UPDATE SET generation = generation + 1, consent = consent + ?, content = excluded.content, updated_at = excluded.updated_at', id, JSON.stringify(content), this.#stamp(), consentChanged ? 1 : 0);
+      await this.#end(tx, id, reason);
+      return true;
+    });
+  }
+  /** The approval names the exact draft and version that were on the screen. */
+  async approve(approval: Omit<Approval, 'approvedAt' | 'expiresAt'>): Promise<'approved' | 'changed' | 'unresolved'> {
+    return this.#db.transaction(async (tx) => {
+      const now = await this.#office(tx, approval.caseId), revision = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', approval.caseId))[0]?.revision;
+      if (now.attempts.some((a) => a.subject === approval.subject && unresolved(a))) return 'unresolved';
+      if (!now.draft || revision !== approval.revision || now.draft.generation !== approval.generation || now.draft.consent !== approval.consent) return 'changed';
+      await this.#end(tx, approval.caseId, 'replaced');
+      const approvedAt = this.#stamp(), whole: Approval = { ...approval, approvedAt, expiresAt: expiryOf(approvedAt) };
+      await tx.run('INSERT INTO approval (id, case_id, content, approved_at, expires_at) VALUES (?,?,?,?,?)', whole.id, whole.caseId, JSON.stringify(whole), whole.approvedAt, whole.expiresAt);
+      return 'approved';
+    });
+  }
+  async withdrawApproval(id: string): Promise<void> { await this.#db.transaction((tx) => this.#end(tx, id, 'withdrawn')); }
+  /**
+   * The last check, the use of the approval and the attempt, in one transaction. `check` gets the state from inside it.
+   * Afterwards the attempt stands, whatever happens to the app.
+   */
+  async reserve(id: string, attempt: { id: string; reference: string }, check: (now: { office: OfficeState; revision: number; evidence: Record<string, string>; time: string }) => { valid: true } | { valid: false; ended: Ended }): Promise<{ ok: true; attempt: Attempt } | { ok: false; reason: Ended | 'none' }> {
+    return this.#db.transaction(async (tx) => {
+      const office = await this.#office(tx, id), a = office.approval, at = this.#stamp();
+      if (!a) return { ok: false, reason: 'none' };
+      if (a.ended) return { ok: false, reason: a.ended };
+      const c = (await tx.all<{ revision: number; versions: string }>('SELECT c.revision, e.source_versions AS versions FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision WHERE c.id = ?', id))[0]!;
+      const r = check({ office, revision: c.revision, evidence: JSON.parse(c.versions) as Record<string, string>, time: at });
+      if (!r.valid) { await this.#end(tx, id, r.ended); return { ok: false, reason: r.ended }; }
+      const made: Attempt = { ...attempt, approvalId: a.id, caseId: id, subject: a.subject, office: 'unknown', userSaid: null, createdAt: at };
+      await this.#end(tx, id, 'used');
+      await tx.run('INSERT INTO attempt (id, approval_id, case_id, subject, reference, office, created_at) VALUES (?,?,?,?,?,?,?)', made.id, made.approvalId, id, made.subject, made.reference, made.office, at);
+      return { ok: true, attempt: made };
+    });
+  }
+  /** What the user found out. It never becomes the word of the office. */
+  async sayWhatHappened(id: string, attemptId: string, said: 'arrived' | 'not-arrived'): Promise<boolean> {
+    return (await this.#db.run('UPDATE attempt SET user_said = ?, said_at = ? WHERE id = ? AND case_id = ? AND user_said IS NULL', said, this.#stamp(), attemptId, id)) === 1;
+  }
+  async takeReceipt(r: Receipt): Promise<ReceiptAnswer> {
+    return this.#db.transaction(async (tx) => {
+      const attempts: Attempt[] = [], known: Receipt[] = [];
+      for (const { id } of await tx.all<{ id: string }>('SELECT DISTINCT case_id AS id FROM attempt')) { const o = await this.#office(tx, id); attempts.push(...o.attempts); known.push(...o.receipts); }
+      const answer = matchReceipt(r, attempts, known);
+      if (answer.taken !== 'new') return answer;
+      const revision = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', r.caseId))[0]!.revision;
+      await tx.run("INSERT INTO receipt (id, case_id, revision, state, detail, created_at, attempt_id) VALUES (?,?,?,'acknowledged',?,?,?)", `office:${r.id}`, r.caseId, revision, JSON.stringify(r), this.#stamp(), answer.attempt.id);
+      await tx.run("UPDATE attempt SET office = 'arrived' WHERE id = ?", answer.attempt.id);
+      return answer;
+    });
+  }
 
   async listCases(filter: Filter = 'all'): Promise<CaseRow[]> {
     const where = { all: '', attention: 'WHERE c.attention = 1', examples: "WHERE c.kind <> 'text' OR c.scenario_id IS NOT NULL", mine: "WHERE c.kind = 'text' AND c.scenario_id IS NULL" }[filter];
@@ -309,6 +388,8 @@ export class Vault {
       await this.#evaluation(tx, caseId, revision, e);
       await tx.run('UPDATE case_ SET revision = ?, attention = ?, updated_at = ? WHERE id = ?', revision, e.attention ? 1 : 0, at, caseId);
       await this.#index(tx, caseId);
+      // An approval was for the version before this one.
+      await this.#end(tx, caseId, note.kind === 'update' ? 'evidence' : 'case');
       return { ok: true, revision };
     });
   }
