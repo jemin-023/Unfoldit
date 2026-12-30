@@ -34,6 +34,10 @@ The candidate ranker now puts matches from the contextual linker ahead of candid
 
 On both drafts, the app asked for confirmation and offered the correct supervisors evidence first. Confirming the link offered 65%, and accepting it changed exactly that figure. The other figures stayed as written. The fresh draft's unlabelled group stayed unresolved, and the signed correction was taken in only once. The PC run used isolated server and vault data.
 
+The signed UnfoldIt Test APK for `b032eb3`, build `b032eb3092-202612310037`, passed the APK check and installed over the existing test app. Android reported a successful cold launch. After the user unlocked Android, the app reported that the saved data or its key did not fit. The in-app retry returned the same message. The cause is unverified, and the existing test vault was left in place. The on-device replay remains open.
+
+The related suites passed 86 JavaScript tests and 34 API tests. A separate full API run on Windows passed 152 tests and failed six existing checks for file mode handling and subprocess home-directory lookup.
+
 ## Shared pack contract
 
 - [x] Define the [shared pack contract and selector](../../packages/core/src/domain-packs.ts). A pack declares its owner, reviewer, jurisdiction, operation, required inputs, exact source versions, expiry, test references, and switch. Each coverage row declares a source version, language, format, and action together.
