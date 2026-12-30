@@ -1,6 +1,6 @@
 # Public documents for the linking work of Phase 6
 
-**Status: proposed to the user. Nothing is downloaded before a clear yes.** Sizes come from header requests; "size not given" means the site does not say. All pages are public. The files stay outside Git, in `D:/UnfoldIt-tools/temp/public-docs`. Only their text is shown to the marking AIs.
+**Status: approved by the user in chat ("Yes, download them") and downloaded on 30 December 2026.** Sizes come from header requests; "size not given" means the site does not say. All pages are public. The files stay outside Git, in `D:/UnfoldIt-tools/temp/public-docs`. Only their text is shown to the marking AIs.
 
 Two subjects that many public papers quote: adult smoking (Office for National Statistics) and child weight (National Child Measurement Programme).
 

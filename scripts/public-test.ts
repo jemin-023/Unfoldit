@@ -36,8 +36,8 @@ function passages(paper: string, text: string): Draft[] {
   const best = blocks.map((b, i) => ({ b, i, n: count(b) })).filter((x) => x.n >= 2).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, EACH).sort((x, y) => x.i - y.i), first = list.find((p) => NAMES.test(p) && p.length < 1500);
   return best.map(({ b }, k) => {
     // A passage is read with the title and the first place where the paper names one of the sources, as a reader of the whole paper would know them.
-    const body = b.join('\n\n'), head = first && !b.includes(first) && first !== title ? [title, first] : [title], t = [...head, body].join('\n\n'), from = t.length - body.length;
-    return { name: `${paper}-${k + 1}`, paper, text: t, pieces: [...t.matchAll(PIECE)].filter((m) => m.index >= from).map((m) => ({ start: m.index, end: m.index + m[0].length, text: m[0] })) };
+    const body = b.join('\n\n'), head = first && !b.includes(first) && first !== title ? [title, first] : [title], t = [...head, body].join('\n\n');
+    return { name: `${paper}-${k + 1}`, paper, text: t, pieces: [...t.matchAll(PIECE)].map((m) => ({ start: m.index, end: m.index + m[0].length, text: m[0] })) };
   });
 }
 const { sources } = JSON.parse(readFileSync(join(repo, 'packages/fixtures/records/public-sources.json'), 'utf8')) as { sources: SourceEntry[] }, { claims, evidence } = readSources(sources);

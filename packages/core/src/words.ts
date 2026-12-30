@@ -99,6 +99,9 @@ export const PEOPLE = set(`men women children people youth staff police clergy f
 /** Words that tie a figure to one place. A source about a whole country does not have that figure, unless it uses the word itself. */
 export const LOCAL = set(`local locally regional region borough county district ward wards parish constituency neighbourhood city town village council trust school schools hospital surgery practice estate`);
 
+/** Nouns that turn the measure before them into something else: a smoking budget, smoking deaths, obesity surgery. */
+export const TURNS = set(`budget budgets funding spending cost costs expenditure income sales tax taxes death deaths admission admissions disease diseases illness illnesses referral referrals treatment treatments surgery medication service services clinic clinics support cessation ban bans law laws policy policies campaign campaigns advert adverts advertising product products bill bills claim claims complaint complaints participation programme programmes intervention interventions status history`);
+
 /** Words after a group that make it smaller: "supervisors aged 50", "renters with children". */
 export const NARROWS = set(`aged with without earning living based whose employed born under over outside inside near`);
 
