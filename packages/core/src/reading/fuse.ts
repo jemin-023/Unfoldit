@@ -238,6 +238,8 @@ function judgeScript(tokens: readonly Token[], text: string, box: PageBox): { un
 }
 
 function pickPrimary(lat: RawLine, dev: RawLine): { from: Engine; line: RawLine } {
+  // The Hindi reader sometimes gives a capital in the middle of an English word.
+  if (lat.text !== dev.text && lat.text.toLowerCase() === dev.text.toLowerCase()) return { from: 'latin', line: lat };
   // Latin cannot read Devanagari, so Devanagari always wins when it contains Devanagari characters.
   if (hasDevanagari(dev.text)) return { from: 'devanagari', line: dev };
   const lc = avgConfidence(lat.words), dc = avgConfidence(dev.words);

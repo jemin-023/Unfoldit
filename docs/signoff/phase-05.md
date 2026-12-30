@@ -1,28 +1,33 @@
-# Phase 5 sign-off (in progress): Task 1, proofs on the phone
+# Phase 5 sign-off: reading papers on the phone
 
-**Status: not signed off. Task 1 is only partly proven.** Phone: vivo V2437, Android 16, arm64, 30 December 2026. Self-test app only, with public and made-up pages only. Hackathon scope: short runs, no long idles.
+**Status: works on the test phone, not yet signed off by the user.** vivo V2437, Android 16, arm64, 30 December 2026. Self-test app, with public and made-up pages only. Hackathon scope: moderate tests.
 
-## What was proven
-| Proof | Result |
+## Seen working on the phone
+| What | Result |
 |---|---|
-| `ReaderService` with `isolatedProcess="true"`, `exported="false"`, process `:reader` starts | **Passed.** The phone lists it as user `u0_i9135`, process `com.unfoldit.app.selftest:reader:com.unfoldit.vault.reader.ReaderService` |
-| Drawing a PDF page and measuring it inside the reader | **Passed.** A 2,000 x 2,895 page came back with sharpness, glare, dark and tiles. The reader's total memory was about 15 MB when idle |
-| PDF handed over as a `memfd` descriptor (`Os.memfd_create`, sealed) | **Passed for the 15 December notice** (it was drawn in the reader). **Needs Android 14** from Java. Android 11 to 13 need a small native call (NDK is installed). The 25 MB case was not run |
-| ML Kit started inside the reader with `MlKit.initialize` | **Failed.** Reading then threw `java.lang.NullPointerException: Attempt to read from field 'rj5 ti5.a' on a null object reference in method 'com.google.mlkit.vision.text.internal.zzn fz4.c(hp3)'` (names are from the shrunk build). Likely cause, not proven: its parts are found through the package manager, which an isolated process cannot read |
-| ML Kit started by naming its three parts by hand (`MlKitContext.initializeIfNeeded(ctx, [CommonComponentRegistrar, VisionCommonRegistrar, TextRegistrar])`) | Start-up **returned** ("started": true). **A page reading then hung**: no answer came back, and not even the 45 s time-out of the reader answered. **OCR in the isolated process is not shown to work** |
+| Text reading in a process without network, English and Hindi | Three public DU notices and a made-up Hindi page, about 0.5 to 1.1 seconds a page. All last dates right |
+| The reader process is really cut off | Opening a connection, looking up a name, reading and writing the app's files: all refused there. In the main process the same tries worked. The key store try failed in both, so it proves nothing |
+| Add a PDF: choose, seal, read, look, save, open | Works |
+| Photo inside the app | Works. In the dark it asks for more light, and says that no words were found |
+| Crop, closing the app half-way, going on with the draft, cancel | Works |
+| Text from the share menu | Arrives and waits. Adding it from there was not run |
+| Made-up hostel notice | Finds the wrong weekday and the missing Annexure B, keeps every exception with its rule, and does nothing with "ignore previous instructions" |
 
-## Not proven or not tested
-- Reading any page by ML Kit (English or Hindi) offline: **not shown.** So no OCR JSON was saved for the DU notices or the Hindi page, and **the three "OCR offline" results are open**.
-- Controls inside the reader (socket, app folder, key store) failing while they succeed in the main process: **code written, not run.**
-- Hidden text (`getTextContents`, whether `getBounds` is filled): code written, **not run.**
-- 25 MB PDF, memory with 12 pages, a tall page and a 100-million-pixel photo, camera picture into memory: code written, **not run.**
-- Traffic series (baseline, 10 OCR runs, idle, control request): **not run.** The 10-minute idles, relaunch, reconnect and "one night later": **not tested.**
-- Tesseract was not tried.
-- Two separate statements, both **open**: "the OCR process has no network" is by design of an isolated process but its controls were not run; "no traffic was seen" was not measured.
+PC: all package, app and script tests pass.
 
-## Things found that matter
-- This phone shows **no log lines** from the app (`logcat` is empty for it), so results are written to `/sdcard/Android/data/com.unfoldit.app.selftest/files/trial/<op>.json` and fetched with `adb`.
-- The manifest now declares `CAMERA`; `scripts/apk-rules.ts` allows it. The merged manifest also gained ML Kit's discovery service, init provider, Google's upload service, job and alarm receiver, and CameraX's service. The init provider and the upload backend are removed in `modules/vault/android/src/main/AndroidManifest.xml` (second lock only).
-- The self-test APK grew from 29 MB to 43 MB.
-- The per-app network block (`cmd connectivity set-chain3-enabled`, `set-package-networking-enabled`) was undone and checked: chain3 is disabled again (it was disabled before) and the app is allowed.
-- The trial screen (`apps/mobile/src/selftest/reader-trial.tsx`) stays in the self-test app for now.
+## How ML Kit was made to run there
+It failed three times in the isolated process, each for another reason: its parts are found through the package manager (named by hand now), it wants a settings file and counts its use (settings in memory, and that thread's failure is ignored), and it asks Android's neural network service for accelerators, which crashes on the refusal (`no_accelerators.c` answers that there are none). The start-up provider and Google's upload backend are also taken out of the app.
+
+## Not tested
+- A PDF or photo shared from another app. The shell could not hand over a file, so only text was tried. Android's photo picker.
+- App lock on while a file is being chosen, or while a page is read. The code keeps the file waiting and drops late results; only PC tests cover it.
+- A large PDF, 40 pages, very large photos, a hot phone, Android 11 to 15. A photo of a real paper in good light.
+- Measured network traffic. What is shown is that the reader process cannot open a connection.
+- Hidden PDF text: this phone gave none for the DU notices, so the app says "Read from the picture only".
+- Accuracy on unseen papers. **No accuracy figure may be claimed.**
+- The Phase 4 merge, and an install over the pilot app.
+
+## Known limits
+- The Latin reader does not know "₹" (it read ₹500 as 7500). Where the Hindi reader is sure and the rest of the number is the same, its reading is used.
+- Hindi lines are often seen by the Hindi reader only. They count as read when it is sure of every number and deciding word.
+- Settings do not yet show how much storage papers use.

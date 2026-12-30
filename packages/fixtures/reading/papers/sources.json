@@ -14,5 +14,25 @@
   "papers/demo-notice.pdf": {
     "origin": "made-up",
     "sha256": "13af29bfc28a3ea7326aca134909186417e21f7af77bd15a0a2a6c30cb6da93a"
+  },
+  "ocr/2026-11-16_extension.json": {
+    "origin": "public",
+    "sha256": "7419e2ebe5455c6ddb016bf799d67f40edad4cf761246ffc3cb5ba9687b53812"
+  },
+  "ocr/2026-11-27_extension.json": {
+    "origin": "public",
+    "sha256": "09aa0f1fc0f048066832aeed3576c6476e2403cb9325ca851dbf67229a642d32"
+  },
+  "ocr/2026-12-15_extension.json": {
+    "origin": "public",
+    "sha256": "e80dc936e528cf70d7e1f1011bf213d3095ff513e435d517048b91f621b00a8e"
+  },
+  "ocr/demo-notice.json": {
+    "origin": "made-up",
+    "sha256": "9e2d12605dce1b9dc2642d881219a2caf9e029f98f8950c361df03d2e10b6111"
+  },
+  "ocr/hindi-notice.json": {
+    "origin": "made-up",
+    "sha256": "2ac2f215fec4e80ac03270856a0cd207035530823ceae4d258e64fd75809035c"
   }
 }
