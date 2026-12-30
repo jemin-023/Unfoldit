@@ -8,14 +8,14 @@ import type { Db } from './db.ts';
 /** What the user chose to keep: the original files, only the pictures of the pages, or only the words. */
 export type Keep = 'original' | 'pages' | 'words';
 export interface StoredFile { id: string; kind: 'original' | 'page'; mime: string; bytes: number; sha256: string; pageId: string | null }
-export interface StagedPage { pageId: string; position: number; reading: number; transform: PageTransform; state: 'waiting' | 'read' | 'problem'; raw: RawPage | null; failed: number }
+export interface StagedPage { pageId: string; position: number; reading: number; transform: PageTransform; fileId: string | null; filePage: number; state: 'waiting' | 'read' | 'problem'; raw: RawPage | null; failed: number }
 /** What the work was started for. Compared inside the same transaction that writes. */
 export interface CaptureToken { stagingId: string; generation: number; pageId: string; reading: number }
 /**
  * `add` puts a page at the end. `order` lists the pages in their new order, and pages it leaves out follow in their old order.
- * A new crop or turn, a retake with a new file and a removal start the page again, and make work that is still running stale.
+ * `add` and `retake` name the file and the page of it (a retake is page 1 unless said). A new crop or turn, a retake with a new file and a removal start the page again, and make work that is still running stale.
  */
-export type PageChange = { add: string; transform?: PageTransform } | { order: string[] } | { remove: string } | { pageId: string; transform: PageTransform } | { retake: string; fileId: string };
+export type PageChange = { add: string; transform?: PageTransform; fileId?: string; filePage?: number } | { order: string[] } | { remove: string } | { pageId: string; transform: PageTransform } | { retake: string; fileId: string; filePage?: number };
 
 export const NO_TURN: PageTransform = { turn: 0, corners: null };
 type RawStaged = Omit<StagedPage, 'transform' | 'raw'> & { transform: string; raw: string | null };
@@ -46,8 +46,13 @@ export async function removed(db: Db, ids: readonly string[]): Promise<void> { f
 export async function stagedPages(db: Db, stagingId: string): Promise<{ generation: number; pages: StagedPage[] }> {
   return db.transaction(async (tx) => ({
     generation: await generationOf(tx, stagingId),
-    pages: (await tx.all<RawStaged>('SELECT page_id AS pageId, position, reading, transform, state, raw, failed FROM staged_page WHERE staging_id = ? ORDER BY position', stagingId)).map(staged),
+    pages: (await tx.all<RawStaged>('SELECT page_id AS pageId, position, reading, transform, file_id AS fileId, file_page AS filePage, state, raw, failed FROM staged_page WHERE staging_id = ? ORDER BY position', stagingId)).map(staged),
   }));
+}
+
+/** The file goes on the removal list (by the trigger) when no page of the draft names it any more. */
+async function freeIfUnused(tx: Db, stagingId: string, fileId: string | null): Promise<void> {
+  if (fileId) await tx.run('DELETE FROM stored_file WHERE id = ? AND staging_id = ? AND id NOT IN (SELECT file_id FROM staged_page WHERE staging_id = ? AND file_id IS NOT NULL)', fileId, stagingId, stagingId);
 }
 
 /** Gives the generation after the change, and 0 when the draft is gone. */
@@ -58,22 +63,28 @@ export function changePages(db: Db, stagingId: string, change: PageChange): Prom
     const again = (pageId: string, transform: PageTransform | null) => tx.run("UPDATE staged_page SET reading = reading + 1, state = 'waiting', raw = NULL, failed = 0, transform = COALESCE(?, transform) WHERE staging_id = ? AND page_id = ?", transform === null ? null : JSON.stringify(transform), stagingId, pageId);
     if ('add' in change) {
       const next = (await tx.all<{ n: number }>('SELECT COALESCE(max(position) + 1, 0) AS n FROM staged_page WHERE staging_id = ?', stagingId))[0]!.n;
-      await tx.run("INSERT OR IGNORE INTO staged_page (staging_id, page_id, position, reading, transform, state) VALUES (?,?,?,1,?,'waiting')", stagingId, change.add, next, JSON.stringify(change.transform ?? NO_TURN));
+      if (change.fileId !== undefined && !(await tx.all('SELECT 1 AS n FROM stored_file WHERE id = ? AND staging_id = ?', change.fileId, stagingId)).length) throw new Error('a page names a file that is not of this draft');
+      await tx.run("INSERT OR IGNORE INTO staged_page (staging_id, page_id, position, reading, transform, file_id, file_page, state) VALUES (?,?,?,1,?,?,?,'waiting')", stagingId, change.add, next, JSON.stringify(change.transform ?? NO_TURN), change.fileId ?? null, change.filePage ?? 1);
     } else if ('order' in change) {
       const now = (await tx.all<{ pageId: string }>('SELECT page_id AS pageId FROM staged_page WHERE staging_id = ? ORDER BY position', stagingId)).map((r) => r.pageId);
       const first = change.order.filter((p, i) => now.includes(p) && change.order.indexOf(p) === i), all = [...first, ...now.filter((p) => !first.includes(p))];
       for (const [i, p] of all.entries()) await tx.run('UPDATE staged_page SET position = ? WHERE staging_id = ? AND page_id = ?', i, stagingId, p);
     } else if ('remove' in change) {
+      const own = (await tx.all<{ fileId: string | null }>('SELECT file_id AS fileId FROM staged_page WHERE staging_id = ? AND page_id = ?', stagingId, change.remove))[0]?.fileId ?? null;
       if (!(await tx.run('DELETE FROM staged_page WHERE staging_id = ? AND page_id = ?', stagingId, change.remove))) return generationOf(tx, stagingId);
       await tx.run('DELETE FROM stored_file WHERE staging_id = ? AND page_id = ?', stagingId, change.remove);
+      await freeIfUnused(tx, stagingId, own);
       for (const [i, r] of (await tx.all<{ pageId: string }>('SELECT page_id AS pageId FROM staged_page WHERE staging_id = ? ORDER BY position', stagingId)).entries()) await tx.run('UPDATE staged_page SET position = ? WHERE staging_id = ? AND page_id = ?', i, stagingId, r.pageId);
       await bump();
     } else if ('retake' in change) {
       const file = (await tx.all<{ kind: string }>('SELECT kind FROM stored_file WHERE id = ? AND staging_id = ?', change.fileId, stagingId))[0];
+      const old = (await tx.all<{ fileId: string | null }>('SELECT file_id AS fileId FROM staged_page WHERE staging_id = ? AND page_id = ?', stagingId, change.retake))[0]?.fileId ?? null;
       if (!file || !(await again(change.retake, NO_TURN))) return generationOf(tx, stagingId);
-      // The older picture of this page is of no use any more.
-      await tx.run('UPDATE stored_file SET page_id = ? WHERE id = ?', change.retake, change.fileId);
-      await tx.run('DELETE FROM stored_file WHERE staging_id = ? AND page_id = ? AND kind = ? AND id <> ?', stagingId, change.retake, file.kind, change.fileId);
+      await tx.run('UPDATE staged_page SET file_id = ?, file_page = ? WHERE staging_id = ? AND page_id = ?', change.fileId, change.filePage ?? 1, stagingId, change.retake);
+      // The older picture of this page is of no use any more, unless another page still needs it.
+      await tx.run('UPDATE stored_file SET page_id = ? WHERE id = ? AND page_id IS NULL AND kind = ?', change.retake, change.fileId, 'page');
+      const older = (await tx.all<{ id: string }>('SELECT id FROM stored_file WHERE staging_id = ? AND page_id = ? AND kind = ? AND id <> ?', stagingId, change.retake, file.kind, change.fileId)).map((r) => r.id);
+      for (const id of [old, ...older]) if (id !== change.fileId) await freeIfUnused(tx, stagingId, id);
       await bump();
     } else {
       if (!(await again(change.pageId, change.transform))) return generationOf(tx, stagingId);

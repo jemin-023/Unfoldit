@@ -41,6 +41,8 @@ export const DOCUMENT_STEP: Step = [
   'ALTER TABLE document ADD COLUMN reading INTEGER',
   'ALTER TABLE document ADD COLUMN transform TEXT',
   'ALTER TABLE document ADD COLUMN file_id TEXT REFERENCES stored_file(id) ON DELETE SET NULL',
+  // Which page of that file, so that a kept PDF can be drawn again.
+  'ALTER TABLE document ADD COLUMN file_page INTEGER NOT NULL DEFAULT 1 CHECK (file_page >= 1)',
   'ALTER TABLE document ADD COLUMN detail TEXT',
   // A version that only moved holds no lines of its own. Its words and claims are those of the version it names, the first one that held them.
   // No ON DELETE action: the version that is shown must never be deleted along with the one that holds the words. A whole case still goes at once.
@@ -58,10 +60,11 @@ export const DOCUMENT_STEP: Step = [
     PRIMARY KEY (document_id, id),
     CHECK ((value_state = 'known') = (value_body IS NOT NULL)), CHECK ((label_state = 'known') = (label_body IS NOT NULL)),
     CHECK ((group_state = 'known') = (group_body IS NOT NULL)), CHECK ((period_state = 'known') = (period_body IS NOT NULL))) STRICT`,
-  // Pages of a draft, one at a time. `generation` of the draft goes up whenever work that is still running would give a wrong answer.
+  // Pages of a draft, one at a time. A page names its file and its page in it, and 40 pages may come from one PDF; no cascade, so a file never takes a page with it. `generation` of the draft goes up whenever work that is still running would give a wrong answer.
   'ALTER TABLE staging ADD COLUMN generation INTEGER NOT NULL DEFAULT 1',
   `CREATE TABLE staged_page (
     staging_id TEXT NOT NULL REFERENCES staging(id) ON DELETE CASCADE, page_id TEXT NOT NULL, position INTEGER NOT NULL, reading INTEGER NOT NULL, transform TEXT NOT NULL,
+    file_id TEXT REFERENCES stored_file(id), file_page INTEGER NOT NULL DEFAULT 1 CHECK (file_page >= 1),
     state TEXT NOT NULL CHECK (state IN ('waiting','read','problem')), raw TEXT, failed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (staging_id, page_id)) STRICT`,
 ];
 

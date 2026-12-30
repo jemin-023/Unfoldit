@@ -184,11 +184,6 @@ export interface ReadingTools {
   resources(): Resources;
   optional?: { pause(): void };
 }
-export interface PageSource {
-  fileId: string;
-  page?: number;
-}
-export type PageSourceFn = (page: StagedPage) => PageSource | string;
 export type JobOutcome = 'read' | 'paused' | 'cancelled';
 
 /**
@@ -229,23 +224,27 @@ export class ReadingJob {
   readonly #vault: Vault;
   readonly #job: Job;
   readonly #stagingId: string;
-  readonly #source: PageSourceFn | undefined;
   #state: State;
+  #pausedFor: StopReason | 'busy' | null = null;
   #cancelled = false;
   #running: Promise<JobOutcome> | null = null;
   readonly pageStates = new Map<string, 'read' | 'invalid-proposal'>();
 
-  constructor(tools: ReadingTools, vault: Vault, job: Job, stagingId: string, source?: PageSourceFn) {
+  constructor(tools: ReadingTools, vault: Vault, job: Job, stagingId: string) {
     this.#tools = tools;
     this.#vault = vault;
     this.#job = job;
     this.#stagingId = stagingId;
-    this.#source = source;
     this.#state = begin('import');
   }
 
   get state(): State {
     return this.#state;
+  }
+
+  /** Why the last run stopped before the end, for the screen to say. Null while it runs, and after it finished or was cancelled. `busy`: results kept going stale. */
+  get pausedFor(): StopReason | 'busy' | null {
+    return this.#pausedFor;
   }
 
   get cancelled(): boolean {
@@ -297,13 +296,6 @@ export class ReadingJob {
     });
   }
 
-  #resolveSource(page: StagedPage): { fileId: string; page: number } {
-    if (!this.#source) return { fileId: page.pageId, page: page.position };
-    const found = this.#source(page);
-    if (typeof found === 'string') return { fileId: found, page: page.position };
-    return { fileId: found.fileId, page: found.page ?? page.position };
-  }
-
   #enterRead(): void {
     if (this.#state.at === 'deferred') {
       const resumed = next(this.#state, 'resumed');
@@ -333,14 +325,16 @@ export class ReadingJob {
     }
   }
 
-  #pause(why: StopReason): 'paused' {
+  #pause(why: StopReason | 'busy'): 'paused' {
     this.#tools.optional?.pause();
-    const paused = next(this.#state, why === 'memory' ? 'budget-spent' : 'low-power');
+    this.#pausedFor = why;
+    const paused = next(this.#state, why === 'memory' || why === 'busy' ? 'budget-spent' : 'low-power');
     if (!('error' in paused)) this.#state = paused;
     return 'paused';
   }
 
   async #execute(onPage: (done: number, of: number) => void): Promise<JobOutcome> {
+    this.#pausedFor = null;
     if (this.cancelled) {
       this.#transitionCancel('user-cancelled');
       return 'cancelled';
@@ -399,9 +393,22 @@ export class ReadingJob {
         pageId: waiting.pageId,
         reading: waiting.reading,
       };
-      const source = this.#resolveSource(waiting);
       const staleKey = `${token.pageId}/${token.reading}`;
       let pageState: State = { at: 'read', resume: null, retried: false };
+
+      // A page that does not know its file cannot be drawn. It is a problem of that page, and the reader is never asked.
+      if (waiting.fileId === null) {
+        const saved = await this.#save(token, 'problem', null);
+        if (saved === 'closed') {
+          this.#transitionCancel('case-closed');
+          return 'cancelled';
+        }
+        if (saved === 'saved') {
+          this.pageStates.set(waiting.pageId, 'invalid-proposal');
+          onPage(done + 1, total);
+        }
+        continue;
+      }
 
       while (true) {
         if (this.cancelled) {
@@ -421,7 +428,7 @@ export class ReadingJob {
         let raw: unknown;
         let failed = false;
         try {
-          raw = await this.#tools.recognise(source.fileId, source.page, token, waiting.transform);
+          raw = await this.#tools.recognise(waiting.fileId, waiting.filePage, token, waiting.transform);
         } catch {
           failed = true;
         }
@@ -455,7 +462,7 @@ export class ReadingJob {
           if (saved === 'stale') {
             const count = (staleCounts.get(staleKey) ?? 0) + 1;
             staleCounts.set(staleKey, count);
-            if (count > LIMITS.maxStaleRetries) return this.#pause('memory');
+            if (count > LIMITS.maxStaleRetries) return this.#pause('busy');
             break;
           }
           this.pageStates.set(waiting.pageId, 'invalid-proposal');
@@ -471,7 +478,7 @@ export class ReadingJob {
         if (saved === 'stale') {
           const count = (staleCounts.get(staleKey) ?? 0) + 1;
           staleCounts.set(staleKey, count);
-          if (count > LIMITS.maxStaleRetries) return this.#pause('memory');
+          if (count > LIMITS.maxStaleRetries) return this.#pause('busy');
           break;
         }
         this.pageStates.set(waiting.pageId, 'read');

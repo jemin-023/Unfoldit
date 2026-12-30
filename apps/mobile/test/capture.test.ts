@@ -85,9 +85,22 @@ function makeRaw(pageId: string, reading: number, transform: PageTransform = { t
   };
 }
 
-async function stagePages(vault: Vault, stagingId: string, pageIds: string[]): Promise<void> {
+/** A page with a file of its own, or, with `shared`, page n of one file that all pages come from. */
+async function addPage(vault: Vault, stagingId: string, pageId: string, shared?: { fileId: string; filePage: number }): Promise<void> {
+  const fileId = shared?.fileId ?? `${stagingId}-${pageId}`;
+  if (!shared) {
+    await vault.beginFile({ stagingId }, { id: fileId, kind: 'page', mime: 'image/webp', pageId });
+    await vault.fileReady({ id: fileId, kind: 'page', mime: 'image/webp', bytes: 10, sha256: `sha-${fileId}`, pageId });
+  }
+  await vault.changePages(stagingId, { add: pageId, fileId, filePage: shared?.filePage ?? 1 });
+}
+async function stagePages(vault: Vault, stagingId: string, pageIds: string[], sharedFile?: string): Promise<void> {
   await vault.stage(stagingId, { note: 'private' });
-  for (const pageId of pageIds) await vault.changePages(stagingId, { add: pageId });
+  if (sharedFile) {
+    await vault.beginFile({ stagingId }, { id: sharedFile, kind: 'original', mime: 'application/pdf', pageId: null });
+    await vault.fileReady({ id: sharedFile, kind: 'original', mime: 'application/pdf', bytes: 10, sha256: 'sha-pdf', pageId: null });
+  }
+  for (const [i, pageId] of pageIds.entries()) await addPage(vault, stagingId, pageId, sharedFile ? { fileId: sharedFile, filePage: i + 1 } : undefined);
 }
 
 function makeSessionWorld(slots: Slot[]) {
@@ -205,6 +218,7 @@ test('resumes at page 7 after heat pause and never calls recognise again for pag
     };
     const job = new ReadingJob(tools, vault, makeJob(), 'd1');
     assert.equal(await job.run((d, o) => progress.push([d, o])), 'paused');
+    assert.equal(job.pausedFor, 'heat');
     assert.equal(job.state.at, 'deferred');
     assert.ok(optionalPaused >= 1);
     assert.deepEqual(calls, ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']);
@@ -217,6 +231,7 @@ test('resumes at page 7 after heat pause and never calls recognise again for pag
       return makeRaw(token.pageId, token.reading, transform);
     };
     assert.equal(await job.run((d, o) => progress.push([d, o])), 'read');
+    assert.equal(job.pausedFor, null, 'going on clears the reason');
     assert.equal(job.state.at, 'verify');
     assert.deepEqual(secondCalls, ['p7', 'p8', 'p9', 'p10', 'p11', 'p12']);
     assert.deepEqual(progress.slice(6), [[7, 12], [8, 12], [9, 12], [10, 12], [11, 12], [12, 12]]);
@@ -227,10 +242,10 @@ test('resumes at page 7 after heat pause and never calls recognise again for pag
   }
 });
 
-test('reads waiting pages in position order and passes resolved fileId and page', async () => {
+test('reads waiting pages in position order and passes the file and the page of it that each page names', async () => {
   const { vault } = await openVault();
   try {
-    await stagePages(vault, 'd1', ['a', 'b', 'c']);
+    await stagePages(vault, 'd1', ['a', 'b', 'c'], 'pdf-1');
     await vault.changePages('d1', { order: ['c', 'a', 'b'] });
     const seen: [string, number, string][] = [];
     const tools: ReadingTools = {
@@ -240,9 +255,10 @@ test('reads waiting pages in position order and passes resolved fileId and page'
       },
       resources: () => okResources(),
     };
-    const job = new ReadingJob(tools, vault, makeJob(), 'd1', (p) => ({ fileId: 'pdf-1', page: p.position }));
+    const job = new ReadingJob(tools, vault, makeJob(), 'd1');
     assert.equal(await job.run(() => undefined), 'read');
-    assert.deepEqual(seen, [['pdf-1', 0, 'c'], ['pdf-1', 1, 'a'], ['pdf-1', 2, 'b']]);
+    assert.deepEqual(seen, [['pdf-1', 3, 'c'], ['pdf-1', 1, 'a'], ['pdf-1', 2, 'b']]);
+    assert.equal(job.pausedFor, null);
   } finally {
     await vault.close();
   }
@@ -331,8 +347,6 @@ test('page-7 result after a new crop, retake, or removal is stale (with lock off
       }
       const vault = world.session.phase.at === 'open' ? world.session.phase.vault : (() => { throw new Error('not open'); })();
       await stagePages(vault, 'd1', ['p6', 'p7', 'p8']);
-      await vault.beginFile({ stagingId: 'd1' }, { id: 'p7-old', kind: 'page', mime: 'image/webp', pageId: 'p7' });
-      await vault.fileReady({ id: 'p7-old', kind: 'page', mime: 'image/webp', bytes: 100, sha256: 'old', pageId: 'p7' });
 
       // Crop while p7 is running
       const cropStarted = deferred<void>();
@@ -394,7 +408,6 @@ test('page-7 result after a new crop, retake, or removal is stale (with lock off
         vault,
         makeJob(),
         'd1',
-        (p) => (p.pageId === 'p7' ? (p.reading >= 4 ? 'p7-new' : 'p7-old') : p.pageId),
       );
       const retakeRun = retakeJob.run(() => undefined);
       await retakeStarted.promise;
@@ -404,7 +417,7 @@ test('page-7 result after a new crop, retake, or removal is stale (with lock off
       assert.deepEqual(fileIdsSeen, ['p7-new']);
 
       // Removal while p8 is running
-      await vault.changePages('d1', { add: 'p9' });
+      await addPage(vault, 'd1', 'p9');
       await vault.changePages('d1', { pageId: 'p8', transform: { turn: 0, corners: null } });
       const removeStarted = deferred<void>();
       const removeRelease = deferred<RawPage>();
@@ -483,6 +496,7 @@ test('generation bump from another page does not lose or repeat finished pages a
       'd2',
     );
     assert.equal(await loopJob.run(() => undefined), 'paused');
+    assert.equal(loopJob.pausedFor, 'busy', 'results that keep going stale are the phone being busy, not out of memory');
     assert.equal(attempts, LIMITS.maxStaleRetries + 1);
     assert.deepEqual((await vault.stagedPages('d2')).pages.map((p) => p.state), ['waiting', 'waiting']);
   } finally {
@@ -870,5 +884,19 @@ test('ShareQueue forwards every Refused reason and cancelled result from native 
     q.add({ id: `item-${why}`, kind: 'pdf', bytes: 10 });
     assert.equal(q.offer().state, 'offered');
     assert.deepEqual(await q.take(`item-${why}`, 1), { ok: false, why });
+  }
+});
+
+test('a page with no file is a problem and is never given to the reader', async () => {
+  const { vault } = await openVault();
+  try {
+    await vault.stage('d1', {}); await vault.changePages('d1', { add: 'nofile' }); await addPage(vault, 'd1', 'ok');
+    const seen: string[] = [];
+    const job = new ReadingJob({ recognise: async (_f, _p, token, transform) => { seen.push(token.pageId); return makeRaw(token.pageId, token.reading, transform); }, resources: () => okResources() }, vault, makeJob(), 'd1');
+    assert.equal(await job.run(() => undefined), 'read');
+    assert.deepEqual(seen, ['ok']);
+    assert.deepEqual((await vault.stagedPages('d1')).pages.map((p) => [p.pageId, p.state]), [['nofile', 'problem'], ['ok', 'read']]);
+  } finally {
+    await vault.close();
   }
 });

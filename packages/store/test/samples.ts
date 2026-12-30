@@ -32,7 +32,7 @@ export const no = (claimId: string): LinkChoice => ({ choice: 'reject', claimId,
 export const pageOf = (caseId: string, n: number, more: Partial<SavedDocument> = {}): SavedDocument => {
   const pageId = `${caseId}-page-${n}`, ref = (line: number) => `${pageId}/1/${line}`;
   return {
-    id: `${pageId}@1`, kind: 'text', sourceId: null, sourceDigest: null, title: `Page ${n}`, pageId, position: n - 1, reading: 1, transform: { turn: 0, corners: null }, fileId: null,
+    id: `${pageId}@1`, kind: 'text', sourceId: null, sourceDigest: null, title: `Page ${n}`, pageId, position: n - 1, reading: 1, transform: { turn: 0, corners: null }, fileId: null, filePage: 1,
     detail: { quality: 'good', gaps: [] },
     lines: [
       { line: 1, text: `Alpha${n} says 62% of staff agreed.`, box: '[0,0,1,0.1]', lineId: ref(1), source: 'page', state: 'read' },

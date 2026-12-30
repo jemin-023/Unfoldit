@@ -26,7 +26,7 @@ export interface SavedClaim {
  */
 export interface SavedDocument {
   id: string; kind: 'notice' | 'text'; sourceId: string | null; sourceDigest: string | null; title: string; lines: SavedLine[];
-  pageId?: string; position?: number; reading?: number; transform?: PageTransform | null; fileId?: string | null; detail?: unknown; contentOf?: string; claims?: SavedClaim[];
+  pageId?: string; position?: number; reading?: number; transform?: PageTransform | null; fileId?: string | null; filePage?: number; detail?: unknown; contentOf?: string; claims?: SavedClaim[];
 }
 export interface SavedEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: Record<string, string>; status: string; attention: boolean; result: unknown }
 /** What changed, as a code and values. It is put into words only on the screen. */
@@ -151,7 +151,11 @@ export class Vault {
     for (const e of c.events ?? []) await this.#event(tx, c.id, e, 'reviewed', 1);
     await this.#reviews(tx, 1, c.reviews ?? []);
     await this.#index(tx, c.id);
-    if (c.stagingId) { await files.adoptFiles(tx, c.stagingId, c.id, c.keep ?? 'words'); await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId); }
+    if (c.stagingId) {
+      await files.adoptFiles(tx, c.stagingId, c.id, c.keep ?? 'words'); await tx.run('DELETE FROM staging WHERE id = ?', c.stagingId);
+      // Only the page pictures were kept: each page is page 1 of its own picture, and not page n of an original that is gone.
+      if (c.keep === 'pages') await tx.run("UPDATE document SET file_id = f.id, file_page = 1 FROM stored_file f WHERE document.case_id = ? AND document.page_id IS NOT NULL AND f.case_id = document.case_id AND f.kind = 'page' AND f.page_id = document.page_id AND f.state = 'ready'", c.id);
+    }
     return { ok: true, revision: 1 };
   }
 
@@ -167,10 +171,10 @@ export class Vault {
   async savePages(caseId: string, expected: number, changed: readonly SavedDocument[], change: Change): Promise<Saved> {
     return this.#next(caseId, expected, change.note, async (tx, revision) => {
       if (changed.some((d) => d.pageId === undefined)) throw new Error('a page needs its page ID');
-      const places = new Map((await tx.all<{ pageId: string; position: number }>('SELECT page_id AS pageId, position FROM document WHERE case_id = ? AND page_id IS NOT NULL AND until IS NULL', caseId)).map((r) => [r.pageId, r.position]));
-      let next = Math.max(-1, ...places.values()) + 1;
+      const was = new Map((await tx.all<{ pageId: string; position: number; fileId: string | null; filePage: number }>('SELECT page_id AS pageId, position, file_id AS fileId, file_page AS filePage FROM document WHERE case_id = ? AND page_id IS NOT NULL AND until IS NULL', caseId)).map((r) => [r.pageId, r]));
+      let next = Math.max(-1, ...[...was.values()].map((r) => r.position)) + 1;
       for (const pageId of [...(change.removed ?? []), ...changed.map((d) => d.pageId!)]) await tx.run('UPDATE document SET until = ? WHERE case_id = ? AND page_id = ? AND until IS NULL', revision, caseId, pageId);
-      await this.#documents(tx, caseId, revision, changed.map((d) => ({ ...d, position: d.position ?? places.get(d.pageId!) ?? next++ })));
+      await this.#documents(tx, caseId, revision, changed.map((d) => { const w = was.get(d.pageId!); return { ...d, position: d.position ?? w?.position ?? next++, fileId: d.fileId === undefined ? (w?.fileId ?? null) : d.fileId, filePage: d.filePage ?? (d.fileId === undefined ? w?.filePage : undefined) ?? 1 }; }));
       if ((await tx.all('SELECT 1 AS n FROM document WHERE case_id = ? AND page_id IS NOT NULL AND until IS NULL GROUP BY position HAVING count(*) > 1', caseId)).length) throw new Error('two pages have the same position');
       const { documents: _, ...rest } = change;
       return this.#body(tx, caseId, expected, revision, rest);
@@ -478,8 +482,8 @@ export class Vault {
       // A picture is of this case, or of the draft it is made from, and is finished.
       if (d.fileId && !(await tx.all('SELECT 1 AS n FROM stored_file WHERE id = ? AND state = \'ready\' AND (case_id = ? OR staging_id = ?)', d.fileId, id, staging ?? null)).length) throw new Error('a page names a file that is not a finished file of its own case');
       if (root !== null && (d.lines.length || d.claims?.length)) throw new Error('a page that moved holds no words of its own');
-      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since, page_id, reading, transform, file_id, detail, content_of) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-        d.id, id, d.position ?? i, d.kind, d.sourceId, d.sourceDigest, d.title, revision, d.pageId ?? null, d.reading ?? null, d.transform === undefined ? null : JSON.stringify(d.transform), d.fileId ?? null, d.detail === undefined ? null : JSON.stringify(d.detail), root);
+      await tx.run('INSERT INTO document (id, case_id, position, kind, source_id, source_digest, title, since, page_id, reading, transform, file_id, file_page, detail, content_of) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        d.id, id, d.position ?? i, d.kind, d.sourceId, d.sourceDigest, d.title, revision, d.pageId ?? null, d.reading ?? null, d.transform === undefined ? null : JSON.stringify(d.transform), d.fileId ?? null, d.filePage ?? 1, d.detail === undefined ? null : JSON.stringify(d.detail), root);
       for (const l of d.lines) await this.#line(tx, d.id, l);
       for (const k of d.claims ?? []) await this.#claim(tx, d.id, k);
     }
@@ -496,8 +500,8 @@ export class Vault {
       k.id, documentId, k.occurrence, k.kind, k.raw, k.value.state, body(k.value), k.label.state, body(k.label), k.group.state, body(k.group), k.period.state, body(k.period), JSON.stringify(k.doubts), k.source, JSON.stringify(k.lines), JSON.stringify(k.block ?? null), JSON.stringify(k.box));
   }
   async #readDocuments(tx: Db, id: string, revision: number): Promise<SavedDocument[]> {
-    const docs = await tx.all<Omit<SavedDocument, 'lines' | 'transform' | 'detail'> & { pageId: string | null; position: number; reading: number | null; transform: string | null; fileId: string | null; detail: string | null; contentOf: string | null }>(
-      'SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title, page_id AS pageId, position, reading, transform, file_id AS fileId, detail, content_of AS contentOf FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position, rowid', id, revision, revision);
+    const docs = await tx.all<Omit<SavedDocument, 'lines' | 'transform' | 'detail'> & { pageId: string | null; position: number; reading: number | null; transform: string | null; fileId: string | null; filePage: number; detail: string | null; contentOf: string | null }>(
+      'SELECT id, kind, source_id AS sourceId, source_digest AS sourceDigest, title, page_id AS pageId, position, reading, transform, file_id AS fileId, file_page AS filePage, detail, content_of AS contentOf FROM document WHERE case_id = ? AND since <= ? AND (until IS NULL OR until > ?) ORDER BY position, rowid', id, revision, revision);
     return Promise.all(docs.map(async (d) => {
       const content = d.contentOf ?? d.id;
       const lines = (await tx.all<{ line: number; text: string | null; box: string | null; lineId: string | null; source: 'page' | 'user'; detail: string | null }>('SELECT line, text, box, line_id AS lineId, source, detail FROM document_line WHERE document_id = ? ORDER BY line', content)).map((l): SavedLine => {
@@ -508,7 +512,7 @@ export class Vault {
       const base = { id: d.id, kind: d.kind, sourceId: d.sourceId, sourceDigest: d.sourceDigest, title: d.title, lines };
       if (d.pageId === null) return base;
       return {
-        ...base, pageId: d.pageId, position: d.position, ...(d.reading === null ? {} : { reading: d.reading }), transform: d.transform === null ? null : (JSON.parse(d.transform) as PageTransform), fileId: d.fileId,
+        ...base, pageId: d.pageId, position: d.position, ...(d.reading === null ? {} : { reading: d.reading }), transform: d.transform === null ? null : (JSON.parse(d.transform) as PageTransform), fileId: d.fileId, filePage: d.filePage,
         ...(d.detail === null ? {} : { detail: JSON.parse(d.detail) as unknown }), ...(d.contentOf === null ? {} : { contentOf: d.contentOf }), claims: await this.#claims(tx, content),
       };
     }));

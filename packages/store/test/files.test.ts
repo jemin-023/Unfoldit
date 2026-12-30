@@ -8,6 +8,7 @@ import type { RawPage } from '@unfoldit/core';
 import { StoreError, type CaptureToken, type StoredFile } from '../src/index.ts';
 import { openVault } from './node-db.ts';
 import { pageOf, paper } from './samples.ts';
+import type { SavedDocument } from '../src/index.ts';
 
 type Opened = Awaited<ReturnType<typeof openVault>>;
 const ready = (id: string, kind: 'original' | 'page', pageId: string | null): StoredFile => ({ id, kind, mime: kind === 'page' ? 'image/webp' : 'application/pdf', bytes: 1000 + id.length, sha256: `sha-${id}`, pageId });
@@ -172,4 +173,42 @@ test('a file ID that is waiting to be wiped is never given again', async () => {
   await vault.removed(['d1-p1']);
   await vault.beginFile({ stagingId: 'd2' }, { id: 'd1-p1', kind: 'page', mime: 'image/webp', pageId: null });
   assert.equal(await count(o, 'stored_file'), 1, 'once it is wiped, the ID is free');
+});
+
+// A page knows its file and which page of that file it is
+test('pages of one PDF share its file, and a retake frees the file only when no page needs it', async () => {
+  const o = await openVault(), { vault } = o, pdf = ready('pdf', 'original', null);
+  await vault.stage('d1', {}); await vault.beginFile({ stagingId: 'd1' }, { id: 'pdf', kind: 'original', mime: 'application/pdf', pageId: null }); await vault.fileReady(pdf);
+  for (const [i, p] of ['a', 'b', 'c'].entries()) await vault.changePages('d1', { add: p, fileId: 'pdf', filePage: i + 1 });
+  const where = async () => (await vault.stagedPages('d1')).pages.map((p) => `${p.pageId}:${p.fileId}:${p.filePage}`);
+  assert.deepEqual(await where(), ['a:pdf:1', 'b:pdf:2', 'c:pdf:3']);
+  await vault.beginFile({ stagingId: 'd1' }, { id: 'photo', kind: 'original', mime: 'image/jpeg', pageId: null }); await vault.fileReady(ready('photo', 'original', null));
+  await vault.changePages('d1', { retake: 'b', fileId: 'photo' });
+  assert.deepEqual(await where(), ['a:pdf:1', 'b:photo:1', 'c:pdf:3'], 'a retake is page 1 of the new file');
+  assert.deepEqual(await vault.removals(), [], 'the PDF is still used by two pages');
+  await vault.changePages('d1', { order: ['c', 'a', 'b'] }); assert.deepEqual(await where(), ['c:pdf:3', 'a:pdf:1', 'b:photo:1']);
+  await vault.changePages('d1', { remove: 'a' }); assert.deepEqual(await vault.removals(), []);
+  await vault.beginFile({ stagingId: 'd1' }, { id: 'photo2', kind: 'original', mime: 'image/jpeg', pageId: null }); await vault.fileReady(ready('photo2', 'original', null));
+  await vault.changePages('d1', { retake: 'c', fileId: 'photo2', filePage: 1 });
+  assert.deepEqual(await vault.removals(), ['pdf'], 'the last page that used it let go');
+  await vault.stage('d2', {});
+  await assert.rejects(vault.changePages('d2', { add: 'z', fileId: 'photo' }), /file/, 'a file of another draft');
+  assert.deepEqual((await vault.stagedPages('d2')).pages, []);
+});
+test('the file and its page survive saving, a move, and keeping only the page pictures', async () => {
+  const o = await openVault(), { vault } = o;
+  await draft(o, 'd1', ['p1', 'p2']);
+  const docs = [1, 2].map((n) => pageOf('paper', n, { pageId: `p${n}`, fileId: 'd1-orig', filePage: n }));
+  await vault.createCase(paper('paper', 2, { stagingId: 'd1', keep: 'original', documents: docs }));
+  assert.deepEqual((await vault.openCase('paper'))!.documents.map((d) => [d.fileId, d.filePage]), [['d1-orig', 1], ['d1-orig', 2]]);
+  const moved = (n: number, position: number): SavedDocument => ({ ...docs[n - 1]!, id: `m${n}`, position, lines: [], claims: [], contentOf: docs[n - 1]!.id });
+  const { fileId: _f, filePage: _p, ...bare } = moved(1, 1);
+  await vault.savePages('paper', 1, [bare, moved(2, 0)], { note: { kind: 'edit' }, evaluation: { checkedOn: 'x', rulesVersion: 'r', sourceVersions: {}, status: 's', attention: false, result: {} } });
+  assert.deepEqual((await vault.openCase('paper'))!.documents.map((d) => [d.pageId, d.fileId, d.filePage]), [['p2', 'd1-orig', 2], ['p1', 'd1-orig', 1]], 'a move that names no file keeps the one it had');
+  // only the page pictures are kept: each page is then page 1 of its own picture
+  await draft(o, 'd2', ['p1', 'p2']);
+  const again = [1, 2].map((n) => pageOf('again', n, { pageId: `p${n}`, fileId: 'd2-orig', filePage: n }));
+  await vault.createCase(paper('again', 2, { stagingId: 'd2', keep: 'pages', documents: again }));
+  assert.deepEqual((await vault.openCase('again'))!.documents.map((d) => [d.fileId, d.filePage]), [['d2-p1', 1], ['d2-p2', 1]]);
+  assert.deepEqual((await vault.filesOf('again')).map((f) => f.id).sort(), ['d2-p1', 'd2-p2']); assert.ok((await vault.removals()).includes('d2-orig'));
 });
