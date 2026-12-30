@@ -23,8 +23,8 @@ export class ListenStore {
     return {
       voices, samples: sounds.filter((m) => m.entry.startsWith('sample.')),
       lines: this.entries().map((e) => {
-        // The sound made last for these words in the chosen voice, whichever entry it was made for.
-        const m = sounds.filter((x) => !x.entry.startsWith('sample.') && x.language === e.language && x.text === e.spoken && x.speaker === voices[e.language]).at(-1) ?? null;
+        // The sound made last for these words in the chosen voice, whichever entry or sample it was made for.
+        const m = sounds.filter((x) => x.language === e.language && x.text === e.spoken && x.speaker === voices[e.language]).at(-1) ?? null;
         const ok = !!m && approved.some((r) => r.id === e.id && r.scriptDigest === e.scriptDigest && r.soundDigest === m.sound);
         return { id: e.id, language: e.language, covered: e.covered, lines: e.lines, shown: e.shown, spoken: e.spoken, scriptDigest: e.scriptDigest, sound: m && { file: m.file, digest: m.sound }, state: ok ? 'approved' : m && marks[e.id]?.sound === m.sound ? 'wrong' : 'open' };
       }),

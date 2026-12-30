@@ -32,6 +32,8 @@ test('one approval is for one entry, one text and one sound', () => {
     const other = w.store.view().lines.find((l) => l.id === twin.id)!; assert.deepEqual([other.sound!.digest, other.state], [sound, 'open']);
     assert.ok(w.store.mark(twin.id, twin.scriptDigest, sound, 'approved', 'd')); assert.ok(w.store.mark(one.id, one.scriptDigest, sound, 'wrong', 'd'));
     assert.deepEqual(w.saved().map((r) => r.id), [twin.id]); assert.equal(readdirSync(join(w.speech, 'audio')).length, 1); assert.equal(line().state, 'wrong');
+    // A sample in the chosen voice that says exactly these words is the same sound, so it was not bought again.
+    const nine = e.find((x) => x.id === 'du-2026-11-16.9.en')!, s = w.add('sample.v.nine', 'en', nine.spoken, 'v', 's9'); assert.equal(w.store.view().lines.find((l) => l.id === nine.id)!.sound!.digest, s);
     // A new sound for the same words is a new question.
     const next = w.add(one.id, 'en', one.spoken, 'v', 'sound two'); assert.equal(line().state, 'open'); assert.equal(w.store.view().lines.find((l) => l.id === twin.id)!.state, 'open');
     assert.ok(w.store.mark(twin.id, twin.scriptDigest, next, 'approved', 'd')); assert.deepEqual(readdirSync(join(w.speech, 'audio')), [`${next.slice(0, 32)}.mp3`]);

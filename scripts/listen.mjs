@@ -10,7 +10,7 @@ const repo = join(import.meta.dirname, '..'), port = 4874, token = randomBytes(1
 const store = new ListenStore(join(repo, 'services/api/made'), join(repo, 'packages/fixtures/speech'));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 createServer(async (q, r) => {
-  const send = (status, type, body) => { r.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-frame-options': 'DENY' }); r.end(body); };
+  const send = (status, type, body) => { r.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'content-length': Buffer.byteLength(body) }); r.end(body); };
   // Another website open in the same browser must not be able to read or change anything here.
   if (q.headers.host !== `127.0.0.1:${port}` || (q.headers.origin && q.headers.origin !== `http://127.0.0.1:${port}`)) return send(403, 'text/plain', 'no');
   if (q.method === 'GET' && q.url === '/') return send(200, 'text/html; charset=utf-8', readFileSync(join(import.meta.dirname, 'listen.html'), 'utf8').replace('__TOKEN__', token));
