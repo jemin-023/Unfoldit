@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import JSONResponse
 
 from .db import open_db, stamp, when, writing
 from .manifest import sign_bundle
@@ -74,6 +75,12 @@ def out(db: sqlite3.Connection, bundle: str) -> list[dict]:
     return events
 
 
+def oldest(bundle: str) -> int:
+    """The oldest update still offered. The real service keeps everything; UNFOLDIT_OLDEST=<bundle>:<n> is for tests."""
+    name, _, n = os.environ.get("UNFOLDIT_OLDEST", "").partition(":")
+    return int(n) if name == bundle else 1
+
+
 def _out(bundle: str) -> list[dict]:
     for db in service():
         return out(db, bundle)
@@ -82,15 +89,17 @@ def _out(bundle: str) -> list[dict]:
 
 def sign_all(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = ()) -> int:
     """Inside the transaction of the caller."""
-    return sum(sign_bundle(db, b, out(db, b), key, now(), revoked) for b in BUNDLES)
+    return sum(sign_bundle(db, b, out(db, b), key, now(), revoked, oldest(b)) for b in BUNDLES)
 
 
 Db = Depends(service)
 
 
 @router.get("/bundles/{bundle}/events")
-def events(bundle: str, after: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=20), db: sqlite3.Connection = Db) -> dict:
+def events(bundle: str, after: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=20), db: sqlite3.Connection = Db):
     rest = [e for e in out(db, bundle) if e["seq"] > after]
+    if after < oldest(bundle) - 1:
+        return JSONResponse({"first": oldest(bundle)}, status_code=410)
     page = rest[:limit]
     return {"bundle": bundle, "after": after, "events": page, "next": page[-1]["seq"] if page else after, "more": len(rest) > len(page)}
 

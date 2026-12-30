@@ -2,6 +2,7 @@
 import { expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { addAlert, openAlerts, type AlertGroup } from './alerts.ts';
+import type { Gap } from './public.ts';
 import * as files from './files.ts';
 import type { CaptureToken, Keep, PageChange, StagedPage, StoredFile } from './files.ts';
 import { literalQuery, spelled } from './search.ts';
@@ -170,6 +171,14 @@ export class Vault {
     const rows = await this.#db.all<Omit<WatchRow, 'corrections' | 'releases'> & { corrections: number; releases: number }>('SELECT source_id AS source, coverage, chosen_at AS chosenAt, stopped_at AS stoppedAt, corrections, releases, paused_at AS pausedAt FROM watch WHERE case_id = ? ORDER BY chosen_at, source_id', caseId);
     return rows.map((r) => ({ ...r, corrections: r.corrections === 1, releases: r.releases === 1 }));
   }
+
+  /** Active watches that were chosen before some updates were missed, and that the user has not read about yet. */
+  async missed(bundle: string, gaps: readonly Pick<Gap, 'from' | 'to' | 'notedAt'>[]): Promise<{ caseId: string; source: string; from: number; to: number }[]> {
+    if (!gaps.length) return [];
+    const rows = await this.#db.all<{ caseId: string; source: string; chosenAt: string; read: number | null }>('SELECT w.case_id AS caseId, w.source_id AS source, w.chosen_at AS chosenAt, g.to_seq AS read FROM watch w LEFT JOIN gap_read g ON g.case_id = w.case_id AND g.source_id = w.source_id AND g.bundle = ? WHERE w.stopped_at IS NULL ORDER BY w.chosen_at, w.case_id', bundle);
+    return rows.flatMap((r) => { const own = gaps.filter((g) => g.to > (r.read ?? 0) && r.chosenAt < g.notedAt); return own.length ? [{ caseId: r.caseId, source: r.source, from: own[0]!.from, to: own.at(-1)!.to }] : []; });
+  }
+  async readMissed(caseId: string, source: string, bundle: string, to: number): Promise<void> { await this.#db.run('INSERT INTO gap_read (case_id, source_id, bundle, to_seq, at) VALUES (?,?,?,?,?) ON CONFLICT (case_id, source_id, bundle) DO UPDATE SET to_seq = max(to_seq, excluded.to_seq), at = excluded.at', caseId, source, bundle, to, this.#stamp()); }
 
   // Alerts, and how far all cases were looked at
 

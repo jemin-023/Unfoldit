@@ -124,3 +124,18 @@ def test_a_second_start_changes_nothing(db):
     before = [tuple(r) for r in db.execute("SELECT * FROM event")]
     publisher.seed(open_db())
     assert [tuple(r) for r in db.execute("SELECT * FROM event")] == before and len(before) == 4
+
+
+def test_old_updates_that_are_no_longer_offered(db, keys, clock, monkeypatch):
+    publisher.seed(db)
+    monkeypatch.setenv("UNFOLDIT_OLDEST", "demo-1:3")
+    sign(db, keys[0])
+    want, m = json.loads((publisher.FEED / "chain.json").read_text()), json.loads(get()[1]["text"])
+    assert (m["schema"], m["first"], m["seq"], m["base"], m["chain"]) == (2, 3, 3, want[2], want[3])
+    gone = client.get("/v1/bundles/demo-1/events?after=1")
+    assert gone.status_code == 410 and gone.json() == {"first": 3}
+    assert [e["seq"] for e in client.get("/v1/bundles/demo-1/events?after=2").json()["events"]] == [3]
+    assert json.loads(get("public-1")[1]["text"])["schema"] == 1, "an older app can still read the list that keeps everything"
+    monkeypatch.setenv("UNFOLDIT_OLDEST", "demo-1:5")
+    with pytest.raises(ValueError):
+        sign(db, keys[0])

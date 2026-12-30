@@ -64,7 +64,7 @@ export async function given(name: string, bytes: Uint8Array): Promise<{ text: st
 
 /** A publisher whose list can grow during a test. Releases are given as objects; numbers, sizes and digests are filled in as the server does. */
 export function publisher(bundle = 'public-1', start: readonly FeedRelease[] = []) {
-  const events: FeedEvent[] = [], texts = new Map<string, string>();
+  const events: FeedEvent[] = [], offer = { first: 1, over: {} as object }, texts = new Map<string, string>();
   const add = async (r: FeedRelease) => {
     const text = JSON.stringify(r), d = await digest(text), scope = 'claimId' in r.change ? r.change.claimId.split('/').at(-1)! : 'all';
     texts.set(r.id, text);
@@ -74,7 +74,7 @@ export function publisher(bundle = 'public-1', start: readonly FeedRelease[] = [
   const plain: Get = async (path) => {
     await ready;
     const page = /events\?after=(\d+)&limit=(\d+)$/.exec(path);
-    if (page) { const list = events.filter((e) => e.seq > Number(page[1])).slice(0, Number(page[2])), next = list.at(-1)?.seq ?? Number(page[1]); return JSON.stringify({ bundle, after: Number(page[1]), events: list, next, more: next < events.length }); }
+    if (page) { if (Number(page[1]) < offer.first - 1) throw new Error('status 410'); const list = events.filter((e) => e.seq > Number(page[1])).slice(0, Number(page[2])), next = list.at(-1)?.seq ?? Number(page[1]); return JSON.stringify({ bundle, after: Number(page[1]), events: list, next, more: next < events.length }); }
     const text = texts.get(path.split('/').at(-1)!); if (text === undefined) throw new Error('not here'); return text;
   };
   const get: Get = async (path) => {
@@ -82,10 +82,11 @@ export function publisher(bundle = 'public-1', start: readonly FeedRelease[] = [
     const directory = JSON.stringify(DIRECTORY);
     if (path.startsWith('/v1/directories/')) return directory;
     if (!path.endsWith('/manifest')) return plain(path);
-    const text = JSON.stringify({ schema: 1, bundle, seq: events.length, chain: await chainOf(events, async (t) => (await digest(t)).sha256), directory: (await digest(directory)).sha256, made: '2026-12-30T09:00:00Z', expires: '2027-01-06T09:00:00Z', revokedKeys: [] });
-    return JSON.stringify({ text, signature: `signed ${(await digest(text)).sha256}`, key: 'k1' });
+    const hash = async (t: string) => (await digest(t)).sha256, less = offer.first > 1 ? { schema: 2, first: offer.first, base: await chainOf(events.slice(0, offer.first - 1), hash) } : {};
+    const text = JSON.stringify({ schema: 1, bundle, seq: events.length, chain: await chainOf(events, hash), directory: await hash(directory), made: '2026-12-30T09:00:00Z', expires: '2027-01-06T09:00:00Z', revokedKeys: [], ...less, ...offer.over });
+    return JSON.stringify({ text, signature: `signed ${await hash(text)}`, key: 'k1' });
   };
-  return { add, get, events };
+  return { add, get, events, offer };
 }
 const release = (source: string, published: string, type: FeedRelease['type'], change: FeedRelease['change'], n = ''): FeedRelease => ({ schema: 1, id: `${source}.${published}${n}`, source, version: `${published}${n}`, type, simulated: false, title: `${source} ${published}`, issuer: 'Test', published, retrieved: published, change, note: { en: 'Changed.', hi: 'बदला।' } });
 export const corrected = (claimId: string, value: string, published: string): FeedRelease => release(claimId.split('/')[0]!, published, 'correction', { kind: 'correction', claimId, value, anchor: 'Table 1' });

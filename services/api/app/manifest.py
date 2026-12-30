@@ -36,8 +36,11 @@ def directory(db: sqlite3.Connection, bundle: str, now: datetime) -> list[dict]:
     return out
 
 
-def sign_bundle(db: sqlite3.Connection, bundle: str, events: list[dict], key: Key, now: datetime, revoked: tuple[str, ...] = ()) -> bool:
-    """Signs again when something is different, or when the last one is a day old."""
+def sign_bundle(db: sqlite3.Connection, bundle: str, events: list[dict], key: Key, now: datetime, revoked: tuple[str, ...] = (), first: int = 1) -> bool:
+    """Signs again when something is different, or when the last one is a day old. `first` is the oldest update still offered. As long as that is the very first one, the list looks as it always did, so an older app can read it."""
+    if not 1 <= first <= len(events) + 1:
+        raise ValueError("the oldest update is not one of these")
+    offered = {"first": first, "base": chain(events[: first - 1])} if first > 1 else {}
     sources = directory(db, bundle, now)
     last = db.execute("SELECT m.*, d.text AS directory FROM manifest m JOIN directory d ON d.sha256 = json_extract(m.text, '$.directory') WHERE m.bundle = ?", (bundle,)).fetchone()
     head = chain(events)
@@ -45,11 +48,11 @@ def sign_bundle(db: sqlite3.Connection, bundle: str, events: list[dict], key: Ke
         old = json.loads(last["text"])
         if len(events) < old["seq"]:
             raise ValueError("there are fewer updates than were signed before")
-        if old["chain"] == head and last["key"] == key.name and old["revokedKeys"] == sorted(revoked) and json.loads(last["directory"])["sources"] == sources and timedelta(0) <= now - when(old["made"]) < AGAIN:
+        if old["chain"] == head and last["key"] == key.name and old["revokedKeys"] == sorted(revoked) and old.get("first", 1) == first and json.loads(last["directory"])["sources"] == sources and timedelta(0) <= now - when(old["made"]) < AGAIN:
             return False
     text = _dump({"schema": 1, "made": stamp(now), "sources": sources})
     sha = hashlib.sha256(text.encode()).hexdigest()
-    signed = _dump({"schema": 1, "bundle": bundle, "seq": len(events), "chain": head, "directory": sha, "made": stamp(now), "expires": stamp(now + VALID), "revokedKeys": sorted(revoked)})
+    signed = _dump({"schema": 2 if offered else 1, "bundle": bundle, "seq": len(events), **offered, "chain": head, "directory": sha, "made": stamp(now), "expires": stamp(now + VALID), "revokedKeys": sorted(revoked)})
     # The one before stays for a while, for a phone that has just read the older manifest.
     db.execute("DELETE FROM directory WHERE bundle = ? AND made < ?", (bundle, stamp(now - AGAIN)))
     db.execute("INSERT INTO directory VALUES (?,?,?,?) ON CONFLICT DO NOTHING", (sha, bundle, text, stamp(now)))

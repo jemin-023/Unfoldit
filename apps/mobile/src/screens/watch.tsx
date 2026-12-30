@@ -19,8 +19,9 @@ const Tick = ({ id, on, label, disabled, press }: { id: string; on: boolean; lab
 
 /** `changed`: the paper itself may be another one now, because it caught up. */
 export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) {
-  const { t, date } = useApp(), background = useBackgroundState(), { busy, message, work } = useWork(), [items, setItems] = useState<WatchItem[] | null>(null), [held, setHeld] = useState<Record<string, Awaited<ReturnType<typeof updates.held>>>>({});
+  const { t, date } = useApp(), background = useBackgroundState(), { busy, message, work } = useWork(), [items, setItems] = useState<WatchItem[] | null>(null), [missed, setMissed] = useState<Record<string, { from: number; to: number }>>({}), [held, setHeld] = useState<Record<string, Awaited<ReturnType<typeof updates.held>>>>({});
   const load = async () => { const listing = await updates.listing(updates.bundleOf(c)), rows: WatchRow[] = await session.run((v) => v.watches(c.id));
+    setMissed(Object.fromEntries((await session.run((v) => updates.missed(v, updates.bundleOf(c)))).filter((m) => m.caseId === c.id).map((m) => [m.source, m])));
     setHeld(Object.fromEntries(await Promise.all(rows.map(async (r) => [r.source, await session.run((v) => updates.held(v, c, r.source))] as const)))); setItems(watchView(c, rows, listing, new Date().toISOString())); };
   useEffect(() => { work(load); }, [c.id, c.revision]);
   if (!items) return null;
@@ -42,6 +43,10 @@ export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) 
             {i.coverage === 'approximate' && <Status sign="◐" words={t('watch.approximate')} />}
             <Status id={`watch-state-${i.source}`} sign={SIGN[i.state]} words={t(`watch.state.${i.state}`)} />
             <Times good={i.lastGood} failed={i.failed} next={i.next} state={i.state} />
+            {missed[i.source] && <>
+              <Status id={`missed-${i.source}`} sign="!" words={t('watch.missed', { from: missed[i.source]!.from, to: missed[i.source]!.to })} />
+              <Button id={`missed-read-${i.source}`} quiet label={t('watch.missedRead')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.readMissed(c.id, i.source, updates.bundleOf(c), missed[i.source]!.to)); await load(); })} />
+            </>}
             <Strong>{t('watch.about')}</Strong>
             <Row>
               <Tick id={`corrections-${i.source}`} on={i.corrections} label={t('watch.corrections')} disabled={busy || (i.corrections && !i.releases)} press={() => choose(i.source, { corrections: !i.corrections, releases: i.releases })} />

@@ -2,8 +2,8 @@
  * Public updates and what they mean for the saved cases. Receiving is public work. Reviewing is private, needs the open vault,
  * and is tried again after every unlock until each case has taken in each update once.
  */
-import { DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, chainOf, checkManifest, checkPage, readDirectory, readPage, type Directory, type FeedEvent, type FeedProblem, type ManifestProblem, type Verify } from '@unfoldit/core';
-import { StoreError, cursor, forgetBundle, keepManifest, keepPage, manifestOf, noteFailure, received, withdrawnKeys, type Change, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
+import { CHAIN_START, DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, chainOf, checkManifest, checkPage, readDirectory, readPage, type Directory, type FeedEvent, type FeedProblem, type ManifestProblem, type Verify } from '@unfoldit/core';
+import { StoreError, cursor, forgetBundle, gapsOf, keepManifest, keepPage, manifestOf, noteFailure, received, withdrawnKeys, type Change, type Connection, type Cursor, type EventRecord, type Gap, type OpenCase, type Vault } from '@unfoldit/store';
 import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice } from './case/build.ts';
 import { isReplay, takeIn } from './case/text.ts';
@@ -76,8 +76,12 @@ export class Updates {
       if (!checked.ok) return await fail(checked.problem);
       const m = checked.manifest;
       if (last && Date.parse(m.made) < Date.parse(last.made)) return await fail('rollback'); // an older list that was sent again
-      while (at + fresh.length < m.seq) {
-        const after = at + fresh.length, page = readPage(await get(`/v1/bundles/${bundle}/events?after=${after}&limit=${PAGE_LIMIT}`));
+      // What this phone has is one unbroken row since the last hole, or since the beginning.
+      const hole = (await gapsOf(db, bundle)).at(-1), from = hole ? { seq: hole.to, chain: hole.chain } : { seq: 0, chain: CHAIN_START }, own = (await received(db, bundle)).map((e) => e.event).filter((e) => e.seq > from.seq), old = m.first - 1;
+      if (old >= from.seq && old <= at && (await chainOf(own.filter((e) => e.seq <= old), hash, from.chain)) !== m.base) return await fail('chain');
+      const missed: Omit<Gap, 'notedAt'> | null = old > at ? { from: at + 1, to: old, chain: m.base } : null, start = missed ? old : at;
+      while (start + fresh.length < m.seq) {
+        const after = start + fresh.length, page = readPage(await get(`/v1/bundles/${bundle}/events?after=${after}&limit=${PAGE_LIMIT}`));
         if (!page) return await fail('schema');
         if (page.bundle !== bundle || page.after !== after) return await fail('other-bundle');
         // One that came out after this list was signed waits for the next list.
@@ -85,18 +89,18 @@ export class Updates {
         if (!events.length || events.some((e, i) => e.seq !== after + i + 1)) return await fail('gap');
         fresh.push(...events); pages.push({ after, events, releases: new Map() });
       }
-      if ((await chainOf([...(await received(db, bundle)).map((e) => e.event), ...fresh], hash)) !== m.chain) return await fail('chain');
+      if ((await (missed ? chainOf(fresh, hash, m.base) : chainOf([...own, ...fresh], hash, from.chain))) !== m.chain) return await fail('chain');
       if (m.directory !== last?.directoryDigest) {
         directory = await get(`/v1/directories/${m.directory}`);
         if ((await hash(directory)) !== m.directory) return await fail('digest');
       }
       if (!readDirectory(directory)) return await fail('schema');
-      let added = 0;
-      for (const p of pages.length ? pages : [{ after: at, events: [], releases: new Map<string, string>() }]) {
+      let added = 0, gap = missed;
+      for (const p of pages.length ? pages : [{ after: start, events: [], releases: new Map<string, string>() }]) {
         for (const e of p.events) if (!p.releases.has(e.release)) p.releases.set(e.release, await get(`/v1/releases/${e.release}`));
         const next = p.after + p.events.length, page = await checkPage({ bundle, after: p.after, page: JSON.stringify({ bundle, after: p.after, events: p.events, next, more: next < m.seq }), releases: p.releases, digest: this.#tools.digest, ...(this.testBundle ? { madeUp: this.testBundle } : {}) });
         if (!page.ok) return await fail(page.problem);
-        const kept = await this.alone(() => keepPage(db, page, now));
+        const first = gap, kept = await this.alone(() => keepPage(db, page, now, first)); gap = null;
         if (!kept.ok) return await fail(kept.problem);
         added += kept.added;
         if (kept.added) this.#changed();
@@ -145,6 +149,8 @@ export class Updates {
   }
   check(): Promise<CheckResult> { return this.receive(PUBLIC_BUNDLE); }
   async state(bundle: string = PUBLIC_BUNDLE): Promise<Cursor> { return cursor(await this.db(), bundle); }
+  /** Watched papers that may have missed something, because the publisher no longer offers what came in between. */
+  async missed(vault: Vault, bundle: string = PUBLIC_BUNDLE): Promise<Awaited<ReturnType<Vault['missed']>>> { return vault.missed(bundle, await gapsOf(await this.db(), bundle)); }
   /** What everybody has been told so far. A new text is compared with this from the start. */
   async here(): Promise<EventRecord[]> { return (await received(await this.db(), PUBLIC_BUNDLE)).filter((e) => reach(e, null) !== 'leave'); }
   /** The list a case listens to. A demo has one of its own, and so has a test. */

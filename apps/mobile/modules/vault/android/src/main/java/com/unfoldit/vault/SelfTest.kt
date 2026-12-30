@@ -199,7 +199,7 @@ internal class SelfTest(private val base: File) {
       val text = JSONObject().put("schema", 1).put("bundle", "made-up-1").put("seq", 1).put("chain", "0".repeat(64)).put("directory", PublicFeed.sha256(directory.toByteArray())).put("made", "2026-12-30T09:00:00Z").put("expires", "2027-01-06T09:00:00Z").put("revokedKeys", org.json.JSONArray()).apply(more).toString()
       when {
         path.endsWith("/manifest") -> JSONObject().put("text", text).put("signature", sign(if (wrong) "$text " else text)).put("key", "k9").toString()
-        path.contains("/events?after=0&") -> """{"events":[{"seq":1,"release":"r","bytes":${release.length},"digest":"${PublicFeed.sha256(release.toByteArray())}"}]}"""
+        path.contains("/events?after=${JSONObject(text).optInt("first", 1) - 1}&") -> """{"events":[{"seq":${JSONObject(text).getInt("seq")},"release":"r","bytes":${release.length},"digest":"${PublicFeed.sha256(release.toByteArray())}"}]}"""
         path.contains("/releases/") -> body
         path.contains("/directories/") -> directory
         else -> throw java.io.IOException("not here")
@@ -217,6 +217,11 @@ internal class SelfTest(private val base: File) {
       same(box.read("made-up-1"), found.answers)
       box.clear("made-up-1"); same(box.read("made-up-1"), null)
     }
+    check("the background check goes past updates that are no longer offered") {
+      val found = look(server({ put("schema", 2).put("seq", 6).put("first", 6).put("base", "0".repeat(64)) }), Held(2, "2026-12-30T08:00:00Z", emptySet()))!!
+      check(found.seq == 6 && found.answers.keys.any { it.contains("after=5&") } && found.answers.size == 4)
+    }
+    no("a first number that cannot be", server({ put("schema", 2).put("first", 9) }))
     no("a wrong signature", server(wrong = true))
     no("a withdrawn key", server(), Held(0, "", setOf("k9")))
     no("a list that withdraws its own key", server({ put("revokedKeys", org.json.JSONArray(listOf("k9"))) }))

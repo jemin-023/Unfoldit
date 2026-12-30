@@ -10,6 +10,7 @@
     "test": "pnpm run /test:/",
     "test:packages": "node --test \"packages/*/test/*.test.ts\" \"services/review/test/*.test.ts\" \"apps/mobile/test/*.test.ts\" \"scripts/test/*.test.ts\"",
     "test:sources": "node scripts/check-source-hashes.mjs",
+    "test:two-year": "node --no-warnings scripts/two-year-test.mjs",
     "test:public": "node scripts/check-public.mjs",
     "test:git": "node scripts/check-git.mjs",
     "typecheck": "pnpm -r --parallel --aggregate-output run typecheck"

@@ -45,7 +45,10 @@ internal object FeedCheck {
     if (!Instant.parse(m.getString("expires")).isAfter(now)) throw java.io.IOException("expired")
     if (seq < held.seq || (held.made.isNotEmpty() && made.isBefore(Instant.parse(held.made)))) throw NotTrusted("older than what is here")
     if (seq == held.seq && m.getString("made") == held.made) return null
-    var at = held.seq
+    // Older updates may no longer be offered. The app notes the hole; here only the way to the first one matters.
+    val first = m.optInt("first", 1)
+    if (first < 1 || first > seq + 1) throw NotTrusted("not a list")
+    var at = maxOf(held.seq, first - 1)
     while (at < seq) {
       val events = JSONObject(ask("/v1/bundles/$bundle/events?after=$at&limit=$PAGE")).getJSONArray("events")
       val before = at

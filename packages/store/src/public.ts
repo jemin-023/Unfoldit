@@ -25,13 +25,20 @@ export async function received(db: Db, bundle: string): Promise<Received[]> {
   return rows.map((r) => ({ bundle, seq: r.seq, key: `${bundle}#${r.eventId}`, digest: r.digest, event: JSON.parse(r.event) as FeedEvent, release: JSON.parse(r.release) as FeedRelease, releaseText: r.release, receivedAt: r.receivedAt }));
 }
 class Refused extends Error { readonly problem: 'gap' | 'changed-content'; constructor(problem: Refused['problem']) { super(problem); this.problem = problem; } }
+/** Updates this phone never got, because they were no longer offered. What was in them is not known. */
+export interface Gap { from: number; to: number; chain: string; notedAt: string }
+export const gapsOf = (db: Db, bundle: string): Promise<Gap[]> => db.all<Gap & Record<string, never>>('SELECT from_seq AS "from", to_seq AS "to", chain, noted_at AS notedAt FROM feed_gap WHERE bundle = ? ORDER BY from_seq', bundle);
 /** One checked page: its releases, its events and the new number together, or nothing. */
-export async function keepPage(db: Db, page: Extract<CheckedPage, { ok: true }>, at: string): Promise<Kept> {
+export async function keepPage(db: Db, page: Extract<CheckedPage, { ok: true }>, at: string, gap: Omit<Gap, 'notedAt'> | null = null): Promise<Kept> {
   try {
     const added = await db.transaction(async (tx) => {
       const now = (await cursor(tx, page.bundle)).seq;
-      if (page.after > now) throw new Refused('gap');
       let last = now, count = 0;
+      if (gap) {
+        if (gap.from !== now + 1 || gap.to !== page.after) throw new Refused('gap');
+        await tx.run('INSERT INTO feed_gap (bundle, from_seq, to_seq, chain, noted_at) VALUES (?,?,?,?,?)', page.bundle, gap.from, gap.to, gap.chain, at);
+        last = gap.to;
+      } else if (page.after > now) throw new Refused('gap');
       for (const { event, release, text } of page.events) {
         const same = (await tx.all<{ digest: string; event: string }>('SELECT digest, event FROM feed_event WHERE bundle = ? AND (seq = ? OR event_id = ?)', page.bundle, event.seq, event.id));
         if (same.length) { if (same.length > 1 || same[0]!.event !== JSON.stringify(event)) throw new Refused('changed-content'); continue; }
@@ -67,7 +74,7 @@ export async function withdrawnKeys(db: Db): Promise<string[]> { return (await d
 /** Takes one test list away. The caller makes sure that it is one. */
 export async function forgetBundle(db: Db, bundle: string): Promise<void> {
   await db.transaction(async (tx) => {
-    for (const t of ['feed_event', 'feed_cursor', 'feed_manifest']) await tx.run(`DELETE FROM ${t} WHERE bundle = ?`, bundle);
+    for (const t of ['feed_event', 'feed_cursor', 'feed_manifest', 'feed_gap']) await tx.run(`DELETE FROM ${t} WHERE bundle = ?`, bundle);
     await tx.run('DELETE FROM release WHERE substr(source_id, 1, ?) = ?', bundle.length + 1, `${bundle}/`);
   });
 }
