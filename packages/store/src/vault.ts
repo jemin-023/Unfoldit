@@ -4,6 +4,7 @@ import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { literalQuery, spelled } from './search.ts';
 
 export type CaseKind = 'du' | 'ons' | 'text';
+export type CaseForm = 'text' | 'document';
 export type Goal = 'explain' | 'check';
 export interface SavedFact { name: string; state: 'known' | 'absent' | 'unread' | 'unavailable' | 'disputed' | 'inapplicable'; type: 'number' | 'date' | 'boolean' | 'text' | null; value: string | null; standing: 'actual' | 'hypothetical'; source: string }
 export interface SavedLine { line: number; text: string | null; box: string | null }
@@ -46,7 +47,9 @@ export interface EditRow { seq: number; useId: string | null; passageId: string;
 export type NewEdit = Omit<EditRow, 'seq' | 'revision' | 'undone' | 'useId'> & { useId: string };
 /** A new version of the text with everything that belongs to it. */
 export interface TextChange { note: ChangeNote; document: SavedDocument; uses: SavedUse[]; links: Link[]; reviews: PassageReview[]; evaluation: SavedEvaluation; edit?: NewEdit; undo?: number }
-export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string; scenarioId: string | null; basis: 'feed' | 'corrected' }
+export interface CaseRow { id: string; kind: CaseKind; goal: Goal; title: string; revision: number; attention: boolean; pinned: boolean; createdAt: string; updatedAt: string; status: string; scenarioId: string | null; basis: 'feed' | 'corrected';
+  /** A paper of photographed or shared pages. Always private. Everything else is text. */
+  form: CaseForm }
 export interface RevisionRow { revision: number; note: ChangeNote; createdAt: string; evaluation: SavedEvaluation }
 export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: SavedFact[]; asked: Asked[]; evaluation: SavedEvaluation; uses: SavedUse[]; links: Link[]; choices: Map<string, LinkChoice[]>; events: AppliedEvent[]; edits: EditRow[]; declined: { useId: string; evidenceVersionId: string }[]; reviews: PassageReview[] }
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
@@ -66,7 +69,7 @@ export interface Staged<T> { id: string; payload: T; createdAt: number }
 export const useId = (documentId: string, u: Pick<Use, 'start' | 'end' | 'operation'>): string => `${documentId}:${u.start}-${u.end}:${u.operation}`;
 export const DRAFT_HOURS = 24;
 
-const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, e.status
+const CASE = `SELECT c.id, c.kind, c.goal, c.title, c.revision, c.attention, c.pinned, c.created_at AS createdAt, c.updated_at AS updatedAt, c.scenario_id AS scenarioId, c.basis, c.form, e.status
   FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision`;
 type RawCase = Omit<CaseRow, 'attention' | 'pinned'> & { attention: number; pinned: number };
 const caseRow = (r: RawCase): CaseRow => ({ ...r, attention: r.attention === 1, pinned: r.pinned === 1 });

@@ -18,6 +18,52 @@ export async function migrate(db: Db, steps: readonly Step[]): Promise<void> {
 
 const STATES = "('known','absent','unread','unavailable','disputed','inapplicable')";
 
+/**
+ * Phase 5: a paper that was photographed or shared is a case with `form = 'document'`, one `document` row per page version.
+ * Only ADD COLUMN and new tables. A rebuilt table would lose its child rows to the cascade, and a new `kind` would need a rebuild.
+ * It is a step of its own, so that it can move behind other phases' steps without a change.
+ */
+export const DOCUMENT_STEP: Step = [
+  "ALTER TABLE case_ ADD COLUMN form TEXT NOT NULL DEFAULT 'text' CHECK (form IN ('text','document'))",
+  // A file belongs to exactly one thing: a draft that is still being made, or a saved case.
+  `CREATE TABLE stored_file (
+    id TEXT PRIMARY KEY, case_id TEXT REFERENCES case_(id) ON DELETE CASCADE, staging_id TEXT REFERENCES staging(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('original','page')), mime TEXT NOT NULL, bytes INTEGER, sha256 TEXT, page_id TEXT,
+    state TEXT NOT NULL CHECK (state IN ('writing','ready')), created_at TEXT NOT NULL,
+    CHECK ((case_id IS NULL) <> (staging_id IS NULL)), CHECK (state = 'writing' OR (bytes IS NOT NULL AND sha256 IS NOT NULL))) STRICT`,
+  'CREATE INDEX stored_file_case ON stored_file(case_id)',
+  'CREATE INDEX stored_file_staging ON stored_file(staging_id)',
+  // Files that must be wiped from the disk. A row is added by the trigger whenever a file row goes, by any path, so no path can forget one.
+  'CREATE TABLE file_removal (id TEXT PRIMARY KEY, asked_at TEXT NOT NULL) STRICT',
+  "CREATE TRIGGER stored_file_removed AFTER DELETE ON stored_file BEGIN INSERT OR IGNORE INTO file_removal (id, asked_at) VALUES (old.id, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')); END",
+  // A page version. `page_id` lasts as long as the page, `id` is new for each version. Position belongs to the version.
+  'ALTER TABLE document ADD COLUMN page_id TEXT',
+  'ALTER TABLE document ADD COLUMN reading INTEGER',
+  'ALTER TABLE document ADD COLUMN transform TEXT',
+  'ALTER TABLE document ADD COLUMN file_id TEXT REFERENCES stored_file(id) ON DELETE SET NULL',
+  'ALTER TABLE document ADD COLUMN detail TEXT',
+  // A version that only moved holds no lines of its own. Its words and claims are those of the version it names, the first one that held them.
+  'ALTER TABLE document ADD COLUMN content_of TEXT REFERENCES document(id) ON DELETE CASCADE',
+  'CREATE INDEX document_page ON document(case_id, page_id)',
+  'ALTER TABLE document_line ADD COLUMN line_id TEXT',
+  "ALTER TABLE document_line ADD COLUMN source TEXT NOT NULL DEFAULT 'page' CHECK (source IN ('page','user'))",
+  'ALTER TABLE document_line ADD COLUMN detail TEXT',
+  // What was found on a page, with every part in its own state. `*_body` holds the value and its evidence, and only a known field has one.
+  `CREATE TABLE read_claim (
+    id TEXT NOT NULL, document_id TEXT NOT NULL REFERENCES document(id) ON DELETE CASCADE, occurrence INTEGER NOT NULL, kind TEXT NOT NULL, raw TEXT NOT NULL,
+    value_state TEXT NOT NULL CHECK (value_state IN ${STATES}), value_body TEXT, label_state TEXT NOT NULL CHECK (label_state IN ${STATES}), label_body TEXT,
+    group_state TEXT NOT NULL CHECK (group_state IN ${STATES}), group_body TEXT, period_state TEXT NOT NULL CHECK (period_state IN ${STATES}), period_body TEXT,
+    doubts TEXT NOT NULL, source TEXT NOT NULL, lines TEXT NOT NULL, block TEXT NOT NULL, box TEXT NOT NULL,
+    PRIMARY KEY (document_id, id),
+    CHECK ((value_state = 'known') = (value_body IS NOT NULL)), CHECK ((label_state = 'known') = (label_body IS NOT NULL)),
+    CHECK ((group_state = 'known') = (group_body IS NOT NULL)), CHECK ((period_state = 'known') = (period_body IS NOT NULL))) STRICT`,
+  // Pages of a draft, one at a time. `generation` of the draft goes up whenever work that is still running would give a wrong answer.
+  'ALTER TABLE staging ADD COLUMN generation INTEGER NOT NULL DEFAULT 1',
+  `CREATE TABLE staged_page (
+    staging_id TEXT NOT NULL REFERENCES staging(id) ON DELETE CASCADE, page_id TEXT NOT NULL, position INTEGER NOT NULL, reading INTEGER NOT NULL, transform TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('waiting','read','problem')), raw TEXT, failed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (staging_id, page_id)) STRICT`,
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -122,7 +168,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-]];
+], DOCUMENT_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[
