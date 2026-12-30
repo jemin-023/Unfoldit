@@ -40,7 +40,7 @@ export function phoneTools(address: string, name = 'Test phone') {
   };
   const tools: BackupTools = {
     keys, digest: async (t) => sha(t), digestBytes: async (b) => sha(b), phoneName: () => name,
-    files: { read: async (id) => { const b = p.disk.get(id); if (!b) throw new Error('no file'); return b; }, write: async (id, b) => { p.disk.set(id, b); } },
+    files: { read: async (id) => { const b = p.disk.get(id); if (!b) throw new Error('no file'); return b; }, write: async (id, b) => { p.disk.set(id, b); }, remove: async (list) => { for (const id of list) p.disk.delete(id); } },
     call: async (method, path, body, auth): Promise<Reply> => {
       const call = `${method} ${path.replace(/[0-9a-f]{32,64}/, '*')}`, cut = p.fail?.(call, p.calls.length) ?? null;
       p.calls.push(call); if (typeof body !== 'string' && body) p.sent.push(body); else if (body) p.sent.push(Buffer.from(body));

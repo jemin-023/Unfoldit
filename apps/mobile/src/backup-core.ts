@@ -35,7 +35,7 @@ export interface BackupTools {
   call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: string | Uint8Array, auth?: string): Promise<Reply>;
   digest(text: string): Promise<string>;
   digestBytes(bytes: Uint8Array): Promise<string>;
-  files: { read(id: string): Promise<Uint8Array>; /** The same file again is no error. */ write(id: string, bytes: Uint8Array): Promise<void> };
+  files: { read(id: string): Promise<Uint8Array>; /** The same file again is no error. */ write(id: string, bytes: Uint8Array): Promise<void>; remove(ids: string[]): Promise<void> };
   phoneName(): string;
 }
 
@@ -262,12 +262,16 @@ export class Backup {
       const last = await vault.lastBackup();
       if (last && s.head.number < last.number) throw new BackupError('rolled-back');
       const m = await this.#manifest(s.head), deleted = new Set(s.deletions.map((d) => d.token)), known = new Set((await vault.listCases()).map((c) => c.id)), dumps: CaseDump[] = [], files = new Map<string, Uint8Array>(), entries = new Map<string, Entry>();
-      for (const e of m.cases) {
-        if (deleted.has(e.token) || known.has(e.id)) continue;
-        const { dump, office } = await this.#bring(e);
-        dumps.push(dump); entries.set(e.id, e); for (const [id, b] of office) files.set(id, b);
-      }
-      const r = await vault.restore(dumps, { cutoff: s.head.made, files }), bases = await vault.backedUp();
+      const wanted = m.cases.filter((e) => !deleted.has(e.token) && !known.has(e.id)), sealed = wanted.flatMap((e) => e.files.filter((f) => f.place === 'sealed').map((f) => f.id));
+      let r: Awaited<ReturnType<Vault['restore']>>;
+      try {
+        for (const e of wanted) {
+          const { dump, office } = await this.#bring(e);
+          dumps.push(dump); entries.set(e.id, e); for (const [id, b] of office) files.set(id, b);
+        }
+        r = await vault.restore(dumps, { cutoff: s.head.made, files });
+      } catch (e) { await this.#t.files.remove(sealed).catch(() => undefined); throw e; } // a picture without its case would never be found again
+      const bases = await vault.backedUp();
       if (!last) await vault.set('backup-level', m.level);
       const level = levelOf(await vault.settings());
       for (const id of r.added) bases.set(id, { here: await this.#t.digest(JSON.stringify(await vault.exportCase(id, level, this.#t.digest))), there: entries.get(id)!.digest });

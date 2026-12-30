@@ -122,6 +122,8 @@ test('originals travel, are not sent twice, and are checked', async () => {
   const id = 'photo-0001'; a.disk.set(id, file); await a.db.run("INSERT INTO stored_file (id, case_id, kind, mime, bytes, sha256, state, created_at) VALUES (?,'t1','original','image/jpeg',?,?,'ready','now')", id, file.length, await a.tools.digestBytes(file));
   const code = await on(a); await a.vault.pin('t1', true); a.sent.length = 0; await a.backup.backUp(a.vault); assert.ok(a.sent.every((x) => x.length < 60_000), 'the picture was there already');
   const b = await phone(), look = await b.backup.look(code); assert.equal(look.originals, 1); await b.backup.restore(b.vault); assert.deepEqual(b.disk.get(id), file); assert.equal((await b.vault.filesOf('t1')).length, 1);
+  await a.vault.createCase(own('t2')); await a.backup.backUp(a.vault); const c = await phone(); await c.backup.look(code); let gets = 0; c.fail = (x) => (x.startsWith('GET') && x.includes('/objects/') && ++gets === 4 ? 'before' : null);
+  await assert.rejects(c.backup.restore(c.vault), problem('unavailable')); assert.deepEqual([[...c.disk.keys()], await ids(c.vault)], [[], []], 'a picture without its case does not stay'); c.fail = null; await c.backup.restore(c.vault); assert.equal(c.disk.size, 1);
 });
 test('turning it off: with the code everything on the server is gone, without it the code still works', async () => {
   const a = await phone(); await a.vault.createCase(own('t1')); const code = await on(a); await a.backup.turnOff(a.vault, null); assert.equal(await a.vault.lastBackup(), null);

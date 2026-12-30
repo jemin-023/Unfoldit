@@ -2,12 +2,13 @@
 import type { Vault } from '@unfoldit/store';
 import native, { keys } from '../modules/vault/src/backup';
 import vault from '../modules/vault/src';
+import capture from '../modules/vault/src/capture';
 import { Backup, BackupError, type Problem } from './backup-core';
 import type { Key } from './i18n';
 
 export const backup = new Backup({
   keys, digest: async (text) => (await vault.digestText(text)).sha256, digestBytes: (b) => vault.digestBytes(b), phoneName: () => native.phoneName(),
-  files: { read: (id) => native.readFile(id), write: (id, b) => native.writeFile(id, b) },
+  files: { read: (id) => native.readFile(id), write: (id, b) => native.writeFile(id, b), remove: async (ids) => { await capture.removeFiles(ids); } },
   call: (method, path, body, auth) => (body !== undefined && typeof body !== 'string' ? native.callBytes(path, body) : native.callText(method, path, body ?? null, auth ?? null)),
 });
 export const storage = () => native.storage();
