@@ -59,6 +59,7 @@ class VaultModule : Module() {
     Events("onDeviceLocked", "onSound", "onInbox", "onNoticeTapped")
 
     OnCreate {
+      Hints.atStart(context, checks.on)
       FeedWorker.arrived = { sendEvent("onInbox", emptyMap<String, Any>()) }
       // Older phones cannot check who signed the speech app. There, everything stays as text.
       if (Build.VERSION.SDK_INT >= 28) audio = Audio(context) { id, what, why -> sendEvent("onSound", mapOf("id" to id, "type" to what, "reason" to why)) }.also { it.open(); voice = Voice(context, it); player = Player(context, it) }

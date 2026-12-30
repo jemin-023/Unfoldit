@@ -6,4 +6,5 @@ import android.content.Context
 internal object Hints {
   const val AVAILABLE = false
   fun follow(context: Context, on: Boolean) {}
+  fun atStart(context: Context, on: Boolean) {}
 }

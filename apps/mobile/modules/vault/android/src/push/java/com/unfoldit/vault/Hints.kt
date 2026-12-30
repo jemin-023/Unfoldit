@@ -14,6 +14,8 @@ internal object Hints {
   fun start(context: Context) {
     if (FirebaseApp.getApps(context).isEmpty()) FirebaseApp.initializeApp(context, FirebaseOptions.Builder().setProjectId(BuildConfig.PUSH_PROJECT).setGcmSenderId(BuildConfig.PUSH_SENDER).setApplicationId(BuildConfig.PUSH_APP).setApiKey(BuildConfig.PUSH_KEY).build())
   }
+  /** For somebody whose checks were on before this app had push, or whose last try failed. */
+  fun atStart(context: Context, on: Boolean) { if (on != context.getSharedPreferences("public-hints", Context.MODE_PRIVATE).getBoolean("on", false)) follow(context, on) }
   /** Firebase remembers a topic it could not join yet and tries again by itself. */
   fun follow(context: Context, on: Boolean) {
     // Never started and not wanted: then it is not started now either.

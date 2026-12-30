@@ -56,6 +56,8 @@ test('push hints: left out without settings, and a hint only says "look now"', (
   // Neither what is in the message nor the phone's push address is ever read.
   assert.doesNotMatch(push, /message\.|onNewToken|getToken|\.token\b/);
   for (const off of ['firebase_messaging_auto_init_enabled', 'delivery_metrics_exported_to_big_query_enabled', 'firebase_data_collection_default_enabled']) assert.match(xml, new RegExp(`${off}" android:value="false"`));
+  // Checks that were on before the update to an app with push are followed at the next start.
+  assert.match(at('src/main/java/com/unfoldit/vault/VaultModule.kt'), /Hints\.atStart\(context, checks\.on\)/);
   assert.match(xml, /FirebaseInitProvider" tools:node="remove"/);
   assert.match(at('build.gradle'), /if \(push\) implementation 'com\.google\.firebase:firebase-messaging:/);
 });
