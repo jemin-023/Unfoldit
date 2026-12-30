@@ -40,7 +40,7 @@ export interface SuppliedSource { id: string; title: string; removed: boolean; v
 export type SuppliedChange = { id: string; title: string; text: string; addedOn: string; fileId?: string } | { id: string; remove: true }
 export interface SavedEvaluation { checkedOn: string; rulesVersion: string; sourceVersions: Record<string, string>; status: string; attention: boolean; result: unknown }
 /** What changed, as a code and values. It is put into words only on the screen. */
-export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'accept' | 'decline' | 'undo' | 'edit' | 'source-added' | 'source-newer' | 'source-removed' | 'compared'; [value: string]: string | number | null }
+export interface ChangeNote { kind: 'created' | 'fact' | 'pages' | 'link' | 'update' | 'source-news' | 'accept' | 'decline' | 'undo' | 'edit' | 'source-added' | 'source-newer' | 'source-removed' | 'compared'; [value: string]: string | number | null }
 
 export interface NewCase { id: string; kind: CaseKind; goal: Goal; title: string; documents: SavedDocument[]; facts: SavedFact[]; evaluation: SavedEvaluation; uses?: SavedUse[]; links?: Link[]; stagingId?: string;
   /** The demo set it belongs to. Only such a case ever takes in made-up updates. */

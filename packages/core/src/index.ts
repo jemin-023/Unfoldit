@@ -39,3 +39,4 @@ export * from './supplied.ts';
 export * from './amounts.ts';
 export * from './invoice.ts';
 export * from './compare.ts';
+export * from './match.ts';

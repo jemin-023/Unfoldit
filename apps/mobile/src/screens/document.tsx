@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SealedPage } from '../../modules/vault/src/capture';
 import { showAs } from '../capture';
-import { openPaper, typeLine, type PaperPage } from '../case/document';
+import { matchPages, openPaper, typeLine, type PageMatch, type PaperPage } from '../case/document';
+import { KNOWN, KNOWN_UP_TO } from '../case/example';
 import type { Key } from '../i18n';
 import { sayExplanation } from '../i18n/explain';
 import { localDay, session, useApp, useWork } from '../session';
@@ -108,7 +109,7 @@ export function DocumentCase({
     () => (old ? openPaper(c, { view: old.row.evaluation.result as DocumentView, documents: old.documents }) : openPaper(c)),
     [c, old],
   );
-  const { view, pages } = opened;
+  const { view, pages } = opened, matches = useMemo(() => matchPages(opened.pages), [opened]);
   const safePageIdx = pages.length === 0 ? 0 : Math.min(pageIdx, pages.length - 1);
   const currentPage = pages[safePageIdx] ?? null;
 
@@ -184,6 +185,16 @@ export function DocumentCase({
 
       {tab === 'answer' && (
         <>
+          {live && c.events.filter((e) => e.outcome === 'reviewed').slice(-3).reverse().map((e, i) => (
+            <Card key={e.key} id={`doc-news-${i}`} tone="attention" eyebrow={t('doc.news')}>
+              <Strong>{e.release.title}</Strong>
+              <Body>{t('doc.newsDate', { date: date(e.release.published) })}</Body>
+              <Body>{e.release.note[language]}</Body>
+              <Status sign="?" words={t('doc.newsLimit')} />
+            </Card>
+          ))}
+          {matches.map((m) => <MatchCard key={m.page} m={m} many={pages.length > 1} />)}
+
           <Card id="doc-answer" tone={view.attention ? 'attention' : 'good'} eyebrow={t('doc.mainFinding')}>
             {primaryClaim ? (
               <>
@@ -293,6 +304,7 @@ export function DocumentCase({
               }
             />
             <Body id="doc-hidden-status">{t(hiddenKey)}</Body>
+            {!matches.length && <Body id="doc-match-none">{`${t('doc.match.unknown')} ${t('doc.match.limit', { date: date(KNOWN_UP_TO) })}`}</Body>}
           </Card>
 
           {pages.length > 1 && (
@@ -488,6 +500,26 @@ export function DocumentCase({
   );
 }
 
+function MatchCard({ m: { page, match }, many }: { m: PageMatch; many: boolean }) {
+  const { t, date } = useApp(), day = (id: string) => date(KNOWN.find((k) => k.id === id)!.issued);
+  return (
+    <Card id={`doc-match-${page + 1}`} tone={match.kind === 'same' ? 'good' : 'attention'} eyebrow={many ? `${t('doc.match.title')} · ${t('doc.page', { number: page + 1 })}` : t('doc.match.title')}>
+      {match.kind === 'same' && <Status sign="=" words={t('doc.match.same', { date: day(match.version) })} />}
+      {match.kind === 'different' && <Status sign="!" words={t('doc.match.different', { date: day(match.version) })} />}
+      {match.kind === 'different' && match.differences.map((d, i) => (
+        <View key={i} testID={`doc-difference-${i}`} style={s.dateItem}>
+          <Strong>{t('doc.match.known')}</Strong>{d.known ? <Quote>{d.known}</Quote> : <Body>{t('doc.match.notThere')}</Body>}
+          <Strong>{t('doc.match.seen')}</Strong>{d.seen ? <Quote>{d.seen}</Quote> : <Body>{t('doc.match.notThere')}</Body>}
+        </View>
+      ))}
+      {match.kind === 'unsure' && <Status sign="▨" words={t('doc.match.unsure', { date: day(match.version) })} />}
+      {match.kind === 'unsure' && match.unread.map((u, i) => <Quote key={i}>{u === '▨' ? t('doc.unread') : u}</Quote>)}
+      {match.kind === 'several' && <Status sign="?" words={t('doc.match.several', { dates: match.versions.map(day).join(', ') })} />}
+      <Body>{t('doc.match.limit', { date: date(KNOWN_UP_TO) })}</Body>
+    </Card>
+  );
+}
+
 function DocumentPlan({ view }: { view: DocumentView }) {
   const { t } = useApp();
   const dates = view.claims.filter((cl) => cl.kind === 'date');
@@ -519,6 +551,7 @@ function DocumentHistory({ c, openOld }: { c: OpenCase; openOld: (row: RevisionR
 
   const said = ({ note: n }: RevisionRow): string => {
     if (n.kind === 'created') return t('doc.historyCreated');
+    if (n.kind === 'source-news') return t('doc.historyNews');
     if (n.kind === 'pages' && n['action'] === 'typed') return t('doc.historyTyped');
     if (n.kind === 'pages') return t('doc.historyPages');
     return t('doc.historyPages');

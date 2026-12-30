@@ -27,8 +27,8 @@ export const packagedGet: Get = async (path) => {
 };
 
 /**
- * What a paper of pages does with an update: a new version, or null when nothing in it depends on the update. Phase 6 brings the real one.
- * Until there is one, a paper takes in no update and records nothing, so every update stays waiting for the time there is a linker.
+ * What a paper of pages does with an update of a source it watches: a new version, or null when nothing in it depends on the update.
+ * Without one, a paper takes in no update and records nothing, so every update stays waiting.
  */
 export type DocumentLinker = (c: OpenCase, e: EventRecord) => Change | null;
 
@@ -40,7 +40,7 @@ export class Updates {
   paused = false;
   /** Only the self-test app sets this: the list of a publisher of its own, for its own cases. */
   testBundle: string | null = null;
-  /** Left out of every build until Phase 6. It is a property of this object and not of the module, so a test can switch it on for itself. */
+  /** The app sets `paperNews`. It is a property of this object and not of the module, so a test can switch it on for itself. */
   documentLinker: DocumentLinker | null = null;
   readonly #watching = new Set<() => void>();
   constructor(tools: Tools) { this.#tools = tools; }
@@ -173,12 +173,14 @@ export class Updates {
   }
 
   /** What a case has not taken in yet, oldest first. A made-up update reaches only its own demo, and only as far as that demo is. */
-  async #pending(vault: Vault, c: Pick<OpenCase, 'id' | 'scenarioId' | 'events'>): Promise<{ event: EventRecord; how: Reach }[]> {
+  async #pending(vault: Vault, c: Pick<OpenCase, 'id' | 'form' | 'scenarioId' | 'events'>): Promise<{ event: EventRecord; how: Reach }[]> {
     const db = await this.db(), scenario = c.scenarioId ? (await vault.scenarios()).find((s) => s.id === c.scenarioId) : null, taken = new Set(c.events.map((e) => e.key));
     const list = isReplay(c) ? (this.testBundle ? await received(db, this.testBundle) : []) : c.scenarioId ? (scenario ? (await received(db, scenario.bundle)).filter((e) => e.seq <= scenario.position) : []) : await received(db, PUBLIC_BUNDLE);
     if (c.scenarioId && !isReplay(c)) return list.filter((e) => !taken.has(e.key)).map((event) => ({ event, how: 'take-quietly' }));
     const watches = new Map((await vault.watches(c.id)).map((w) => [w.source, w])), skipped = new Set(await vault.skipped(c.id));
-    return list.filter((e) => !taken.has(e.key) && !skipped.has(e.key)).map((event) => ({ event, how: reach(event, watches.get(event.event.source) ?? null) })).filter((x) => x.how === 'take' || x.how === 'take-quietly');
+    // Nothing links a photographed paper to a source but the user's own choice. Without it an update is not even recorded, so a later choice still brings it.
+    const mine = (e: EventRecord) => { const w = watches.get(e.event.source); return c.form !== 'document' || (!!w && !w.stoppedAt); };
+    return list.filter((e) => mine(e) && !taken.has(e.key) && !skipped.has(e.key)).map((event) => ({ event, how: reach(event, watches.get(event.event.source) ?? null) })).filter((x) => x.how === 'take' || x.how === 'take-quietly');
   }
   async #take(vault: Vault, id: string): Promise<{ changed: number; done: boolean }> {
     // A paper cannot be linked yet. It is left before the loop, so not even a note that nothing concerns it is written, and the update waits.
