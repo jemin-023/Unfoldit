@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 from datetime import timedelta
 from pathlib import Path
 
@@ -107,6 +108,12 @@ def test_the_copy_runs_out(page, monkeypatch):
     assert "default-src 'none'" in policy and re.search(r"script-src 'sha256-[^']+'", policy) and "unsafe" not in policy
     monkeypatch.setenv("UNFOLDIT_STATUS_HOST", "http://127.0.0.1:8765")
     assert "http" not in re.sub(r'http-equiv|https://www\.ons[^"<]*', "", page.get(f"/s/{OLD}/copy").text), "an address that is not public is left out"
+
+
+@pytest.mark.parametrize(("left", "words"), [(-1000, "run out"), (60_000, "as it was")])
+def test_the_copy_marks_itself(left, words):
+    page = f"const line={{textContent:'as it was'}};globalThis.document={{body:{{dataset:{{until:String(Date.now()+({left})),expired:'run out'}}}},getElementById:()=>line}};{status.SCRIPT};console.log(line.textContent)"
+    assert subprocess.run(["node", "-e", page], capture_output=True, text=True, check=True).stdout.strip() == words
 
 
 def reports(db):

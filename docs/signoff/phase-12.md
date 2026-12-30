@@ -24,7 +24,7 @@ New addresses, added after edition 1.0 of the specification: `GET /v1/status/{re
 ## PC checks on the last code
 
 - App, core, store and script tests: 893 run, 891 pass, 0 fail, 2 to-do (the same two as before this phase, 812 tests then).
-- Server tests: 206 pass, 158 before this phase.
+- Server tests: 208 pass, 158 before this phase.
 - Types, 336 archived source files, Git check, bundle check of all three builds, Phase 7 server test and the Two Year Test: passed.
 - The bundle check now also proves that Drive is in no build, that draft words can be chosen only in the self-test app, and that a label address goes only into the build it was given to.
 
