@@ -18,6 +18,7 @@ node_modules/
 /apps/*/.expo/
 /apps/*/dist/
 /apps/mobile/modules/*/android/build/
+/apps/mobile/modules/*/android/.cxx/
 /packages/*/dist/
 /services/*/dist/
 /services/api/.venv/
