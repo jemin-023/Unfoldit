@@ -21,3 +21,4 @@ export * from './reading/page.ts';
 export * from './reading/fuse.ts';
 export * from './reading/quality.ts';
 export * from './reading/layout.ts';
+export * from './reading/claims.ts';
