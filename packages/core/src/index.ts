@@ -19,3 +19,5 @@ export * from './patch.ts';
 export * from './approval.ts';
 export * from './spoken.ts';
 export * from './speech.ts';
+export { MAX_XML, type FileRefusal, type OfficePackage } from './xml.ts';
+export * from './docx.ts';
