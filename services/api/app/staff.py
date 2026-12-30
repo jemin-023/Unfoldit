@@ -283,6 +283,27 @@ def reviews(body: Review, request: Request, who: Person = Who, db: sqlite3.Conne
     return review(db, who, body, lambda d: publisher.sign_all(d, request.app.state.key, request.app.state.revoked))
 
 
+@router.get("/staff/reports")
+def reports(who: Person = Who, db: sqlite3.Connection = Db) -> dict:
+    """What visitors of a public label wrote. It is a hint for a person and changes nothing by itself."""
+    names = {r["id"]: json.loads(r["about"])["title"] for r in db.execute("SELECT id, about FROM source")}
+    return {"reports": [{"id": r["id"], "source": r["source"], "sourceTitle": names.get(r["source"], r["source"]), "version": r["version"], "kind": r["kind"], "text": r["text"], "made": r["made_at"]} for r in db.execute("SELECT * FROM report WHERE state = 'open' ORDER BY id")]}
+
+
+class Closing(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason: str = Field(min_length=3, max_length=600)
+
+
+@router.post("/staff/reports/{id}/close", dependencies=[Depends(own_page)])
+def close_report(id: int, body: Closing, who: Person = Who, db: sqlite3.Connection = Db) -> dict:
+    if "reviewer" not in who.roles:
+        raise HTTPException(403, "only a reviewer can do this")
+    if not db.execute("UPDATE report SET state = 'closed', closed_by = ?, reason = ?, closed_at = ? WHERE id = ? AND state = 'open'", (who.name, body.reason, stamp(publisher.now()), id)).rowcount:
+        raise HTTPException(409, "somebody closed this in between")
+    return {"id": id, "state": "closed"}
+
+
 def main() -> None:
     match sys.argv[1:]:
         case ["add", name, roles]:

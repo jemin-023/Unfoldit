@@ -13,6 +13,7 @@ import { Updates, type CheckResult } from './updates-core';
 
 export const updates = new Updates({ get: (path) => native.publicGet(path), digest: (text) => native.digestText(text), verify: (key, text, signature) => native.verifyFeed(key, text, signature), now: () => new Date(), publicDb: () => openPublic(), kept: (bundle, seq, made, revoked) => native.noteKept(bundle, seq, made, revoked) });
 updates.documentLinker = paperNews;
+export const textHash = async (text: string) => (await native.digestText(text)).sha256;
 export const assetDigest = (asset: string) => native.digestAsset(asset);
 
 /** Public notices only. This may run while the app is locked, because there is nothing of the user's in it. Only what is missing is added. */

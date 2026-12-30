@@ -15,8 +15,8 @@ def test_the_public_side_has_only_these_addresses():
     backup = {(m, p.removeprefix("/v1/backup")) for m, p in found if p.startswith("/v1/backup/")}
     assert backup == {("POST", "/accounts"), ("POST", "/signin"), ("GET", "/state"), ("POST", "/label"), ("POST", "/missing"), ("PUT", "/objects/{sha256}"), ("GET", "/objects/{sha256}"), ("POST", "/commit"), ("POST", "/deletions"), ("DELETE", "/devices/me"), ("DELETE", "/devices/{id}"), ("DELETE", "/account")}
     found = {(m, p) for m, p in found if not p.startswith("/v1/backup/")}
-    assert {p for m, p in found if m not in ("GET", "HEAD")} == {"/v1/installations", "/v1/private-speech", "/v1/private-speech/consents", "/v1/private-speech/consents/{name}"}
-    assert {p for m, p in found if m == "GET"} == {"/health", "/v1/bundles/{bundle}/events", "/v1/bundles/{bundle}/manifest", "/v1/releases/{release}", "/v1/directories/{sha256}", "/v1/releases/{release}/speech/{line}"}
+    assert {p for m, p in found if m not in ("GET", "HEAD")} == {"/v1/installations", "/v1/private-speech", "/v1/private-speech/consents", "/v1/private-speech/consents/{name}", "/s/{record}/report"}
+    assert {p for m, p in found if m == "GET"} == {"/health", "/v1/bundles/{bundle}/events", "/v1/bundles/{bundle}/manifest", "/v1/releases/{release}", "/v1/directories/{sha256}", "/v1/releases/{release}/speech/{line}", "/v1/status/{record}", "/s/{record}", "/s/{record}/copy"}
 
 
 def test_limits():

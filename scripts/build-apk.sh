@@ -14,6 +14,10 @@ if [ "$variant" = debug ]; then type=Debug; else type=Release; [ -f "$UNFOLDIT_S
 # Where the app asks for public updates: the USB cable, or an https address without a path.
 feed_host="${UNFOLDIT_FEED_HOST:-http://127.0.0.1:8765}"
 [[ "$feed_host" = http://127.0.0.1:8765 || "$feed_host" =~ ^https://[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || { echo "UNFOLDIT_FEED_HOST must be https://name" >&2; exit 2; }
+# The address on public labels: an https name of an own server, or nothing, and then the app has no labels.
+status_host="${UNFOLDIT_STATUS_HOST:-}"
+[[ -z "$status_host" || "$status_host" =~ ^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || { echo "UNFOLDIT_STATUS_HOST must be https://name" >&2; exit 2; }
+export EXPO_PUBLIC_STATUS_HOST="$status_host"
 # Push hints only if the settings of the Firebase app are there. They stay outside the repository.
 push_app="${UNFOLDIT_PUSH_APP:-$HOME/Android/unfoldit-keys/firebase-app.json}"; push=()
 if [ -f "$push_app" ]; then push=("-Punfoldit.pushApp=$push_app"); echo "push hints: settings found"; else echo "push hints: left out, no settings file"; fi
@@ -32,5 +36,5 @@ fi
 mkdir -p "$repo/build-output"; lower=$(echo "$type" | tr A-Z a-z)
 apk="$repo/build-output/unfoldit-$variant.apk"
 cp "$repo/apps/mobile/android/app/build/outputs/apk/$lower/app-$lower.apk" "$apk"
-echo "APK: $apk"; echo "Build ID: $build_id"; echo "Updates from: $feed_host"; echo "SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"; echo "Size: $(du -m "$apk" | cut -f1) MB"
+echo "APK: $apk"; echo "Build ID: $build_id"; echo "Updates from: $feed_host"; echo "Public labels: ${status_host:-none}"; echo "SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"; echo "Size: $(du -m "$apk" | cut -f1) MB"
 echo "free: $(df -BG --output=avail "$repo" | tail -n 1 | tr -dc 0-9) GB"

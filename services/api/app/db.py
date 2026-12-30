@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS manifest (bundle TEXT PRIMARY KEY, text TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS staff (name TEXT PRIMARY KEY, roles TEXT NOT NULL, token TEXT NOT NULL UNIQUE, ended TEXT) STRICT;
 CREATE TABLE IF NOT EXISTS session (token TEXT PRIMARY KEY, staff TEXT NOT NULL REFERENCES staff(name), ends TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS staff_action (id INTEGER PRIMARY KEY, at TEXT NOT NULL, staff TEXT NOT NULL, action TEXT NOT NULL, proposal INTEGER NOT NULL, digest TEXT, reason TEXT NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS report (
+  id INTEGER PRIMARY KEY, source TEXT NOT NULL, version TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('wrong','newer','broken','other')), text TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'open' CHECK (state IN ('open','closed')), made_at TEXT NOT NULL, closed_by TEXT, reason TEXT, closed_at TEXT) STRICT;
 """
 
 

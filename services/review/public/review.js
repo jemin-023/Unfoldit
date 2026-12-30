@@ -9,6 +9,7 @@ function make(tag, props = {}, ...inside) {
 const fill = (id, ...inside) => $(id).replaceChildren(...inside.filter((x) => x !== null && x !== undefined));
 const day = (t) => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'never');
 const KINDS = { 'page-changed': 'The page changed', 'file-changed': 'The file changed at the same address', 'new-file': 'A new file', 'no-longer-listed': 'No longer in the list' };
+const REPORTED = { wrong: 'Something is wrong', newer: 'There is something newer', broken: 'The original page does not open', other: 'Something else' };
 let me = null;
 
 async function ask(path, body, method = body ? 'POST' : 'GET') {
@@ -23,7 +24,7 @@ const run = (work) => async (event) => { event?.preventDefault?.(); $('message')
 const good = (text) => { $('message').textContent = text; $('message').className = ''; };
 
 async function list() {
-  const d = await ask('/staff/proposals');
+  const [d, { reports }] = await Promise.all([ask('/staff/proposals'), ask('/staff/reports')]);
   me = d.me;
   $('me').replaceChildren(`${me.name} (${me.roles.join(', ')}) `, make('button', { className: 'plain', on: ['click', run(async () => { await ask('/staff/session', undefined, 'DELETE'); show('sign-in'); $('me').textContent = ''; fill('list'); fill('one'); })] }, 'Sign out'));
   $('list').replaceChildren(
@@ -33,6 +34,9 @@ async function list() {
       make('div', { className: p.overdue ? 'warn' : '' }, p.overdue ? `! Overdue since ${day(p.due)}. Ask: ${p.standIn}` : `Found ${day(p.made)}, due ${day(p.due)}`),
       make('div', {}, `State: ${p.state}${p.author ? `, written by ${p.author}` : ''}${p.reviewer ? `, approved by ${p.reviewer}` : ''}`),
       make('button', { on: ['click', run(() => one(p.id))] }, 'Open'))),
+    make('h2', {}, `Reports from public labels: ${reports.length}`), make('p', {}, 'Anybody may have written these. They are hints. Nothing in them is checked, and nothing changes by itself.'),
+    ...reports.map((r) => make('article', {}, make('strong', {}, `${REPORTED[r.kind]}: ${r.sourceTitle}`), make('div', {}, `Label version ${r.version || 'as first seen'} · ${day(r.made)}`), make('p', { className: 'reported' }, r.text),
+      me.roles.includes('reviewer') ? make('form', { on: ['submit', run(async (e) => { const reason = e.target.reason.value.trim(); await ask(`/staff/reports/${r.id}/close`, { reason }); await list(); good('Report closed.'); })] }, field('reason', 'What you found, kept with the report', { required: true, minLength: 3, maxLength: 600 }), make('button', { className: 'plain' }, 'Close this report')) : null)),
     make('h2', {}, 'Sources'),
     ...d.sources.map((s) => make('div', { className: 'card' }, make('strong', {}, s.id), make('div', { className: s.problem ? 'warn' : '' }, s.paused ? 'Paused' : s.problem ? `! Unable to check: ${s.problem}` : s.last_success ? '✓ Checked' : 'Not checked yet'), make('div', {}, `Last good check ${day(s.last_success)}. Next ${s.next_try ? day(s.next_try) : 'now'}.`))));
   show('list');

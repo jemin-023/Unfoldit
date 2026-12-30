@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request, Response
 from .backup import router as backup
 from .publisher import router
 from .speech import router as speech
+from .status import router as status
 
 EACH, ALL, WINDOW = 60, 600, 60.0
 
@@ -53,6 +54,7 @@ async def limited(request: Request, go):
 app.include_router(router)
 app.include_router(speech)
 app.include_router(backup)
+app.include_router(status)
 
 
 @app.get("/health")
