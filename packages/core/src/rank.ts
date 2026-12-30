@@ -37,13 +37,16 @@ export function claimRanker(claims: readonly Claim[], evidence: readonly Evidenc
   return new Ranker(claims.map((c) => { const e = currentEvidence(evidence, c.id), a = c.aliases; return { id: c.id, unit: c.unit, values: e ? [e.value] : [], words: [c.metric, c.group, c.geography, c.method, c.period.label, ...a.metric.flat(), ...a.group, ...a.source].join(' ') }; }));
 }
 export const MOST_OFFERED = 6;
-/** The open questions with their figures in a better order. A figure with the same value may join; nothing else does, and no status changes. */
+/** Rank contextual candidates first. Figures that only share the value can fill the remaining places. */
 export function ranked(draft: Draft, links: readonly Link[], ranker: Ranker, rejected: (useId: string) => ReadonlySet<string> = () => new Set()): Link[] {
   const by = new Map(draft.uses.map((u) => [u.id, u]));
   return links.map((l) => {
     const u = by.get(l.useId);
     if (!u || l.status !== 'not-sure' || u.value === null || u.operation === 'compares' || u.operation === 'majority') return l;
-    const no = rejected(l.useId), own = new Set(l.candidates), list = ranker.order(u, around(draft, u)).filter((r) => (own.has(r.id) || r.sameValue) && !no.has(r.id));
-    return { ...l, candidates: list.slice(0, MOST_OFFERED).map((r) => r.id) };
+    const no = rejected(l.useId), contextual = new Set(l.candidates);
+    const list = ranker.order(u, around(draft, u)).filter((r) => !no.has(r.id));
+    const suggested = list.filter((r) => contextual.has(r.id));
+    const sameValue = list.filter((r) => r.sameValue && !contextual.has(r.id));
+    return { ...l, candidates: [...suggested, ...sameValue].slice(0, MOST_OFFERED).map((r) => r.id) };
   });
 }

@@ -11,9 +11,10 @@ The [Phase 8 sign-off](../signoff/phase-08.md) records a passing controlled Two 
 - [x] Verify the archived first edition and corrected ONS article against [the fixture inventory](../../packages/fixtures/records/sources.json).
 - [x] Freeze a [fresh draft and expected results](../../packages/fixtures/drafts/historical/ons-brief.json) before running the linker. The draft and marks were authored for this replay and committed together as `c11a1a5`.
 - [x] Replay both versions under the real ONS source identity through the ONS adapter, staff review, publisher and mobile update code. The API used saved responses for the ONS addresses and temporary staff accounts. The mobile code used its PC test vault.
-- [ ] Close the replay acceptance gate. The run below delivered the correction, but the supervisors passage received an incorrect evidence suggestion. Keep the linker frozen for this draft. A future change to linking needs a fresh evaluation.
+- [x] Verify the correction flow on the PC with the [second draft](../../packages/fixtures/drafts/historical/ons-committee-brief.json), frozen at `b612948`. Confirm the supervisors evidence and accept the correction. Only the marked 62% changes to 65%.
+- [ ] Repeat the replay acceptance check on Android before enabling the first pack.
 
-### Historical replay result
+### Original replay result
 
 Run from the repository root with `uv run --project services/api pytest -c services/api/pyproject.toml -s services/api/tests/ons_replay.py`. Install the locked workspace dependencies first. The test checks both source hashes and prints the result for each mark. A successful test run verifies delivery and safe handling, while the table records linking misses.
 
@@ -26,6 +27,12 @@ Run from the repository root with `uv run --project services/api pytest -c servi
 | Made-up workshop poll | Left untouched. |
 
 The real publisher delivered one signed correction on the first catch-up. The second catch-up added no event or case revision. No draft text was changed. The run exercised the mobile update code on the PC, so the Android phone check remains open.
+
+### Follow-up replay
+
+The candidate ranker now puts matches from the contextual linker ahead of candidates that only share a number. A link confirmation can use the evidence version from a received correction, including a second release on the same date. The contextual linker's rules for automatic links stay as recorded in the Phase 6 benchmark.
+
+On both drafts, the app asked for confirmation and offered the correct supervisors evidence first. Confirming the link offered 65%, and accepting it changed exactly that figure. The other figures stayed as written. The fresh draft's unlabelled group stayed unresolved, and the signed correction was taken in only once. The PC run used isolated server and vault data.
 
 ## Shared pack contract
 

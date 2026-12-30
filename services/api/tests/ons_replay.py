@@ -28,7 +28,8 @@ def before_correction(monkeypatch):
     monkeypatch.setattr(publisher, "_load", seed_file)
 
 
-def test_ons_historical_replay(desk, db):
+@pytest.mark.parametrize("brief", ["ons-brief.json", "ons-committee-brief.json"])
+def test_ons_historical_replay(desk, db, brief):
     root = Path(__file__).resolve().parents[3]
     inventory = json.loads((root / "packages/fixtures/records/sources.json").read_text(encoding="utf-8"))
     sources = {entry["id"]: entry for entry in inventory}
@@ -76,7 +77,7 @@ def test_ons_historical_replay(desk, db):
         payload = {"responses": responses, "publicKey": load_key().public(), "clock": manifest["made"]}
 
     subprocess.run(
-        ["node", "apps/mobile/test/ons-replay.mjs"],
+        ["node", "apps/mobile/test/ons-replay.mjs", brief],
         cwd=root,
         input=json.dumps(payload).encode(),
         timeout=30,

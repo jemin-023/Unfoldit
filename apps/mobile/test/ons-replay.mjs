@@ -3,8 +3,8 @@ import { createPublicKey, verify } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { acceptChange, newTextCase, relinkFor, textOf } from '../src/case/build.ts';
 import { SUP, draft, phoneWith } from './world.ts';
-import brief from '../../../packages/fixtures/drafts/historical/ons-brief.json' with { type: 'json' };
 
+const brief = JSON.parse(readFileSync(new URL(`../../../packages/fixtures/drafts/historical/${process.argv[2]}`, import.meta.url), 'utf8'));
 const { responses, publicKey, clock } = JSON.parse(readFileSync(0, 'utf8'));
 const key = createPublicKey({ key: Buffer.from(publicKey, 'base64'), format: 'der', type: 'spki' });
 const bundle = 'public-1';
@@ -50,7 +50,7 @@ for (const { passage, link, effect, suggestion } of marks) {
 for (const { passage, effect } of marks.filter(({ passage }) => passage.expected === 'preserve')) {
   assert.notEqual(effect?.action, 'change', passage.id);
 }
-const target = marks.find(({ passage }) => passage.expected === 'change');
+const target = marks.find(({ passage }) => ['change', 'confirm-correction'].includes(passage.expected));
 const unclear = marks.find(({ passage }) => passage.expected === 'confirm');
 assert.equal(unclear.effect?.action, 'ask', unclear.passage.id);
 if (target.effect?.action === 'ask' && target.suggestion?.claimId === SUP) {
@@ -63,6 +63,7 @@ if (target.effect?.action === 'ask' && target.suggestion?.claimId === SUP) {
 } else if (target.effect?.action === 'change') {
   await acceptSupervisors(revised);
 } else {
+  assert.notEqual(target.passage.expected, 'confirm-correction', 'the supervisors correction must be reachable from the suggested evidence');
   console.log('supervisors: missed correction; no safe suggestion to accept');
 }
 
