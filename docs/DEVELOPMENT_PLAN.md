@@ -288,6 +288,8 @@ Keep the GitHub repo private. The spec treats the source archive as internal.
 Each expansion in Phases 11 to 13 declares its supported source, language, format and action combinations. Merging a phase is not the same as releasing it to users.
 
 ### Phase 12 · Expansion (F10, F18), four separate releases
+*Built and tested on a PC only, 31 December 2026, on one branch. The phone checks are open, and Drive, assistants, labels and Gujarati are off: [phase-12.md](signoff/phase-12.md).*
+
 - **12a:** follow-up question citing a real region; timeline with table alternative. With unread pages it says "I couldn't verify this in the pages I could read". Labelled as "found in your document" or "explained".
 - **12b:** public status link and QR with no private data and an expiring offline copy. Reports open a review only.
 - **12c:** more languages, each reviewed by a speaker. Gujarati scans need a separate OCR test.

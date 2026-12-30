@@ -73,6 +73,7 @@ def test_only_what_a_label_can_do(page, db):
     for q in ("approve=1", "lang=en&next=https://evil.example", "lang=fr", "lang=en&lang=hi", "case=7"):
         r = page.get(f"/s/{ONS}?{q}", follow_redirects=False)
         assert r.status_code == 400 and "Nothing was done" in r.text, q
+    assert "Changed after this version" in page.get(f"/s/{OLD}?fbclid=IwAR0x&utm_source=whatsapp").text, "an app that shares a link may add its own words"
     for path in ("/s/abc", f"/s/{'a' * 20}", f"/s/{ONS.upper()}", "/v1/status/" + "b" * 20):
         assert page.get(path).status_code == 404, path
     assert "This number is not known here" in page.get(f"/s/{'a' * 20}").text
@@ -154,7 +155,7 @@ def test_what_is_refused(page, db):
 
 
 def test_many_reports(page, db):
-    send = lambda text: page.post(f"/s/{ONS}/report", data={**FORM, "text": text, "step": "send"}, headers=HERE).status_code  # noqa: E731
+    send = lambda text: page.post(f"/s/{ONS}/report", data={**FORM, "text": text, "step": "send"}, headers=HERE).status_code
     assert [send("the same words") for _ in range(5)] == [200] * 5 and len(reports(db)) == 1, "the same words count once"
     codes = [send(f"report {'abcdefghijklmnopqrstuvwxyz'[n]}") for n in range(status.OPEN_EACH + 2)]
     assert codes.count(200) == status.OPEN_EACH - 1 and codes[-1] == 429 and len(reports(db)) == status.OPEN_EACH
@@ -173,7 +174,7 @@ def test_staff_read_and_close_them(page, db, tmp_path, monkeypatch):
             c.cookies.clear()
         one = c.get("/staff/reports", headers=who["Asha"]).json()["reports"][0]
         assert (one["text"], one["kind"], one["sourceTitle"][:8]) == (FORM["text"], "newer", "Time use")
-        close = lambda name, **over: c.post(f"/staff/reports/{one['id']}/close", json={"reason": "already known", **over}, headers=who[name]).status_code  # noqa: E731
+        close = lambda name, **over: c.post(f"/staff/reports/{one['id']}/close", json={"reason": "already known", **over}, headers=who[name]).status_code
         assert close("Asha") == 403 and close("Bela", reason="") == 422 and close("Bela") == 200 and close("Bela") == 409
         assert c.get("/staff/reports", headers=who["Asha"]).json()["reports"] == []
     assert (reports(db)[0]["state"], reports(db)[0]["closed_by"]) == ("closed", "Bela")

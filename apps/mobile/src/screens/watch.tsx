@@ -88,7 +88,7 @@ export function SourceList({ id, listing, madeUp }: { id: string; listing: Listi
     <Card id={id} title={t(madeUp ? 'demo.madeUp' : 'watch.sources')}>
       {!madeUp && <Body>{t('watch.sourcesText')}</Body>}
       {listing.directory.sources.map((s: DirectorySource) => { const state = watchState(s, listing.expires, now); return (
-        <Fragment key={s.id}><Strong>{`${s.title} · ${s.publisher}`}</Strong><Status id={`source-${s.id}`} sign={SIGN[state]} words={t(`watch.state.${state}`)} /><Times good={s.lastSuccess} failed={s.lastFailure} next={s.nextTry} state={state} />{!madeUp && <StatusLabel source={s.id} title={s.title} />}</Fragment>
+        <Fragment key={s.id}><Strong>{`${s.title} · ${s.publisher}`}</Strong><Status id={`source-${s.id}`} sign={SIGN[state]} words={t(`watch.state.${state}`)} /><Times good={s.lastSuccess} failed={s.lastFailure} next={s.nextTry} state={state} />{!madeUp && <StatusLabel key={listing.expires} source={s.id} title={s.title} />}</Fragment>
       ); })}
     </Card>
   );

@@ -1,6 +1,6 @@
 # UnfoldIt Phase 12: expansion
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in one session. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in one session. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A saved paper can be asked one question and shows its dates in order. A public source can be shared as a link or QR label that says nothing about the user. The app can take in more languages, but only after a speaker has approved them. Google Drive and read-only assistant access are built against stand-ins and stay off.
 
@@ -83,22 +83,22 @@ Formats for a question: a photographed, scanned or PDF paper that is saved as a 
 
 **Produces:** `askPaper(view: DocumentView, pages: readonly ReadPage[], question: string): PaperAnswer`, with `PaperAnswer = { kind: 'answer'; passages: PaperPassage[]; complete: boolean } | { kind: 'not-verified'; near: PaperPassage[]; unread: LineRef | null } | { kind: 'not-found'; near: PaperPassage[] } | { kind: 'unclear'; why: 'empty' | 'too-long' | 'no-words' }` and `PaperPassage = { block: string; best: LineRef; lines: LineRef[]; quote: string; how: 'found' | 'explained'; explanation: Explained | null; doubtful: boolean }`.
 
-- [ ] Failing tests: a date question cites the line with the date; the hostel fee is not answered with the admission fee; "not refundable" keeps its "not"; an exception stays with its rule; an unread line, a gap or a missing page turns "not found" into "not verified"; a fully read paper gives "not found"; an uncertain line is marked doubtful; a Hindi question on a Hindi paper; several last dates are all shown; an order written in the paper changes nothing; empty, 301 characters and "what is the" are unclear; every cited line exists on a page.
-- [ ] Build it. Run `node --test packages/core/test/ask.test.ts`. Commit.
+- [x] Failing tests: a date question cites the line with the date; the hostel fee is not answered with the admission fee; "not refundable" keeps its "not"; an exception stays with its rule; an unread line, a gap or a missing page turns "not found" into "not verified"; a fully read paper gives "not found"; an uncertain line is marked doubtful; a Hindi question on a Hindi paper; several last dates are all shown; an order written in the paper changes nothing; empty, 301 characters and "what is the" are unclear; every cited line exists on a page.
+- [x] Build it. Run `node --test packages/core/test/ask.test.ts`. Commit.
 
 ### Task 2: Dates in order
 **Files:** create `packages/core/src/date-line.ts`, `packages/core/test/date-line.test.ts`; change `packages/core/src/index.ts`.
 
 **Produces:** `dateLine(input: { claims: readonly ReadClaim[]; findings: readonly Finding[]; steps: readonly PlanStep[]; facts: Readonly<Record<string, CivilDate>>; today: CivilDate }): { rows: DateRow[]; unread: LineRef[] }`, `DateRow = { date: CivilDate; kind: 'paper' | 'official' | 'start' | 'own' | 'today'; words: string | null; step: Pick<PlanStep, 'key' | 'params'> | null; line: LineRef | null; days: number; space: 0 | 1 | 2 | 3; doubt: boolean }`.
 
-- [ ] Failing tests: sorted, with today in its place; days across a leap day and a year; official, latest start and own day of a step are three rows; a moved target never changes the official row; a date with the wrong weekday is marked; an unread date is listed apart and never placed; the same date in the same line only once; nothing to show gives only today.
-- [ ] Build it. Commit.
+- [x] Failing tests: sorted, with today in its place; days across a leap day and a year; official, latest start and own day of a step are three rows; a moved target never changes the official row; a date with the wrong weekday is marked; an unread date is listed apart and never placed; the same date in the same line only once; nothing to show gives only today.
+- [x] Build it. Commit.
 
 ### Task 3: The screens
 **Files:** create `apps/mobile/src/screens/ask.tsx`, `apps/mobile/src/screens/dates.tsx`, `apps/mobile/src/i18n/phase12.ts`, `apps/mobile/test/ask-words.test.ts`; change `i18n/index.ts`, `screens/document.tsx`, `screens/plan.tsx`, `test/i18n.test.ts`.
 
-- [ ] Failing tests: the exact sentence above; "not", "only" and "may not" kept in Hindi; every row of the date line has a sentence for the screen reader and the table shows the same rows as the line.
-- [ ] Build: the question card on the Answer tab, an answer opens the page at its line; the date line on the Plan tab with a table beside it. Types. Commit.
+- [x] Failing tests: the exact sentence above; "not", "only" and "may not" kept in Hindi; every row of the date line has a sentence for the screen reader and the table shows the same rows as the line.
+- [x] Build: the question card on the Answer tab, an answer opens the page at its line; the date line on the Plan tab with a table beside it. Types. Commit.
 
 ## 12b · Public status
 
@@ -107,8 +107,8 @@ Formats for a question: a photographed, scanned or PDF paper that is saved as a 
 
 **Produces:** `recordId(source, version, hash: Hash): Promise<string>`, `statusUrl(host, id): string | null`, `publicStatus(input: { source: DirectorySource; version: string; events: readonly StatusEvent[]; expires: string; now: string; complete: boolean }): PublicStatus` with `standing: 'no-change-known' | 'changed' | 'newer-edition' | 'withdrawn' | 'unknown-version'`, `check: WatchState`, `affected: string[]`, `changedOn`, `version`, `lastSuccess`, `validUntil`, `complete`; `qrCode(text: string): boolean[][]`.
 
-- [ ] Failing tests: the shared cases (also run by the server, Task 5); a made-up or unsafe host gives no address; the address holds nothing but host and number; the QR code equals the fixed squares made by an independent writer for versions 1 to 10.
-- [ ] Build it. Read the codes back with an independent reader outside the repository. Commit.
+- [x] Failing tests: the shared cases (also run by the server, Task 5); a made-up or unsafe host gives no address; the address holds nothing but host and number; the QR code equals the fixed squares made by an independent writer for versions 1 to 10.
+- [x] Build it. Read the codes back with an independent reader outside the repository. Commit.
 
 ### Task 5: The page, the offline copy and reports
 **Files:** create `services/api/app/status.py`, `services/api/tests/test_status.py`; change `app/db.py` (table `report`), `app/main.py`, `app/staff.py`, `tests/test_public.py`, `services/review/public/review.js`.
@@ -121,14 +121,14 @@ Formats for a question: a photographed, scanned or PDF paper that is saved as a 
 | `POST /s/{record}/report` | First shows what would be sent, then opens a review |
 | `GET /staff/reports`, `POST /staff/reports/{id}/close` | Staff only, on this PC |
 
-- [ ] Failing tests: the shared cases; unknown record 404 with a plain sentence; `?approve=1` and every other unknown word refused; page, copy and JSON hold no word of a private table; the page says that the label is from UnfoldIt and not from the issuer; expiry; report preview, removal, limits, another site's form refused, HTML as text; no event, proposal or release changes after a report; only a reviewer closes one, with a reason.
-- [ ] Build it. All server tests. Commit.
+- [x] Failing tests: the shared cases; unknown record 404 with a plain sentence; `?approve=1` and every other unknown word refused; page, copy and JSON hold no word of a private table; the page says that the label is from UnfoldIt and not from the issuer; expiry; report preview, removal, limits, another site's form refused, HTML as text; no event, proposal or release changes after a report; only a reviewer closes one, with a reason.
+- [x] Build it. All server tests. Commit.
 
 ### Task 6: Sharing it from the app
 **Files:** create `apps/mobile/src/status-core.ts`, `apps/mobile/src/screens/status.tsx`, `apps/mobile/test/status.test.ts`; change `screens/watch.tsx`, `scripts/build-apk.sh`.
 
-- [ ] Failing tests: no host, no label; two phones with different cases make the same address; a stale list is shown as stale; made-up sources get no label.
-- [ ] Build: status, QR code, the address as text, "Share the link" through Android's own window. Types, bundle check. Commit.
+- [x] Failing tests: no host, no label; two phones with different cases make the same address; a stale list is shown as stale; made-up sources get no label.
+- [x] Build: status, QR code, the address as text, "Share the link" through Android's own window. Types, bundle check. Commit.
 
 ## 12c · Languages
 
@@ -137,33 +137,40 @@ Formats for a question: a photographed, scanned or PDF paper that is saved as a 
 
 **Produces:** `offeredLanguages(testApp: boolean, reviews: readonly LanguageReview[]): Offer[]`, `LanguageReview = { language; reviewer; on; words: string; speech: 'approved' | 'not-offered' }`, where `words` is the digest of the exact sentences the person saw.
 
-- [ ] Failing tests: Gujarati is offered to nobody without a review; a review is worthless after one changed word or with one sentence missing; the self-test app shows it as a draft; drafted sentences keep values, numbers and ordinary digits; what is not drafted is English, never blank; a public note falls back to English; a Gujarati line from a scan is unread; typed Gujarati digits become the right figure.
-- [ ] Build it. Run the OCR trial on the PC with made-up pages and record the result. It does not open the gate by itself, because no real scan was read. Commit.
+- [x] Failing tests: Gujarati is offered to nobody without a review; a review is worthless after one changed word or with one sentence missing; the self-test app shows it as a draft; drafted sentences keep values, numbers and ordinary digits; what is not drafted is English, never blank; a public note falls back to English; a Gujarati line from a scan is unread; typed Gujarati digits become the right figure.
+- [x] Build it. Run the OCR trial on the PC with made-up pages and record the result. It does not open the gate by itself, because no real scan was read. Commit.
 
 ## 12d · Drive and assistants
 
 ### Task 8: Drive, against a stand-in
-**Files:** create `apps/mobile/src/drive-core.ts`, `apps/mobile/src/drive.ts`, `apps/mobile/test/fake-drive.ts`, `apps/mobile/test/drive.test.ts`; change `scripts/check-public.mjs`.
+**Files:** create `apps/mobile/src/drive-core.ts`, `apps/mobile/test/fake-drive.ts`, `apps/mobile/test/drive.test.ts`; change `scripts/check-public.mjs`.
 
 **Produces:** `class Drive { connect(); look(); fetch(id); disconnect(); state() }` over `DriveDoor` (Google's sign-in window, `null` in every build today), `Http` and `Keep`.
 
-- [ ] Failing tests: only `drive.file` is accepted, a wider grant is given back; only the picked files are known; access that ended asks for a new sign-in and keeps the copies; a moved file is followed by its number, a renamed one asks, a deleted, trashed or closed one is named; a lost place in the change list leads to a full check; busy means later; a different digest is refused; after disconnecting no request is made, also when Google cannot be reached, and a late answer is dropped; the token is never stored; only `www.googleapis.com` is asked.
-- [ ] Build it. The bundle check proves that no build can start it. Commit.
+- [x] Failing tests: only `drive.file` is accepted, a wider grant is given back; only the picked files are known; access that ended asks for a new sign-in and keeps the copies; a moved file is followed by its number, a renamed one asks, a deleted, trashed or closed one is named; a lost place in the change list leads to a full check; busy means later; a different digest is refused; after disconnecting no request is made, also when Google cannot be reached, and a late answer is dropped; the token is never stored; only `www.googleapis.com` is asked.
+- [x] Build it. The bundle check proves that no build can start it. Commit.
 
 ### Task 9: Read-only assistant access
 **Files:** create `services/api/app/assistant.py`, `services/api/app/assistant_main.py`, `services/api/tests/test_assistant.py`; change `serve.py`.
 
 **Tools:** `find_sources`, `source_status`, `list_updates`, `read_update`. All read only, public list only.
 
-- [ ] Failing tests: discover, list and call in both forms of the protocol; wrong version, header, method, tool and argument; another site's page refused; no made-up record; no write possible on its database connection; the module knows nothing of backups, speech or staff; not started without `--assistant`, and not on the public port.
-- [ ] Build it. Try it with the official MCP client outside the repository. Commit.
+- [x] Failing tests: discover, list and call in both forms of the protocol; wrong version, header, method, tool and argument; another site's page refused; no made-up record; no write possible on its database connection; the module knows nothing of backups, speech or staff; not started without `--assistant`, and not on the public port.
+- [x] Build it. Try it with the official MCP client outside the repository. Commit.
 
 ### Task 10: The whole phase
 **Files:** create `docs/signoff/phase-12.md`; change `docs/DEVELOPMENT_PLAN.md` (one line of status), chapter 13 (two routes).
 
-- [ ] Every suite, types, bundles, Two Year Test, Phase 7 server test. One review of the whole branch, fixes, everything again.
-- [ ] Sign-off with three lists: tested here, built but not tested, not built. The phone checks of this phase and those still open from earlier ones.
-- [ ] Read `main` again, merge, run everything on the merge, push.
+- [x] Every suite, types, bundles, Two Year Test, Phase 7 server test. One review of the whole branch, fixes, everything again.
+- [x] Sign-off with three lists: tested here, built but not tested, not built. The phone checks of this phase and those still open from earlier ones.
+- [x] Read `main` again, merge, run everything on the merge, push.
+
+## What came out differently
+
+- Drive has no `drive.ts` and no screen. Nothing in the app imports it, so it is in no build. A screen that nobody can open could not be tried.
+- Chapter 13 and 15 of the specification are archived with a digest and were not changed. The new addresses are listed in the sign-off instead.
+- A label ignores the words that other apps hang on to a shared link (`fbclid`, `utm_…`). Every other unknown word is still refused.
+- A public label is offered in the list of sources, not on a paper, so sharing one cannot hint at what is saved.
 
 ## Not in this phase
 

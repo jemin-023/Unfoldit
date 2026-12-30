@@ -157,9 +157,12 @@ def _facts(lang: str, s: dict) -> str:
             f'<p>{w["check." + s["check"]]}.</p>{"" if s["complete"] else "<p>" + w["incomplete"] + "</p>"}<dl>{lines}</dl><p>{w["by"].format(publisher=escape(s["publisher"]))} {w["limits"]}</p>')
 
 
+_TRAIL = re.compile(r"utm_[a-z]+|fbclid|gclid|igsh|igshid|mibextid|si")
+
+
 def _language(request: Request) -> str | None:
-    """Only a language can be asked for. Every other word in the address is refused, so a label can never be made to do something."""
-    asked = request.query_params.multi_items()
+    """Only a language can be asked for. Every other word in the address is refused, so a label can never be made to do something. What other apps hang on to a shared link is ignored."""
+    asked = [(k, v) for k, v in request.query_params.multi_items() if not _TRAIL.fullmatch(k)]
     return "en" if not asked else asked[0][1] if len(asked) == 1 and asked[0][0] == "lang" and asked[0][1] in WORDS else None
 
 

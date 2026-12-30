@@ -25,7 +25,7 @@ export function DatesCard({ view, steps, facts, open }: { view: Pick<DocumentVie
             {how === 'table' ? (
               <><Text style={s.cell}>{x.when}</Text><Text style={s.cell}>{[x.what, x.doubt].filter(Boolean).join(' ')}</Text><Text style={s.cell}>{x.how}</Text></>
             ) : (
-              <><Text style={s.sign}>{now ? '●' : r.days < 0 ? '✓' : '○'}</Text><View style={s.fill}><Text style={s.strong}>{now ? x.when : `${x.when} · ${x.how}`}</Text><Text style={s.soft}>{x.what}</Text>{x.doubt && <Text style={s.warn}>{`! ${x.doubt}`}</Text>}</View></>
+              <><Text style={s.sign}>{now ? '●' : r.days < 0 ? '–' : '○'}</Text><View style={s.fill}><Text style={s.strong}>{now ? x.when : `${x.when} · ${x.how}`}</Text><Text style={s.soft}>{x.what}</Text>{x.doubt && <Text style={s.warn}>{`! ${x.doubt}`}</Text>}</View></>
             )}
           </Pressable>
         );
