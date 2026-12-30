@@ -130,7 +130,7 @@ test('the request is the same whatever cases there are', async () => {
   await a.vault.createCase(own('secret', 'SECRETWORD 62%')); await b.vault.createCase(newDuCase('d', 'DU', 'check', false)); await b.vault.createCase(own('e'));
   for (const w of [a, b]) { await w.updates.check(); await w.updates.review(w.vault); await w.updates.check(); }
   assert.deepEqual(a.asked, b.asked);
-  assert.deepEqual(a.asked, ['/v1/bundles/public-1/events?after=0&limit=20', '/v1/releases/ons-tus-2024.2024-11-21', '/v1/bundles/public-1/events?after=1&limit=20']);
+  assert.deepEqual(a.asked, ['/v1/bundles/public-1/manifest', '/v1/bundles/public-1/events?after=0&limit=20', a.asked[2], '/v1/releases/ons-tus-2024.2024-11-21', '/v1/bundles/public-1/manifest']);
 });
 const bent = (page: (p: { bundle: string; events: Record<string, unknown>[]; next: number }) => void, release: (t: string) => string = (t) => t): Get => async (path) => { const text = await packagedGet(path); if (!path.includes('/bundles/')) return release(text); const p = JSON.parse(text) as Parameters<typeof page>[0]; page(p); return JSON.stringify(p); };
 test('a bad page is refused whole, and the number does not move', async () => {
@@ -185,7 +185,7 @@ async function withDocumentLinking<T>(updates: Updates, work: () => Promise<T>, 
   try { return await work(); } finally { updates.documentLinker = null; }
 }
 /** The app started again: nothing in memory, no network, the same two databases. */
-const restarted = (w: Awaited<ReturnType<typeof world>>) => ({ updates: new Updates({ get: async () => { throw new Error('no download after a restart'); }, digest, now: w.clock.now, publicDb: async () => w.pub }), vault: new Vault(w.db, w.clock.now) });
+const restarted = (w: Awaited<ReturnType<typeof world>>) => ({ updates: new Updates({ get: async () => { throw new Error('no download after a restart'); }, digest, verify: async () => false, now: w.clock.now, publicDb: async () => w.pub }), vault: new Vault(w.db, w.clock.now) });
 test('an update that comes before linking exists is not used up', async () => {
   const w = await world(), calls: string[] = [];
   await w.vault.createCase(aPaper('paper')); await w.vault.createCase(own('mine'));

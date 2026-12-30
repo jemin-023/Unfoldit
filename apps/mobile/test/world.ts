@@ -5,16 +5,30 @@ import { join } from 'node:path';
 import type { DraftView, DuView } from '@unfoldit/core';
 import { Connection, PUBLIC_STEPS, VAULT_STEPS, Vault, migrate, prepareVault, type Param } from '@unfoldit/store';
 import { nodeRaw, openVault, type Broken } from '../../../packages/store/test/node-db.ts';
+import { chainOf, readPage, type FeedEvent } from '@unfoldit/core';
+import feed from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { Updates, packagedGet, type Get } from '../src/updates-core.ts';
 
 export const digest = async (text: string) => ({ sha256: createHash('sha256').update(text).digest('hex'), bytes: Buffer.byteLength(text) });
 export const SUP = 'ons-tus-2024/staff-management/supervisors', OLD = `${SUP}@2024-10-21`, NEW = `${SUP}@2024-11-21`;
+export const DIRECTORY = { schema: 1 as const, made: '2026-12-30T09:00:00Z', sources: (JSON.parse(readFileSync(join(import.meta.dirname, '../../../services/api/registry.json'), 'utf8')) as { id: string; url: string; about: object }[]).map((s) => ({ id: s.id, url: s.url, ...s.about, state: 'ok', lastSuccess: '2026-12-30T08:00:00Z', lastFailure: null, nextTry: '2026-12-30T14:00:00Z' })) };
+/** Signs what the given publisher sends, as the real one does. The signature is only the word "signed" and a digest; the real one has its own tests. */
+export const signed = (get: Get, more: { over?: object; key?: string; directory?: object } = {}): Get => async (path) => {
+  const directory = JSON.stringify(more.directory ?? DIRECTORY), bundle = /^\/v1\/bundles\/([a-z0-9-]+)\/manifest$/.exec(path)?.[1];
+  if (path.startsWith('/v1/directories/')) return directory;
+  if (!bundle) return get(path);
+  const all = new Map<number, FeedEvent>((feed.bundles[bundle as 'demo-1'] as FeedEvent[]).map((e) => [e.seq, e]));
+  for (const e of readPage(await get(`/v1/bundles/${bundle}/events?after=0&limit=20`))?.events ?? []) all.set(e.seq, e);
+  const events = [...all.values()].sort((a, b) => a.seq - b.seq), text = JSON.stringify({ schema: 1, bundle, seq: events.length, chain: await chainOf(events, async (t) => (await digest(t)).sha256), directory: (await digest(directory)).sha256, made: '2026-12-30T09:00:00Z', expires: '2027-01-06T09:00:00Z', revokedKeys: [], ...more.over });
+  return JSON.stringify({ text, signature: `signed ${(await digest(text)).sha256}`, key: more.key ?? 'k1' });
+};
+export const verify = async (key: string, text: string, signature: string) => ['k1', 'k2'].includes(key) && signature === `signed ${(await digest(text)).sha256}`;
 export async function world(get: Get = packagedGet, broken: Broken = {}) {
   const pub = new Connection(nodeRaw()); await migrate(pub, PUBLIC_STEPS);
   let at = new Date('2026-12-30T10:00:00Z');
   const clock = { now: () => at, set: (iso: string) => { at = new Date(iso); } };
-  const { vault, db } = await openVault(':memory:', broken, clock.now), asked: string[] = [];
-  const updates = new Updates({ get: (p) => { asked.push(p); return get(p); }, digest, now: clock.now, publicDb: async () => pub });
+  const { vault, db } = await openVault(':memory:', broken, clock.now), asked: string[] = [], sign = signed(get);
+  const updates = new Updates({ get: (p) => { asked.push(p); return sign(p); }, digest, verify, now: clock.now, publicDb: async () => pub });
   return { vault, db, pub, updates, asked, clock, get: async (id: string) => (await vault.openCase(id))! };
 }
 /** A vault as Phase 2 left it, opened by the app of today. */

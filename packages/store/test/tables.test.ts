@@ -118,7 +118,7 @@ test('the document step only adds, and never rebuilds a table', () => {
   assert.doesNotMatch(sql, /\bDROP\b|\bRENAME\b|\bUPDATE\b|\bDELETE FROM\b|\bINSERT INTO (?!file_removal)/i);
   for (const s of DOCUMENT_STEP) assert.match(s, /^(ALTER TABLE \w+ ADD COLUMN|CREATE (TABLE|INDEX|TRIGGER|UNIQUE INDEX))\b/, s);
   for (const s of DOCUMENT_STEP.filter((x) => /REFERENCES/.test(x) && /ADD COLUMN/.test(x))) assert.doesNotMatch(s, /NOT NULL|DEFAULT [^N]/, 'a new reference needs a NULL default');
-  assert.equal(VAULT_STEPS.at(-1), DOCUMENT_STEP, 'it is the last step, and does not depend on its number');
+  assert.ok(VAULT_STEPS.includes(DOCUMENT_STEP), 'it does not depend on its number');
 });
 test('a Phase 2 vault keeps every row of every old column, and its cases open as text', async () => {
   const { db, vault } = await phase2(before), was = await snapshot(db);

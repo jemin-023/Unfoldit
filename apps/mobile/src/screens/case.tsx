@@ -17,6 +17,7 @@ import { DocumentCase } from './document';
 import { useTitle } from './home';
 import { Office } from './office';
 import { BackButton, LEVEL_SIGN, PageCards } from './page';
+import { WatchCard } from './watch';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
@@ -92,6 +93,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
       {!old && tab === 'answer' && (
         <>
+          {!c.scenarioId && <WatchCard c={c} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
           {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}

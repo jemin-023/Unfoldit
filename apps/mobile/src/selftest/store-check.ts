@@ -124,7 +124,7 @@ export async function openSample(assetId: number): Promise<string> {
     same([(await vault.listCases()).map((x) => x.id).sort(), c?.revision, c?.pinned, text?.links.map((l) => l.status), (await vault.search('वापस')).map((x) => x.id), (await db.all('SELECT id FROM deletion')).length, (await db.all('SELECT id FROM receipt')).length], [['sample-covered', 'sample-du', 'sample-ons', 'sample-text'], 3, true, ['confirmed', 'not-sure'], ['sample-text'], 1, 1], 'sample');
     // Upgraded to today's tables. The packaged update goes through the same checks and reaches each case once.
     await remove(PUBLIC_FILE_TEST);
-    const updates = new Updates({ get: packagedGet, digest: (t) => native.digestText(t), now: () => new Date(), publicDb: () => openPublic(PUBLIC_FILE_TEST) });
+    const updates = new Updates({ get: packagedGet, verify: async () => false, digest: (t) => native.digestText(t), now: () => new Date(), publicDb: () => openPublic(PUBLIC_FILE_TEST) });
     try {
       same(await updates.check(), { ok: true, added: 1 }, 'check'); await updates.review(vault); same(await updates.review(vault), 0, 'second review');
       const count = async (id: string) => { const v = ((await vault.openCase(id))!.evaluation as SavedEvaluation).result as DraftView; return ['change', 'refresh', 'keep', 'ask', 'untouched'].map((a) => v.effects.filter((e) => e.action === a).length); };

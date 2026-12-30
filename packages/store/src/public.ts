@@ -1,5 +1,5 @@
 /** Public sources and updates, the same for every user. This is all that may be touched while the app is locked. */
-import type { CheckedPage, FeedEvent, FeedRelease } from '@unfoldit/core';
+import type { CheckedPage, FeedEvent, FeedRelease, Manifest } from '@unfoldit/core';
 import type { Db } from './db.ts';
 
 export interface Release { sourceId: string; version: string; title: string; issuer: string; issued: string; observed: string; digest: string; status: 'current' | 'replaced' | 'withdrawn' | 'synthetic'; body: string }
@@ -55,4 +55,17 @@ export async function keepPage(db: Db, page: Extract<CheckedPage, { ok: true }>,
 /** A check that did not work. The number and the last good check stay. */
 export async function noteFailure(db: Db, bundle: string, problem: string, at: string): Promise<void> {
   await db.run('INSERT INTO feed_cursor (bundle, seq, failed_at, problem) VALUES (?,0,?,?) ON CONFLICT (bundle) DO UPDATE SET failed_at = excluded.failed_at, problem = excluded.problem', bundle, at, problem);
+}
+
+export interface KeptManifest { seq: number; made: string; expires: string; directoryDigest: string; directory: string }
+export async function manifestOf(db: Db, bundle: string): Promise<KeptManifest | null> {
+  return (await db.all<KeptManifest & Record<string, never>>('SELECT seq, made, expires, directory_digest AS directoryDigest, directory FROM feed_manifest WHERE bundle = ?', bundle))[0] ?? null;
+}
+export async function withdrawnKeys(db: Db): Promise<string[]> { return (await db.all<{ key: string }>('SELECT key FROM withdrawn_key ORDER BY key')).map((r) => r.key); }
+/** Only after everything the list promises was kept. */
+export async function keepManifest(db: Db, m: Manifest, directory: string, at: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    for (const key of m.revokedKeys) await tx.run('INSERT INTO withdrawn_key (key, since) VALUES (?,?) ON CONFLICT DO NOTHING', key, at);
+    await tx.run('INSERT INTO feed_manifest (bundle, seq, made, expires, directory_digest, directory, kept_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT (bundle) DO UPDATE SET seq = excluded.seq, made = excluded.made, expires = excluded.expires, directory_digest = excluded.directory_digest, directory = excluded.directory, kept_at = excluded.kept_at', m.bundle, m.seq, m.made, m.expires, m.directory, directory, at);
+  });
 }

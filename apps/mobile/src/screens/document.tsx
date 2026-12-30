@@ -13,6 +13,7 @@ import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { useTitle } from './home';
 import { BackButton, LEVEL_SIGN } from './page';
+import { WatchCard } from './watch';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
 
@@ -261,6 +262,7 @@ export function DocumentCase({
 
           {live && (
             <>
+              <WatchCard c={c} />
               <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await reload(); })} />
               {sure ? (
                 <Card tone="errorCard">

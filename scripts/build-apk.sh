@@ -11,6 +11,9 @@ free_gb=$(df -BG --output=avail "$repo" | tail -n 1 | tr -dc 0-9); echo "free: $
 [ "$free_gb" -ge 4 ] || { echo "Less than 4 GB free" >&2; exit 1; }
 build_id="${BUILD_ID:-$(git -C "$repo" rev-parse --short=10 HEAD)-$(date +%Y%m%d%H%M)}"
 if [ "$variant" = debug ]; then type=Debug; else type=Release; [ -f "$UNFOLDIT_SIGNING" ] || { echo "Signing file missing (set UNFOLDIT_SIGNING)" >&2; exit 1; }; fi
+# Where the app asks for public updates: the USB cable, or an https address without a path.
+feed_host="${UNFOLDIT_FEED_HOST:-http://127.0.0.1:8765}"
+[[ "$feed_host" = http://127.0.0.1:8765 || "$feed_host" =~ ^https://[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || { echo "UNFOLDIT_FEED_HOST must be https://name" >&2; exit 2; }
 export EXPO_PUBLIC_BUILD_ID="$build_id"  # stamped into the JavaScript, and compared with the app's own build ID
 if [ "$variant" = selftest ]; then export UNFOLDIT_SELFTEST=1; else export UNFOLDIT_SELFTEST=0; fi  # only the self-test app gets the test key and the sample vault
 [ -d "$repo/apps/mobile/android" ] || { echo "No android folder: run scripts/install.sh first" >&2; exit 1; }
@@ -18,7 +21,7 @@ tasks=(":app:assemble$type"); [ "$clean" = --clean ] && tasks=(clean "${tasks[@]
 log="$UNFOLDIT_TOOLS/temp/build-$variant.log"
 xmx="${UNFOLDIT_GRADLE_XMX:-3g}"
 cd "$repo/apps/mobile/android"
-if ! ./gradlew "${tasks[@]}" -Punfoldit.variant="$variant" -Punfoldit.buildId="$build_id" --console=plain --no-daemon \
+if ! ./gradlew "${tasks[@]}" -Punfoldit.variant="$variant" -Punfoldit.buildId="$build_id" -Punfoldit.feedHost="$feed_host" --console=plain --no-daemon \
     --max-workers="${UNFOLDIT_GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx$xmx -XX:MaxMetaspaceSize=768m" "-Pkotlin.daemon.jvmargs=-Xmx1g" > "$log" 2>&1; then
   grep -E -A6 '^e: |What went wrong|FAILED' "$log" | tail -n 30 || true
   echo "Build failed. Full log: $log" >&2; exit 1
@@ -26,5 +29,5 @@ fi
 mkdir -p "$repo/build-output"; lower=$(echo "$type" | tr A-Z a-z)
 apk="$repo/build-output/unfoldit-$variant.apk"
 cp "$repo/apps/mobile/android/app/build/outputs/apk/$lower/app-$lower.apk" "$apk"
-echo "APK: $apk"; echo "Build ID: $build_id"; echo "SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"; echo "Size: $(du -m "$apk" | cut -f1) MB"
+echo "APK: $apk"; echo "Build ID: $build_id"; echo "Updates from: $feed_host"; echo "SHA-256: $(sha256sum "$apk" | cut -d' ' -f1)"; echo "Size: $(du -m "$apk" | cut -f1) MB"
 echo "free: $(df -BG --output=avail "$repo" | tail -n 1 | tr -dc 0-9) GB"

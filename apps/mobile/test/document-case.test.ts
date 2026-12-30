@@ -264,7 +264,7 @@ test('text and office paths refuse a document case loudly', async () => {
     const updates = new Updates({
       get: async () => '',
       digest: async () => ({ sha256: '0'.repeat(64), bytes: 0 }),
-      now: () => new Date('2026-12-30T10:00:00Z'),
+      verify: async () => false, now: () => new Date('2026-12-30T10:00:00Z'),
       publicDb: async () => { throw new Error('unused'); },
     });
 

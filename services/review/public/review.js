@@ -6,6 +6,7 @@ function make(tag, props = {}, ...inside) {
   e.append(...inside.filter((x) => x !== null && x !== undefined));
   return e;
 }
+const fill = (id, ...inside) => $(id).replaceChildren(...inside.filter((x) => x !== null && x !== undefined));
 const day = (t) => (t ? new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'never');
 const KINDS = { 'page-changed': 'The page changed', 'file-changed': 'The file changed at the same address', 'new-file': 'A new file', 'no-longer-listed': 'No longer in the list' };
 let me = null;
@@ -24,7 +25,7 @@ const good = (text) => { $('message').textContent = text; $('message').className
 async function list() {
   const d = await ask('/staff/proposals');
   me = d.me;
-  $('me').replaceChildren(`${me.name} (${me.roles.join(', ')}) `, make('button', { className: 'plain', on: ['click', run(async () => { await ask('/staff/session', undefined, 'DELETE'); show('sign-in'); $('me').textContent = ''; })] }, 'Sign out'));
+  $('me').replaceChildren(`${me.name} (${me.roles.join(', ')}) `, make('button', { className: 'plain', on: ['click', run(async () => { await ask('/staff/session', undefined, 'DELETE'); show('sign-in'); $('me').textContent = ''; fill('list'); fill('one'); })] }, 'Sign out'));
   $('list').replaceChildren(
     make('h2', {}, d.proposals.length ? `Waiting: ${d.proposals.length}` : 'Nothing is waiting'),
     ...d.proposals.map((p) => make('article', {},
@@ -40,7 +41,7 @@ async function list() {
 function side(title, v) {
   if (!v) return make('div', {}, make('h2', {}, title), make('p', {}, 'None'));
   const at = `/staff/blobs/${v.sha256}`, pdf = v.type.startsWith('application/pdf');
-  return make('div', {}, make('h2', {}, title), make('p', {}, `First seen ${day(v.firstSeen)}. ${v.published ? `The page says ${v.published}. ` : 'No date found on it. '}${v.size.toLocaleString('en-GB')} bytes. `, make('a', { href: at, target: '_blank', rel: 'noreferrer' }, 'Open the kept copy')), pdf ? make('iframe', { src: at, title }) : null);
+  return make('div', {}, make('h2', {}, title), make('p', {}, `First seen ${day(v.firstSeen)}. ${v.published ? `The page says ${v.published}. ` : 'No date found on it. '}${v.size.toLocaleString('en-GB')} bytes. `, make('a', { href: at, target: '_blank', rel: 'noreferrer' }, 'Open the kept copy')), pdf ? make('iframe', { src: `${at}#toolbar=0&navpanes=0&view=FitH`, title }) : null);
 }
 const field = (name, label, props = {}, tag = 'input') => make('label', {}, label, make(tag, { name, ...props }));
 
@@ -65,7 +66,7 @@ async function one(id) {
   const fit = () => { for (const g of groups) g.hidden = g.id !== `for-${type.value}`; };
   fit();
   const may = (role, ...states) => me.roles.includes(role) && states.includes(p.state);
-  $('one').replaceChildren(
+  fill('one', 
     make('button', { className: 'plain', on: ['click', run(list)] }, '‹ All proposals'),
     make('h2', {}, `${KINDS[p.kind]}: ${p.title || p.url}`), p.madeUp ? make('p', { className: 'warn' }, '! Made up. It reaches the demo only.') : null, p.overdue ? make('p', { className: 'warn' }, `! Overdue since ${day(p.due)}. Ask: ${p.standIn}`) : null,
     make('dl', { className: 'card' }, ...[['Address', p.url], ['Found', day(p.made)], ['State', p.state], ['Written by', p.author ?? 'nobody yet'], ['Approved by', p.reviewer ?? 'nobody yet']].flatMap(([a, b]) => [make('dt', {}, a), make('dd', {}, b)])),

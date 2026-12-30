@@ -42,7 +42,7 @@ export default function withUnfoldItAndroid(config: Config): Config {
     let t = c.modResults.contents;
     t = swap(t, '\nandroid {', VARIANTS);
     t = t.replace(/applicationId ['"]com\.unfoldit\.app['"]/, `applicationId "com.unfoldit.app.\${unfolditVariant}"
-        manifestPlaceholders += [appLabel: unfolditLabels[unfolditVariant], buildId: findProperty('unfoldit.buildId') ?: 'dev']
+        manifestPlaceholders += [appLabel: unfolditLabels[unfolditVariant], buildId: findProperty('unfoldit.buildId') ?: 'dev', feedHost: findProperty('unfoldit.feedHost') ?: 'http://127.0.0.1:8765']
 `);
     if (!t.includes('manifestPlaceholders += [appLabel')) throw new Error("Expo's Android template changed near applicationId");
     t = swap(t, 'signingConfigs {', `signingConfigs {
@@ -83,7 +83,7 @@ export default function withUnfoldItAndroid(config: Config): Config {
       'android:label': '${appLabel}', 'android:allowBackup': 'false', 'android:fullBackupContent': 'false',
       'android:dataExtractionRules': '@xml/unfoldit_data_extraction', 'android:networkSecurityConfig': '@xml/unfoldit_network',
     });
-    app['meta-data'] = [...(app['meta-data'] ?? []), { $: { 'android:name': 'com.unfoldit.BUILD_ID', 'android:value': '${buildId}' } }];
+    app['meta-data'] = [...(app['meta-data'] ?? []), { $: { 'android:name': 'com.unfoldit.BUILD_ID', 'android:value': '${buildId}' } }, { $: { 'android:name': 'com.unfoldit.FEED_HOST', 'android:value': '${feedHost}' } }];
     return c;
   });
   return withDangerousMod(config, ['android', (c) => {

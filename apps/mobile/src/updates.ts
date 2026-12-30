@@ -6,7 +6,7 @@ import { session } from './session';
 import { openPublic } from './store/expo-db';
 import { Updates } from './updates-core';
 
-export const updates = new Updates({ get: (path) => native.publicGet(path), digest: (text) => native.digestText(text), now: () => new Date(), publicDb: () => openPublic() });
+export const updates = new Updates({ get: (path) => native.publicGet(path), digest: (text) => native.digestText(text), verify: (key, text, signature) => native.verifyFeed(key, text, signature), now: () => new Date(), publicDb: () => openPublic() });
 export const assetDigest = (asset: string) => native.digestAsset(asset);
 
 /** Public notices only. This may run while the app is locked, because there is nothing of the user's in it. Only what is missing is added. */

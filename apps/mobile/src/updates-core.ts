@@ -2,16 +2,16 @@
  * Public updates and what they mean for the saved cases. Receiving is public work. Reviewing is private, needs the open vault,
  * and is tried again after every unlock until each case has taken in each update once.
  */
-import { DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, checkPage, readPage, type FeedProblem } from '@unfoldit/core';
-import { StoreError, cursor, keepPage, noteFailure, received, type Change, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
+import { DEMO_BUNDLE, MAX_RELEASE_BYTES, PAGE_LIMIT, PUBLIC_BUNDLE, chainOf, checkManifest, checkPage, readDirectory, readPage, type Directory, type FeedEvent, type FeedProblem, type ManifestProblem, type Verify } from '@unfoldit/core';
+import { StoreError, cursor, keepManifest, keepPage, manifestOf, noteFailure, received, withdrawnKeys, type Change, type Connection, type Cursor, type EventRecord, type OpenCase, type Vault } from '@unfoldit/store';
 import packaged from '@unfoldit/fixtures/feed/feed.json' with { type: 'json' };
 import { moveNotice } from './case/build.ts';
 import { takeIn } from './case/text.ts';
 
 export type Get = (path: string) => Promise<string>;
 export type Digest = (text: string) => Promise<{ sha256: string; bytes: number }>;
-export type CheckResult = { ok: true; added: number } | { ok: false; problem: 'unavailable' | 'changed-content' | FeedProblem };
-export interface Tools { get: Get; digest: Digest; now: () => Date; publicDb: () => Promise<Connection> }
+export type CheckResult = { ok: true; added: number } | { ok: false; problem: 'unavailable' | 'changed-content' | FeedProblem | ManifestProblem };
+export interface Tools { get: Get; digest: Digest; verify: Verify; now: () => Date; publicDb: () => Promise<Connection> }
 
 /** The files that come with the app, answered as the publisher would. They pass the same checks. */
 export const packagedGet: Get = async (path) => {
@@ -47,8 +47,58 @@ export class Updates {
   /** One at a time: keeping new updates, taking them into cases, and reserving a send never overlap. */
   alone<T>(work: () => Promise<T>): Promise<T> { const job = this.#last.then(work); this.#last = job.catch(() => undefined); return job; }
 
-  /** Asks for what is new since the last number. The request is the same whatever cases there are. */
-  async receive(bundle: string, get: Get = this.#tools.get): Promise<CheckResult> {
+  /** Asks for what is new since the last number. The request is the same whatever cases there are. Everything from outside the app must be signed. */
+  receive(bundle: string, get: Get = this.#tools.get): Promise<CheckResult> { return get === packagedGet ? this.#packaged(bundle) : this.#signed(bundle, get); }
+
+  /** First the signed list, then the updates it promises, all of them against its digest, then their contents. What was kept before stays, whatever goes wrong. */
+  async #signed(bundle: string, get: Get): Promise<CheckResult> {
+    const db = await this.db(), now = this.#tools.now().toISOString(), hash = async (t: string) => (await this.#tools.digest(t)).sha256;
+    const fail = async (problem: Exclude<CheckResult, { ok: true }>['problem']): Promise<CheckResult> => { await noteFailure(db, bundle, problem, now); return { ok: false, problem }; };
+    const at = (await cursor(db, bundle)).seq, last = await manifestOf(db, bundle), fresh: FeedEvent[] = [], pages: { after: number; events: FeedEvent[]; releases: Map<string, string> }[] = [];
+    let directory = last?.directory ?? '';
+    try {
+      const checked = await checkManifest({ body: await get(`/v1/bundles/${bundle}/manifest`), bundle, at: Math.max(at, last?.seq ?? 0), now, revoked: await withdrawnKeys(db), verify: this.#tools.verify });
+      if (!checked.ok) return await fail(checked.problem);
+      const m = checked.manifest;
+      if (last && Date.parse(m.made) < Date.parse(last.made)) return await fail('rollback'); // an older list that was sent again
+      while (at + fresh.length < m.seq) {
+        const after = at + fresh.length, page = readPage(await get(`/v1/bundles/${bundle}/events?after=${after}&limit=${PAGE_LIMIT}`));
+        if (!page) return await fail('schema');
+        if (page.bundle !== bundle || page.after !== after) return await fail('other-bundle');
+        // One that came out after this list was signed waits for the next list.
+        const events = page.events.filter((e) => e.seq <= m.seq);
+        if (!events.length || events.some((e, i) => e.seq !== after + i + 1)) return await fail('gap');
+        fresh.push(...events); pages.push({ after, events, releases: new Map() });
+      }
+      if ((await chainOf([...(await received(db, bundle)).map((e) => e.event), ...fresh], hash)) !== m.chain) return await fail('chain');
+      if (m.directory !== last?.directoryDigest) {
+        directory = await get(`/v1/directories/${m.directory}`);
+        if ((await hash(directory)) !== m.directory) return await fail('digest');
+      }
+      if (!readDirectory(directory)) return await fail('schema');
+      let added = 0;
+      for (const p of pages.length ? pages : [{ after: at, events: [], releases: new Map<string, string>() }]) {
+        for (const e of p.events) if (!p.releases.has(e.release)) p.releases.set(e.release, await get(`/v1/releases/${e.release}`));
+        const next = p.after + p.events.length, page = await checkPage({ bundle, after: p.after, page: JSON.stringify({ bundle, after: p.after, events: p.events, next, more: next < m.seq }), releases: p.releases, digest: this.#tools.digest });
+        if (!page.ok) return await fail(page.problem);
+        const kept = await this.alone(() => keepPage(db, page, now));
+        if (!kept.ok) return await fail(kept.problem);
+        added += kept.added;
+        if (kept.added) this.#changed();
+      }
+      await this.alone(() => keepManifest(db, m, directory, now));
+      return { ok: true, added };
+    } catch (e) { if (e instanceof StoreError) throw e; return fail('unavailable'); }
+  }
+  /** The public directory of the last good check, and until when it counts. */
+  async listing(bundle: string = PUBLIC_BUNDLE): Promise<{ directory: Directory; expires: string } | null> {
+    const m = await manifestOf(await this.db(), bundle), directory = m && readDirectory(m.directory);
+    return m && directory ? { directory, expires: m.expires } : null;
+  }
+
+  /** The files inside the app. The signature of the app covers them. */
+  async #packaged(bundle: string): Promise<CheckResult> {
+    const get = packagedGet;
     const db = await this.db(), stamp = () => this.#tools.now().toISOString();
     const fail = async (problem: Exclude<CheckResult, { ok: true }>['problem']): Promise<CheckResult> => { await noteFailure(db, bundle, problem, stamp()); return { ok: false, problem }; };
     let added = 0;

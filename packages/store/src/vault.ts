@@ -80,6 +80,7 @@ export interface OpenCase extends CaseRow { documents: SavedDocument[]; facts: S
 export type Filter = 'all' | 'attention' | 'examples' | 'mine';
 export type Saved = { ok: true; revision: number } | { ok: false; reason: 'conflict' | 'gone' };
 export interface UpdateLogRow { caseId: string; at: string; outcome: AppliedEvent['outcome']; event: FeedEvent; release: FeedRelease; title: string; kind: CaseKind; scenarioId: string | null; attention: number }
+export interface WatchRow { source: string; coverage: 'exact' | 'approximate'; chosenAt: string; stoppedAt: string | null }
 export interface Scenario { id: string; bundle: string; position: number }
 /** The question to the office as it stands, and everything that happened to it. What the user says and what the office says stay apart. */
 export interface OfficeState {
@@ -121,6 +122,19 @@ export class Vault {
   get closed() { return this.#db.closed; }
   close() { return this.#db.close(); }
   #stamp() { return this.#now().toISOString(); }
+
+  // Watching: a choice of the user for one saved paper. It is written here and nowhere else.
+
+  async watch(caseId: string, source: string, coverage: WatchRow['coverage']): Promise<void> {
+    await this.#db.run('INSERT INTO watch (case_id, source_id, coverage, chosen_at) VALUES (?,?,?,?) ON CONFLICT (case_id, source_id) DO UPDATE SET coverage = excluded.coverage, chosen_at = excluded.chosen_at, stopped_at = NULL', caseId, source, coverage, this.#stamp());
+  }
+  /** Also for a source the user says is not theirs. */
+  async stopWatch(caseId: string, source: string): Promise<void> {
+    await this.#db.run("INSERT INTO watch (case_id, source_id, coverage, chosen_at, stopped_at) VALUES (?,?,'approximate',?,?) ON CONFLICT (case_id, source_id) DO UPDATE SET stopped_at = excluded.stopped_at", caseId, source, this.#stamp(), this.#stamp());
+  }
+  async watches(caseId: string): Promise<WatchRow[]> {
+    return this.#db.all<WatchRow & Record<string, never>>('SELECT source_id AS source, coverage, chosen_at AS chosenAt, stopped_at AS stoppedAt FROM watch WHERE case_id = ? ORDER BY chosen_at, source_id', caseId);
+  }
 
   // Cases
 

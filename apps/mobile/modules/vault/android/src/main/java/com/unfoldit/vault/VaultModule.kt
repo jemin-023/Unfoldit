@@ -122,7 +122,8 @@ class VaultModule : Module() {
     }
 
     /** One public update or release. The address is fixed here and cannot be changed from outside. */
-    AsyncFunction("publicGet") Coroutine { path: String -> withContext(Dispatchers.IO) { PublicFeed.get(path) } }
+    AsyncFunction("publicGet") Coroutine { path: String -> withContext(Dispatchers.IO) { PublicFeed.get(context, path) } }
+    AsyncFunction("verifyFeed") { key: String, text: String, signature: String -> PublicFeed.verify(key, text, signature) }
     AsyncFunction("digestText") { text: String -> text.toByteArray().let { mapOf("sha256" to PublicFeed.sha256(it), "bytes" to it.size) } }
     /** Taken from the bytes of a public file that comes with the app. */
     AsyncFunction("digestAsset") { asset: String -> context.assets.open(asset).use { PublicFeed.sha256(it.readBytes()) } }

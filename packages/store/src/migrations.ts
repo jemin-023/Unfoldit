@@ -68,6 +68,13 @@ export const DOCUMENT_STEP: Step = [
     state TEXT NOT NULL CHECK (state IN ('waiting','read','problem')), raw TEXT, failed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (staging_id, page_id)) STRICT`,
 ];
 
+/** Phase 7: which public source a saved paper is watched against. It is the user's choice, so it is private and goes with the case. A stopped one stays, so that a "not this one" is not asked again. */
+export const WATCH_STEP: Step = [
+  `CREATE TABLE watch (
+    case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, source_id TEXT NOT NULL, coverage TEXT NOT NULL CHECK (coverage IN ('exact','approximate')),
+    chosen_at TEXT NOT NULL, stopped_at TEXT, PRIMARY KEY (case_id, source_id)) STRICT`,
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -172,7 +179,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP];
+], DOCUMENT_STEP, WATCH_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[
@@ -186,4 +193,8 @@ export const PUBLIC_STEPS: readonly Step[] = [[
     PRIMARY KEY (bundle, seq), UNIQUE (bundle, event_id)) STRICT`,
   // `checked_at` is the last check that worked. A failed one is noted beside it and takes nothing away.
   'CREATE TABLE feed_cursor (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, checked_at TEXT, failed_at TEXT, problem TEXT) STRICT',
+], [
+  // Phase 7. The last signed list, the public directory that came with it, and the keys that were withdrawn. A withdrawn key never comes back.
+  'CREATE TABLE feed_manifest (bundle TEXT PRIMARY KEY, seq INTEGER NOT NULL, made TEXT NOT NULL, expires TEXT NOT NULL, directory_digest TEXT NOT NULL, directory TEXT NOT NULL, kept_at TEXT NOT NULL) STRICT',
+  'CREATE TABLE withdrawn_key (key TEXT PRIMARY KEY, since TEXT NOT NULL) STRICT',
 ]];
