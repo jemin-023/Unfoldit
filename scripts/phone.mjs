@@ -1,7 +1,8 @@
 // Drives the self-test app through the screen, like a user. It never reads the app's private files.
 import { execFileSync } from 'node:child_process';
 
-const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb.exe`;
+// adb.exe on Windows, plain adb elsewhere.
+const adbPath = `${process.env.ANDROID_HOME}/platform-tools/adb${process.platform === 'win32' ? '.exe' : ''}`;
 // The self-test app, unless UNFOLDIT_APP names the pilot app.
 export const APP = process.env.UNFOLDIT_APP ?? 'com.unfoldit.app.selftest';
 export const adb = (...a) => adbTry(0, a);
