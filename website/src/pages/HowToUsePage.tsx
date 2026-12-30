@@ -27,7 +27,7 @@ const APP_WALKTHROUGH: GuideScreen[] = [
     step: '01',
     title: 'Home & guided intake',
     navPath: 'Home → Add a document',
-    src: '/assets/app-home.png',
+    src: './assets/app-home.png',
     alt: 'UnfoldIt app home screen showing Your cases and guided Add a document intake',
     summary:
       'Open UnfoldIt to see active cases sorted by urgency. Tap Add a document to start from camera, files, paste, or system share while keeping everything local on your phone.',
@@ -41,7 +41,7 @@ const APP_WALKTHROUGH: GuideScreen[] = [
     step: '02',
     title: 'Conditional result & draft question',
     navPath: 'Cases → Admission withdrawal',
-    src: '/assets/app-decision.png',
+    src: './assets/app-decision.png',
     alt: 'UnfoldIt conditional refund screen showing 50% or 100% and unsent draft request',
     summary:
       'When an official notice omits details, UnfoldIt refuses to guess. Both outcomes stay visible alongside the exact source line and an unsent draft addressed to the right office.',
@@ -55,7 +55,7 @@ const APP_WALKTHROUGH: GuideScreen[] = [
     step: '03',
     title: 'Selective repair & recovery',
     navPath: 'Updates → A source changed · Settings → Recovery',
-    src: '/assets/app-repair.png',
+    src: './assets/app-repair.png',
     alt: 'UnfoldIt source change review showing 62% to 65% selective repair and encrypted recovery screen',
     summary:
       'When a source figure changes, UnfoldIt proposes edits only where the fact actually applies, preserves unrelated figures, and lets you rehearse encrypted recovery.',
@@ -69,7 +69,7 @@ const APP_WALKTHROUGH: GuideScreen[] = [
     step: '04',
     title: 'Privacy boundary & data route',
     navPath: 'Settings → Architecture & privacy',
-    src: '/assets/app-system.png',
+    src: './assets/app-system.png',
     alt: 'UnfoldIt system architecture diagram separating public service, private phone case, and optional services',
     summary:
       'Check how UnfoldIt splits public notices from private files. Your documents, extracted facts, and drafts stay inside the phone vault with private cloud inference turned off by default.',
@@ -176,7 +176,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                 onClick={() => setZoomedScreen(APP_WALKTHROUGH[0])}
                 aria-label="Inspect UnfoldIt home screen screenshot full size"
               >
-                <img src="/assets/app-home.png" alt="UnfoldIt Android app home and intake screens" />
+                <img src="./assets/app-home.png" alt="UnfoldIt Android app home and intake screens" />
               </button>
               <button
                 type="button"
@@ -184,7 +184,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                 onClick={() => setZoomedScreen(APP_WALKTHROUGH[1])}
                 aria-label="Inspect UnfoldIt decision screen screenshot full size"
               >
-                <img src="/assets/app-decision.png" alt="UnfoldIt conditional refund and draft request screens" />
+                <img src="./assets/app-decision.png" alt="UnfoldIt conditional refund and draft request screens" />
               </button>
             </div>
           </div>

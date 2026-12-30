@@ -20,7 +20,7 @@ const DU_NOTICE_SHOT: EvidenceShot = {
   title: 'DU Ph.D. Admission Extension Notice (16.11.2026)',
   app: 'ChatGPT',
   test: 'Real scanned source · du_phd_notice.pdf',
-  src: '/assets/du-notice-real.jpg',
+  src: './assets/du-notice-real.jpg',
   caption:
     'The actual University of Delhi notice used in our 25 December 2026 live tests. It prints 25 November 2026 and never mentions that two later notices replaced it.',
   verdict: 'Missed update',
@@ -45,14 +45,14 @@ const APP_CARDS: {
     tag: 'First minute',
     title: 'Cases & goal-first intake',
     desc: 'Local-first intake with explicit opt-in watching.',
-    src: '/assets/app-home.png',
+    src: './assets/app-home.png',
     alt: 'UnfoldIt mobile app design: Your cases and guided intake',
     shot: {
       id: 'app-home-full',
       title: 'Cases & goal-first intake',
       app: 'ChatGPT',
       test: 'UnfoldIt UI · Phase 0–2 spec',
-      src: '/assets/app-home.png',
+      src: './assets/app-home.png',
       caption: 'Returning-user case list and guided intake where only the user sets the goal and privacy route.',
       verdict: 'Found update',
       isError: false,
@@ -65,14 +65,14 @@ const APP_CARDS: {
     tag: 'DU admission notice',
     title: 'Conditional result & draft request',
     desc: 'Holds both outcomes open until scope is confirmed.',
-    src: '/assets/app-decision.png',
+    src: './assets/app-decision.png',
     alt: 'UnfoldIt mobile app design: conditional DU refund and unsent office draft',
     shot: {
       id: 'app-decision-full',
       title: 'Conditional DU refund & draft request',
       app: 'ChatGPT',
       test: 'UnfoldIt UI · Worked case DU',
-      src: '/assets/app-decision.png',
+      src: './assets/app-decision.png',
       caption: 'Shows both branches openly when the official department list is unpublished, with an unsent draft ready for approval.',
       verdict: 'Found update',
       isError: false,
@@ -85,14 +85,14 @@ const APP_CARDS: {
     tag: 'UK ONS correction',
     title: 'Selective repair without blind overwrite',
     desc: 'Updates affected claims while keeping quotes intact.',
-    src: '/assets/app-repair.png',
+    src: './assets/app-repair.png',
     alt: 'UnfoldIt mobile app design: ONS 62% to 65% selective repair and recovery',
     shot: {
       id: 'app-repair-full',
       title: 'ONS 62% to 65% selective repair & recovery',
       app: 'ChatGPT',
       test: 'UnfoldIt UI · Worked case ONS',
-      src: '/assets/app-repair.png',
+      src: './assets/app-repair.png',
       caption: 'Flags only affected statements while keeping aggregate figures and historical quotes untouched.',
       verdict: 'Found update',
       isError: false,
@@ -169,7 +169,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             }}
           >
             <img
-              src="/assets/hero-paper.jpg"
+              src="./assets/hero-paper.jpg"
               alt=""
               style={{ width: '100%', height: 'auto', display: 'block' }}
             />
@@ -244,7 +244,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     aria-label="Inspect full-size real University of Delhi Ph.D. notice scan"
                   >
                     <img
-                      src="/assets/du-notice-real.jpg"
+                      src="./assets/du-notice-real.jpg"
                       alt="Actual University of Delhi Ph.D. notice dated 16 November 2026"
                     />
                     <span className="hero-pdf-hover">
