@@ -1,0 +1,498 @@
+{
+ "note": "The phone (packages/core/src/status-link.ts) and the server (services/api/app/status.py) must give the same answers to all of these. All situations are made up.",
+ "ids": [
+  {
+   "source": "ons-tus-2024",
+   "version": "",
+   "id": "x5nrk6kdnsth45nezvic"
+  },
+  {
+   "source": "ons-tus-2024",
+   "version": "2024-11-21",
+   "id": "lswmf6gikvznfkz5fypa"
+  },
+  {
+   "source": "du-admissions",
+   "version": "",
+   "id": "c32lrjfo3tqcgdiqatck"
+  },
+  {
+   "source": "du-admissions",
+   "version": "2026-12-15.2",
+   "id": "o5evwi3xa2evhblcpaju"
+  }
+ ],
+ "cases": [
+  {
+   "name": "nothing ever changed",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "checked",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "a label made before a correction",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "changed",
+    "check": "checked",
+    "affected": [
+     "supervisors"
+    ],
+    "changedOn": "2024-11-21"
+   }
+  },
+  {
+   "name": "a label made after it",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "2024-11-21",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "checked",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "two corrections later name both groups and the last day",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "correction",
+     "revision": "2025-02-01",
+     "published": "2025-02-01",
+     "scope": "overall"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "changed",
+    "check": "checked",
+    "affected": [
+     "supervisors",
+     "overall"
+    ],
+    "changedOn": "2025-02-01"
+   }
+  },
+  {
+   "name": "only the second one is new to this label",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "2024-11-21",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "correction",
+     "revision": "2025-02-01",
+     "published": "2025-02-01",
+     "scope": "overall"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "changed",
+    "check": "checked",
+    "affected": [
+     "overall"
+    ],
+    "changedOn": "2025-02-01"
+   }
+  },
+  {
+   "name": "a newer edition leaves the earlier one true",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "2024-11-21",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "new-edition",
+     "revision": "2026-02-10",
+     "published": "2026-02-10",
+     "scope": "supervisors"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "newer-edition",
+    "check": "checked",
+    "affected": [
+     "supervisors"
+    ],
+    "changedOn": "2026-02-10"
+   }
+  },
+  {
+   "name": "a correction counts more than a newer edition",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "new-edition",
+     "revision": "2026-02-10",
+     "published": "2026-02-10",
+     "scope": "supervisors"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "changed",
+    "check": "checked",
+    "affected": [
+     "supervisors"
+    ],
+    "changedOn": "2024-11-21"
+   }
+  },
+  {
+   "name": "a withdrawal counts more than everything",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "new-edition",
+     "revision": "2026-02-10",
+     "published": "2026-02-10",
+     "scope": "supervisors"
+    },
+    {
+     "type": "withdrawal",
+     "revision": "2026-06-01",
+     "published": "2026-06-01",
+     "scope": "all"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "withdrawn",
+    "check": "checked",
+    "affected": [
+     "all"
+    ],
+    "changedOn": "2026-06-01"
+   }
+  },
+  {
+   "name": "the label of the withdrawal itself",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "2026-06-01",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    },
+    {
+     "type": "withdrawal",
+     "revision": "2026-06-01",
+     "published": "2026-06-01",
+     "scope": "all"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "withdrawn",
+    "check": "checked",
+    "affected": [
+     "all"
+    ],
+    "changedOn": "2026-06-01"
+   }
+  },
+  {
+   "name": "a moved date",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [
+    {
+     "type": "date-change",
+     "revision": "2026-12-16",
+     "published": "2026-12-16",
+     "scope": "extended-date"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "changed",
+    "check": "checked",
+    "affected": [
+     "extended-date"
+    ],
+    "changedOn": "2026-12-16"
+   }
+  },
+  {
+   "name": "a version nobody knows",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "2023-01-01",
+   "events": [
+    {
+     "type": "correction",
+     "revision": "2024-11-21",
+     "published": "2024-11-21",
+     "scope": "supervisors"
+    }
+   ],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "unknown-version",
+    "check": "checked",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "the source could not be checked",
+   "source": {
+    "state": "failing",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": "2026-12-30T12:00:00Z"
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "unable",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "it was never checked",
+   "source": {
+    "state": "ok",
+    "lastSuccess": null,
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "unable",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "a later failure counts",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": "2026-12-30T07:00:00Z"
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "unable",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "something waits for a person",
+   "source": {
+    "state": "overdue",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "overdue",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "checks are paused",
+   "source": {
+    "state": "paused",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "paused",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "the list has run out",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2027-01-06T00:00:00Z",
+   "complete": true,
+   "want": {
+    "standing": "no-change-known",
+    "check": "stale",
+    "affected": [],
+    "changedOn": null
+   }
+  },
+  {
+   "name": "a part of the history is missing",
+   "source": {
+    "state": "ok",
+    "lastSuccess": "2026-12-30T06:00:00Z",
+    "lastFailure": null
+   },
+   "version": "",
+   "events": [],
+   "expires": "2027-01-06T00:00:00Z",
+   "now": "2026-12-31T00:00:00Z",
+   "complete": false,
+   "want": {
+    "standing": "no-change-known",
+    "check": "checked",
+    "affected": [],
+    "changedOn": null
+   }
+  }
+ ]
+}

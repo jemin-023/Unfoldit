@@ -48,3 +48,5 @@ export * from './domain-packs.ts';
 export * from './education.ts';
 export * from './ask.ts';
 export * from './date-line.ts';
+export * from './qr.ts';
+export * from './status-link.ts';
