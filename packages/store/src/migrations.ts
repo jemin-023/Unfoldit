@@ -116,6 +116,19 @@ export const PLAN_STEP: Step = [
   'CREATE TABLE plan_goal (case_id TEXT PRIMARY KEY REFERENCES case_(id) ON DELETE CASCADE, achieved_at TEXT NOT NULL) STRICT',
 ];
 
+/** Phase 9: drafts given to the user's own apps, and the replies the user added. */
+export const HANDOFF_STEP: Step = [
+  `CREATE TABLE handoff (
+    id TEXT PRIMARY KEY, approval_id TEXT NOT NULL UNIQUE REFERENCES approval(id) ON DELETE CASCADE, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL, action TEXT NOT NULL CHECK (action IN ('ask-office','follow-up')), channel TEXT NOT NULL CHECK (channel IN ('email','dialler')),
+    reference TEXT NOT NULL, evidence TEXT NOT NULL, created_at TEXT NOT NULL, user_said TEXT CHECK (user_said IN ('sent','not-sent')), said_at TEXT) STRICT`,
+  // Until the user has said what happened, the same question cannot be handed over again.
+  'CREATE UNIQUE INDEX one_unanswered ON handoff(case_id, subject) WHERE user_said IS NULL',
+  `CREATE TABLE reply (
+    id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES case_(id) ON DELETE CASCADE, handoff_id TEXT NOT NULL REFERENCES handoff(id) ON DELETE CASCADE,
+    text TEXT NOT NULL, label TEXT NOT NULL CHECK (label IN ('answered','partial','evasive','unrelated','returned','rejected')), added_at TEXT NOT NULL) STRICT`,
+];
+
 /** Everything of the user's. */
 export const VAULT_STEPS: readonly Step[] = [[
   'CREATE TABLE setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT',
@@ -220,7 +233,7 @@ export const VAULT_STEPS: readonly Step[] = [[
   // As long as nobody knows what happened to one send, there cannot be a second one for the same question.
   "CREATE UNIQUE INDEX one_unresolved ON attempt(case_id, subject) WHERE office = 'unknown' AND user_said IS NULL",
   'ALTER TABLE receipt ADD COLUMN attempt_id TEXT REFERENCES attempt(id) ON DELETE CASCADE',
-], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP, PLAN_STEP];
+], DOCUMENT_STEP, WATCH_STEP, OFFICE_STEP, ALERT_STEP, GAP_STEP, PLAN_STEP, HANDOFF_STEP];
 
 /** Public source releases only. There is no column here that could hold a case, a choice or a watch. */
 export const PUBLIC_STEPS: readonly Step[] = [[

@@ -1,5 +1,5 @@
 /** The user's plan for a case: steps with their own day, the facts some dates count from, and whether the goal is reached. Changing it makes no new version of the case. */
-import type { CivilDate, PlanStep, StepSpec } from '@unfoldit/core';
+import type { CivilDate, Handoff, PlanStep, Reply, StepSpec } from '@unfoldit/core';
 import type { Db } from './db.ts';
 
 export interface SavedPlan { steps: PlanStep[]; facts: Record<string, CivilDate>; achievedAt: string | null }
@@ -25,4 +25,17 @@ export async function patchStep(tx: Db, caseId: string, stepId: string, patch: S
   const state = patch.state ?? old.state, by = state !== 'done' ? null : patch.doneBy !== undefined ? patch.doneBy : old.by_;
   await tx.run('UPDATE plan_step SET state = ?, target = ?, done_by = ?, updated_at = ? WHERE case_id = ? AND id = ?', state, patch.target !== undefined ? patch.target : old.target, by, at, caseId, stepId);
   return true;
+}
+
+const HANDOFF = 'SELECT id, approval_id AS approvalId, case_id AS caseId, subject, action, channel, reference, evidence, created_at AS createdAt, user_said AS userSaid FROM handoff';
+type RawHandoff = Omit<Handoff, 'evidence'> & { evidence: string };
+const handoffOf = (r: RawHandoff): Handoff => ({ ...r, evidence: JSON.parse(r.evidence) as Record<string, string> });
+export async function readHandoffs(db: Db, caseId: string): Promise<Handoff[]> { return (await db.all<RawHandoff>(`${HANDOFF} WHERE case_id = ? ORDER BY rowid`, caseId)).map(handoffOf); }
+/** Those the user has not said anything about yet. */
+export async function waitingHandoffs(db: Db): Promise<Handoff[]> { return (await db.all<RawHandoff>(`${HANDOFF} WHERE user_said IS NULL ORDER BY rowid`)).map(handoffOf); }
+export async function insertHandoff(tx: Db, h: Handoff): Promise<void> {
+  await tx.run('INSERT INTO handoff (id, approval_id, case_id, subject, action, channel, reference, evidence, created_at) VALUES (?,?,?,?,?,?,?,?,?)', h.id, h.approvalId, h.caseId, h.subject, h.action, h.channel, h.reference, JSON.stringify(h.evidence), h.createdAt);
+}
+export async function readReplies(db: Db, caseId: string): Promise<Reply[]> {
+  return db.all<Reply & Record<string, never>>('SELECT id, case_id AS caseId, handoff_id AS about, text, label, added_at AS addedAt FROM reply WHERE case_id = ? ORDER BY rowid', caseId);
 }

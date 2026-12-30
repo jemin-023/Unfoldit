@@ -1,8 +1,8 @@
 /** Everything that is saved for the user. Each change is one transaction and one new revision; nothing is edited in place. */
-import { type CivilDate, type PlanStep, expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
+import { type CivilDate, type Handoff, type PlanStep, type Reply, expiryOf, matchReceipt, unresolved, type Approval, type Field, type PageBox, type PageTransform, type RawPage, type Asked, type Attempt, type Ended, type FeedEvent, type FeedRelease, type Link, type LinkChoice, type OfficeContent, type Receipt, type ReceiptAnswer, type Use } from '@unfoldit/core';
 import { StoreError, type Connection, type Db, type Param } from './db.ts';
 import { addAlert, openAlerts, type AlertGroup } from './alerts.ts';
-import { patchStep, readPlan, writePlan, type SavedPlan, type StepPatch } from './plan.ts';
+import { insertHandoff, patchStep, readHandoffs, readPlan, readReplies, waitingHandoffs, writePlan, type SavedPlan, type StepPatch } from './plan.ts';
 import type { Gap } from './public.ts';
 import * as files from './files.ts';
 import type { CaptureToken, Keep, PageChange, StagedPage, StoredFile } from './files.ts';
@@ -341,6 +341,7 @@ export class Vault {
     return this.#db.transaction(async (tx) => {
       const now = await this.#office(tx, approval.caseId), revision = (await tx.all<{ revision: number }>('SELECT revision FROM case_ WHERE id = ?', approval.caseId))[0]?.revision;
       if (now.attempts.some((a) => a.subject === approval.subject && unresolved(a))) return 'unresolved';
+      if ((await readHandoffs(tx, approval.caseId)).some((h) => h.subject === approval.subject && h.userSaid === null)) return 'unresolved';
       if (!now.draft || revision !== approval.revision || now.draft.generation !== approval.generation || now.draft.consent !== approval.consent) return 'changed';
       await this.#end(tx, approval.caseId, 'replaced');
       const approvedAt = this.#stamp(), whole: Approval = { ...approval, approvedAt, expiresAt: expiryOf(approvedAt) };
@@ -367,6 +368,35 @@ export class Vault {
       return { ok: true, attempt: made };
     });
   }
+  /**
+   * Like `reserve`, for the user's own email or dialler app: the last check, the use of the approval and the record are one save.
+   * The record is made before the app is opened, so a killed app never leaves a copy outside that nobody knows of.
+   */
+  async handOver(id: string, handoffId: string, check: (now: { office: OfficeState; handoffs: Handoff[]; revision: number; evidence: Record<string, string>; time: string }) => { valid: true } | { valid: false; ended: Ended }): Promise<{ ok: true; handoff: Handoff } | { ok: false; reason: Ended | 'none' }> {
+    return this.#db.transaction(async (tx) => {
+      const office = await this.#office(tx, id), a = office.approval, at = this.#stamp();
+      if (!a) return { ok: false, reason: 'none' };
+      if (a.ended) return { ok: false, reason: a.ended };
+      if (a.channel !== 'email' && a.channel !== 'dialler') return { ok: false, reason: 'channel' };
+      const c = (await tx.all<{ revision: number; versions: string }>('SELECT c.revision, e.source_versions AS versions FROM case_ c JOIN evaluation e ON e.case_id = c.id AND e.revision = c.revision WHERE c.id = ?', id))[0]!;
+      const evidence = JSON.parse(c.versions) as Record<string, string>, r = check({ office, handoffs: await readHandoffs(tx, id), revision: c.revision, evidence, time: at });
+      if (!r.valid) { await this.#end(tx, id, r.ended); return { ok: false, reason: r.ended }; }
+      const made: Handoff = { id: handoffId, approvalId: a.id, caseId: id, subject: a.subject, action: a.action, channel: a.channel, reference: a.reference ?? '', evidence, createdAt: at, userSaid: null };
+      await this.#end(tx, id, 'used');
+      await insertHandoff(tx, made);
+      return { ok: true, handoff: made };
+    });
+  }
+  handoffs(id: string): Promise<Handoff[]> { return readHandoffs(this.#db, id); }
+  waitingHandoffs(): Promise<Handoff[]> { return waitingHandoffs(this.#db); }
+  async saySent(id: string, handoffId: string, said: 'sent' | 'not-sent'): Promise<boolean> {
+    return (await this.#db.run('UPDATE handoff SET user_said = ?, said_at = ? WHERE id = ? AND case_id = ? AND user_said IS NULL', said, this.#stamp(), handoffId, id)) === 1;
+  }
+  /** No app could take it, so it never left. */
+  async neverLeft(id: string, handoffId: string): Promise<void> { await this.#db.run('DELETE FROM handoff WHERE id = ? AND case_id = ? AND user_said IS NULL', handoffId, id); }
+  async addReply(r: Reply): Promise<void> { await this.#db.run('INSERT INTO reply (id, case_id, handoff_id, text, label, added_at) VALUES (?,?,?,?,?,?)', r.id, r.caseId, r.about, r.text, r.label, r.addedAt); }
+  replies(id: string): Promise<Reply[]> { return readReplies(this.#db, id); }
+
   /** What the user found out. It never becomes the word of the office. */
   async sayWhatHappened(id: string, attemptId: string, said: 'arrived' | 'not-arrived'): Promise<boolean> {
     return (await this.#db.run('UPDATE attempt SET user_said = ?, said_at = ? WHERE id = ? AND case_id = ? AND user_said IS NULL', said, this.#stamp(), attemptId, id)) === 1;

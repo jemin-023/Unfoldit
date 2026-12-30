@@ -69,3 +69,55 @@ test('a plan step of the database stopped half way leaves the version before it 
   await assert.rejects(migrate(db, [...VAULT_STEPS, bad]));
   assert.equal((await vault.openCase('c1'))!.title, 'DU withdrawal');
 });
+
+const approvalFor = (vault: Vault, caseId: string, id: string, action: 'ask-office' | 'follow-up' = 'ask-office') => vault.office(caseId).then((o) => vault.approve({ id, caseId, revision: 1, action, subject: 's', recipient: '', text: 't', attachments: [], evidence: { a: '1' }, generation: o.draft!.generation, consent: o.draft!.consent, channel: 'email', heading: 'h', reference: 'UF-1' }));
+async function withDraft() {
+  const made = await openVault();
+  await made.vault.createCase(du('c1'));
+  await made.vault.saveOffice('c1', { recipient: '', text: 't', attachments: [], revealed: false, channel: 'email', heading: 'h', reference: 'UF-1' }, 'edited');
+  assert.equal(await approvalFor(made.vault, 'c1', 'a1'), 'approved');
+  return made;
+}
+const fine = () => ({ valid: true }) as const;
+
+test('a handoff uses the approval and records what it rested on, in one save', async () => {
+  const { vault } = await withDraft();
+  const r = await vault.handOver('c1', 'h1', fine);
+  assert.ok(r.ok);
+  assert.deepEqual([r.handoff.approvalId, r.handoff.channel, r.handoff.action, r.handoff.reference, r.handoff.evidence, r.handoff.userSaid], ['a1', 'email', 'ask-office', 'UF-1', { a: '1' }, null]);
+  assert.equal((await vault.office('c1')).approval!.ended, 'used');
+  assert.deepEqual(await vault.handOver('c1', 'h2', fine), { ok: false, reason: 'used' });
+});
+test('while nothing is known about one handoff there is no second one, and no new approval', async () => {
+  const { vault } = await withDraft();
+  await vault.handOver('c1', 'h1', fine);
+  assert.equal(await approvalFor(vault, 'c1', 'a2'), 'unresolved');
+  assert.equal(await vault.saySent('c1', 'h1', 'sent'), true);
+  assert.equal(await vault.saySent('c1', 'h1', 'not-sent'), false);
+  assert.equal(await approvalFor(vault, 'c1', 'a3'), 'approved');
+});
+test('a refused check records nothing and ends the approval', async () => {
+  const { vault } = await withDraft();
+  assert.deepEqual(await vault.handOver('c1', 'h1', () => ({ valid: false, ended: 'evidence' })), { ok: false, reason: 'evidence' });
+  assert.deepEqual(await vault.handoffs('c1'), []);
+  assert.equal((await vault.office('c1')).approval!.ended, 'evidence');
+});
+test('a draft that never reached an app leaves no handoff, and needs a new approval', async () => {
+  const { vault } = await withDraft();
+  await vault.handOver('c1', 'h1', fine);
+  await vault.neverLeft('c1', 'h1');
+  assert.deepEqual(await vault.handoffs('c1'), []);
+  assert.equal((await vault.office('c1')).approval!.ended, 'used');
+  assert.equal(await approvalFor(vault, 'c1', 'a2'), 'approved');
+});
+test('replies are kept with their handoff and go with the case', async () => {
+  const { db, vault } = await withDraft();
+  await vault.handOver('c1', 'h1', fine); await vault.saySent('c1', 'h1', 'sent');
+  const r = { id: 'r1', caseId: 'c1', about: 'h1', text: 'Returned as incomplete.', label: 'returned', addedAt: '2026-12-31T00:00:00Z' } as const;
+  await vault.addReply(r);
+  assert.deepEqual(await vault.replies('c1'), [r]);
+  await assert.rejects(vault.addReply({ ...r, id: 'r2', about: 'nothing' }));
+  assert.equal((await vault.waitingHandoffs()).length, 0);
+  await vault.deleteCase('c1');
+  for (const table of ['handoff', 'reply']) assert.equal((await db.all(`SELECT count(*) AS n FROM ${table}`))[0]!['n'], 0, table);
+});

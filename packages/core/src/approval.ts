@@ -3,13 +3,19 @@
  * Everything here is simulated. Nothing in this file, or anywhere else in the app, can send.
  */
 export const APPROVAL_HOURS = 24;
-export type OfficeAction = 'ask-office';
+export type OfficeAction = 'ask-office' | 'follow-up';
+/** How it leaves the app. Anything saved without it was the simulated send. */
+export type Channel = 'simulated' | 'email' | 'dialler';
 export const SUBJECT = 'covered-departments-list', SAMPLE_OFFICE = 'unfoldit-sample-office';
 export interface Attachment { id: string; name: string; digest: string }
 export interface OfficeContent {
   recipient: string; text: string; attachments: Attachment[];
   /** The user looked at the clear page and wants it attached, although this case has it covered. */
   revealed: boolean;
+  channel?: Channel;
+  /** The subject line, with the reference in it. */
+  heading?: string;
+  reference?: string;
 }
 export interface Approval {
   id: string; caseId: string; revision: number; action: OfficeAction; subject: string;
@@ -19,8 +25,9 @@ export interface Approval {
   /** Counts of the draft and of the permission to attach. They only go up, so a change that was taken back is still a change. */
   generation: number; consent: number;
   approvedAt: string; expiresAt: string;
+  channel?: Channel; heading?: string; reference?: string;
 }
-export type Ended = 'used' | 'unresolved' | 'expired' | 'clock' | 'recipient' | 'text' | 'attachments' | 'consent' | 'edited' | 'evidence' | 'case' | 'action' | 'replaced' | 'withdrawn';
+export type Ended = 'used' | 'unresolved' | 'expired' | 'clock' | 'channel' | 'recipient' | 'heading' | 'reference' | 'text' | 'attachments' | 'consent' | 'edited' | 'evidence' | 'case' | 'action' | 'replaced' | 'withdrawn';
 export interface Attempt { id: string; approvalId: string; caseId: string; subject: string; reference: string; office: 'unknown' | 'arrived'; userSaid: 'arrived' | 'not-arrived' | null; createdAt: string }
 export const unresolved = (a: Pick<Attempt, 'office' | 'userSaid'>): boolean => a.office === 'unknown' && a.userSaid === null;
 
@@ -29,20 +36,26 @@ const sorted = (m: Readonly<Record<string, string>>) => Object.entries(m).sort((
 
 export interface NowState {
   case: { id: string; revision: number }; action: OfficeAction;
-  draft: { recipient: string; text: string; attachments: readonly Attachment[]; generation: number };
+  draft: { recipient: string; text: string; attachments: readonly Attachment[]; generation: number; channel?: Channel; heading?: string; reference?: string };
   /** What the files are at this moment, read again and not taken from the draft. */
   attachments: readonly Attachment[];
   evidence: Readonly<Record<string, string>>; consent: number; attempts: readonly Attempt[]; time: string;
+  /** Times the draft was given to the user's own app. */
+  handoffs?: readonly { approvalId: string; caseId: string; subject: string; userSaid: string | null }[];
 }
 /** Everything as it stands now against what was approved. The first difference is the reason. */
 export function checkApproval(a: Approval, now: NowState): { valid: true } | { valid: false; ended: Ended } {
   const no = (ended: Ended) => ({ valid: false, ended }) as const, time = Date.parse(now.time);
-  if (now.attempts.some((x) => x.approvalId === a.id)) return no('used');
-  if (now.attempts.some((x) => x.caseId === a.caseId && x.subject === a.subject && unresolved(x))) return no('unresolved');
+  const handoffs = now.handoffs ?? [];
+  if (now.attempts.some((x) => x.approvalId === a.id) || handoffs.some((x) => x.approvalId === a.id)) return no('used');
+  if (now.attempts.some((x) => x.caseId === a.caseId && x.subject === a.subject && unresolved(x)) || handoffs.some((x) => x.caseId === a.caseId && x.subject === a.subject && x.userSaid === null)) return no('unresolved');
   if (!(time < Date.parse(a.expiresAt))) return no('expired');
   if (time < Date.parse(a.approvedAt)) return no('clock');
   if (now.action !== a.action) return no('action');
+  if ((now.draft.channel ?? 'simulated') !== (a.channel ?? 'simulated')) return no('channel');
   if (now.draft.recipient !== a.recipient) return no('recipient');
+  if ((now.draft.heading ?? '') !== (a.heading ?? '')) return no('heading');
+  if ((now.draft.reference ?? '') !== (a.reference ?? '')) return no('reference');
   if (now.draft.text !== a.text) return no('text');
   if (!same(now.draft.attachments, a.attachments) || !same(now.attachments, a.attachments)) return no('attachments');
   if (now.consent !== a.consent) return no('consent');
