@@ -247,16 +247,16 @@ _TURNED_AWAY = (400, 404, 413, 422, 429)
 
 class SarvamModel:
     def __init__(self, key, *, spare=None, opener=None, wait=time.sleep):
-        """`spare`: another key of the same owner, used from the moment this one has no credit left."""
+        """`spare`: another key of the same owner. It takes every second try while this one is busy, and all calls once this one has no credit left."""
         self._key, self._spare = key, spare
         self._opener = opener or build_opener(NoRedirect())
         self._wait = wait
 
     def request(self, endpoint, body):
         """Asked again only after a clear "too many requests". After anything unclear the work may have been done, and paid."""
-        for pause in (1.0, 3.0, None):
+        for number, pause in enumerate((1.0, 3.0, None)):
             try:
-                return self._once(endpoint, body)
+                return self._once(endpoint, body, self._spare if number % 2 and self._spare else self._key)
             except ModelError as failure:
                 if not (failure.unpaid and failure.code == "busy") or pause is None:
                     raise
@@ -264,10 +264,10 @@ class SarvamModel:
                 self._wait(pause * random.uniform(0.5, 1.5))
         raise ModelError("busy", unpaid=True)
 
-    def _once(self, endpoint, body):
+    def _once(self, endpoint, body, key):
         payload = json.dumps(body, ensure_ascii=False).encode()
         request = Request(BASE + endpoint, payload, {
-            "api-subscription-key": self._key, "Content-Type": "application/json",
+            "api-subscription-key": key, "Content-Type": "application/json",
         })
         try:
             with self._opener.open(request, timeout=45) as response:
@@ -278,8 +278,10 @@ class SarvamModel:
         except HTTPError as error:
             if error.code == 402 and self._spare:
                 print("Sarvam: a key has no credit left. The other key takes over.", flush=True)
-                self._key, self._spare = self._spare, None
-                return self._once(endpoint, body)
+                if key != self._spare:
+                    self._key = self._spare
+                self._spare = None
+                return self._once(endpoint, body, self._key)
             if error.code in _NOT_ALLOWED:
                 print(f"Sarvam refused a call with {error.code}: {_NOT_ALLOWED[error.code]}", flush=True)
                 raise ModelError("off", unpaid=True) from None

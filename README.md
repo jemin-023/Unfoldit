@@ -73,7 +73,8 @@ The images combine Android pilot captures with the receipt and AI consent screen
 | Local reading and storage | The phone reads pages, finds matching lines and stores cases in an encrypted database. App lock is optional. Local reminders work offline. |
 | Online AI | With internet and a configured gateway, ask in English or Hindi. Review the proposed text and tap lines to hide them before approving. The gateway forwards approved content to Sarvam AI. |
 | Page images and voice | Enhanced reading sends the page image after a separate choice. Voice questions send audio for transcription. Online read-aloud sends the answer text. |
-| Updates and backup | Sample updates are simulated. Live notice checks and server backup are offline in this release. Keep your original documents. |
+| Track changes | Pick the public web page a paper comes from. The app reads it again when you open it, at most every six hours, and shows which lines changed. It does not check while the app is closed, and PDFs and some sites cannot be watched. |
+| Updates and backup | Sample updates are simulated. The signed notice feed and server backup are offline in this release. Keep your original documents. |
 
 See [privacy and retention](docs/release/privacy.md) and the [security review](docs/release/security-review.md). Check consequential decisions with the issuer.
 

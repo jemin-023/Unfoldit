@@ -27,6 +27,7 @@ import { AppProvider, session, useApp, useSession } from './session';
 import { colour, radius, shadow } from './theme';
 import { Roomy } from './ui';
 import { followBackground, reviewAfterUnlock, savePublic } from './updates';
+import { followWebWatches } from './web-watching';
 import native from '../modules/vault/src';
 
 const LEFT_TABS = ['home', 'cases'] as const;
@@ -86,7 +87,7 @@ function LaunchCover({ starting }: { starting: boolean }) {
 
 function Frame() {
   const { covered } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions(), [, redraw] = useState(0);
-  useEffect(() => { savePublic().catch(() => undefined); const again = () => redraw((n) => n + 1), offs = [reviewAfterUnlock(again), followBackground(again)]; return () => { for (const off of offs) off(); }; }, []);
+  useEffect(() => { savePublic().catch(() => undefined); const again = () => redraw((n) => n + 1), offs = [reviewAfterUnlock(again), followBackground(again), followWebWatches()]; return () => { for (const off of offs) off(); }; }, []);
   const showCover = covered || phase.at === 'starting';
   return (
     <Roomy.Provider value={fontScale >= 1.4}>

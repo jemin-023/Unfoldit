@@ -64,3 +64,17 @@ def test_a_page_full_of_ends_without_beginnings_is_read_at_once():
     parser.feed("<main>" + "<b>" * 60_000 + "</i>" * 60_000 + "<div hidden>secret<p>more</div>seen</main>")
     parser.close()
     assert time.monotonic() - started < 5 and "".join(parser.parts[True]).strip() == "seen"
+
+
+def test_a_watched_page_is_read_again_each_time_and_only_if_it_is_public(tmp_path):
+    texts = iter(["Ends 25 November", "Ends 10 December"])
+    app = create_app(model=object(), purse=Purse(tmp_path / "budget.db"), enabled=True, private=False, searcher=object(),
+                     signing_key=b"x" * 32, page_reader=lambda url: {"url": url, "lines": [next(texts)]})
+    client = TestClient(app)
+    auth = {"Authorization": "Bearer " + client.post("/v1/agent/installations").json()["token"]}
+    run = client.post("/v1/agent/runs", headers=auth).json()["run"]
+    body = {"run": run, "contract": CONTRACT["version"], "private": False, "url": "https://example.gov.in/news"}
+    assert [client.post("/v1/agent/watch", json=body, headers=auth).json()["lines"] for _ in range(2)] == [["Ends 25 November"], ["Ends 10 December"]]
+    for url in ("http://example.gov.in/", "https://127.0.0.1/", "https://a:b@example.gov.in/", "file:///etc/passwd", None):
+        assert client.post("/v1/agent/watch", json={**body, "url": url}, headers=auth).status_code == 400
+    assert client.post("/v1/agent/watch", json=body).status_code == 401

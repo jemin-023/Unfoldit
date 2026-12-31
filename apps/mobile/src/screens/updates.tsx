@@ -19,6 +19,7 @@ import type { Listing } from '../watch';
 import { FreshnessCard } from './freshness';
 import { useTitle } from './home';
 import { SourceList } from './watch';
+import { WebWatchList } from './web-watch';
 
 interface Shown { cursor: Cursor; log: UpdateLogRow[]; demos: Scenario[]; listing: Listing | null; made: Listing | null; fresh: Freshness }
 
@@ -118,6 +119,8 @@ export function UpdatesScreen({ go }: { go: (r: Route) => void }) {
             <FreshnessCard f={shown.fresh} />
           </>
         )}
+
+        <WebWatchList go={(id) => go({ at: 'case', id })} />
 
         <SourceList id="sources" listing={shown?.listing ?? null} />
         {!!shown?.made?.directory.sources.length && <SourceList id="sources-demo" listing={shown.made} madeUp />}

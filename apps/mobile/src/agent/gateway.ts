@@ -22,6 +22,8 @@ export interface AgentSenses {
   hear(sound: string, language: 'en' | 'hi'): Heard<{ text: string }>;
   speak(text: string, language: 'en' | 'hi'): Heard<{ sound: string }>;
 }
+/** A public page that is being watched, read again right now. */
+export type ReadAgain = (url: string) => Promise<{ page: WebPage } | { unread: string } | { failed: ModelFailure }>;
 const none: Usage = { in: 0, out: 0, paise: 0 };
 const installations = new Map<string, string>();
 
@@ -54,6 +56,13 @@ function readWebPage(value: Wire): WebPage | null {
   return { lines, title, host, url, published: text(published) ? published : null, readAt, trust: trust as WebPage['trust'], cut: cut === true };
 }
 
+function readAnswer(body: Wire): { page: WebPage } | { unread: string } | Failure {
+  const { failure } = body;
+  if (typeof failure === 'string') return { unread: /^[a-z-]{1,30}$/.test(failure) ? failure : 'failed' };
+  const page = readWebPage(body);
+  return page ? { page } : { failed: 'unclear' };
+}
+
 /** Where the token of this phone is kept. In the app that is the vault, so that opening the app again does not use up a new one. */
 export interface TokenPlace { read(): Promise<string | null>; write(token: string | null): Promise<void> }
 
@@ -71,7 +80,7 @@ export async function connectAgent(
   host: string, signal: AbortSignal, send: typeof fetch = fetch,
   options: { private: boolean; installationCode?: string; tokens?: TokenPlace } = { private: true },
 ):
-  Promise<{ transport: AgentTransport; senses: AgentSenses | null } | Failure> {
+  Promise<{ transport: AgentTransport; senses: AgentSenses | null; again: ReadAgain | null } | Failure> {
   const { tokens } = options;
   let token = (tokens ? await tokens.read() : send === fetch ? installations.get(host) : undefined) ?? undefined;
   const keep = async (next: string | null) => {
@@ -165,7 +174,12 @@ export async function connectAgent(
     },
   };
 
-  return { senses, transport: {
+  const again: ReadAgain | null = status.body['watch'] !== true ? null : async (url) => {
+    const response = await call('watch', { ...envelope, url });
+    return 'failed' in response ? response : readAnswer(response.body);
+  };
+
+  return { senses, again, transport: {
     async turn(view, history) {
       const response = await call('turn', { ...envelope, view, history });
       if ('failed' in response) return response;
@@ -201,10 +215,7 @@ export async function connectAgent(
       async page(note: string) {
         const response = await call('page', { ...envelope, note });
         if ('failed' in response) return response;
-        const { failure } = response.body;
-        if (typeof failure === 'string') return { unread: /^[a-z-]{1,30}$/.test(failure) ? failure : 'failed' };
-        const page = readWebPage(response.body);
-        return page ? { page } : { failed: 'unclear' as const };
+        return readAnswer(response.body);
       },
     }),
   } };

@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from http.client import HTTPException
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 
@@ -62,9 +62,14 @@ def trust(host):
     return "other"
 
 
+# Not accepted, asked too often, or no credit left (432 and 433 are Tavily's own). Nothing was searched, so another key may be asked.
+_NEXT_KEY = frozenset((401, 403, 429, 432, 433))
+
+
 class TavilySearch:
-    def __init__(self, key, opener=None):
-        self.key = key
+    def __init__(self, key, opener=None, *, spare=None):
+        """`spare`: another key of the same owner, asked whenever the first one is turned away."""
+        self.keys = [key, spare] if spare else [key]
         self.opener = opener or build_opener(NoRedirect())
 
     def search(self, query, site):
@@ -72,14 +77,7 @@ class TavilySearch:
                    "include_raw_content": False, "auto_parameters": False}
         if site:
             payload["include_domains"] = [site]
-        request = Request("https://api.tavily.com/search", json.dumps(payload).encode(), {
-            "Authorization": "Bearer " + self.key, "Content-Type": "application/json",
-        })
-        try:
-            with self.opener.open(request, timeout=12) as response:
-                raw = json.loads(response.read(128 * 1024))
-        except (URLError, OSError, HTTPException, ValueError):
-            raise WebUnavailable from None
+        raw = self._ask(payload)
         if not isinstance(raw, dict) or not isinstance(raw.get("results"), list):
             raise WebUnavailable
         results = []
@@ -98,6 +96,22 @@ class TavilySearch:
             if len(results) == 5:
                 break
         return clean(results)
+
+    def _ask(self, payload):
+        for number, key in enumerate(self.keys, 1):
+            request = Request("https://api.tavily.com/search", json.dumps(payload).encode(), {
+                "Authorization": "Bearer " + key, "Content-Type": "application/json",
+            })
+            try:
+                with self.opener.open(request, timeout=12) as response:
+                    return json.loads(response.read(128 * 1024))
+            except HTTPError as error:
+                print(f"Tavily turned key {number} away with {error.code}", flush=True)
+                if error.code not in _NEXT_KEY:
+                    break
+            except (URLError, OSError, HTTPException, ValueError):
+                break
+        raise WebUnavailable
 
 
 class Page(HTMLParser):

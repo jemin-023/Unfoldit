@@ -2,6 +2,7 @@
 import { watchState, type DirectorySource, type WatchState } from '@unfoldit/core';
 import type { OpenCase, WatchKinds, WatchRow } from '@unfoldit/store';
 import { Fragment, useEffect, useState } from 'react';
+import { configuredAgentHost } from '../agent/gateway';
 import { localDay, session, useApp, useWork } from '../session';
 import { Body, Button, Card, Notice, Row, Status, Strong } from '../ui';
 import { updates } from '../updates';
@@ -25,7 +26,8 @@ export function WatchCard({ c, changed }: { c: OpenCase; changed: () => void }) 
     setMissed(Object.fromEntries((await session.run((v) => updates.missed(v, updates.bundleOf(c)))).filter((m) => m.caseId === c.id).map((m) => [m.source, m])));
     setHeld(Object.fromEntries(await Promise.all(rows.map(async (r) => [r.source, await session.run((v) => updates.held(v, c, r.source))] as const)))); setItems(watchView(c, rows, listing, new Date().toISOString())); };
   useEffect(() => { work(load); }, [c.id, c.revision]);
-  if (!items) return null;
+  // Without an approved source the card for any web page is the one that helps.
+  if (!items || (configuredAgentHost && items.every((i) => i.kind === 'unavailable' || i.kind === 'no-list'))) return null;
   /** A choice may bring in what was left alone until now. */
   const caught = async () => { const n = await session.run((v) => updates.review(v)); await load(); if (n) changed(); };
   const choose = (source: string, kinds: WatchKinds) => work(async () => { await session.run((v) => v.chooseWatch(c.id, source, kinds)); await caught(); });

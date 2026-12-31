@@ -479,6 +479,7 @@ export class Vault {
     return this.#db.transaction(async (tx) => {
       await tx.run('DELETE FROM search_index WHERE case_id = ?', id);
       if (!(await tx.run('DELETE FROM case_ WHERE id = ?', id))) return false;
+      await tx.run('DELETE FROM setting WHERE name = ?', `web-watch.${id}`);
       await tx.run('DELETE FROM scenario WHERE id NOT IN (SELECT scenario_id FROM case_ WHERE scenario_id IS NOT NULL)');
       await tx.run('INSERT OR REPLACE INTO deletion (id, deleted_at) VALUES (?,?)', id, this.#stamp());
       return true;

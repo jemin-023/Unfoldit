@@ -19,6 +19,7 @@ import { Draft, createUnlessCancelled } from '../session-core';
 import { colour, radius, shadow } from '../theme';
 import { Body, Button, Card, Choices, Field, Notice, Page, Row, Status, Strong } from '../ui';
 import { updates } from '../updates';
+import { saveWatch } from '../web-watch';
 import { AddPaper } from './add-paper';
 import { NewCompare } from './compare';
 import { LostCard } from './lost';
@@ -48,7 +49,7 @@ export function Intake({ back, open, draftId, shared, file, quick }: { back: () 
   const [step, setStep] = useState<Step>(!file ? 'source' : waitingFile()?.for === 'pair' ? 'compare' : 'file');
   const [after, setAfter] = useState<'text' | 'file' | 'compare'>('text');
   const [choice, setChoice] = useState<Choice | null>(null);
-  const [goal, setGoal] = useState<Goal | null>(null);
+  const [goal, setGoal] = useState<Goal | null>(null), [tracking, setTracking] = useState(false);
   const [text, setText] = useState(''), [keep, setKeep] = useState(false), [at, setAt] = useState(0), [clear, setClear] = useState(false);
   const [paper, setPaper] = useState<Start | null>(null), next = useRef<Start | null>(null);
   const draft = useRef<Draft | null>(null), job = useRef<Job | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -130,6 +131,7 @@ export function Intake({ back, open, draftId, shared, file, quick }: { back: () 
     const r = await createUnlessCancelled(session, made, () => !!job.current?.cancelled);
     if (r !== 'saved') return back();
     d?.finish();
+    if (tracking) await session.run((v) => saveWatch(v, id, 'wanted'));
     await session.run((v) => updates.review(v));
     open(id);
   });
@@ -171,12 +173,13 @@ export function Intake({ back, open, draftId, shared, file, quick }: { back: () 
   if (step === 'goal' && choice) return (
     <GoalPicker
       goal={goal}
-      onChoose={setGoal}
+      onChoose={(g) => { setTracking(false); setGoal(g); }}
       onNext={() => (choice.from === 'du' ? setStep('pages') : save(false))}
       onCancel={stop}
       nextLabel={choice.from === 'du' ? t('add.review') : t('add.save')}
       nextId={choice.from === 'du' ? 'review' : 'save'}
-      showTrack
+      tracking={tracking}
+      {...(choice.from === 'text' ? { onTrack: () => { setTracking(true); setGoal('check'); } } : {})}
       warn={warn}
       busy={busy}
     />

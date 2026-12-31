@@ -26,6 +26,7 @@ import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Stat
 import { useTitle } from './home';
 import { BackButton, LEVEL_SIGN } from './page';
 import { WatchCard } from './watch';
+import { WebWatchCard } from './web-watch';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
 
@@ -146,6 +147,7 @@ export function DocumentCase({
   };
 
   const live = old === null;
+  const firstLines = pages[0]?.page.lines.flatMap((l) => (l.text ? [l.text] : [])) ?? [];
   const primaryClaim = mainClaim(view);
   const mainText = primaryClaim ? view.sections.find((x) => x.block.id === primaryClaim.block)?.block.text : undefined;
   const meaning = view.sections.flatMap((x) => (x.explanation.state === 'explained' ? sayExplanation(language, x.explanation) : []));
@@ -229,6 +231,7 @@ export function DocumentCase({
       <View style={s.docStack}>
       {tab === 'answer' && (
         <>
+          {live && <WebWatchCard caseId={c.id} place="top" lines={firstLines} />}
           {live && <AutomationPrompt />}
           {live && c.events.filter((e) => e.outcome === 'reviewed').slice(-3).reverse().map((e, i) => (
             <Card key={e.key} id={`doc-news-${i}`} tone="attention" eyebrow={t('doc.news')}>
@@ -370,6 +373,7 @@ export function DocumentCase({
           {live && (
             <View style={s.footerSection}>
               <WatchCard c={c} changed={() => work(reload)} />
+              <WebWatchCard caseId={c.id} place="end" lines={firstLines} />
               {sure ? (
                 <Card tone="errorCard">
                   <Strong>{t('case.deleteAsk')}</Strong>

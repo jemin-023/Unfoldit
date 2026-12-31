@@ -40,6 +40,7 @@ Open `.env` in an editor and fill in:
 | `AGENT_SIGNING_KEY=` | The 64 characters that the command above printed. **Needed.** It is your own secret and comes from nobody |
 | `AGENT_ON=` | `on` |
 | `TAVILY_API_KEY=` | The key from Tavily. Without it nothing is searched on the web, and all the rest works |
+| `TAVILY_SPARE_KEY=` | A second Tavily key, or empty. It is asked when the first one has no credit left or is turned away |
 | `AGENT_PRIVATE=` | Leave `off`, or see step 6 |
 
 **Two keys.** The first pays for the answers: Conductor, Writer, Researcher and Checker. The second pays for reading and voice: page pictures (Sarvam Vision, ₹0.50 a page), the Reader, the spoken question (Saaras, ₹0.49 a minute) and "Read aloud" (Bulbul, ₹2 for 1,000 characters), all before GST. When one key has no credit left, the other one takes over until the gateway is started again. With one key, that one does everything. The ceilings count both together.

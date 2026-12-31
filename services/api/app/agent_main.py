@@ -25,7 +25,7 @@ from .agent.prices import cost, load_prices, paise, price_of
 from .agent.purse import WEB_LIMITS, OpenPurse, Purse, today
 from .agent.redis_purse import BudgetUnavailable, RedisPurse
 from .agent.senses import MAX_PICTURE, MAX_SOUND, MAX_SPOKEN, PAGE, SarvamSenses, decoded, seconds_of, sound_cost, speech_cost
-from .agent.web import TavilySearch, WebUnavailable, read_page, safe_query, site_name
+from .agent.web import TavilySearch, WebUnavailable, public_url, read_page, safe_query, site_name
 
 MAX_BODY = 256 * 1024
 VERSION = CONTRACT["version"]
@@ -170,8 +170,8 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
     model_name, reader_model, hindi_model = settings.model_name, settings.reader_model, settings.hindi_model
     if private is None:
         private = os.environ.get("AGENT_PRIVATE", "").strip() == "on"
-    if searcher is None and (search_key := os.environ.get("TAVILY_API_KEY", "").strip()):
-        searcher = TavilySearch(search_key)
+    if searcher is None and (search_keys := [value for name in ("TAVILY_API_KEY", "TAVILY_SPARE_KEY") if (value := os.environ.get(name, "").strip())]):
+        searcher = TavilySearch(search_keys[0], spare=search_keys[1] if len(search_keys) > 1 else None)
     online = not settings.missing
     app.state.missing = settings.missing
     app.state.search = searcher is not None
@@ -244,7 +244,7 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
 
     @app.get("/v1/agent/status")
     def status():
-        return {"on": online, "private": bool(online and private), "search": bool(online and searcher is not None), "senses": bool(online and senses is not None), "contract": VERSION}
+        return {"on": online, "private": bool(online and private), "search": bool(online and searcher is not None), "senses": bool(online and senses is not None), "watch": bool(online and searcher is not None), "contract": VERSION}
 
     @app.post("/v1/agent/installations")
     def installation(request: Request):
@@ -426,6 +426,24 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         if not note or note[1] != access[1]:
             return error(401, "token")
         return await run_in_threadpool(web_call, access, body, "page", note[0], lambda: page_reader(note[0]), lambda found: "failure" not in found)
+
+    @app.post("/v1/agent/watch")
+    async def watch(request: Request):
+        """A public page that somebody chose to watch, read again. Never answered from what was kept, because an old text would hide a change."""
+        opened = await web_access(request, ("url",))
+        if isinstance(opened, JSONResponse):
+            return opened
+        body, (phone, run, _) = opened
+        url = public_url(body["url"])
+        if not url:
+            return error(400, "shape")
+
+        def read():
+            try:
+                return page_reader(url) if purse.web(phone, run, "page") else error(429, "used-up")
+            except (sqlite3.Error, BudgetUnavailable, WebUnavailable):
+                return error(503, "busy")
+        return await run_in_threadpool(read)
 
     return app
 

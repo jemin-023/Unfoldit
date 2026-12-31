@@ -116,7 +116,7 @@ def test_writer_and_researcher_have_their_own_requests_and_tools(tmp_path):
         return TestClient(create_app(model=Model(), purse=Purse(tmp_path / "a.db"), signing_key=KEY, private=True, enabled=True, searcher=searcher))
 
     client = client_with(Searcher())
-    assert client.get("/v1/agent/status").json() == {"on": True, "private": True, "search": True, "senses": False, "contract": "agent-1"}
+    assert client.get("/v1/agent/status").json() == {"on": True, "private": True, "search": True, "senses": False, "watch": True, "contract": "agent-1"}
     headers, run = run_token(client)
 
     def ask(role, **view):

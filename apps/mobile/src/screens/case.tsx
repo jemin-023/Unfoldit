@@ -34,6 +34,7 @@ import { BackButton, LEVEL_SIGN, PageCards } from './page';
 import { PlanPart, today } from './plan';
 import { HandoffWarnings } from './replies';
 import { WatchCard } from './watch';
+import { WebWatchCard } from './web-watch';
 import { Accepted, EditText, ExportCard, Passage, Proposals, type Acts } from './repair';
 
 type View4 = 'answer' | 'evidence' | 'plan' | 'history';
@@ -101,6 +102,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
   }
   const { view } = shown;
   const tagLabel = t(c.scenarioId ? 'demo.tag' : c.kind === 'text' ? 'cases.mineTag' : 'cases.example');
+  const webWatch = !old && tab === 'answer' && c.kind === 'text' && !c.scenarioId, firstLines = webWatch ? textOf(c.documents).split('\n') : [];
   return (
     <ScrollView key={`${old?.row.revision ?? 'now'}`} style={s.fill} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       {/* Flagship Emerald-Teal Case Header + Integrated Segmented Tabs */}
@@ -166,6 +168,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       )}
       <ScreenMotion key={`${tab}-${old?.row.revision ?? 'now'}`} direction="up">
       <View style={s.tabStack}>
+      {webWatch && <WebWatchCard caseId={c.id} place="top" lines={firstLines} />}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
       {configuredAgentHost && !old && tab === 'answer' && c.kind === 'text' && !c.scenarioId &&
         <Button id="open-ai-help" label={t('simple.askThis')} onPress={() => setAiOpen(true)} />}
@@ -177,6 +180,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
       {!old && tab === 'answer' && (
         <View style={s.footerSection}>
           {(!c.scenarioId || isReplay(c)) && <WatchCard c={c} changed={() => work(load)} />}
+          {webWatch && <WebWatchCard caseId={c.id} place="end" lines={firstLines} />}
           {sure ? (
             <Card tone="errorCard">
               <Strong>{t('case.deleteAsk')}</Strong>

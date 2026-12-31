@@ -11,6 +11,9 @@ import { chosenMode, onlyPublic, reachAgent } from './agent';
 import type { ReadingJob } from '../capture-core';
 import type { Key } from '../i18n';
 import { ArrowRightIcon, BookOpenIcon, CheckIcon, ChevronLeft, CircleCheckIcon, CloseIcon, LockIcon, ShieldIcon } from '../icons';
+import { configuredAgentHost } from '../agent/gateway';
+import { watchWords } from '../i18n/web-watch';
+import { saveWatch } from '../web-watch';
 import { newId, session, useApp, useWork } from '../session';
 import { colour, radius, shadow } from '../theme';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
@@ -29,7 +32,8 @@ export function GoalPicker({
   nextLabel,
   nextId = 'paper-begin',
   warn,
-  showTrack,
+  tracking = false,
+  onTrack,
   privateNote,
   busy,
 }: {
@@ -40,12 +44,13 @@ export function GoalPicker({
   nextLabel: string;
   nextId?: string;
   warn?: React.ReactNode;
-  showTrack?: boolean;
+  tracking?: boolean;
+  onTrack?: () => void;
   privateNote?: string;
   busy?: boolean;
 }) {
   const { t, language } = useApp();
-  const hi = language === 'hi';
+  const hi = language === 'hi', explain = goal === 'explain' && !tracking, check = goal === 'check' && !tracking;
   return (
     <View style={s.goalScreen}>
       <ScrollView style={s.fill} contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
@@ -62,18 +67,18 @@ export function GoalPicker({
           {warn}
 
           <Pressable
-            testID="goal-explain" accessibilityRole="radio" accessibilityState={{ checked: goal === 'explain', selected: goal === 'explain' }}
+            testID="goal-explain" accessibilityRole="radio" accessibilityState={{ checked: explain, selected: explain }}
             onPress={() => onChoose('explain')}
-            style={({ pressed }) => [s.goalCard, goal === 'explain' && s.goalCardOn, pressed && s.dim]}
+            style={({ pressed }) => [s.goalCard, explain && s.goalCardOn, pressed && s.dim]}
           >
-            <View style={[s.goalIcon, { backgroundColor: goal === 'explain' ? colour.teal : colour.good }]}>
-              <BookOpenIcon size={22} color={goal === 'explain' ? '#FFFFFF' : colour.teal} />
+            <View style={[s.goalIcon, { backgroundColor: explain ? colour.teal : colour.good }]}>
+              <BookOpenIcon size={22} color={explain ? '#FFFFFF' : colour.teal} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
               <View style={s.goalCardTop}>
                 <Text style={s.goalCardTitle}>{t('add.explain')}</Text>
-                <View style={[s.checkRing, goal === 'explain' && s.checkRingOn]}>
-                  {goal === 'explain' && <CheckIcon size={12} color="#FFFFFF" />}
+                <View style={[s.checkRing, explain && s.checkRingOn]}>
+                  {explain && <CheckIcon size={12} color="#FFFFFF" />}
                 </View>
               </View>
               <Text style={s.goalCardDesc}>{t('add.explainText')}</Text>
@@ -81,37 +86,43 @@ export function GoalPicker({
           </Pressable>
 
           <Pressable
-            testID="goal-check" accessibilityRole="radio" accessibilityState={{ checked: goal === 'check', selected: goal === 'check' }}
+            testID="goal-check" accessibilityRole="radio" accessibilityState={{ checked: check, selected: check }}
             onPress={() => onChoose('check')}
-            style={({ pressed }) => [s.goalCard, goal === 'check' && s.goalCardOn, pressed && s.dim]}
+            style={({ pressed }) => [s.goalCard, check && s.goalCardOn, pressed && s.dim]}
           >
-            <View style={[s.goalIcon, { backgroundColor: goal === 'check' ? colour.coral : colour.peach }]}>
-              <CircleCheckIcon size={22} color={goal === 'check' ? '#FFFFFF' : colour.coral} />
+            <View style={[s.goalIcon, { backgroundColor: check ? colour.coral : colour.peach }]}>
+              <CircleCheckIcon size={22} color={check ? '#FFFFFF' : colour.coral} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
               <View style={s.goalCardTop}>
                 <Text style={s.goalCardTitle}>{t('add.check')}</Text>
-                <View style={[s.checkRing, goal === 'check' && s.checkRingOnCoral]}>
-                  {goal === 'check' && <CheckIcon size={12} color="#FFFFFF" />}
+                <View style={[s.checkRing, check && s.checkRingOnCoral]}>
+                  {check && <CheckIcon size={12} color="#FFFFFF" />}
                 </View>
               </View>
               <Text style={s.goalCardDesc}>{t('add.checkText')}</Text>
             </View>
           </Pressable>
 
-          {showTrack && (
-            <View style={[s.goalCard, s.goalCardDisabled]}>
-              <View style={[s.goalIcon, { backgroundColor: colour.slateBg }]}>
-                <ShieldIcon size={20} color={colour.muted} />
+          {onTrack && configuredAgentHost && (
+            <Pressable
+              testID="goal-track" accessibilityRole="radio" accessibilityState={{ checked: tracking, selected: tracking }}
+              onPress={onTrack}
+              style={({ pressed }) => [s.goalCard, tracking && s.goalCardOn, pressed && s.dim]}
+            >
+              <View style={[s.goalIcon, { backgroundColor: tracking ? colour.teal : colour.good }]}>
+                <ShieldIcon size={20} color={tracking ? '#FFFFFF' : colour.teal} />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
                 <View style={s.goalCardTop}>
-                  <Text style={[s.goalCardTitle, { color: colour.muted }]}>{t('add.track')}</Text>
-                  <View style={s.soonPill}><Text style={s.soonText}>{t('add.notYet')}</Text></View>
+                  <Text style={s.goalCardTitle}>{t('add.track')}</Text>
+                  <View style={[s.checkRing, tracking && s.checkRingOn]}>
+                    {tracking && <CheckIcon size={12} color="#FFFFFF" />}
+                  </View>
                 </View>
-                <Text style={[s.goalCardDesc, { color: colour.muted }]}>{hi ? 'आगे के अपडेट में आ रहा है' : 'Watch official updates automatically'}</Text>
+                <Text style={s.goalCardDesc}>{watchWords(language)('goal')}</Text>
               </View>
-            </View>
+            </Pressable>
           )}
 
           {privateNote && (
@@ -142,7 +153,7 @@ export function GoalPicker({
 
 export function PaperIntake({ start, draftId, back, open }: { start?: Start; draftId?: string; back: () => void; open: (id: string) => void }) {
   const { t } = useApp(), { busy, message, work } = useWork();
-  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>(null), [keep, setKeep] = useState<Keep>('original');
+  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>(null), [tracking, setTracking] = useState(false), [keep, setKeep] = useState<Keep>('original');
   const [pages, setPages] = useState<StagedPage[]>([]), [refused, setRefused] = useState<Refused | null>(null), [reading, setReading] = useState(false), [paused, setPaused] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const id = useRef(draftId ?? newId()), job = useRef<ReadingJob | null>(null), gone = useRef(false);
@@ -237,7 +248,9 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
   if (step === 'goal') return (
     <GoalPicker
       goal={goal}
-      onChoose={setGoal}
+      onChoose={(g) => { setTracking(false); setGoal(g); }}
+      tracking={tracking}
+      onTrack={() => { setTracking(true); setGoal('check'); }}
       onNext={begin}
       onCancel={stop}
       nextLabel={t('common.continue')}
@@ -253,7 +266,7 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       <Choices id="keep" role="tab" chosen={keep} onChoose={setKeep} items={(['original', 'pages', 'words'] as const).map((k) => ({ key: k, label: t(`paper.keep.${k}`) }))} />
       <Card><Body>{t(`paper.keepText.${keep}`)}</Body></Card>
       <LostCard><Body>{t('paper.keepLocked')}</Body></LostCard>
-      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={() => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); })} />
+      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={() => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) { if (tracking) await session.run((v) => saveWatch(v, r.id, 'wanted')); open(r.id); } else back(); })} />
       <Button id="paper-back" quiet label={t('paper.pages')} disabled={busy} onPress={() => setStep('pages')} />
     </Page>
   );
