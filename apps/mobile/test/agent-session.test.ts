@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseDate, pastedPaper, type AgentTransport } from '@unfoldit/core';
 import { fake, hash, type Script } from '../../../packages/core/test/fake-model.ts';
-import { AgentSession, agentMode, agentSession, forgetAgents, type AgentDeps } from '../src/agent/session.ts';
+import { AgentSession, agentMode, agentSession, forgetAgent, forgetAgents, type AgentDeps } from '../src/agent/session.ts';
 
 const TEXT = 'Courtyard Cafe\nMeera Kulkarni, 98200 11223\nTea ₹40.00\nTotal ₹140.00';
 const RECORD = {
@@ -130,8 +130,16 @@ test('the same text keeps its session across screens, a changed one does not, an
   assert.equal(agentSession('case', await pastedPaper(TEXT, hash), deps), first);
   assert.notEqual(agentSession('case', await pastedPaper(TEXT + '\nNew line', hash), deps), first);
   const second = agentSession('case', paper, deps);
+  await second.approve(true);
+  assert.ok(second.reading);
   forgetAgents();
+  // A screen may still hold it. Without the yes it can do nothing.
+  assert.deepEqual([second.approved, second.reading, second.exchanges.length], [null, null, 0]);
   assert.notEqual(agentSession('case', paper, deps), second);
+  const third = agentSession('case', paper, deps);
+  await third.approve(true);
+  forgetAgent('case');
+  assert.equal(third.approved, null);
   forgetAgents();
 });
 

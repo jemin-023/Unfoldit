@@ -8,6 +8,9 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chainOf, checkManifest, checkPage, readDirectory, readPage, watchState } from '../packages/core/src/index.ts';
+// A Python step stops this program for seconds, and the server closes an idle connection after five. Without a moment to notice that, the next
+// request goes into the closed connection and fails with "other side closed". This was the failure that came and went on a busy computer.
+const fetch = async (...given) => { await new Promise((resolve) => { setTimeout(resolve, 20); }); return globalThis.fetch(...given); };
 
 const root = join(import.meta.dirname, '..'), api = join(root, 'services/api'), folder = mkdtempSync(join(tmpdir(), 'unfoldit-phase7-'));
 const env = { ...process.env, UNFOLDIT_API_DATA: folder, UNFOLDIT_TEST_SOURCE: '1', UNFOLDIT_FEED_KEY: join(folder, 'feed-k1.pem'), UNFOLDIT_PUBLISHER_CLOCK: '', UNFOLDIT_PUSH_KEY: join(folder, 'none.json') };

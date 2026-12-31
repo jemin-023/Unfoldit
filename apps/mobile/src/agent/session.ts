@@ -102,6 +102,18 @@ export class AgentSession {
   allow(yes: boolean) { const allow = this.#allow; this.#allow = null; this.permission = null; if (allow) { this.phase = 'answering'; this.#tell(); allow(yes); } }
   /** Ends the work at once. The question is kept, so that the user can go on with it. */
   stop() { if (this.#active) { this.#active.abort(); this.problem = 'cancelled'; } this.answer(null); this.allow(false); }
+  /** Also for a screen that still holds this session: the yes, the reading and the answers are gone. */
+  forget() {
+    this.stop();
+    this.approved = null;
+    this.reading = null;
+    this.problem = null;
+    this.#waiting = null;
+    this.#parts = new Map();
+    this.exchanges = [];
+    this.trace = [];
+    this.#tell();
+  }
   markSaved(exchange: number, step: number) {
     this.exchanges = this.exchanges.map((entry) => entry.id === exchange && !entry.savedSteps.includes(step) ? { ...entry, savedSteps: [...entry.savedSteps, step] } : entry);
     this.#tell();
@@ -140,7 +152,7 @@ export class AgentSession {
         this.#tell();
       }
       if (goal === null) { this.#waiting = null; return; }
-      const result = await askAgent({ paper, goal: this.sentQuestion(goal), today, language: language, signal, private: isPrivate, reading: this.reading }, transport, {
+      const result = await askAgent({ paper, goal: this.sentQuestion(goal), today, language, signal, private: isPrivate, reading: this.reading }, transport, {
         ask: (question) => new Promise((resolve) => {
           this.question = { text: this.shown(question.text), answers: question.answers.map((answer) => this.shown(answer)), why: this.shown(question.why) };
           this.#reply = resolve;
@@ -188,6 +200,6 @@ export function agentSession(caseId: string, paper: AgentPaper, deps: AgentDeps)
   return made;
 }
 /** For a case that is deleted. */
-export function forgetAgent(caseId: string): void { sessions.get(caseId)?.stop(); sessions.delete(caseId); }
+export function forgetAgent(caseId: string): void { sessions.get(caseId)?.forget(); sessions.delete(caseId); }
 /** When the vault locks, and when the user changes what AI may read. Every yes is gone with it. */
-export function forgetAgents(): void { for (const entry of sessions.values()) entry.stop(); sessions.clear(); }
+export function forgetAgents(): void { for (const entry of sessions.values()) entry.forget(); sessions.clear(); }
