@@ -116,6 +116,7 @@ export interface RunResult {
   suggestions: Suggestion[];
   draft: AgentDraft | null;
   facts: Fact[];
+  reading?: Pick<CheckedRecord, 'sumResults' | 'invented'>;
   trace: TraceRow[];
   usage: Usage;
 }

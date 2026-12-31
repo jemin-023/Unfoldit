@@ -2,7 +2,7 @@ import contract from './contract.json' with { type: 'json' };
 import { checkAnswer, sayFact } from './answer.ts';
 import { calculate } from './calculate.ts';
 import { partsOfPaper, type AgentPaper } from './paper.ts';
-import { checkRecord, joinRecords } from './record.ts';
+import { checkRecord, joinRecords, sumsOf } from './record.ts';
 import type { CivilDate } from '../values.ts';
 import type { AgentToolResult, AgentTurn, AgentView, CheckedRecord, Fact, ModelFailure, ModelReply, RunResult, StopReason, TraceRow, Usage } from './types.ts';
 
@@ -34,6 +34,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
   const history: AgentTurn[] = [];
   const trace: TraceRow[] = [];
   const facts = new Map<string, Fact>();
+  let reading: RunResult['reading'];
   const seen = new Map<string, number>();
   const noAnswer = language === 'hi' ? 'जिन पन्नों को पढ़ सका, उनमें इसकी पुष्टि नहीं हुई।'
     : "I couldn't verify this in the pages I could read.";
@@ -43,7 +44,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
   const result = (why: StopReason | null, answer: RunResult['answer'] = [], open: string[] = []): RunResult => ({
     status: why ? why === 'cancelled' ? 'stopped' : 'partial' : 'done',
     why, answer, open: answer.length ? open : [noAnswer, ...open],
-    suggestions: [], draft: null, facts: [...facts.values()], trace, usage,
+    suggestions: [], draft: null, facts: [...facts.values()], ...(reading ? { reading } : {}), trace, usage,
   });
 
   const batches = partsOfPaper(paper);
@@ -82,6 +83,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
   if (!records.length) return result('bad-output');
   trace.push({ kind: 'read', key: 'records', params: { count: String(records.length) } });
   const record = joinRecords(records);
+  reading = { sumResults: [], invented: record.invented };
   const cells = paper.rows.flatMap((row) => row.cells);
   const lineText = new Map(cells.map(({ alias, text }) => [alias, text]));
   const labelled = record.facts.filter((fact) => fact.standing === 'checked' && fact.value !== null);
@@ -102,6 +104,8 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
     });
   }
   for (const fact of record.facts) facts.set(fact.id, fact);
+  record.sumResults = sumsOf(record, record.facts);
+  reading.sumResults = record.sumResults;
   const readable = new Set(cells.filter((cell) => cell.mark === '').map((cell) => cell.alias));
   const direct = record.facts.filter((fact) =>
     fact.standing === 'checked' && (fact.value?.type === 'date' || fact.value?.type === 'number')

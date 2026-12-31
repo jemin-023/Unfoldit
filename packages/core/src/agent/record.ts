@@ -117,7 +117,7 @@ function quote(proposed: Proposed, paper: AgentPaper, lines: ReadonlyMap<Alias, 
 const emptyCell = (): Proposed => ({ raw: '', at: [] });
 const emptySum = (says: string) => ({ says, result: 'unknown' as const, found: '', printed: '' });
 
-function sumsOf(record: PaperRecord, allFacts: readonly Fact[]): CheckedRecord['sumResults'] {
+export function sumsOf(record: PaperRecord, allFacts: readonly Fact[]): CheckedRecord['sumResults'] {
   const facts = new Map(allFacts.map((fact) => [fact.id, fact]));
   const columns = new Map<string, string[]>();
   for (const table of record.tables) {

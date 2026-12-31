@@ -1,0 +1,165 @@
+"""Search approved text and read public HTML without executing its contents."""
+
+import json
+import re
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from urllib.error import URLError
+from urllib.parse import urlsplit, urlunsplit
+from urllib.request import Request, build_opener
+
+from ..adapters.html import BREAKS
+from ..fetch import fetch
+from .model import NoRedirect
+
+_DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
+_PRIVATE = re.compile(r"@|https?\s*:|\[\s*[a-z]+_\d+\s*\]|(?:\d[\s.()+/-]*){7,}", re.I)
+_CHARSET = re.compile(r"charset\s*=\s*[\"']?([a-z0-9_-]+)", re.I)
+_VOID = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+_HIDDEN = frozenset(("script", "style", "noscript", "template", "nav", "footer", "head", "aside"))
+
+
+class WebUnavailable(Exception):
+    pass
+
+
+def safe_query(value):
+    if not isinstance(value, str):
+        return None
+    words = " ".join(value.split())
+    return words if 0 < len(words) <= 300 and not _PRIVATE.search(words) else None
+
+
+def site_name(value):
+    return value if isinstance(value, str) and len(value) <= 253 and _DOMAIN.fullmatch(value) else None
+
+
+def public_url(value):
+    if not isinstance(value, str) or len(value) > 2048:
+        return None
+    try:
+        url = urlsplit(value)
+        if (url.scheme != "https" or not site_name(url.hostname) or url.username is not None
+                or url.password is not None or url.port not in (None, 443)):
+            return None
+        return urlunsplit((url.scheme, url.hostname, url.path or "/", url.query, ""))
+    except ValueError:
+        return None
+
+
+def trust(host):
+    if host in ("gov.in", "nic.in") or host.endswith((".gov.in", ".nic.in")):
+        return "official"
+    if host in ("du.ac.in", "iitd.ac.in", "aiims.edu") or host.endswith((".du.ac.in", ".iitd.ac.in", ".aiims.edu")):
+        return "institution"
+    return "other"
+
+
+class TavilySearch:
+    def __init__(self, key, opener=None):
+        self.key = key
+        self.opener = opener or build_opener(NoRedirect())
+
+    def search(self, query, site):
+        payload = {"query": query, "search_depth": "basic", "max_results": 5, "include_answer": False,
+                   "include_raw_content": False, "auto_parameters": False}
+        if site:
+            payload["include_domains"] = [site]
+        request = Request("https://api.tavily.com/search", json.dumps(payload).encode(), {
+            "Authorization": "Bearer " + self.key, "Content-Type": "application/json",
+        })
+        try:
+            with self.opener.open(request, timeout=12) as response:
+                raw = json.loads(response.read(128 * 1024))
+        except (URLError, OSError, ValueError):
+            raise WebUnavailable from None
+        if not isinstance(raw, dict) or not isinstance(raw.get("results"), list):
+            raise WebUnavailable
+        results = []
+        seen = set()
+        for entry in raw["results"]:
+            if not isinstance(entry, dict) or not (url := public_url(entry.get("url"))) or url in seen:
+                continue
+            host = urlsplit(url).hostname
+            if site and host != site and not host.endswith("." + site):
+                continue
+            seen.add(url)
+            title = entry.get("title")
+            snippet = entry.get("content")
+            results.append({"url": url, "host": host, "title": title[:300] if isinstance(title, str) else host,
+                            "snippet": snippet[:700] if isinstance(snippet, str) else "", "trust": trust(host)})
+            if len(results) == 5:
+                break
+        return results
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.skip = self.primary = 0
+        self.parts = {False: [], True: []}
+        self.title = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        hidden = (tag in _HIDDEN or "hidden" in attributes or attributes.get("aria-hidden") == "true"
+                  or re.search(r"(?:display:\s*none|visibility:\s*hidden)", attributes.get("style") or "", re.I))
+        primary = tag in ("main", "article")
+        if tag not in _VOID:
+            self.stack.append((tag, bool(hidden), primary))
+            self.skip += bool(hidden)
+            self.primary += primary
+        if tag in BREAKS and not self.skip and not hidden:
+            self.parts[bool(self.primary)].append("\n")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in _VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag in BREAKS and not self.skip:
+            self.parts[bool(self.primary)].append("\n")
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                for _, hidden, primary in self.stack[index:]:
+                    self.skip -= hidden
+                    self.primary -= primary
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if self.stack and self.stack[-1][0] == "title":
+            self.title.append(data)
+        if not self.skip:
+            self.parts[bool(self.primary)].append(data)
+
+
+def read_page(url, get=fetch):
+    url = public_url(url)
+    if not url:
+        return {"failure": "host"}
+    host = urlsplit(url).hostname
+    alternate = host[4:] if host.startswith("www.") else "www." + host
+    response = get(url, (host, alternate), limit=2 * 1024 * 1024, seconds=15)
+    if response.status != "changed":
+        return {"failure": response.code}
+    content_type = response.headers.get("content-type", "")
+    if content_type.split(";")[0].strip().lower() != "text/html":
+        return {"failure": "pdf" if content_type.lower().startswith("application/pdf") else "type"}
+    charset = _CHARSET.search(content_type) or _CHARSET.search(response.body[:2048].decode("ascii", "ignore"))
+    try:
+        text = response.body.decode(charset[1] if charset else "utf-8-sig", "replace")
+    except LookupError:
+        text = response.body.decode("utf-8", "replace")
+    parser = Page()
+    parser.feed(text)
+    parser.close()
+    lines = [" ".join(part.split()) for part in "".join(parser.parts[True] or parser.parts[False]).splitlines()]
+    lines = [line for line in lines if line]
+    if not lines:
+        return {"failure": "empty"}
+    return {"lines": [line[:1000] for line in lines[:400]], "title": " ".join("".join(parser.title).split())[:300],
+            "host": host, "url": response.url or url, "trust": trust(host), "published": None,
+            "readAt": datetime.now(timezone.utc).isoformat(), "cut": len(lines) > 400 or any(len(line) > 1000 for line in lines)}

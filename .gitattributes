@@ -3,6 +3,10 @@ UnfoldIt_Final/Sources/** -text
 
 # Raw fixtures are checked by SHA-256, so their bytes must never change.
 packages/fixtures/raw/** -text
+packages/fixtures/reading/papers/*.json text eol=lf
+
+# The phone self-test embeds these development drafts with LF line breaks.
+packages/fixtures/drafts/development/*.txt text eol=lf
 
 # The sample vault is checked by SHA-256.
 packages/fixtures/vaults/*.db binary

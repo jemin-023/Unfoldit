@@ -24,6 +24,22 @@ test('a gateway with private documents disabled receives only the status call', 
   assert.deepEqual(paths, [host + '/v1/agent/status']);
 });
 
+test('explicitly approved public papers use the public envelope', async () => {
+  const requests: RequestInit[] = [];
+  const send: typeof fetch = async (input, options) => {
+    if (options) requests.push(options);
+    const path = String(input).split('/').at(-1);
+    if (path === 'status') return answer({ on: true, private: false, contract: 'agent-1' });
+    if (path === 'installations') return answer({ token: 'installation' });
+    if (path === 'runs') return answer({ run: 'run' });
+    return answer({ values: [1], usage: { in: 1, out: 0, paise: 1 } });
+  };
+  const connected = await connectAgent(host, new AbortController().signal, send, { private: false });
+  assert.ok('transport' in connected);
+  await connected.transport.decide('supports', [{ sentence: 'The heading is public.', evidence: 'Public notice' }]);
+  assert.equal(JSON.parse(String(requests.at(-1)?.body)).private, false);
+});
+
 test('the transport sends typed approved rows with the authorized run, then checks evidence', async () => {
   const calls: { path: string; body: unknown; options?: RequestInit }[] = [];
   const send: typeof fetch = async (input, options) => {

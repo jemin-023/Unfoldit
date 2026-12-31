@@ -577,7 +577,7 @@ The app, the scorer and the tests all use `readPaper` and `driveRun`. A `TraceRo
 - [ ] Build it. `next` and `acceptResult` keep all their old tests. Commit.
 
 ### Task 5: The gateway
-The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The live PC gateway passed the three-document synthetic check recorded below. The hosted counter store and demo budget reservation remain open.
+The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The live PC gateway passed the three-document synthetic check recorded below. The hosted Redis counter adapter has local tests. Hosted verification and the demo budget reservation remain open.
 
 From `services/api`, the local command is `uv run --env-file .env python serve.py --agent`. The gateway reads `AGENT_ON`, `AGENT_PRIVATE`, the signing key and the provider key from its process settings. Keep private documents disabled while the provider review is open. For a synthetic-only USB test, the Android self-test build can use `UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768` with `adb reverse tcp:8768 tcp:8768`.
 
@@ -642,7 +642,7 @@ Every answer ends with "Read by AI. Check it before you act." Used up, offline, 
 - [ ] Build it. Types, `pnpm test`, bundle check. Commit.
 
 ### Task 9: Is it better than the rules?
-The smoke scorer now distinguishes a checked answer from a wrong value, wrong source line, unanswered question and failed run. It requires the expected value and evidence to appear on the same answer part. This scorer is used by the three-case synthetic gateway probe. The larger development and unseen comparisons remain open.
+The scorer distinguishes wrong values, wrong source lines, unanswered questions and failed runs. The larger tests and replayable recordings produced the counts in the [Phase 15 sign-off](../signoff/phase-15.md#task-9-results). The answer gain passed. The abstention gate failed and removal of the old rules remains gated.
 
 **Files:** create `packages/fixtures/agents/dev/*.json`, `packages/fixtures/agents/README.md`, `scripts/score-agent.ts`, `packages/core/test/agent-score.test.ts`, `packages/fixtures/agents/recorded/*.json`, `packages/fixtures/agents/rules-results.json` (what the old rules answer, kept so that the comparison survives Task 13).
 
@@ -788,7 +788,9 @@ Importing the original receipt image through the file picker produced six readab
 
 In a separate replay with the three uncertain OCR readings, the local Phase 15 checker marked INR 48 against the printed INR 140 as a possible discrepancy. With the intended text it reported INR 120 against the printed INR 140 as a discrepancy. These are local checker results. The receipt fixture needs an OCR retest before it is used in the demo.
 
-The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These Android and PC stand-in checks incurred no provider charges. The live Android test, hosted deployment and the remaining tools in this plan are open.
+The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These stand-in checks incurred no provider charges.
+
+The signed `phase15-live-verified` Debug build passed live Sarvam over USB with the pasted warranty and receipt. The new Alder Cafe camera receipt read its three amounts correctly. After excluding the surrounding text, the same live Android flow returned **₹140.00** and selected the original printed total in Evidence. The [Phase 15 sign-off](../signoff/phase-15.md) records the device results and remaining gates.
 
 # Sources
 

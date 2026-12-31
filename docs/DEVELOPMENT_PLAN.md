@@ -330,6 +330,10 @@ Definitions, the six comparators, safety stops, scoring and thresholds are locke
 
 ---
 
+### Phase 15 · AI document reading
+
+The consent-based Android workflow and a live multi-document gateway are implemented. The larger evaluation, hosted verification and release gates are tracked in the [Phase 15 sign-off](signoff/phase-15.md).
+
 ## Coverage
 
 The review's proof for each feature (its section 3) becomes a named test in the phase shown.

@@ -31,7 +31,10 @@ function readUsage(body: Wire): Usage | null {
 }
 
 /** Tokens live for one approved run in the phone's memory. */
-export async function connectAgent(host: string, signal: AbortSignal, send: typeof fetch = fetch):
+export async function connectAgent(
+  host: string, signal: AbortSignal, send: typeof fetch = fetch,
+  options: { private: boolean; installationCode?: string } = { private: true },
+):
   Promise<{ transport: AgentTransport } | Failure> {
   let token = send === fetch ? installations.get(host) : undefined;
   const call = async (path: string, payload?: Wire): Promise<Response> => {
@@ -44,6 +47,7 @@ export async function connectAgent(host: string, signal: AbortSignal, send: type
       const headers: Record<string, string> = { Accept: 'application/json' };
       if (payload) headers['Content-Type'] = 'application/json';
       if (token) headers['Authorization'] = 'Bearer ' + token;
+      if (path === 'installations' && options.installationCode) headers['X-UnfoldIt-Demo'] = options.installationCode;
       const response = await send(host + '/v1/agent/' + path, {
         method: payload ? 'POST' : 'GET', headers, credentials: 'omit', redirect: 'error', signal: controller.signal,
         ...(payload ? { body: JSON.stringify(payload) } : {}),
@@ -69,7 +73,7 @@ export async function connectAgent(host: string, signal: AbortSignal, send: type
   const status = await call('status');
   if ('failed' in status) return status;
   if (status.body['contract'] !== version) return { failed: 'update' };
-  if (status.body['on'] !== true || status.body['private'] !== true) return { failed: 'off' };
+  if (status.body['on'] !== true || (options.private && status.body['private'] !== true)) return { failed: 'off' };
   if (!token) {
     const installed = await call('installations', {});
     if ('failed' in installed) return installed;
@@ -81,7 +85,7 @@ export async function connectAgent(host: string, signal: AbortSignal, send: type
   if ('failed' in opened) return opened;
   const run = opened.body['run'];
   if (typeof run !== 'string') return { failed: 'unclear' };
-  const envelope = { run, contract: version, private: true };
+  const envelope = { run, contract: version, private: options.private };
 
   return { transport: {
     async turn(view, history) {

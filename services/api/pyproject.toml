@@ -11,6 +11,9 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest==9.2.0", "httpx==0.29.0"]
 
+[tool.vercel]
+entrypoint = "app.agent_main:app"
+
 [tool.uv]
 package = false
 

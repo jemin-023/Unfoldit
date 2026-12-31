@@ -45,11 +45,19 @@ class Purse:
                            [(billed - reserved, key) for key in reservation])
 
     def install(self, network: str) -> bool:
-        key = f"install:{self.day()}:{network}"
+        return self._allow(((f"install:{self.day()}:{network}", 50),))
+
+    def web(self, run: str, action: str) -> bool:
+        limit = 3 if action == "search" else 5
+        return self._allow(((f"web:{action}:{self.day()}", 100), (f"web:{action}:{run}", limit)))
+
+    def _allow(self, limits: tuple[tuple[str, int], ...]) -> bool:
         with closing(self._connection()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT used FROM agent_spend WHERE id = ?", (key,)).fetchone()
-            if row and row[0] >= 50:
-                return False
-            db.execute("INSERT INTO agent_spend VALUES (?, 1) ON CONFLICT(id) DO UPDATE SET used = used + 1", (key,))
+            for key, ceiling in limits:
+                row = db.execute("SELECT used FROM agent_spend WHERE id = ?", (key,)).fetchone()
+                if row and row[0] >= ceiling:
+                    return False
+            db.executemany("INSERT INTO agent_spend VALUES (?, 1) ON CONFLICT(id) DO UPDATE SET used = used + 1",
+                           [(key,) for key, _ in limits])
         return True

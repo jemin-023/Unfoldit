@@ -16,6 +16,11 @@ export function checkWords(text: string, facts: ReadonlyMap<string, Fact>): stri
   return null;
 }
 
+const hindiUnits = new Map([
+  ['days', 'दिन'], ['weeks', 'सप्ताह'], ['months', 'महीने'],
+  ['years', 'साल'], ['hours', 'घंटे'], ['minutes', 'मिनट'],
+]);
+
 export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
   const value = fact.value;
   if (value?.type === 'date') {
@@ -30,7 +35,8 @@ export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
     const money = new Map([['rupees', '₹'], ['dollars', '$'], ['pounds', '£'], ['euros', '€']]);
     const sign = value.unit && money.get(value.unit);
     const digits = grouped + (fraction ? '.' + (sign ? fraction.padEnd(2, '0') : fraction) : sign ? '.00' : '');
-    return sign ? sign + digits : digits + (value.unit === 'percent' ? '%' : value.unit ? ' ' + value.unit : '');
+    const unit = value.unit && language === 'hi' ? hindiUnits.get(value.unit) ?? value.unit : value.unit;
+    return sign ? sign + digits : digits + (unit === 'percent' ? '%' : unit ? ' ' + unit : '');
   }
   return '“' + fact.raw + '”';
 }

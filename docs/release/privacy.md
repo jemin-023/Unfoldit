@@ -20,6 +20,10 @@ Papers, photos, texts, cases, plans, reminders and receipts are kept in an encry
 
 The local paper question tool, linking and reading aloud need no network. The optional AI card uses the network only after approval. A phone voice is offered only if it was checked on that phone. Sending private text to a voice service is switched off, on the server too.
 
+The hosted AI gateway defaults to private reading off. Its public-paper option is for questions and documents that contain only public or made-up information. The gateway retains counters and pseudonymous identifiers for enforcing limits. It does not persist the approved lines. Sarvam describes configurable workspace retention and a no-retention option for Model APIs. The setting for the project's workspace and its coverage of the separate Checker calls still require confirmation. [Sarvam data retention](https://docs.sarvam.ai/api/platform/data-retention)
+
+The separate web gateway routes send the approved query to Tavily and open a public result on request. Tavily's policy allows some query data to improve later results where the contract permits. [Tavily privacy policy](https://www.tavily.com/privacy)
+
 ## Addresses in the code of the app
 
 | Address | Used for |
