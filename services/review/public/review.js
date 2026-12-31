@@ -81,6 +81,8 @@ async function one(id) {
     make('h2', {}, `${KINDS[p.kind]}: ${p.title || p.url}`), p.madeUp ? make('p', { className: 'warn' }, '! Made up. It reaches the demo only.') : null, p.overdue ? make('p', { className: 'warn' }, `! Overdue since ${day(p.due)}. Ask: ${p.standIn}`) : null,
     make('dl', { className: 'card' }, ...[['Address', p.url], ['Found', day(p.made)], ['State', p.state], ['Written by', p.author ?? 'nobody yet'], ['Approved by', p.reviewer ?? 'nobody yet']].flatMap(([a, b]) => [make('dt', {}, a), make('dd', {}, b)])),
     p.difference.length ? make('div', { className: 'card difference' }, ...p.difference.map((x) => make('p', { className: x.sign === '-' ? 'out' : x.sign === '+' ? 'in' : '' }, `${x.sign} ${x.text}`))) : null,
+    p.readByAi.length ? make('div', { className: 'card' }, make('strong', {}, 'Read once by AI, not checked by a person'), make('p', {}, 'These characters stand on the page. Whether the name fits them is for you to judge. Compare the page and type the value yourself.'),
+      ...p.readByAi.map((x) => make('p', {}, `Line ${x.line} · ${x.label}: ${x.raw}`))) : null,
     make('div', { className: 'sides' }, side('Before', p.old), side('Now', p.new)),
     types.length ? form : make('p', { className: 'card' }, 'Nothing in the app depends on this source yet, so it can only be closed.'),
     make('div', { className: 'card' }, make('label', {}, 'Reason, kept in the log', make('input', { id: 'reason' })),

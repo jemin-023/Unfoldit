@@ -11,6 +11,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from . import hints, publisher
+from .agent import notices
 from .db import open_db, stamp, when, writing
 from .fetch import fetch
 from .jobs import finish, lease, plan_due
@@ -26,7 +27,7 @@ def prepare(db: sqlite3.Connection) -> None:
     publisher.seed(db)
 
 
-def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: Callable = fetch, clock: Callable[[], datetime] = publisher.now, send: hints.Send | None = None) -> list[str]:
+def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: Callable = fetch, clock: Callable[[], datetime] = publisher.now, send: hints.Send | None = None, read: notices.Reader | None = None) -> list[str]:
     """Everything that is due, one after the other. Says for each source only what happened, never what was on the page."""
     said, me = [], f"pid-{os.getpid()}"
     plan_due(db, clock())
@@ -35,6 +36,8 @@ def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: C
         said.append(f"{job.source}: {r.code}, {r.changes} to review" if r.kept else f"{job.source}: taken over by another worker")
     with writing(db):
         publisher.sign_all(db, key, revoked)
+    if read:
+        said += read(db, clock())
     if send and (n := hints.send_hints(db, send, clock())):
         said.append(f"push hints sent: {n}")
     return said
@@ -53,10 +56,10 @@ def status(db: sqlite3.Connection, now: datetime) -> list[str]:
 
 def run(stop: Callable[[], bool], every: int = 20) -> None:
     """Beside the two web apps. One bad round never ends it."""
-    key, db, send = load_key(), open_db(), hints.sender()
+    key, db, send, read = load_key(), open_db(), hints.sender(), notices.from_settings()
     while not stop():
         try:
-            for line in once(db, key, revoked(), send=send):
+            for line in once(db, key, revoked(), send=send, read=read):
                 print(line, flush=True)
         except Exception as e:  # noqa: BLE001  the job's lease runs out, so it is tried again
             print(f"worker: {type(e).__name__}", flush=True)
@@ -73,11 +76,11 @@ def main() -> None:
         case ["status"]:
             print("\n".join([*status(db, publisher.now()), hints.status(db)]))
         case ["once"]:
-            print("\n".join(once(db, load_key(), revoked(), send=hints.sender())) or "nothing is due")
+            print("\n".join(once(db, load_key(), revoked(), send=hints.sender(), read=notices.from_settings())) or "nothing is due")
         case ["check", name]:
             if not db.execute("UPDATE source SET next_try = NULL WHERE id = ? AND paused = 0", (name,)).rowcount:
                 sys.exit("no such source")
-            print("\n".join(once(db, load_key(), revoked())))
+            print("\n".join(once(db, load_key(), revoked(), read=notices.from_settings())))
         case _:
             sys.exit(__doc__)
 

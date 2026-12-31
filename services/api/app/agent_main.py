@@ -9,6 +9,7 @@ import os
 import secrets
 import sqlite3
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -113,18 +114,27 @@ def why_off(*, enabled, key, model, purse, prices, models):
     return missing
 
 
-def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page, compact=None):
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+@dataclass
+class Settings:
+    key: bytes
+    model: object
+    purse: object
+    prices: dict | None
+    model_name: str
+    reader_model: str
+    hindi_model: str
+    compact: bool
+    missing: list
+
+
+def agent_settings(*, model=None, purse=None, signing_key=None, enabled=None, compact=None):
+    """Read once, at the start. An empty line in .env means the first value."""
     key = signing_key if signing_key is not None else os.environ.get("AGENT_SIGNING_KEY", "").strip().encode()
     if enabled is None:
-        enabled = os.environ.get("AGENT_ON") == "on"
-    if private is None:
-        private = os.environ.get("AGENT_PRIVATE") == "on"
+        enabled = os.environ.get("AGENT_ON", "").strip() == "on"
     provider_key = os.environ.get("SARVAM_API_KEY", "").strip()
     if model is None and provider_key:
         model = SarvamModel(provider_key)
-    if searcher is None and (search_key := os.environ.get("TAVILY_API_KEY", "").strip()):
-        searcher = TavilySearch(search_key)
     if purse is None:
         purse = configured_purse()
     try:
@@ -132,13 +142,25 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
     except ValueError:
         prices = None
     if compact is None:
-        compact = os.environ.get("AGENT_READER") == "compact"
+        compact = os.environ.get("AGENT_READER", "").strip() == "compact"
     model_name = os.environ.get("AGENT_MODEL") or DEFAULT_MODEL
     reader_model = os.environ.get("AGENT_READER_MODEL") or model_name
     hindi_model = os.environ.get("AGENT_HINDI_MODEL") or DEFAULT_HINDI_MODEL
     missing = why_off(enabled=enabled, key=key, model=model, purse=purse, prices=prices, models={model_name, reader_model, hindi_model})
-    online = not missing
-    app.state.missing = missing
+    return Settings(key, model, purse, prices, model_name, reader_model, hindi_model, compact, missing)
+
+
+def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page, compact=None):
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    settings = agent_settings(model=model, purse=purse, signing_key=signing_key, enabled=enabled, compact=compact)
+    key, model, purse, prices, compact = settings.key, settings.model, settings.purse, settings.prices, settings.compact
+    model_name, reader_model, hindi_model = settings.model_name, settings.reader_model, settings.hindi_model
+    if private is None:
+        private = os.environ.get("AGENT_PRIVATE", "").strip() == "on"
+    if searcher is None and (search_key := os.environ.get("TAVILY_API_KEY", "").strip()):
+        searcher = TavilySearch(search_key)
+    online = not settings.missing
+    app.state.missing = settings.missing
     app.state.search = searcher is not None
     app.state.private = private
     vercel = os.environ.get("VERCEL") == "1"

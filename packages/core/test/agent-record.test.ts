@@ -159,3 +159,13 @@ test('the checker refuses malformed and overlong proposals', async () => {
     assert.deepEqual(checkRecord(value, paper, today), { ok: false, why: 'shape' });
   }
 });
+
+test('the server uses the same rule for what stands on a line', async () => {
+  const { default: cases } = await import('../../fixtures/agents/check-cases.json', { with: { type: 'json' } });
+  for (const { line, raw, stands } of cases) {
+    const paper = await pastedPaper(line, async (text) => text);
+    const checked = checkRecord({ schema: 'paper-1', kind: 'x', language: 'en', title: null, issuer: null, tables: [], duties: [], sums: [], unclear: [],
+      fields: [{ id: 'f1', label: 'x', kind: 'text', raw, at: ['p1.1'] }] }, paper, parseDate('2026-12-31')!);
+    assert.equal(checked.ok && checked.record.fields.length === 1, stands, `${raw} in ${line}`);
+  }
+});

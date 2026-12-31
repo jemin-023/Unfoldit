@@ -1,0 +1,17 @@
+[
+  { "line": "Total ₹1,392.40 only", "raw": "₹1,392.40", "stands": true },
+  { "line": "Total ₹1,392.40 only", "raw": "₹1,329.40", "stands": false },
+  { "line": "Total ₹1,392.40 only", "raw": "392.40", "stands": false },
+  { "line": "Total ₹1,392.40 only", "raw": "₹1,392", "stands": false },
+  { "line": "Total ₹1,392.40 only", "raw": "Total  ₹1,392.40", "stands": true },
+  { "line": "शुल्क १,३९२.४० रुपये", "raw": "1,392.40 रुपये", "stands": true },
+  { "line": "शुल्क १,३९२.४० रुपये", "raw": "शुल्", "stands": false },
+  { "line": "Supervisors stated that 65% of their time", "raw": "65%", "stands": true },
+  { "line": "Supervisors stated that 165% of their time", "raw": "65%", "stands": false },
+  { "line": "Last date: 21 December 2026.", "raw": "21 December 2026", "stands": true },
+  { "line": "Last date: 21 December 2026.", "raw": "1 December 2026", "stands": false },
+  { "line": "From 2026–27 onwards", "raw": "2026-27", "stands": true },
+  { "line": "Coverage", "raw": "cover", "stands": false },
+  { "line": "Paid 5, then 15", "raw": "5", "stands": true },
+  { "line": "Anything", "raw": " ", "stands": false }
+]

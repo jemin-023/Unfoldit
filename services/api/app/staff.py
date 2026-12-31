@@ -21,6 +21,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import publisher
+from .agent import notices
 from .db import open_db, stamp, writing
 from .publisher import Db
 from .hints import queue_hint
@@ -118,7 +119,7 @@ def proposal(id: int, who: Person = Who, db: sqlite3.Connection = Db) -> dict:
     old, before = _side(db, p["old"])
     new, after = _side(db, p["new"])
     lines = [{"sign": x[0], "text": x[1:]} for x in difflib.unified_diff(before, after, lineterm="", n=1) if x[:3] not in ("---", "+++") and x[:2] != "@@"] if before or after else []
-    return {**_shown(db, p), "old": old, "new": new, "difference": lines[:400], "release": json.loads(p["release"]) if p["release"] else None, "suggested": _suggest(db, p),
+    return {**_shown(db, p), "old": old, "new": new, "difference": lines[:400], "release": json.loads(p["release"]) if p["release"] else None, "suggested": _suggest(db, p), "readByAi": notices.suggestions(db, p["new"]),
             "claims": _claims(p["source"]), "history": [dict(r) for r in db.execute("SELECT at, staff, action, reason FROM staff_action WHERE proposal = ? ORDER BY id", (id,))]}
 
 
