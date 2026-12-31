@@ -2,15 +2,17 @@
 
 import json
 import re
+from collections import Counter
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+from http.client import HTTPException
 from urllib.error import URLError
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 
 from ..adapters.html import BREAKS
 from ..fetch import fetch
-from .model import NoRedirect
+from .model import NoRedirect, clean
 
 _DOMAIN = re.compile(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
 _PRIVATE = re.compile(r"@|https?\s*:|\[\s*[a-z]+_\d+\s*\]|(?:\d[\s.()+/-]*){7,}", re.I)
@@ -76,7 +78,7 @@ class TavilySearch:
         try:
             with self.opener.open(request, timeout=12) as response:
                 raw = json.loads(response.read(128 * 1024))
-        except (URLError, OSError, ValueError):
+        except (URLError, OSError, HTTPException, ValueError):
             raise WebUnavailable from None
         if not isinstance(raw, dict) or not isinstance(raw.get("results"), list):
             raise WebUnavailable
@@ -95,13 +97,13 @@ class TavilySearch:
                             "snippet": snippet[:700] if isinstance(snippet, str) else "", "trust": trust(host)})
             if len(results) == 5:
                 break
-        return results
+        return clean(results)
 
 
 class Page(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.stack = []
+        self.stack, self.open = [], Counter()
         self.skip = self.primary = 0
         self.parts = {False: [], True: []}
         self.title = []
@@ -113,6 +115,7 @@ class Page(HTMLParser):
         primary = tag in ("main", "article")
         if tag not in _VOID:
             self.stack.append((tag, bool(hidden), primary))
+            self.open[tag] += 1
             self.skip += bool(hidden)
             self.primary += primary
         if tag in BREAKS and not self.skip and not hidden:
@@ -126,12 +129,13 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag in BREAKS and not self.skip:
             self.parts[bool(self.primary)].append("\n")
-        for index in range(len(self.stack) - 1, -1, -1):
-            if self.stack[index][0] == tag:
-                for _, hidden, primary in self.stack[index:]:
-                    self.skip -= hidden
-                    self.primary -= primary
-                del self.stack[index:]
+        # An end without its beginning is passed over at once. Otherwise a page full of them would take minutes.
+        while self.open[tag]:
+            name, hidden, primary = self.stack.pop()
+            self.open[name] -= 1
+            self.skip -= hidden
+            self.primary -= primary
+            if name == tag:
                 break
 
     def handle_data(self, data):
@@ -156,7 +160,7 @@ def read_page(url, get=fetch):
     charset = _CHARSET.search(content_type) or _CHARSET.search(response.body[:2048].decode("ascii", "ignore"))
     try:
         text = response.body.decode(charset[1] if charset else "utf-8-sig", "replace")
-    except LookupError:
+    except (LookupError, UnicodeError):
         text = response.body.decode("utf-8", "replace")
     parser = Page()
     parser.feed(text)

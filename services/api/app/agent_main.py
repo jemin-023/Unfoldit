@@ -174,8 +174,18 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         token = request.headers.get("authorization", "").removeprefix("Bearer ")
         return _open(key, "installation", token)
 
+    def network_of(request):
+        """A keyed digest that changes every day. It cannot be turned back into the address. None if the host does not name one."""
+        address = request.client.host if request.client else ""
+        if vercel:
+            try:
+                address = str(ipaddress.ip_address(request.headers.get("x-vercel-forwarded-for", "")))
+            except ValueError:
+                return None
+        return _sign(key, "network", today() + "." + address)[:32]
+
     def authorize(request, body):
-        phone, network = phone_of(request) or (None, None)
+        phone = (phone_of(request) or (None,))[0]
         run = _open(key, "run", body.get("run"))
         if not phone or not run or run[1] != phone:
             return error(401, "token")
@@ -185,7 +195,15 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             return error(400, "shape")
         if body["private"] and not private:
             return error(403, "off")
-        return phone, run[0], network
+        network = network_of(request)
+        return (phone, run[0], network) if network else error(503, "busy")
+
+    def settled(reservation, reserved, billed):
+        """If the counter cannot be reached, the higher sum stays booked. An answer that was paid for is given out all the same."""
+        try:
+            purse.settle(reservation, reserved, billed)
+        except (sqlite3.Error, BudgetUnavailable):
+            pass
 
     def call(phone, run, network, wire, *, role=None, view=None, count=None):
         price = price_of(prices, wire["model"], today())
@@ -199,13 +217,13 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
                 response = model.request("/systemone" if count is not None else "/chat/completions", wire)
             except ModelError as failure:
                 if failure.unpaid:
-                    purse.settle(reservation, reserved, 0)
-                return error(503 if failure.code == "busy" else 504, failure.code)
+                    settled(reservation, reserved, 0)
+                return error({"busy": 503, "off": 403}.get(failure.code, 504), failure.code)
             reply = parse_reply(response, role=role, view=view, count=count, compact=compact)
             billed = reserved
             if reply.input_tokens is not None and reply.output_tokens is not None:
                 billed = cost(price, reply.input_tokens, reply.output_tokens, reply.cached_tokens)
-                purse.settle(reservation, reserved, billed)
+                settled(reservation, reserved, billed)
             return {**reply.body, "usage": {"in": reply.input_tokens or 0, "out": reply.output_tokens or 0, "paise": paise(billed),
                                             "cached": reply.cached_tokens, "milli": billed}}
         except (sqlite3.Error, BudgetUnavailable):
@@ -221,20 +239,15 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             return error(403, "off")
         if demo_token and not hmac.compare_digest(request.headers.get("x-unfoldit-demo", "").encode(), demo_token):
             return error(401, "token")
-        network = request.client.host if request.client else ""
-        if vercel:
-            try:
-                network = str(ipaddress.ip_address(request.headers.get("x-vercel-forwarded-for", "")))
-            except ValueError:
-                return error(503, "busy")
+        network = network_of(request)
+        if not network:
+            return error(503, "busy")
         try:
-            # A keyed digest that changes every day. It cannot be turned back into the address.
-            network = _sign(key, "network", today() + "." + network)[:32]
             if not purse.install(network):
                 return error(429, "used-up")
         except (sqlite3.Error, BudgetUnavailable):
             return error(503, "busy")
-        return {"token": _seal(key, "installation", secrets.token_hex(16), network, 7 * 86400)}
+        return {"token": _seal(key, "installation", secrets.token_hex(16), "", 7 * 86400)}
 
     @app.post("/v1/agent/runs")
     def new_run(request: Request):
@@ -259,7 +272,7 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             return authorized
         view, history = body["view"], body["history"]
         role = view.get("role") if isinstance(view, dict) else None
-        if role not in CONTRACT["roles"] or not fits(view, CONTRACT["views"][role]) or not valid_history(history, role):
+        if type(role) is not str or role not in CONTRACT["roles"] or not fits(view, CONTRACT["views"][role]) or not valid_history(history, role):
             return error(400, "shape")
         if role == "researcher" and searcher is None or role == "conductor" and view["canSearch"] and searcher is None:
             return error(403, "off")

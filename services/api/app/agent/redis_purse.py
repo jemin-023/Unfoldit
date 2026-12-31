@@ -1,6 +1,7 @@
 """The same counters for the hosted gateway, where many copies of the program run at once and none has a disk."""
 
 import json
+from http.client import HTTPException
 from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
@@ -69,7 +70,7 @@ class RedisPurse:
                 reply = json.loads(response.read(2 * LARGEST))
             if isinstance(reply, dict) and "error" not in reply and "result" in reply:
                 return reply["result"]
-        except (URLError, OSError, ValueError):
+        except (URLError, OSError, HTTPException, ValueError):
             pass
         raise BudgetUnavailable
 

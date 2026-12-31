@@ -11,18 +11,19 @@ import unicodedata
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from ..db import stamp
+from ..db import stamp, when
 from .model import CONTRACT, DEFAULT_MODEL, ModelError, parse_reply, turn_request
 from .prices import cost, price_of
 from .purse import today
 from .redis_purse import BudgetUnavailable
 
 # A changed line with its neighbours. A whole page would cost many times more, and the rest of it is known already.
-AROUND, LINES, LONGEST = 2, 60, 600
+AROUND, LINES, LONGEST, BYTES = 2, 60, 600, 24_000
 _DASHES = re.compile(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
 TABLE = """CREATE TABLE IF NOT EXISTS reading (
   digest TEXT NOT NULL, contract TEXT NOT NULL, model TEXT NOT NULL, found TEXT NOT NULL, tokens_in INTEGER NOT NULL, tokens_out INTEGER NOT NULL, milli INTEGER NOT NULL, made_at TEXT NOT NULL,
   PRIMARY KEY (digest, contract, model)) STRICT"""
+WAIT = "CREATE TABLE IF NOT EXISTS reading_wait (digest TEXT PRIMARY KEY, again TEXT NOT NULL, hours INTEGER NOT NULL) STRICT"
 
 
 def _plain(text: str) -> str:
@@ -58,6 +59,9 @@ def changed(before: list[str], after: list[str]) -> list[int]:
 def read_one(before: list[str], after: list[str], model, purse, prices: dict, name: str, digest: str) -> dict | None:
     """None if it should be tried again later. A bad answer counts as "nothing found", so that it is not paid for again and again."""
     rows = [{"page": 1, "block": "b1", "cells": [{"alias": f"p1.{i + 1}", "text": after[i][:LONGEST], "mark": ""}]} for i in changed(before, after)]
+    # Not more than one call may cost under the ceiling for one run, also in Hindi, where a character is three bytes.
+    while sum(len(row["cells"][0]["text"].encode()) for row in rows) > BYTES:
+        rows.pop()
     if not rows:
         return {"found": [], "in": 0, "out": 0, "milli": 0}
     view = {"role": "reader", "rows": rows, "part": 1, "parts": 1, "repair": None}
@@ -76,7 +80,10 @@ def read_one(before: list[str], after: list[str], model, purse, prices: dict, na
     milli = reserved
     if reply.input_tokens is not None and reply.output_tokens is not None:
         milli = cost(price, reply.input_tokens, reply.output_tokens, reply.cached_tokens)
-        purse.settle(reservation, reserved, milli)
+        try:
+            purse.settle(reservation, reserved, milli)
+        except (sqlite3.Error, BudgetUnavailable):
+            pass  # the higher sum stays booked, and the reading was paid for
     lines = {row["cells"][0]["alias"]: row["cells"][0]["text"] for row in rows}
     record = reply.body.get("record") or {"fields": [], "tables": []}
     given = [(f["label"], f["raw"], f["at"]) for f in record["fields"]]
@@ -89,26 +96,27 @@ Reader = Callable[[sqlite3.Connection, datetime], list[str]]
 
 
 def reader(model, purse, prices: dict, name: str = DEFAULT_MODEL) -> Reader:
-    # The worker comes round every few seconds. A reading that failed may have been paid, so it waits an hour, then two, up to a day.
-    later: dict[str, tuple[datetime, int]] = {}
-
     def read(db: sqlite3.Connection, now: datetime) -> list[str]:
         db.execute(TABLE)
+        db.execute(WAIT)
         said = []
         # Made-up sources of the demo are never sent anywhere.
         waiting = db.execute("""SELECT p.source, n.text, n.text_digest AS digest, o.text AS before FROM proposal p JOIN source s ON s.id = p.source JOIN version n ON n.id = p.new LEFT JOIN version o ON o.id = p.old
           WHERE p.state = 'new' AND s.bundle = 'public-1' AND n.text IS NOT NULL AND NOT EXISTS (SELECT 1 FROM reading r WHERE r.digest = n.text_digest AND r.contract = ? AND r.model = ?) ORDER BY p.due_at""",
                              (CONTRACT["version"], name)).fetchall()
         for p in waiting:
-            again, hours = later.get(p["digest"], (now, 1))
-            if now < again:
+            # The worker comes round every few seconds. A reading that failed may have been paid, so it waits an hour, then two, up to a day.
+            # That is written down before the call, so neither an error nor a new start of the worker can lead to paying in a circle.
+            wait = db.execute("SELECT again, hours FROM reading_wait WHERE digest = ?", (p["digest"],)).fetchone()
+            if wait and now < when(wait["again"]):
                 continue
+            hours = wait["hours"] if wait else 1
+            db.execute("INSERT OR REPLACE INTO reading_wait VALUES (?,?,?)", (p["digest"], stamp(now + timedelta(hours=hours)), min(24, 2 * hours)))
             try:
                 got = read_one((p["before"] or "").splitlines(), p["text"].splitlines(), model, purse, prices, name, p["digest"])
-            except (sqlite3.Error, BudgetUnavailable):
+            except Exception:  # noqa: BLE001  whatever the model sent, the round goes on
                 got = None
             if got is None:
-                later[p["digest"]] = (now + timedelta(hours=hours), min(24, 2 * hours))
                 said.append(f"{p['source']}: not read by AI, tried again later")
                 continue
             db.execute("INSERT OR IGNORE INTO reading VALUES (?,?,?,?,?,?,?,?)", (p["digest"], CONTRACT["version"], name, json.dumps(got["found"], ensure_ascii=False), got["in"], got["out"], got["milli"], stamp(now)))

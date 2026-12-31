@@ -37,7 +37,10 @@ def once(db: sqlite3.Connection, key: Key, revoked: tuple[str, ...] = (), ask: C
     with writing(db):
         publisher.sign_all(db, key, revoked)
     if read:
-        said += read(db, clock())
+        try:
+            said += read(db, clock())
+        except Exception as e:  # noqa: BLE001  a help for the staff must not hold back the hints for the phones
+            said.append(f"AI reading: {type(e).__name__}")
     if send and (n := hints.send_hints(db, send, clock())):
         said.append(f"push hints sent: {n}")
     return said

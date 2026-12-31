@@ -56,13 +56,16 @@ def test_a_changed_notice_is_read_once_and_only_where_it_changed(desk, db, tmp_p
 
 def test_without_money_or_after_a_failure_the_page_works_as_before(desk, db, tmp_path):  # noqa: F811
     c, people, id = desk
-    for model, ceilings in ((Model(), {"total": 1}), (Model(failure=ModelError("busy", unpaid=True)), {}), (Model(failure=ModelError("unclear")), {})):
+    for model, ceilings in ((Model(), {"total": 1}), (Model(failure=ModelError("busy", unpaid=True)), {}), (Model(failure=ModelError("unclear")), {}), (Model(failure=RuntimeError()), {})):
         read = reader(model, tmp_path, **ceilings)
         assert "tried again later" in read(db, hours(25))[0]
         # The worker comes round every few seconds. That must not cost anything.
         tried = len(model.wires)
         assert read(db, hours(25.5)) == [] and len(model.wires) == tried
         assert read(db, hours(26)) != [] and read(db, hours(27)) == [] and read(db, hours(28)) != []
+        # A new start of the worker does not forget it either.
+        assert reader(model, tmp_path, **ceilings)(db, hours(29)) == []
+        db.execute("DELETE FROM reading_wait")
     assert c.get(f"/staff/proposals/{id}", headers=people["Asha"]).json()["readByAi"] == []
     assert notices.from_settings() is None
 
@@ -76,3 +79,10 @@ def test_made_up_sources_are_never_sent(db, site, tmp_path):
     db.execute("UPDATE source SET bundle = 'demo-1'")
     model = Model()
     assert reader(model, tmp_path)(db, hours(25)) == [] and not model.wires
+
+
+def test_a_long_hindi_notice_fits_under_the_ceiling_of_one_call_in_january(tmp_path, monkeypatch):
+    monkeypatch.setattr(notices, "today", lambda: "2027-01-02")
+    model = Model()
+    got = notices.read_one([], ["छात्रों को शुल्क देना है। " * 30] * 80, model, Purse(tmp_path / "purse.db"), load_prices(""), notices.DEFAULT_MODEL, "d" * 64)
+    assert got and len(model.wires) == 1

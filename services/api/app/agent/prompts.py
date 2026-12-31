@@ -136,7 +136,7 @@ def paper_of(view):
     else:
         parts.append("The lines are not shown, because the document is long. Use find_lines.")
     # Results of this run are in the history already. Listing them here as well would change the beginning in every turn.
-    held = [fact for fact in view["facts"] if fact["id"][0] not in "csu"]
+    held = [fact for fact in view["facts"] if not fact["id"].startswith(("c", "s", "u"))]
     if held:
         parts.append("Facts (ID, label, kind, printed value, lines):\n" + facts_of(held))
     if view["duties"]:

@@ -1,20 +1,23 @@
 """What a request costs, who may spend how much, and that both hold when many phones ask many copies of the gateway at once."""
 
+import base64
 import io
 import json
+import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from urllib.error import HTTPError
+from http.client import IncompleteRead
+from urllib.error import HTTPError, URLError
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.agent import model as adapter
-from app.agent.model import CONTRACT, ModelError, SarvamModel, turn_request
+from app.agent.model import CONTRACT, ModelError, SarvamModel, parse_reply, turn_request
 from app.agent.prices import cost, load_prices, paise, price_of
 from app.agent.purse import Purse
-from app.agent.redis_purse import _RESERVE, _SETTLE, RedisPurse
+from app.agent.redis_purse import _RESERVE, _SETTLE, BudgetUnavailable, RedisPurse
 from app.agent_main import create_app, configured_purse
 from tests.test_agent_main import SyntheticModel, run_token
 
@@ -156,10 +159,58 @@ def test_too_many_requests_is_tried_again_and_nothing_else_is():
     waits = []
     assert SarvamModel("key", opener=Refusing([429, 429, 0]), wait=waits.append).request("/x", {}) == {"fine": True}
     assert len(waits) == 2 and 0.5 <= waits[0] <= 1.5 <= waits[1] <= 4.5
-    for codes, code, unpaid in (([429] * 3, "busy", True), ([503], "busy", False), ([500], "unclear", False), ([403], "unclear", False)):
+    for codes, code, unpaid in (([429] * 3, "busy", True), ([503], "busy", False), ([500], "unclear", False), ([403], "off", True), ([401], "off", True), ([422], "unclear", True)):
         with pytest.raises(ModelError) as failed:
             SarvamModel("key", opener=Refusing(codes), wait=waits.append).request("/x", {})
         assert (failed.value.code, failed.value.unpaid) == (code, unpaid) and "private" not in str(failed.value)
+
+
+def test_a_line_that_breaks_is_unclear_and_no_line_at_all_costs_nothing():
+    class Broken:
+        def __init__(self, error):
+            self.error = error
+
+        def open(self, request, timeout):
+            raise self.error
+
+    for error, unpaid in ((IncompleteRead(b"{"), False), (TimeoutError(), False), (URLError(ConnectionRefusedError()), True), (URLError(socket.gaierror()), True), (URLError("reset"), False)):
+        with pytest.raises(ModelError) as failed:
+            SarvamModel("key", opener=Broken(error), wait=lambda _: None).request("/x", {})
+        assert (failed.value.code, failed.value.unpaid) == ("unclear", unpaid)
+
+
+def test_half_a_character_from_the_model_does_no_harm():
+    got = parse_reply({"choices": [{"finish_reason": "tool_calls", "message": {"tool_calls": [{"function": {"name": "find_lines", "arguments": '{"words": ["a\\ud800"]}'}}]}}]}, role="conductor")
+    assert json.dumps(got.body, ensure_ascii=False).encode() and got.body["call"]["input"] == {"words": ["a?"]}
+
+
+def test_an_answer_that_was_paid_for_arrives_also_when_the_counter_cannot_be_reached(tmp_path):
+    class Forgetful(Purse):
+        def settle(self, *_):
+            raise BudgetUnavailable
+
+    purse = Forgetful(tmp_path / "a.db")
+    client = TestClient(create_app(model=SyntheticModel(), purse=purse, signing_key=KEY, private=True, enabled=True))
+    headers, run = run_token(client)
+    body = {**CONTRACT["examples"]["reader"]["request"], "run": run, "private": True}
+    assert client.post("/v1/agent/turn", json=body, headers=headers).status_code == 200
+    assert client.post("/v1/agent/turn", json={**body, "view": {**body["view"], "role": ["reader"]}}, headers=headers).status_code == 400
+
+
+def test_an_older_token_does_not_bring_a_second_allowance(tmp_path):
+    seen = []
+
+    class Watched(Purse):
+        def reserve(self, phone, run, amount, network=""):
+            seen.append(network)
+            return super().reserve(phone, run, amount, network)
+
+    client = TestClient(create_app(model=SyntheticModel(), purse=Watched(tmp_path / "a.db"), signing_key=KEY, private=True, enabled=True))
+    for _ in range(2):
+        headers, run = run_token(client)
+        client.post("/v1/agent/turn", json={**CONTRACT["examples"]["reader"]["request"], "run": run, "private": True}, headers=headers)
+    payload = headers["Authorization"].removeprefix("Bearer ").split(".")[0]
+    assert len(seen) == 2 and seen[0] == seen[1] and seen[0].encode() not in base64.urlsafe_b64decode(payload)
 
 
 def spent(purse):

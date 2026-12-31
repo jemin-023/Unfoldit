@@ -3,8 +3,10 @@
 import json
 import random
 import secrets
+import socket
 import time
 from dataclasses import dataclass
+from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -55,6 +57,11 @@ class ModelError(Exception):
         super().__init__(code)
         self.code = code
         self.unpaid = unpaid
+
+
+def clean(value):
+    """Half a character pair is legal in JSON and cannot be stored or sent on."""
+    return json.loads(json.dumps(value, ensure_ascii=False).encode("utf-8", "replace"))
 
 
 @dataclass
@@ -230,7 +237,12 @@ def parse_reply(response, *, role=None, view=None, count=None, compact=False):
                 body = {"tooLong": True}
     except (AttributeError, IndexError, KeyError, RecursionError, TypeError, ValueError):
         pass
-    return Reply(body, in_tokens, out_tokens, min(cached or 0, in_tokens or 0))
+    return Reply(clean(body), in_tokens, out_tokens, min(cached or 0, in_tokens or 0))
+
+
+# Answers that come before any work, so nothing is owed for them. The first three need the owner, and the gateway's window says so.
+_NOT_ALLOWED = {401: "the key is not accepted", 402: "there is no credit left", 403: "the key is not accepted, or not for this model"}
+_TURNED_AWAY = (400, 404, 413, 422, 429)
 
 
 class SarvamModel:
@@ -245,7 +257,7 @@ class SarvamModel:
             try:
                 return self._once(endpoint, body)
             except ModelError as failure:
-                if not failure.unpaid or pause is None:
+                if not (failure.unpaid and failure.code == "busy") or pause is None:
                     raise
                 # Uneven pauses, so that many phones that were turned away together do not come back together.
                 self._wait(pause * random.uniform(0.5, 1.5))
@@ -263,6 +275,11 @@ class SarvamModel:
                 raise ModelError("unclear")
             return document
         except HTTPError as error:
-            raise ModelError("busy" if error.code in (429, 503) else "unclear", unpaid=error.code == 429) from None
-        except (URLError, OSError, ValueError, RecursionError):
-            raise ModelError("unclear") from None
+            if error.code in _NOT_ALLOWED:
+                print(f"Sarvam refused a call with {error.code}: {_NOT_ALLOWED[error.code]}", flush=True)
+                raise ModelError("off", unpaid=True) from None
+            raise ModelError("busy" if error.code in (429, 503) else "unclear", unpaid=error.code in _TURNED_AWAY) from None
+        except (URLError, OSError, HTTPException, ValueError, RecursionError) as error:
+            # Without a connection nothing was asked. After any other failure the work may have been done.
+            never_there = isinstance(getattr(error, "reason", None), (ConnectionRefusedError, socket.gaierror))
+            raise ModelError("unclear", unpaid=never_there) from None

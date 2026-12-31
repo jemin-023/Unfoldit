@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.agent.model import CONTRACT
 from app.agent.purse import Purse
-from app.agent.web import public_url, read_page, safe_query, trust
+from app.agent.web import Page, public_url, read_page, safe_query, trust
 from app.agent_main import create_app
 from app.fetch import Fetched
 
@@ -55,3 +55,12 @@ def test_search_note_is_run_bound_and_search_is_limited(tmp_path):
     assert client.post("/v1/agent/search", json={**search, "query": "name@example.com"}, headers=auth).status_code == 400
     assert all(client.post("/v1/agent/search", json=search, headers=auth).status_code == 200 for _ in range(3))
     assert client.post("/v1/agent/search", json=search, headers=auth).status_code == 429
+
+
+def test_a_page_full_of_ends_without_beginnings_is_read_at_once():
+    import time
+
+    parser, started = Page(), time.monotonic()
+    parser.feed("<main>" + "<b>" * 60_000 + "</i>" * 60_000 + "<div hidden>secret<p>more</div>seen</main>")
+    parser.close()
+    assert time.monotonic() - started < 5 and "".join(parser.parts[True]).strip() == "seen"
