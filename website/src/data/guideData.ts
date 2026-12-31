@@ -57,7 +57,8 @@ export const APP_WALKTHROUGH: GuideScreen[] = [
 
 export const TESTABLE_CHECKLIST = [
   { id: '01', area: 'Install the Android app', where: 'Android 7+ · ARM64', steps: [
-    'Download the 47.6 MB APK on a compatible phone. Open it from Downloads and choose Install.',
+    'Already using the earlier pilot? This release has a different signing key. Android cannot install it over the earlier build. Uninstalling erases local cases, so preserve anything you need first.',
+    'Download the 49.8 MB APK on a compatible phone. Open it from Downloads and choose Install.',
     'Open UnfoldIt and follow the guide. No account is needed.',
   ] },
   { id: '02', area: 'Try the DU sample', where: 'Home → Add new', steps: [

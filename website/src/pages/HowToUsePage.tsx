@@ -81,7 +81,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
               </h1>
 
               <p className="hu-hero-lead">
-                Download the APK, open it from Downloads and tap Install. Try the DU sample first. The online AI service is for public examples only.
+                Open the APK from Downloads and tap Install. Use public samples for online AI. If you have the earlier pilot, check the installation checklist first to avoid losing saved cases.
               </p>
 
               <div className="hu-hero-meta">
