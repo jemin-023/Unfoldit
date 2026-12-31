@@ -24,12 +24,13 @@ const rows: [Stage, FeatureItem['group'], string, string, string][] = [
   ['Device','watching','Case search','Search saved cases by title, quote or date.','Use Needs attention to narrow down the list.'],
   ['Device','watching','Encrypted storage','Keep saved papers in an encrypted store on your phone without an account.','Server backup is offline. Keep your own originals.'],
   ['Device','watching','Dates and reminders','Review a date from your paper and save a reminder.','Check the date and notification permissions on your phone.'],
+  ['Online','watching','Track changes','Pick the public web page a paper comes from and see which lines changed.','The app reads it again when you open it, at most every 6 hours. PDFs and some sites cannot be watched.'],
   ['Device','watching','Plan automation','Review suggested next steps and choose which actions to set up.','Check the dates and conditions before enabling an action.'],
   ['Online','watching','Message drafts','Prepare a question about missing information in a public example.','Check the wording and recipient. You decide whether to send.'],
   ['Sample','reading','Conditional answers','In the DU sample, see both possible percentages for 18 December.','The extension covers only some departments.'],
   ['Sample','reading','Evidence timeline','Trace the three admission notices back to the original wording.','A replaced date stays visible for context.'],
   ['Sample','watching','Refund timeline','Compare the date bands in the DU Plan tab.','This example uses the sample rules and dates.'],
-  ['Sample','watching','Simulated updates','Load the next revision and revisit the answer.','The live notice service is offline in this build.'],
+  ['Sample','watching','Simulated updates','Load the next revision and revisit the answer.','These revisions are made up for the demo.'],
   ['Sample','watching','Case history','See the earlier result beside the latest version in History.','Use the version date to identify which result you saw.'],
 ];
 
@@ -83,7 +84,7 @@ export const PRIORITY_FIVE = [
 
 export const LIMITS = [
   'Use public examples only with the online AI service. Review the text before approving it.',
-  'Live notice checks and server backup are offline. Demo updates are simulated.',
+  'The signed notice feed and server backup are offline. Demo updates are simulated.',
   'The app cannot verify that a document is genuine or complete. Check important details with the issuer.',
   'You control outgoing messages, payments, signatures and submissions.',
 ];
