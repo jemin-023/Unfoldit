@@ -1,82 +1,157 @@
-<p align="center"><img src="apps/mobile/assets/logo.png" width="120" alt="UnfoldIt logo: an opened paper with a tick"></p>
+<p align="center">
+  <img src="apps/mobile/assets/logo.png" width="94" alt="UnfoldIt">
+</p>
+
 <h1 align="center">UnfoldIt</h1>
-<p align="center"><b>Papers, made simple.</b><br>An Android app that reads a bill, notice or letter, checks it, and tells you what to do.</p>
+<p align="center"><strong>Which deadline applies to me?</strong><br>
+An Android app that reads your documents, checks the details and shows the line behind each answer.</p>
 
-## What it does
+<p align="center">
+  <a href="https://github.com/jemin-023/Unfoldit/releases/download/v0.0.1/UnfoldIt-v0.0.1.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
+  <a href="https://jemin-023.github.io/Unfoldit/#/tour"><strong>Take the interactive tour</strong></a> &nbsp;·&nbsp;
+  <a href="https://jemin-023.github.io/Unfoldit/#/video"><strong>Watch the demo</strong></a>
+</p>
+<p align="center">
+  <a href="deck/UnfoldIt_Round2.pdf">Round 2 slides (PDF)</a> &nbsp;·&nbsp;
+  <a href="https://github.com/jemin-023/Unfoldit/raw/main/deck/UnfoldIt_Round2.pptx">PowerPoint</a> &nbsp;·&nbsp;
+  <a href="https://unfoldit-eight.vercel.app/">Vercel</a> &nbsp;·&nbsp;
+  <a href="https://jemin-023.github.io/Unfoldit/">GitHub Pages</a>
+</p>
 
-Take a photo of a paper. UnfoldIt then
+<p align="center">CodeSolstice Round 2 &nbsp;·&nbsp; Theme 03, Decode the Boring &nbsp;·&nbsp; Team Kernal Panic</p>
 
-- **checks the sums.** A bill whose parts come to ₹120 but that says ₹140 gets a warning
-- **finds the dates**, and saves a reminder with one tap
-- **answers questions** in English or Hindi, typed or spoken, and shows the line of the paper that proves the answer
-- **says "I didn't find this"** when the paper does not say it
-- **writes a message** that you can check and send yourself
-- **watches public notices** and shows how a later correction changes your case
+## One student, three notices
 
-## Why it is not a chatbot
+Riya wants to withdraw from a Delhi University Ph.D. programme on **18 December**. Her saved PDF says admissions closed on **25 November**. A second notice moves the deadline to **10 December**. A third extends it to **20 December** for a few departments, without naming them.
 
-The AI only proposes. Ordinary code then checks every number, date and quote against the paper, does the arithmetic, and leaves out what it cannot confirm. Words printed on a paper are never followed as instructions: a paper that asked for a UPI PIN changed nothing in our test.
+Which one covers Riya? UnfoldIt keeps both possible results visible, highlights the words that matter and drafts a request for the missing list.
 
-| Live test on 31 December 2026: 20 made-up development papers, 80 questions | |
+| Check the answer | Compare the notices | Try another date | Ask the office |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/du.png" width="200" alt="DU sample shows 50% or 100% depending on department coverage"> | <img src="docs/screenshots/later.png" width="200" alt="Two extensions with different coverage"> | <img src="docs/screenshots/hypo.png" width="200" alt="Preview for 22 December gives 50% while keeping the saved date"> | <img src="docs/screenshots/draft.png" width="200" alt="An unsent draft asks the office for the list"> |
+
+The dates come from the [16 November](packages/fixtures/raw/du/2026-11-16_extension.pdf), [27 November](packages/fixtures/raw/du/2026-11-27_extension.pdf) and [15 December](packages/fixtures/raw/du/2026-12-15_extension.pdf) notices. The percentages illustrate the demo’s assumed refund rules. Only the institution can confirm a real student’s eligibility.
+
+## Try it in 90 seconds
+
+**No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. The [silent video](https://jemin-023.github.io/Unfoldit/#/video) has chapter controls.
+
+**On Android**, install the [signed v0.0.1 release](https://github.com/jemin-023/Unfoldit/releases/tag/v0.0.1) on an ARM64 phone running Android 7 or later. No account is required.
+
+1. Choose **Add new → DU withdrawal sample → Check it**. Review the three pages and save the sample.
+2. In **Answer**, choose **I don’t know** if you have no official list. Look for the two outcomes on 18 December.
+3. Open **Evidence** and compare the scope of the two extensions. Open the page to see the highlighted sentence.
+4. In **Try another date**, enter **2026-12-22**. Both paths now give **50%**. Leave the preview without changing the saved date.
+5. Select **Ask the office for the list**. Check the recipient, draft and attachment. Choose **Practice only** to finish without sending anything.
+
+> **Before installing over a pilot build:** An earlier pilot uses a different signing key. Android may reject the update. Uninstalling removes local cases, so preserve any work you need first. Use only public samples with the online AI service.
+
+## What you can check
+
+| Bring a document | Ask a question | Check the arithmetic | Review a correction |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/imported.png" width="190" alt="PDF page review with rotation, crop and retake controls"> | <img src="docs/screenshots/answer.png" width="190" alt="Local search returns the deadline and a link to page 1, line 17"> | <img src="docs/screenshots/receipt.png" width="190" alt="The printed total is ₹140 but the line items add to ₹120"> | <img src="docs/screenshots/onsmore.png" width="190" alt="A proposed correction from 62% to 65% with accept and keep options"> |
+
+- **Read a paper.** Scan a page, pick a PDF, import a photo, paste text or open a Word, Excel or PowerPoint file. Review the pages and choose whether to keep the original, pictures or words.
+- **Find the evidence.** Search a saved paper offline. Try [the original DU PDF](evidence/inputs/du_phd_notice.pdf) and ask “last date”. The answer points to the date on that page. The three-notice sample above shows what later papers change.
+- **Check an amount.** Two items cost ₹50 and ₹70. The receipt asks for ₹140. UnfoldIt flags the ₹20 difference so you can check whether a charge is missing.
+- **Compare two documents.** Check a promise against a contract, an invoice against an order or a checklist against the material you have.
+- **Review a changed figure.** In the ONS example, the supervisors’ figure changes from 62% to 65%. That crosses a 64% threshold. The word “majority” still holds and the overall figure stays at 62%. You approve each proposed edit.
+
+| Compare papers | Listen in Hindi | Plan a follow-up | Review AI access |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/split.png" width="185" alt="Three comparison modes"> | <img src="docs/screenshots/hindi.png" width="185" alt="Hindi explanation with line-by-line playback"> | <img src="docs/screenshots/task.png" width="185" alt="Task form with a fixed date or days after receipt"> | <img src="docs/screenshots/consent.png" width="185" alt="Preview of the lines the AI service would receive"> |
+
+**Keep working after the first answer.** Search saved cases by title, quote or date. Use Plan to compare deadlines, count from receipt or allow reminders. Review the draft and attachment before choosing a messaging app. History keeps the earlier case result available for comparison.
+
+The images combine Android pilot captures with the receipt and AI consent screens from the team’s Round 2 tests. Controls vary by build.
+
+## What works offline and what leaves the phone
+
+| Feature | Availability and data use |
 |---|---|
-| Right answers | 59 of 60 |
-| "I don't know" where the paper has no answer | 20 of 20 |
-| Sums checked rightly | 12 of 12 |
-| Invented values | 0 |
+| Local reading and storage | The phone reads pages, finds matching lines and stores cases in an encrypted database. App lock is optional. Local reminders work offline. |
+| Online AI | With internet and a configured gateway, ask in English or Hindi. Review the proposed text and tap lines to hide them before approving. The gateway forwards approved content to Sarvam AI. |
+| Page images and voice | Enhanced reading sends the page image after a separate choice. Voice questions send audio for transcription. Online read-aloud sends the answer text. |
+| Updates and backup | Sample updates are simulated. Live notice checks and server backup are offline in this release. Keep your original documents. |
 
-These are the papers we developed with. The final version has not been scored on unseen papers yet. Details are in the [sign-off sheet](docs/signoff/phase-15.md).
+See [privacy and retention](docs/release/privacy.md) and the [security review](docs/release/security-review.md). Check consequential decisions with the issuer.
 
-## Privacy
+## How we tested it
 
-- Papers are kept in an encrypted store on the phone. There are no accounts, no ads and no analytics.
-- The app shows the text before AI reads a paper, and sends it only after a yes. Any line can be hidden.
-- The server for the judges takes only papers that the user calls public. **Please use a sample paper and not a private one.**
-- [What is kept, sent and allowed](docs/release/privacy.md)
+On 31 December 2026 the team asked 80 questions about 20 made-up documents on an Android phone. Sixty questions had answers in the papers. Twenty tested whether the app would acknowledge missing evidence.
 
-## How it is built
+| Measure | Latest development run | Earlier run on unseen synthetic papers |
+|---|---:|---:|
+| Correct answers when the paper had an answer | **59 / 60** | 51 / 60 |
+| Correctly declined questions with missing evidence | **20 / 20** | 14 / 20 |
+| Correct arithmetic checks | **12 / 12** | 7 / 7 |
 
-```
-Phone (Expo, React Native, Kotlin)            AI gateway (FastAPI)          Sarvam AI
-  photo, on-device reading, encrypted   -->     holds the keys,       -->     answers, Hindi page reading,
-  store, checks, reminders, screens     <--     checks the shape      <--     checking, voice in and out
-```
+The development run recorded **zero invented values**. The arithmetic checks overlap with the questions. These runs used different builds and papers, so the columns cannot establish an improvement on unseen documents. A fresh unseen evaluation remains open.
 
-Small agents share the work: a Reader takes the facts from the paper, a Conductor plans, a Writer drafts, a Researcher can search the web if a search key is set (off at the moment), and a Checker tests each sentence. The loop and all its rules run on the phone.
+- [Phone tests, failure cases and scoring](docs/signoff/phase-15.md)
+- [47 withdrawal dates and the ONS correction](docs/signoff/phase-01.md)
+- [Original comparison protocol and results](tests/RESULTS.md) and [screenshots from the comparison](https://jemin-023.github.io/Unfoldit/#/tests)
+- [AI costs and assumptions](docs/release/ai-cost.md)
 
-| Folder | What is in it |
+## How it works
+
+The AI proposes an answer. Code on the phone checks numbers and quotations against the paper, performs arithmetic and keeps unsupported details out of the result. A sentence printed on a page cannot authorize an action.
+
+<details>
+<summary><strong>Architecture and source map</strong></summary>
+
+![Phone, optional AI gateway, public notice service and encrypted backup](docs/screenshots/architecture.png)
+
+The diagram includes the notice and backup services tested during development. Both are offline in the public build.
+
+| Component | Responsibility |
 |---|---|
-| `apps/mobile` | The Android app and its Kotlin modules (camera, reading, encryption, voice) |
-| `packages/core` | The rules: understanding papers, checks, plans, the agent loop |
-| `packages/store` | The encrypted store and backup |
-| `services/api` | The AI gateway and the server for public notices |
-| `services/review` | The tool with which a person approves public updates |
-| `packages/fixtures`, `packages/evaluation` | Made-up papers and the scoring |
-| `docs`, `UnfoldIt_Final` | Plans, results of every phase, and the specification |
+| [Android app](apps/mobile) | Expo, React Native and Kotlin screens, device reading, speech and reminders |
+| [Core](packages/core) | Document rules, comparisons, evidence checks and planning |
+| [Store](packages/store) | Encrypted case storage and backup logic |
+| [FastAPI gateway](services/api) | Provider credentials, request validation, usage limits and public notice endpoints |
+| [Review service](services/review) | Human review of proposed public changes |
+| [Fixtures](packages/fixtures) and [evaluation](packages/evaluation) | Sample papers, regression cases and scoring |
+| [Website source](https://github.com/jemin-023/Unfoldit/tree/website-unfoldit/website) | React tour, video, downloads and evidence gallery |
 
-## Run it yourself
+</details>
 
-Needed: Node 22.18 or newer, pnpm 11, [uv](https://docs.astral.sh/uv/), JDK 17, the Android SDK, and a Sarvam key.
+<details>
+<summary><strong>Build and test locally</strong></summary>
 
-```
+Use Node.js 22.18+, pnpm 11, uv, JDK 17 and the Android SDK. Follow the [setup guide](docs/release/ai-setup.md) for Windows instructions, signing and gateway configuration. Keep all provider keys on the server.
+
+~~~bash
+git clone https://github.com/jemin-023/Unfoldit.git
+cd Unfoldit
 scripts/install.sh
-cd services/api && cp .env.example .env      # fill in SARVAM_API_KEY and AGENT_SIGNING_KEY, set AGENT_ON=on
+cd services/api
+cp .env.example .env
+# Set SARVAM_API_KEY and AGENT_SIGNING_KEY in .env, then set AGENT_ON=on.
 uv run --env-file .env python serve.py --agent
-```
+~~~
 
-In a second window, with the phone on the USB cable:
+In a second terminal at the repository root, connect an Android phone with USB debugging enabled and configure signing as described in the setup guide.
 
-```
+~~~bash
 UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768 scripts/build-apk.sh selftest
-adb install -r build-output/unfoldit-selftest.apk && adb reverse tcp:8768 tcp:8768
-```
+adb install -r build-output/unfoldit-selftest.apk
+adb reverse tcp:8768 tcp:8768
+~~~
 
-A signing file is needed for the build. [All steps, also for Windows and for hosting the gateway](docs/release/ai-setup.md). No key is in this repository or in the app.
+Run the checks from the repository root.
 
-Tests: `pnpm typecheck`, `pnpm test`, and `uv run pytest` in `services/api`.
+~~~bash
+pnpm typecheck
+pnpm test
+cd services/api
+uv run pytest
+~~~
 
-## Known limits
+</details>
 
-- Android only, on 64-bit ARM phones. AI answers are in English and Hindi.
-- AI needs the internet. Without it the app still reads the paper on the phone and finds lines in it.
-- "Check for updates" and backup need our second server, which is not online. In the submitted app they say that they cannot connect.
-- It is not legal or financial advice. Check important things on the paper itself.
+---
+
+**Team Kernal Panic** · Tarun Ahuja and Jemin Morabiya<br>
+[Round 2 presentation](deck/UnfoldIt_Round2.pdf) · [Download PowerPoint](https://github.com/jemin-023/Unfoldit/raw/main/deck/UnfoldIt_Round2.pptx) · [Android releases](https://github.com/jemin-023/Unfoldit/releases)
