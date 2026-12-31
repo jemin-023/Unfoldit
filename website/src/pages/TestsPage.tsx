@@ -284,9 +284,9 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
                 <button
                   type="button"
                   className="tp-link-light"
-                  onClick={() => onNavigate('how-to-use')}
+                  onClick={() => onNavigate('tour')}
                 >
-                  How to test it yourself →
+                  Take the tour →
                 </button>
               )}
             </div>

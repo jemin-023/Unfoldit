@@ -26,7 +26,7 @@ function parseRouteFromHash(): PageRoute {
   const hash = window.location.hash.replace(/^#\/?/, '').trim();
   if (hash === 'features') return 'features';
   if (hash === 'tests') return 'tests';
-  if (hash === 'how-to-use') return 'how-to-use';
+  if (hash === 'tour' || hash === 'how-to-use') return 'tour';
   if (hash === 'video') return 'video';
   return 'home';
 }
@@ -274,7 +274,7 @@ export function App() {
         {route === 'home' && <HomePage onNavigate={navigate} />}
         {route === 'features' && <FeaturesPage onNavigate={navigate} />}
         {route === 'tests' && <TestsPage onNavigate={navigate} />}
-        {route === 'how-to-use' && <HowToUsePage onNavigate={navigate} />}
+        {route === 'tour' && <HowToUsePage onNavigate={navigate} />}
         {route === 'video' && <VideoPage />}
       </main>
       <Footer onNavigate={navigate} />

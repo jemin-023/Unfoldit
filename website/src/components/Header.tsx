@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PROJECT_LINKS } from '../config/links';
 import { isSoundEnabled, setSoundEnabled } from '../utils/sound';
 
-export type PageRoute = 'home' | 'features' | 'tests' | 'how-to-use' | 'video';
+export type PageRoute = 'home' | 'features' | 'tests' | 'tour' | 'video';
 
 interface HeaderProps {
   active: PageRoute;
@@ -16,7 +16,7 @@ const NAV_ITEMS: { id: PageRoute; idx: string; label: string }[] = [
   { id: 'home', idx: '01', label: 'Home' },
   { id: 'features', idx: '02', label: 'Features' },
   { id: 'tests', idx: '03', label: 'Tests' },
-  { id: 'how-to-use', idx: '04', label: 'How to use' },
+  { id: 'tour', idx: '04', label: 'Tour' },
 ];
 
 /** Minimal geometric unfolding-sheet emblem. */
@@ -141,7 +141,7 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                 aria-current={active === 'video' ? 'page' : undefined}
               >
                 <Play size={10} fill="currentColor" />
-                <span>Tour</span>
+                <span>Video</span>
               </button>
             )}
           </div>
@@ -195,7 +195,7 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                 GitHub ↗
               </a>
               <button type="button" onClick={() => go('video')}>
-                App tour →
+                Video →
               </button>
             </div>
           </div>

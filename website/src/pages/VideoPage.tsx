@@ -1,26 +1,15 @@
-import { Pause, Play } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { APP_WALKTHROUGH } from '../data/guideData';
+import { useRef, useState } from 'react';
+import { APP_WALKTHROUGH, CHAPTERS, STEP_SECONDS } from '../data/guideData';
+import { assetUrl } from '../utils/asset';
+
+const chapters = CHAPTERS.map(name => ({
+  name, start: APP_WALKTHROUGH.findIndex(s => s.chapter === name) * STEP_SECONDS,
+}));
+const film = assetUrl('tour/unfoldit.mp4');
 
 export function VideoPage() {
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const screen = APP_WALKTHROUGH[index];
-  const last = index === APP_WALKTHROUGH.length - 1;
-
-  useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      if (last) setPlaying(false);
-      else setIndex(index + 1);
-    }, 6500);
-    return () => window.clearTimeout(timer);
-  }, [index, playing, last]);
-
-  function select(next: number) {
-    setPlaying(false);
-    setIndex(next);
-  }
+  const video = useRef<HTMLVideoElement>(null);
+  const [time, setTime] = useState(0);
 
   return (
     <div className="vp-page">
@@ -32,28 +21,31 @@ export function VideoPage() {
             <span className="hero-stroke">on Android.</span>
           </h1>
           <p data-hero-enter className="vp-hero-sub">
-            Play the seven-screen tour or step through the DU admission sample at your own pace.
+            A silent 13-minute, 50-second walkthrough of the Android pilot. Follow the DU notice from import to the office draft, or skip to any chapter.
           </p>
+          <a className="hero-text-link" href={film} download>Download video ↓</a>
         </div>
       </section>
       <section data-header-tone="dark" className="vp-stage-section grain-layer">
         <div className="wrap">
-          <div className="vp-empty-card" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>
-            <img src={screen.src} alt={screen.alt} style={{ width: 'min(100%, 215px)', borderRadius: 14 }} />
-            <div style={{ flex: '1 1 280px', minWidth: 0 }}>
-              <p className="font-mono">{screen.step} / {String(APP_WALKTHROUGH.length).padStart(2, "0")} · {screen.navPath}</p>
-              <h2 className="vp-empty-title">{screen.title}</h2>
-              <p className="vp-empty-copy" style={{ marginBlock: '1rem' }}>{screen.summary}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                <button className="vp-play-icon" aria-label={playing ? 'Pause tour' : 'Play tour'} onClick={() => {
-                  if (last && !playing) setIndex(0);
-                  setPlaying(!playing);
-                }}>{playing ? <Pause /> : <Play />}</button>
-                <button className="hero-text-link" disabled={!index} onClick={() => select(index - 1)}>Back</button>
-                <button className="hero-text-link" onClick={() => select(last ? 0 : index + 1)}>{last ? 'Replay' : 'Next →'}</button>
-              </div>
-            </div>
+          <video className="tour-film" ref={video} controls playsInline preload="metadata" poster={assetUrl('tour/poster.jpg')}
+            src={film} aria-label="Silent UnfoldIt walkthrough with on-screen instructions"
+            onTimeUpdate={e => setTime(e.currentTarget.currentTime)} />
+          <div className="tour-tools film-chapters">
+            {chapters.map(({name, start}, i) => (
+              <button key={name} aria-current={time >= start && time < (chapters[i+1]?.start ?? Infinity) ? 'true' : undefined}
+                onClick={() => {
+                  const player = video.current;
+                  if (!player) return;
+                  player.scrollIntoView({ block: 'center' });
+                  player.currentTime = start;
+                  void player.play().catch(() => { /* Native controls remain available. */ });
+                }}>
+                {Math.floor(start / 60)}:{String(start % 60).padStart(2, '0')} · {name}
+              </button>
+            ))}
           </div>
+          <a href="#/tour" className="hu-btn-lime">Read the illustrated tour →</a>
         </div>
       </section>
     </div>

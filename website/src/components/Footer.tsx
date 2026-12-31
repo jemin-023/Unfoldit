@@ -9,7 +9,7 @@ const FOOTER_LINKS: { route: PageRoute; label: string }[] = [
   { route: 'home', label: 'Home' },
   { route: 'features', label: 'Features' },
   { route: 'tests', label: 'Tests' },
-  { route: 'how-to-use', label: 'How to use' },
+  { route: 'tour', label: 'Tour' },
 ];
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -64,7 +64,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   onClick={() => onNavigate('video')}
                   className="ft-ext-link"
                 >
-                  App tour →
+                  Video →
                 </button>
               )}
             </div>

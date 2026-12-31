@@ -1,13 +1,9 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, ArrowUpRight, Check, Maximize2, RotateCcw, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, RotateCcw, Play, Pause, Maximize2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import type { PageRoute } from '../components/Header';
+import { Lightbox } from '../components/Lightbox';
 import { PROJECT_LINKS, REPO_META } from '../config/links';
-import { APP_WALKTHROUGH, type GuideScreen, TESTABLE_CHECKLIST } from '../data/guideData';
-
-gsap.registerPlugin(ScrollTrigger);
-
+import { APP_WALKTHROUGH as screens, CHAPTERS, DU_PDF, STEP_SECONDS, TESTABLE_CHECKLIST } from '../data/guideData';
 interface HowToUsePageProps {
   onNavigate?: (route: PageRoute) => void;
 }
@@ -20,53 +16,46 @@ const NAV_MAP = [
 ] as const;
 
 export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
-  const pageRef = useRef<HTMLDivElement | null>(null);
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
-  const [zoomedScreen, setZoomedScreen] = useState<GuideScreen | null>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [zoom, setZoom] = useState<number | null>(null);
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+  const [search, setSearch] = useState('');
+  const active = screens[index];
+  const matches = screens.filter(item => [item.title, item.chapter, item.navPath, item.summary, item.note]
+    .some(text => text.toLowerCase().includes(search.trim().toLowerCase())));
+  const last = index === screens.length - 1;
+  const expanded = zoom === null ? null : screens[zoom];
 
-  const activeScreen = APP_WALKTHROUGH[activeStepIdx] ?? APP_WALKTHROUGH[0];
+  function select(next: number) {
+    setPlaying(false);
+    setIndex(next);
+    setSearch('');
+  }
 
+  function expand(next: number) {
+    select(next);
+    setZoom(next);
+  }
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (last) setPlaying(false);
+      else setIndex(index + 1);
+    }, STEP_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [playing, index, last]);
   const totalChecks = TESTABLE_CHECKLIST.reduce((acc, item) => acc + item.steps.length, 0);
   const completedChecks = Object.values(checkedSteps).filter(Boolean).length;
   const progressPct = totalChecks > 0 ? Math.round((completedChecks / totalChecks) * 100) : 0;
-
-  useEffect(() => {
-    const root = pageRef.current;
-    if (!root) return;
-    if (window.matchMedia('(max-width: 960px), (prefers-reduced-motion: reduce)').matches) return;
-
-    const ctx = gsap.context(() => {
-      const steps = root.querySelectorAll<HTMLElement>('[data-hu-step]');
-      steps.forEach((el, idx) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 56%',
-          end: 'bottom 44%',
-          onEnter: () => setActiveStepIdx(idx),
-          onEnterBack: () => setActiveStepIdx(idx),
-        });
-      });
-    }, root);
-
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
-    if (!zoomedScreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedScreen(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [zoomedScreen]);
 
   const toggleCheck = (key: string) => {
     setCheckedSteps((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   return (
-    <div ref={pageRef} className="hu-page">
+    <div className="hu-page">
       {/* ACT I · Electric #efff82 Hero + Real Tilted App Screen Preview */}
       <section className="hu-hero grain-layer">
         <div className="wrap">
@@ -81,7 +70,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
               </h1>
 
               <p className="hu-hero-lead">
-                Open the APK from Downloads and tap Install. Use public samples for online AI. If you have the earlier pilot, check the installation checklist first to avoid losing saved cases.
+                Follow a DU notice from upload to evidence, reminders and an office draft. Explore {screens.length} screens across {CHAPTERS.length} chapters. Use public samples only for online AI.
               </p>
 
               <div className="hu-hero-meta">
@@ -90,12 +79,12 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
               </div>
 
               <div className="hu-hero-actions">
-                <a href={PROJECT_LINKS.downloadApp} download className="btn-ink">
-                  <span>Download Android APK</span>
+                <a href="#tour-card" className="btn-ink">
+                  <span>Start tour</span>
                   <ArrowRight size={15} />
                 </a>
-                <a href="#walkthrough" className="hero-text-link">
-                  Start walkthrough ↓
+                <a href="#self-check" className="hero-text-link">
+                  Installation checklist ↓
                 </a>
               </div>
             </div>
@@ -104,99 +93,76 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
               <button
                 type="button"
                 className="hu-hero-plate"
-                onClick={() => setZoomedScreen(APP_WALKTHROUGH[0])}
+                onClick={() => expand(0)}
                 aria-label="Inspect UnfoldIt home screen screenshot full size"
               >
-                <img src={APP_WALKTHROUGH[0].src} alt={APP_WALKTHROUGH[0].alt} />
+                <img src={screens[0].src} alt={screens[0].alt} />
               </button>
               <button
                 type="button"
                 className="hu-hero-plate-back"
-                onClick={() => setZoomedScreen(APP_WALKTHROUGH[1])}
+                onClick={() => expand(1)}
                 aria-label="Inspect UnfoldIt Add document screen screenshot full size"
               >
-                <img src={APP_WALKTHROUGH[1].src} alt={APP_WALKTHROUGH[1].alt} />
+                <img src={screens[1].src} alt={screens[1].alt} />
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ACT II · Deep Drafting Forest · Scroll-Linked 4-Screen Interactive Walkthrough */}
       <section id="walkthrough" data-header-tone="dark" className="hu-walk-section grain-layer">
         <div className="wrap">
           <div className="hu-walk-head">
-            <h2 className="hu-walk-title">Screen-by-screen guide.</h2>
-            <p className="hu-walk-sub">
-              Scroll through each step or select one directly. Click the screenshot to inspect it full size.
-            </p>
+            <h2 className="hu-walk-title">Take the tour.</h2>
+            <p className="hu-walk-sub">Play the cards in order or jump to a screen. Tap a screenshot to enlarge it. Captured on the Android pilot, with simulated changes in demo cases.</p>
           </div>
-
-          <div className="hu-walk-grid">
-            <div className="hu-steps-col">
-              {APP_WALKTHROUGH.map((screen, i) => {
-                const active = activeStepIdx === i;
-                return (
-                  <button
-                    key={screen.step}
-                    type="button"
-                    data-hu-step
-                    onClick={() => { setActiveStepIdx(i); if (window.matchMedia("(max-width: 960px)").matches) setZoomedScreen(screen); }}
-                    className={`hu-step ${active ? 'is-active' : ''}`}
-                  >
-                    <div className="hu-step-body">
-                      <span className="hu-step-path">{screen.navPath}</span>
-                      <h3 className="hu-step-title">{screen.title}</h3>
-                      <p className="hu-step-desc">{screen.summary}</p>
-                      <ul className="hu-step-list">
-                        {screen.actions.map((act) => (
-                          <li key={act}>{act}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </button>
-                );
-              })}
+          <div className="tour-tools" id="tour-card">
+            <select aria-label="Jump to chapter" value={active.chapter} onChange={e => select(screens.findIndex(s => s.chapter === e.target.value))}>
+              {CHAPTERS.map(ch => <option key={ch}>{ch}</option>)}
+            </select>
+            <input type="search" aria-label="Search tour" placeholder="Search screens or features" value={search}
+              onChange={e => { setPlaying(false); setSearch(e.target.value); }} />
+            <a href={DU_PDF} download>Download DU paper ↓</a>
+          </div>
+          {search.trim() && (
+            <div className="tour-results">
+              {matches.length === 0 && <p>No matching screens. Try “date” or “voice”.</p>}
+              {matches.map(s => <button key={s.id} onClick={() => select(screens.indexOf(s))}>{s.step} · {s.title}</button>)}
             </div>
-
-            <div className="hu-preview-sticky">
-              <div className="hu-preview-frame">
-                <div className="hu-preview-bar">
-                  <span className="hu-preview-path">{activeScreen.navPath}</span>
-                  <button
-                    type="button"
-                    className="hu-preview-zoom"
-                    onClick={() => setZoomedScreen(activeScreen)}
-                    aria-label={`Expand ${activeScreen.title}`}
-                  >
-                    <Maximize2 size={14} />
-                    <span>Expand</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  className="hu-preview-canvas"
-                  onClick={() => setZoomedScreen(activeScreen)}
-                  aria-label={`Inspect ${activeScreen.title} full size`}
-                >
-                  <img
-                    key={activeScreen.src}
-                    src={activeScreen.src}
-                    alt={activeScreen.alt}
-                    className="hu-preview-img"
-                  />
-                </button>
-
-                <div className="hu-preview-foot">
-                  <strong>{activeScreen.title}</strong>
-                </div>
+          )}
+          <article className="vp-empty-card tour-card">
+            <button className="tour-image" onClick={() => expand(index)} aria-label="Expand screenshot">
+              <img src={active.src} alt={active.alt} width="1080" height="2400" />
+              <Maximize2 size={17} />
+            </button>
+            <div className="tour-copy">
+              <div className="tour-controls">
+                <button className="vp-play-icon" aria-label={playing ? 'Pause tour' : 'Play tour'} onClick={() => {
+                  setSearch('');
+                  if (last && !playing) setIndex(0);
+                  setPlaying(!playing);
+                }}>{playing ? <Pause size={19} /> : <Play size={19} />}</button>
+                <button disabled={!index} onClick={() => select(index - 1)}>Back</button>
+                <button onClick={() => select(last ? 0 : index + 1)}>{last ? 'Restart' : 'Next →'}</button>
+                <span className="font-mono">{active.step} / {screens.length}</span>
               </div>
+              <progress aria-label="Tour progress" value={index + 1} max={screens.length} />
+              <div aria-live={playing ? 'off' : 'polite'}>
+                <p className="font-mono">{active.navPath}</p>
+                <h3 className="vp-empty-title">{active.title}</h3>
+                <p className="vp-empty-copy">{active.summary}</p>
+                <p className="vp-empty-copy">{active.note}</p>
+              </div>
+              <select value={index} aria-label="Jump to screen" onChange={e => select(Number(e.target.value))}>
+                {CHAPTERS.map(ch => <optgroup label={ch} key={ch}>
+                  {screens.map((s,i) => s.chapter === ch && <option key={s.id} value={i}>{s.step} · {s.title}</option>)}
+                </optgroup>)}
+              </select>
             </div>
-          </div>
+          </article>
         </div>
       </section>
-
       {/* ACT III · Warm Archival Linen · Bottom-Tab Navigation Map */}
       <section className="hu-navmap-section grain-layer">
         <div className="wrap">
@@ -225,7 +191,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
             <div>
               <h2 className="hu-check-title">Try it yourself.</h2>
               <p className="hu-check-sub">
-                Tick off each line as you verify it inside the Android build.
+                Get the <a href={PROJECT_LINKS.downloadApp} download><u>Android APK</u></a> and check each step as you go.
               </p>
             </div>
 
@@ -308,37 +274,13 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
         </div>
       </section>
 
-      {/* Full-Resolution Screenshot Viewer */}
-      {zoomedScreen && (
-        <div
-          className="tp-lb-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={zoomedScreen.title}
-          onClick={() => setZoomedScreen(null)}
-        >
-          <div className="tp-lb-bar" onClick={(e) => e.stopPropagation()}>
-            <div>
-              <p className="tp-lb-meta">{zoomedScreen.navPath}</p>
-              <p className="tp-lb-title">{zoomedScreen.title}</p>
-            </div>
-            <button
-              type="button"
-              className="tp-lb-btn"
-              onClick={() => setZoomedScreen(null)}
-              aria-label="Close screenshot viewer"
-            >
-              <X size={18} />
-            </button>
-          </div>
-          <div className="tp-lb-stage" onClick={(e) => e.stopPropagation()}>
-            <p className="tp-lb-caption">{zoomedScreen.summary}</p>
-            <div className="tp-lb-frame">
-              <img src={zoomedScreen.src} alt={zoomedScreen.alt} />
-            </div>
-          </div>
-        </div>
-      )}
+      <Lightbox
+        shot={expanded && { ...expanded, app: 'UnfoldIt', test: expanded.navPath, caption: expanded.summary }}
+        positionLabel={expanded ? expanded.step + ' / ' + screens.length : undefined}
+        onClose={() => setZoom(null)}
+        onPrev={zoom !== null && zoom > 0 ? () => expand(zoom - 1) : undefined}
+        onNext={zoom !== null && zoom < screens.length - 1 ? () => expand(zoom + 1) : undefined}
+      />
     </div>
   );
 }

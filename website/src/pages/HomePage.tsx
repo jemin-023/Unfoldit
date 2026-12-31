@@ -25,8 +25,8 @@ const DU_NOTICE_SHOT: LightboxShot = {
     'The actual University of Delhi notice used in our 25 December 2026 live tests. It prints 25 November 2026 and never mentions that two later notices replaced it.',
 };
 
-const APP_CARDS = [0, 2, 4].map((index, i) => {
-  const screen = APP_WALKTHROUGH[index];
+const APP_CARDS = ['initial', 'du', 'plan'].map((name, i) => {
+  const screen = APP_WALKTHROUGH.find(item => item.id === name)!;
   const id = 'screen-' + screen.step;
   return {
     id,
@@ -193,8 +193,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <span>Download for Android</span>
                   <ArrowRight size={15} />
                 </a>
-                <button type="button" className="hero-text-link" onClick={() => onNavigate('how-to-use')}>
-                  How to use
+                <button type="button" className="hero-text-link" onClick={() => onNavigate('tour')}>
+                  Tour
                 </button>
               </div>
             </div>

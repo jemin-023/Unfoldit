@@ -1,0 +1,666 @@
+[
+  [
+    "Import",
+    "initial",
+    "Home",
+    "Start at your desk",
+    "Open UnfoldIt. The desk counts cases that need attention. Tap Add new for the full menu, or PDF to go straight to a file.",
+    "The book replays the guide. Search and the bell open cases and updates."
+  ],
+  [
+    "Import",
+    "new",
+    "Add document",
+    "Choose a source",
+    "Tap Pick PDF for the DU notice. For a paper copy, use Take photo. Choose Photo album for a saved scan, or swipe across to Paste text.",
+    "The selected source changes what happens next. The coral centre button also opens the capture flow."
+  ],
+  [
+    "Import",
+    "pick",
+    "First use",
+    "Decide who can open cases",
+    "The app offers a lock before you save a case. Turn it on to use your phone’s authentication, or choose Not now to continue without setting it up.",
+    "Anyone with access to the unlocked phone can see unlocked cases. You can revisit this in Settings."
+  ],
+  [
+    "Import",
+    "select",
+    "New case",
+    "Choose your goal",
+    "Explain it starts with the wording. Check it leads with the answer. Pick the goal yourself before opening the PDF.",
+    "This screen also tells you when reading is local and offline."
+  ],
+  [
+    "Import",
+    "goal",
+    "New case → Check it",
+    "Start with the answer",
+    "Select Check it and tap Continue. This tour follows the deadline printed in a Delhi University admission notice.",
+    "Use the linked public notice to follow along with the same paper."
+  ],
+  [
+    "Import",
+    "file",
+    "Android → Downloads",
+    "Select the DU notice",
+    "Search Downloads for DU-UnfoldIt-notice.pdf. Tap the matching PDF to bring it into UnfoldIt.",
+    "Your file picker may look different. Check the filename and choose only the paper you intend to import."
+  ],
+  [
+    "Import",
+    "imported",
+    "Look at the pages",
+    "Check the scan",
+    "Confirm the DU letterhead, date and lower edge are visible. Turn a sideways page, Crop the margins or Take again if words are cut off.",
+    "A read page can still contain uncertain words. Check the evidence after saving."
+  ],
+  [
+    "Import",
+    "tools",
+    "Page review → Add more pages",
+    "Complete the document",
+    "Scroll beneath the preview. Remove a wrong page or add the rest using Take a photo, Choose a file or Choose photos.",
+    "Return to the top and tap Continue once the pages are complete. Cancel exits the import."
+  ],
+  [
+    "Import",
+    "pictures",
+    "What should be kept?",
+    "Keep edited page images",
+    "Only pictures keeps the pages after rotation and cropping. The app discards its copy of the original file.",
+    "Review all storage options before saving. This tour keeps the original."
+  ],
+  [
+    "Import",
+    "words",
+    "What should be kept?",
+    "Keep just the text",
+    "Only the words uses the least storage. You lose the page image needed to check the original layout and wording.",
+    "Choose this only if the extracted text is enough for your case."
+  ],
+  [
+    "Import",
+    "original",
+    "What should be kept? → Save",
+    "Save the original",
+    "Select The original file and tap Save the case. You can reopen the exact PDF when checking a date.",
+    "The encrypted copy is local. Losing the phone or uninstalling the app can remove access to it."
+  ],
+  [
+    "Read",
+    "saved",
+    "Paper → Answer",
+    "Read the main finding",
+    "The notice prints 25 November 2026. The Partly read label means some text still needs checking. Scroll for the passage behind the date.",
+    "The reminder prompt is optional. A single paper cannot establish whether a later notice changed the deadline."
+  ],
+  [
+    "Read",
+    "finding",
+    "Answer → What it means",
+    "Check the wording",
+    "Read the explanation beside the quoted sentence on page 1. Tap Open in Evidence to see it on the scan.",
+    "Next step describes what the app found for this paper. Confirm current instructions with the issuer."
+  ],
+  [
+    "Read",
+    "ask",
+    "Answer → Ask this paper",
+    "Ask a local question",
+    "Enter “last date” and tap Look in the paper. This search runs on the phone and uses the document’s own words.",
+    "The local question is neither saved nor sent. Online AI has a separate consent step when available."
+  ],
+  [
+    "Read",
+    "answer",
+    "Ask this paper → Result",
+    "Follow the citation",
+    "The answer quotes the extension to Wednesday, November 25, 2026. Tap Page 1, line 17 to locate it.",
+    "Read the warning about uncertain text. Ask something else clears the way for another question."
+  ],
+  [
+    "Read",
+    "read",
+    "Paper → Evidence",
+    "Inspect reading quality",
+    "Check the counts before relying on the result. This page shows 19 read and 2 uncertain. The highlighted line marks the extracted deadline.",
+    "The app read this page from the image. Zoom in before correcting a questionable line."
+  ],
+  [
+    "Read",
+    "planmore",
+    "Evidence → Highlighted line",
+    "Compare the transcription",
+    "Use Smaller or Bigger to change the page view. Read the highlighted line beside the extracted text.",
+    "Type this line lets you supply a correction. Check it against the scan before changing any words."
+  ],
+  [
+    "Read",
+    "page",
+    "Evidence → Figures and dates",
+    "Check what a value means",
+    "Review each date and number with its label, subject and period. Unknown means the app could not establish that detail.",
+    "The printed issue date and the admission deadline serve different purposes."
+  ],
+  [
+    "Read",
+    "quotes",
+    "Evidence → Original quotes",
+    "Jump to a passage",
+    "Expand the original quotes list and tap a section number. The DU scan has 18 sections you can inspect.",
+    "Collapse the list to return to the figures. Check nearby lines for conditions and exceptions."
+  ],
+  [
+    "Read",
+    "details",
+    "Answer → Source status",
+    "Check whether a source is watched",
+    "Scroll to the end of Answer. Not checked yet means the app has no current watch result. Pin keeps a case easy to find.",
+    "Delete this case removes a saved case. Keep your original PDF separately."
+  ],
+  [
+    "Plan",
+    "dates",
+    "Paper → Plan",
+    "Choose the right date",
+    "Plan lists both the issue date and the deadline. Use Add beside the date you intend to track. Check the year before setting a reminder.",
+    "Allow Reminders enables local automation. Not now leaves it off. Calendar, Gmail and WhatsApp require your approval."
+  ],
+  [
+    "Plan",
+    "datesmore",
+    "Plan → Line",
+    "Read dates in order",
+    "Follow the line from 16 November to 25 November. Today marks the phone date when this screenshot was taken.",
+    "A past date is still part of the paper. The timeline only sorts dates and counts days."
+  ],
+  [
+    "Plan",
+    "table",
+    "Plan → Table",
+    "Compare intervals",
+    "Tap Table for Date, What and From today in columns. Switch back to Line for a chronological view.",
+    "Tap Add a step of my own to track a personal follow-up."
+  ],
+  [
+    "Plan",
+    "task",
+    "Plan → On a date",
+    "Plan a personal task",
+    "Enter the task, the target date in year-month-day order and the number of working days you need.",
+    "Review the entries before choosing Add this step. Cancel leaves the plan unchanged."
+  ],
+  [
+    "Plan",
+    "relative",
+    "Plan → Days after I received it",
+    "Count from receipt",
+    "Choose a relative deadline when a letter allows a number of days after receipt. Enter the interval, receipt date and preparation time.",
+    "You can add the receipt date later. Check how the issuer counts days before relying on the result."
+  ],
+  [
+    "Plan",
+    "record",
+    "Paper → History",
+    "Find the original version",
+    "Version 1 records when the PDF was saved and that it was partly read. Use this as a reference when reviewing changes.",
+    "The saved date describes your case. The issue date belongs to the document."
+  ],
+  [
+    "DU sample",
+    "samples",
+    "Home → Continue",
+    "Return to a saved paper",
+    "Scroll down on Home to reopen the last case with Open. Try demo offers bundled examples, and Compare papers starts a separate comparison.",
+    "For this walkthrough, tap the coral centre button to choose just the DU example."
+  ],
+  [
+    "DU sample",
+    "demos",
+    "Add document → Sample cases",
+    "Choose a worked example",
+    "Open DU withdrawal sample for all three notices. Hidden date sample obscures a key date so you can see how missing words affect the answer.",
+    "The ONS draft uses a corrected figure to demonstrate reviewing affected statements. These are practice cases."
+  ],
+  [
+    "DU sample",
+    "checked",
+    "DU withdrawal → Check it",
+    "Start the three-paper case",
+    "Choose Check it and tap Look at the pages. The sample includes later notices that were absent from the PDF we imported.",
+    "Track changes is disabled here. The demo has a separate control for simulated updates."
+  ],
+  [
+    "DU sample",
+    "samplepage",
+    "Page 1 of 3",
+    "Find the original date",
+    "Check the notice issued on 16 November. Its printed cutoff is 25 November 2026, the same date we saw in the imported PDF.",
+    "Continue to compare the next version before drawing a conclusion."
+  ],
+  [
+    "DU sample",
+    "second",
+    "Page 2 of 3",
+    "Read the scanned extension",
+    "The notice issued on 27 November moves the general cutoff to 10 December. Check the date inside the scan itself.",
+    "The issue date describes when the notice was published. The deadline appears in its body."
+  ],
+  [
+    "DU sample",
+    "third",
+    "Page 3 of 3",
+    "Spot the exception",
+    "The 15 December notice extends the deadline to 20 December for only a few departments. It omits their names.",
+    "Tap Save the case to see how the missing list affects the example."
+  ],
+  [
+    "DU sample",
+    "du",
+    "DU withdrawal → Answer",
+    "Keep both outcomes visible",
+    "For 18 December, the sample gives 50% under the general cutoff or 100% with the extension. The percentages are illustrative assumptions.",
+    "Answer Yes or No only with evidence of department coverage. Choose I don’t know when the list is missing."
+  ],
+  [
+    "DU sample",
+    "conditions",
+    "Answer → Next step",
+    "Identify the missing fact",
+    "The deciding line says “few departments”. Open the page at this line to check it, or ask the office for the list.",
+    "A department name by itself does not prove coverage. The example is not a refund determination."
+  ],
+  [
+    "DU sample",
+    "whatif",
+    "Answer → Try another date",
+    "Explore a different day",
+    "Expand Try another date. Enter 2026-12-22 in year-month-day format and tap Show the result.",
+    "This lets you explore an alternative before changing the saved case."
+  ],
+  [
+    "DU sample",
+    "hypo",
+    "Try another date → Result",
+    "Preview without saving",
+    "The example now gives 50% under either cutoff. What if, not saved confirms that the case still uses 18 December.",
+    "Use this date commits the change. Leave it untouched to keep the original scenario."
+  ],
+  [
+    "DU sample",
+    "rule",
+    "Answer → National rule",
+    "Separate unresolved rules",
+    "The national rule is marked Unresolved. Its applicability was never settled in this example, so the app excludes it from the headline result.",
+    "Read the conditions separately. Do not combine percentages from different rules."
+  ],
+  [
+    "DU sample",
+    "listen",
+    "Answer → Listen",
+    "Hear the explanation",
+    "Tap Listen to see the spoken version. Select English and use Play, Previous line and Next line to control the reading.",
+    "The phone voice processes the selected text. Check which engine is available in Settings."
+  ],
+  [
+    "DU sample",
+    "hindi",
+    "Listen → हिन्दी",
+    "Follow along in Hindi",
+    "Choose हिन्दी to read the Hindi script line by line. Compare the dates and percentages with the original paper.",
+    "Switch back to English if needed. The language choice does not change the case."
+  ],
+  [
+    "DU sample",
+    "proof",
+    "Evidence → Listen",
+    "Listen to the sources",
+    "With Listen open, switch to Evidence. The reading now follows the notices and the dates they introduced.",
+    "Use the line controls to revisit a particular notice. Check the original before acting."
+  ],
+  [
+    "DU sample",
+    "evidence",
+    "DU withdrawal → Evidence",
+    "Trace the replaced notice",
+    "The first notice is labelled Replaced. Its original date remains visible alongside the passage it came from.",
+    "Open the page to inspect a notice directly. The coloured timeline separates the editions."
+  ],
+  [
+    "DU sample",
+    "later",
+    "Evidence → Extensions",
+    "Compare who is covered",
+    "The green notice applies generally. The amber notice applies to a few departments. Each has its own deadline and source quote.",
+    "Tap Open the page under the 15 December notice to inspect the narrower wording."
+  ],
+  [
+    "DU sample",
+    "actual",
+    "Evidence → Open the page",
+    "Locate the exception",
+    "The original scan highlights the exact wording that limits the extension. Read the surrounding sentence to confirm what it modifies.",
+    "Tap Bigger to inspect small text. Smaller returns to the page overview."
+  ],
+  [
+    "DU sample",
+    "plan",
+    "DU withdrawal → Plan",
+    "Read the refund timeline",
+    "Compare the bands starting on 11, 21 and 26 December. Some bands have two outcomes because the department question remains open.",
+    "Your date shows the saved scenario. The example percentages use assumed rules."
+  ],
+  [
+    "DU sample",
+    "hist",
+    "DU withdrawal → History",
+    "Record the starting point",
+    "Version 1 shows when the case was created and its original conditional result. Read it before loading a practice update.",
+    "If the answer changes, check the newer version against this entry."
+  ],
+  [
+    "DU sample",
+    "simulation",
+    "Demo → Simulated updates",
+    "Check the scope of the demo",
+    "Expand the amber Demo banner. Changes in this exercise affect practice cases only.",
+    "Load next update advances the demonstration. It does not query the live university website."
+  ],
+  [
+    "DU sample",
+    "after",
+    "Demo → Load next update",
+    "Check what changed",
+    "The banner confirms that the next update loaded. This step still shows two outcomes because it has not resolved the missing department list.",
+    "Compare Answer, Evidence and History after each update. Loading an update does not guarantee a new answer."
+  ],
+  [
+    "Office",
+    "draft",
+    "Next step → Ask the office",
+    "Review the office draft",
+    "Check the contact line, recipient and editable draft. The example asks for the missing list of departments covered by the extension.",
+    "This is a practice case. Verify any real contact independently before sending anything."
+  ],
+  [
+    "Office",
+    "draftmore",
+    "Question to the office → File",
+    "Inspect the attachment",
+    "Scroll past the message to the attached PDF. Check its filename, fingerprint and page preview before sharing.",
+    "The example attaches the 15 December notice. Look for any details that should stay private."
+  ],
+  [
+    "Office",
+    "attach",
+    "Attached file → Approval",
+    "Choose what to include",
+    "Do not attach it removes the PDF from the message. Approve exact draft for 24h is a separate, time-limited approval for that wording.",
+    "Review the final recipient, message and file together. No approval is needed to read the preview."
+  ],
+  [
+    "Office",
+    "share",
+    "Choose app to send",
+    "Practise without sending",
+    "Review the available destinations including Gmail, WhatsApp, Messages, Phone and the Android share menu.",
+    "Select Practice only for the demonstration. This walkthrough never contacts the office."
+  ],
+  [
+    "More tools",
+    "explain",
+    "Hidden date sample → Explain it",
+    "Try an incomplete page",
+    "Open the Hidden date sample from Add document. Choose Explain it, then review the first two notices as before.",
+    "This exercise uses an artificial cover on the final notice to demonstrate missing evidence."
+  ],
+  [
+    "More tools",
+    "hidden",
+    "Page 3 → Covered area",
+    "Handle unreadable text",
+    "Orange marks cover the new deadline. Show the clear page reveals the original. Continue without it leaves the information missing.",
+    "With a real document, retake a blurry photo or obtain a clearer copy. Never guess a hidden date."
+  ],
+  [
+    "More tools",
+    "side",
+    "Home → Paste",
+    "Decide whether to keep a draft",
+    "Choose whether unfinished text can stay encrypted on this phone for 24 hours. Then enter the text and review it before saving.",
+    "Decline draft storage if you only need the text for this session. Cancel exits without making a case."
+  ],
+  [
+    "More tools",
+    "office",
+    "Add document → Office",
+    "Open an Office file",
+    "Choose Word, Excel or PowerPoint for a DOCX, XLSX or PPTX file. Tap Choose a file and select a document up to 10 MB.",
+    "Review the extracted words before saving. The app encrypts its copy and leaves the source intact."
+  ],
+  [
+    "More tools",
+    "split",
+    "Home → Compare",
+    "Choose what to compare",
+    "Start with two related papers. Decide whether you are checking a promise, an invoice or a list of requirements.",
+    "The selection determines which paper to supply first. Keep both sources available."
+  ],
+  [
+    "More tools",
+    "promise",
+    "Compare → Promise and contract",
+    "Check a promise",
+    "Supply the original offer, then the agreement. Compare any promised terms against what the contract actually says.",
+    "Look for conditions that narrow the promise. A missing statement and a contradictory statement mean different things."
+  ],
+  [
+    "More tools",
+    "form",
+    "Compare → Form or checklist",
+    "Check required items",
+    "Start with the requirements and then add your own material. Look at each match and identify what remains unsupported.",
+    "A match on the checklist cannot confirm official acceptance or submission."
+  ],
+  [
+    "More tools",
+    "bill",
+    "Compare → Invoice",
+    "Check the amount due",
+    "Choose Invoice and tap Continue. Use the invoice first, then the order when requested. Check quantities, totals and what each figure refers to.",
+    "Compare corresponding figures before deciding that a mismatch is real."
+  ],
+  [
+    "More tools",
+    "first",
+    "Invoice → The invoice",
+    "Add the first paper",
+    "Choose a file to import an encrypted copy, or tap Paste the text to enter a short example.",
+    "Cancel returns to the comparison choices. Keep the original invoice for verification."
+  ],
+  [
+    "More tools",
+    "invoice",
+    "Invoice → Paste the text",
+    "Try a sum by hand",
+    "Enter a notebook for Rs 50 and a folder for Rs 70 with a printed total of Rs 140. The two items add up to Rs 120, a difference of Rs 20.",
+    "This is the input preview. Check for other charges before drawing a conclusion. Save continues the comparison."
+  ],
+  [
+    "Corrections",
+    "cases",
+    "Cases → Examples",
+    "Open the practice drafts",
+    "The DU example handles changing dates. To see a correction to a statistic, open ONS draft from Examples.",
+    "The badge distinguishes the built-in demos from your imported paper."
+  ],
+  [
+    "Corrections",
+    "inbox",
+    "Updates → Case results",
+    "Look for affected cases",
+    "A correction to the supervisors figure appears in the sample update list. The sample survey text is labelled Checked, no impact on this case.",
+    "Check the subject before applying an update. Identical numbers can describe different groups."
+  ],
+  [
+    "Corrections",
+    "ons",
+    "ONS draft → Answer",
+    "Review the matches",
+    "The example finds five matches, one item to check and one unmatched item. Read the summary before reviewing the suggestions.",
+    "The app leaves the original draft in place until you accept a change."
+  ],
+  [
+    "Corrections",
+    "onsmore",
+    "What the correction affects",
+    "Review one change at a time",
+    "The corrected source changes the supervisors figure from 62% to 65%. It also moves the result above a 64% threshold.",
+    "Review Accept this change and Keep my words separately for each proposed edit."
+  ],
+  [
+    "Corrections",
+    "onsend",
+    "ONS draft → New evidence",
+    "Keep wording that still holds",
+    "Both 62% and 65% are a majority. The source evidence changes, but the word majority still fits. A separate overall figure also stays at 62%.",
+    "Inspect the quoted group before deciding which occurrence needs an edit."
+  ],
+  [
+    "Corrections",
+    "quotesons",
+    "ONS draft → Question for you",
+    "Resolve an ambiguous figure",
+    "A bare 62% lacks a clear subject. Check what it measures before linking it. A quote from an older edition and the unrelated library survey stay unchanged.",
+    "Edit my text opens the draft. Save a copy lets you keep a separate version."
+  ],
+  [
+    "Corrections",
+    "missing",
+    "ONS draft → Matched",
+    "Review a source link",
+    "Compare the cited subject, measure, period and group with the passage. The threshold sentence depends on an earlier linked figure.",
+    "Use This is not my source to reject a mismatch. Undo choice reverses a selection."
+  ],
+  [
+    "Library",
+    "library",
+    "Cases → Search",
+    "Find a saved case",
+    "Search by title, quote or date. Tap the arrow to reopen the DU paper. Filter by Needs attention, Examples or My text to narrow the list.",
+    "A case marked All clear may still have uncertain text. Open Evidence before relying on it."
+  ],
+  [
+    "Library",
+    "updates",
+    "Updates → Sync status",
+    "Read update status",
+    "Check Source checked, List synced, Cases compared and Last backup separately. Never means no check has completed.",
+    "The release’s live update server is offline. No sources tracked yet cannot confirm that a paper is current."
+  ],
+  [
+    "Library",
+    "feeds",
+    "Updates → What is sent",
+    "Review the update request",
+    "Expand What is sent during a check. The request uses the public feed name, last update number and public release names.",
+    "The update check is separate from AI processing. Do not upload private examples to the online AI service."
+  ],
+  [
+    "Settings",
+    "settings",
+    "Settings → UnfoldIt Vault",
+    "Review your settings",
+    "Check the vault status, replay Guided app tour and choose English or Hindi. Auto-add best deadline controls the reminder shortcut.",
+    "Select Reminders, Calendar or Ask me as your preferred destination. Review each proposed date."
+  ],
+  [
+    "Settings",
+    "langs",
+    "Settings → Language",
+    "Check language support",
+    "Expand What works in which language. The app lists interface text, scanning and other tasks separately.",
+    "Quoted text stays in the original language. Language support varies by task."
+  ],
+  [
+    "Settings",
+    "translated",
+    "Language → Capabilities",
+    "Read the availability table",
+    "Scroll to compare typed lines, questions, explanations, listening and the public status page. Check Yes, Partly and Not yet for each task.",
+    "English and Hindi are the main choices. Partial support for another language varies by feature."
+  ],
+  [
+    "Settings",
+    "security",
+    "Settings → Listening",
+    "Set up voice and lock",
+    "Check available phone voices and choose Slow, Normal or Fast. Open the phone’s voice settings to manage speech engines.",
+    "App settings & autostart covers notifications. Enable app lock protects access to saved cases on this device."
+  ],
+  [
+    "Settings",
+    "boundary",
+    "Settings → Privacy",
+    "Check storage and recovery",
+    "Backup and lost phone opens the protected recovery area. The local-only notice means server recovery is unavailable. Keep original papers separately.",
+    "The protected screen is omitted. Review what update checks transmit and remember that the keyboard or clipboard may retain copied text."
+  ],
+  [
+    "Settings",
+    "privacy",
+    "Settings → Diagnostics",
+    "Check the engine and proof",
+    "Engine check opens the local extraction diagnostics. Proof screen opens the verification view. Both are separate from your saved cases.",
+    "Delete all data permanently clears local cases and settings. It is unnecessary for this walkthrough."
+  ],
+  [
+    "Settings",
+    "engine",
+    "Engine check → DU withdrawal",
+    "Test a boundary date",
+    "Select 18 Dec, 22 Dec or 5 Jan to test the example rules. The dates, assumed bands and coverage question explain how the result is calculated.",
+    "The optional department field cannot establish coverage by itself. The alternate extension is a test switch."
+  ],
+  [
+    "Settings",
+    "engine2",
+    "Engine check → ONS correction",
+    "Inspect the reasoning",
+    "Compare the notice history and coverage question with the ONS correction example below. The card quotes a sentence and identifies its source.",
+    "Read the group, period and measure before accepting a match."
+  ],
+  [
+    "Settings",
+    "verify",
+    "Proof screen → Run",
+    "Read the diagnostic checklist",
+    "The proof screen groups checks for encrypted storage, PDF pages and sharing. A cold share starts with the app closed. A warm share starts while it is open.",
+    "Pending means the check has yet to run. This screenshot shows the controls, not a pass result."
+  ],
+  [
+    "Settings",
+    "proofmore",
+    "Proof screen → Background job",
+    "Locate voice and job checks",
+    "Scroll down to see background work, offline voice and report controls. Play voice tests the sample line on the phone.",
+    "These are developer checks. No process tests or background jobs are needed to use the app."
+  ],
+  [
+    "Settings",
+    "guide",
+    "Home → Book icon",
+    "Replay the guided introduction",
+    "The in-app guide introduces the five welcome screens. Use Next and the back arrow at your own pace, or Skip to return to Home.",
+    "The guide is also available in Settings. No account is required."
+  ],
+  [
+    "Settings",
+    "ontrust",
+    "Guided app tour → Last screen",
+    "Choose how to practise",
+    "Start live guided tour follows a sample with prompts. Explore on my own closes the guide and returns to your desk.",
+    "The practice updates are simulated. For real work, return to Cases and select your own saved paper."
+  ]
+]
