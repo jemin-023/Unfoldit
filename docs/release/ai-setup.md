@@ -51,7 +51,7 @@ In `services/api`:
 uv run --env-file .env python serve.py --agent
 ```
 
-It prints `AI gateway: http://127.0.0.1:8768`, whether private papers are allowed and whether web search is on. If something is missing it says which line, never its value. Leave the window open.
+It prints `AI gateway: http://127.0.0.1:8768`, whether private papers are allowed and whether web search is on. If something is missing it says which line, never its value. If Sarvam does not accept the key later, this window says so too, and nothing is counted as spent for that. Leave the window open.
 
 ## 4. See that the key works, without the phone
 
@@ -91,7 +91,11 @@ adb reverse tcp:8768 tcp:8768
 
 Before it is switched on for other people, settle this with Sarvam: their page describes a setting that keeps nothing for "Model APIs", and it does not say whether that covers the chat models and the Checker used here. Phone numbers, e-mails and long numbers are replaced on the phone first. Names and addresses are not, unless the user hides the line.
 
-## 7. A gateway for people without a cable
+## 7. Public notices, read once for everybody
+
+The ordinary server (`uv run python serve.py`, without `--agent`) can let AI read what changed in a public notice, once, as a help for the person who writes the update. It is off unless that server gets the same settings: `uv run --env-file .env python serve.py`. It then spends from the same ceilings as the phones.
+
+## 8. A gateway for people without a cable
 
 Not done yet. It needs an account at Vercel and one at Upstash, and both can cost money.
 
@@ -103,7 +107,7 @@ Not done yet. It needs an account at Vercel and one at Upstash, and both can cos
 
 Without the two Upstash lines a hosted gateway stays off, because its spending limits would have no memory.
 
-## 8. Two things to measure with the key
+## 9. Two things to measure with the key
 
 The prompts changed after the live test of 31 December, so two figures are open. Both runs use the 20 development papers in the repository, all made up, and need the gateway of step 3, with `AGENT_DEMO_TOKEN` empty. One pass should cost between ₹2 and ₹10.
 

@@ -5,7 +5,7 @@ import type { Fact, FactId, FieldKind } from './types.ts';
 const CONSTANTS = new Set(['0', '1', '2', '12', '100']);
 const OPERATIONS = ['add', 'minus', 'times', 'divide', 'percent-of', 'round', 'compare', 'days-between', 'add-days', 'add-working-days'] as const;
 export type CalcOp = typeof OPERATIONS[number];
-type Failure = 'shape' | 'unknown-fact' | 'mixed-units' | 'number-without-source' | RuleError;
+type Failure = 'shape' | 'unknown-fact' | 'mixed-units' | 'number-without-source' | 'counted-twice' | RuleError;
 type Item = { value: Extract<Value, { type: 'date' | 'number' }>; kind: FieldKind; unit: string | null };
 type Argument = { item: Item; origin?: Fact };
 const plain = (expression: Value): Expr => ({ op: 'constant', value: expression });
@@ -67,7 +67,7 @@ function calculateStep(op: CalcOp, args: Item[], places: number, spend: ReturnTy
   return { ...output, value: result.value };
 }
 
-export function calculate(input: unknown, facts: ReadonlyMap<FactId, Fact>, id: FactId):
+export function calculate(input: unknown, facts: ReadonlyMap<FactId, Fact>, id: FactId, totals: ReadonlySet<FactId> = new Set()):
   { ok: true; fact: Fact } | { ok: false; why: Failure } {
   if (!input || typeof input !== 'object') return { ok: false, why: 'shape' };
   const { label, steps } = input as { label?: unknown; steps?: unknown };
@@ -96,14 +96,16 @@ export function calculate(input: unknown, facts: ReadonlyMap<FactId, Fact>, id: 
         || !OPERATIONS.includes(step.op) || !Array.isArray(step.args) || step.args.length > 32
         || !step.args.every((arg: unknown) => typeof arg === 'string' && arg.length <= 60)
         || !Number.isInteger(step.places) || step.places < 0 || step.places > 6) return { ok: false, why: 'shape' };
-    const items: Item[] = [];
+    const items: Item[] = [], added = new Set<string>();
     for (const name of step.args as string[]) {
       const column = /^(t[1-9]\d*)\.(c[1-9]\d*)$/.exec(name);
       if (column && step.op !== 'add') return { ok: false, why: 'shape' };
       const names = column ? [...facts.keys()].filter((key) =>
-        key.startsWith(column[1] + '.r') && key.endsWith('.' + column[2])) : [name];
+        key.startsWith(column[1] + '.r') && key.endsWith('.' + column[2]) && !totals.has(key)) : [name];
       if (!names.length) return { ok: false, why: 'unknown-fact' };
       for (const source of names) {
+        if (step.op === 'add' && facts.has(source) && added.has(source)) return { ok: false, why: 'counted-twice' };
+        added.add(source);
         const argument = resolve(source);
         if (typeof argument === 'string') return { ok: false, why: argument };
         const { item, origin } = argument;
@@ -118,6 +120,7 @@ export function calculate(input: unknown, facts: ReadonlyMap<FactId, Fact>, id: 
     const result = calculateStep(step.op, items, step.places, spend);
     if (typeof result === 'string') return { ok: false, why: result };
     results.push(result);
+    if (step.op === 'add-working-days') doubts.add('holidays-unknown');
     const caveat = step.op === 'add-working-days' ? ' (weekends excluded; holidays unknown)' : '';
     trace.push(step.op + ' ' + step.args.join(', ') + ' = ' + result.value.value + caveat);
   }

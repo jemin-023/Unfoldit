@@ -66,9 +66,11 @@ export async function connectAgent(
   const call = async (path: string, payload?: Wire): Promise<Response> => {
     if (signal.aborted) return { failed: 'offline' };
     const controller = new AbortController();
+    let late = false;
     const halt = () => controller.abort();
     signal.addEventListener('abort', halt, { once: true });
-    const timer = setTimeout(halt, 60_000);
+    const timer = setTimeout(() => { late = true; halt(); }, 60_000);
+    let answered = false;
     try {
       const headers: Record<string, string> = { Accept: 'application/json' };
       if (payload) headers['Content-Type'] = 'application/json';
@@ -78,6 +80,7 @@ export async function connectAgent(
         method: payload ? 'POST' : 'GET', headers, credentials: 'omit', redirect: 'error', signal: controller.signal,
         ...(payload ? { body: JSON.stringify(payload) } : {}),
       });
+      answered = true;
       if (response.status === 409) return { failed: 'update' };
       if (response.status === 401) return { failed: running ? 'unclear' : 'code' };
       if (response.status === 403) return { failed: 'off' };
@@ -87,7 +90,7 @@ export async function connectAgent(
       if (response.status === 503) return { failed: 'busy' };
       return response.ok ? { body: body as Wire } : { failed: 'unclear' };
     } catch {
-      return { failed: payload ? 'unclear' : 'offline' };
+      return { failed: late || answered ? 'unclear' : 'offline' };
     } finally {
       clearTimeout(timer);
       signal.removeEventListener('abort', halt);

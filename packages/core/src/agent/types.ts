@@ -95,7 +95,7 @@ export interface WebSource {
 export interface AgentFinding { says: string; quote: string; source: WebSource }
 export interface UserQuestion { text: string; answers: string[]; why: string }
 export type Suggestion =
-  | { kind: 'step'; words: string; date: FactId; daysBefore: number }
+  | { kind: 'step'; words: string; date: FactId; daysBefore: number; at: Alias[] }
   | { kind: 'correction'; line: Alias; from: string; to: string; why: string };
 export interface AgentDraft { subject: string; text: string }
 export interface AnswerPart {

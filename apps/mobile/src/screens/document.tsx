@@ -6,6 +6,7 @@ import { addStep, claimStep } from '../case/plan';
 import { AskCard, type Asking } from './ask';
 import { AgentCard } from './agent';
 import { configuredAgentHost } from '../agent/gateway';
+import { forgetAgent } from '../agent/session';
 import { DatesCard } from './dates';
 import { PlanPart } from './plan';
 import { useEffect, useMemo, useState } from 'react';
@@ -291,7 +292,7 @@ export function DocumentCase({
                 <Card tone="errorCard">
                   <Strong>{t('case.deleteAsk')}</Strong>
                   <Row>
-                    <Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} />
+                    <Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); back(); })} />
                     <Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} />
                   </Row>
                 </Card>

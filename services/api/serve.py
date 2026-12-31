@@ -26,6 +26,7 @@ def main() -> None:
         uvicorn.run(agent, host="127.0.0.1", port=8768, log_level="warning", access_log=False, proxy_headers=False)
         return
     from app import staff_main
+    from app.agent.notices import from_settings
     from app.backup import purge
     from app.db import open_db, writing
     from app.main import app as public
@@ -58,6 +59,7 @@ def main() -> None:
         helper.install_signal_handlers = lambda: None
         threading.Thread(target=helper.run, daemon=True).start()
         print("Assistants: http://127.0.0.1:8767/mcp   (public records, read only)", flush=True)
+    print("AI reading of changed public notices: " + ("on" if from_settings() else "off"), flush=True)
     print("Updates: http://127.0.0.1:8765   Review: http://127.0.0.1:8766   (Ctrl+C stops both)", flush=True)
     try:
         uvicorn.run(public, host="127.0.0.1", port=8765, log_level="warning", access_log=False)

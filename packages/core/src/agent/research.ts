@@ -1,8 +1,8 @@
 import contract from './contract.json' with { type: 'json' };
-import { checkWords } from './answer.ts';
 import type { Meter } from './meter.ts';
 import { safeQuery } from './query.ts';
 import type { AgentTransport, WebPage, WebResult } from './transport.ts';
+import { checkWords } from './words.ts';
 import type { CivilDate } from '../values.ts';
 import type { AgentFinding, AgentToolCall, AgentTurn, Fact, StopReason, TraceRow } from './types.ts';
 
@@ -35,6 +35,30 @@ export function linesAbout(lines: readonly string[], wanted: string): string[] {
   for (const i of best) { take(i); take(i - 1); take(i + 1); }
   if (!best.length) lines.forEach((_, i) => take(i));
   return [...chosen].sort((a, b) => a - b).map((i) => lines[i]!);
+}
+
+const REACH = 300;
+/**
+ * The quote with the rest of its sentence, or null if the page does not hold it. A part alone can say the opposite of the whole:
+ * "eligible for a full refund" can stand in "students who leave are not eligible for a full refund".
+ */
+export function wholeSentence(lines: readonly string[], quote: string): string | null {
+  const plain = (text: string) => text.normalize('NFKC').split(/\s+/).filter(Boolean).join(' ');
+  const kept = lines.map(plain).filter(Boolean), page = kept.join(' '), wanted = plain(quote), folded = page.toLowerCase();
+  if (!wanted || folded.length !== page.length) return null;
+  const letter = /[\p{L}\p{M}\p{N}]/u, begins = new Set<number>();
+  kept.reduce((at, line) => { begins.add(at); return at + line.length + 1; }, 0);
+  for (let at = folded.indexOf(wanted.toLowerCase()); at !== -1; at = folded.indexOf(wanted.toLowerCase(), at + 1)) {
+    const end = at + wanted.length;
+    if (letter.test(page[at - 1] ?? '') && letter.test(page[at]!) || letter.test(page[end] ?? '') && letter.test(page[end - 1]!)) continue;
+    const before = page.slice(Math.max(0, at - REACH), at), after = page.slice(end, end + REACH);
+    const starts = [...before.matchAll(/[.?!।]\s/g)].at(-1), stops = /[.?!।](?=\s|$)/.exec(after);
+    // A capital letter at the beginning of a line begins a sentence, so a heading above it is not part of it.
+    const from = begins.has(at) && /[\p{Lu}\p{N}]/u.test(page[at]!) ? '' : starts ? before.slice(starts.index + 2) : at > REACH ? '…' + before.replace(/^\S*\s/, '') : before;
+    const to = /[.?!।]$/.test(page.slice(at, end)) ? '' : stops ? after.slice(0, stops.index + 1) : page.length > end + REACH ? after.replace(/\s\S*$/, '') + '…' : after;
+    return from + page.slice(at, end) + to;
+  }
+  return null;
 }
 
 /**
@@ -92,10 +116,11 @@ export async function runResearch(input: ResearchInput, transport: Required<Pick
     if (!Array.isArray(list)) return [];
     return list.slice(0, 5).flatMap((entry: { says?: unknown; quote?: unknown; result?: unknown } | null) => {
       if (!entry || typeof entry.says !== 'string' || typeof entry.quote !== 'string' || typeof entry.result !== 'string') return [];
-      const page = pages.get(entry.result), quote = same(entry.quote);
-      if (!page || quote.length < 8 || quote.length > 600 || !same(page.lines.join(' ')).includes(quote)) return [];
+      const page = pages.get(entry.result), length = same(entry.quote).length;
+      const quote = page && length >= 8 && length <= 600 ? wholeSentence(page.lines, entry.quote) : null;
+      if (!page || quote === null) return [];
       const { title, host, url, published, readAt, trust } = page;
-      return [{ says: entry.says.length <= 300 && !checkWords(entry.says, new Map()) ? entry.says : '', quote: entry.quote.split(/\s+/).join(' ').trim(),
+      return [{ says: entry.says.length <= 300 && !checkWords(entry.says, new Map()) ? entry.says : '', quote,
         source: { title, host, url, published, readAt, trust } }];
     });
   };

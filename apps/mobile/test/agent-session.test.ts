@@ -100,7 +100,9 @@ test('stop ends a run at once, also one that waits, and shows nothing of it', as
   await until(session, () => session.phase === 'question');
   session.stop();
   await running;
-  assert.deepEqual([session.phase, session.exchanges.length, session.problem, session.question], ['idle', 0, null, null]);
+  assert.deepEqual([session.phase, session.exchanges.length, session.problem, session.question], ['idle', 0, 'cancelled', null]);
+  await session.goOn(); // the question was kept
+  assert.deepEqual([session.problem, session.exchanges[0]?.goal], [null, 'Is this allowed?']);
 });
 
 test('an answer about a paper that was edited meanwhile is refused', async () => {
@@ -115,7 +117,7 @@ test('a proposed step is the one that is shown, with its day worked out by code'
     ['note_from_user', { words: 'Friday', means: { weekday: 5 } }], ['suggest_step', { words: 'Complain', date: 'u1', daysBefore: 0 }], ['finish', { parts: [], open: [] }]] });
   await session.approve(true, 'Remind me on Friday to complain');
   const [entry] = session.exchanges;
-  assert.deepEqual(entry!.steps, [{ words: 'Complain', date: '2027-01-01', daysBefore: 0, understood: true }]);
+  assert.deepEqual(entry!.steps.map(({ fact, ...step }) => ({ ...step, from: fact.from })), [{ words: 'Complain', date: '2027-01-01', daysBefore: 0, understood: true, at: [], from: 'user' }]);
   session.markSaved(entry!.id, 0);
   session.markSaved(entry!.id, 0);
   assert.deepEqual(session.exchanges[0]!.savedSteps, [0]);
@@ -134,3 +136,21 @@ test('the same text keeps its session across screens, a changed one does not, an
 });
 
 test('an unknown setting asks for each paper', () => assert.deepEqual([undefined, '', 'nonsense', 'public', 'off'].map(agentMode), ['ask', 'ask', 'ask', 'public', 'off']));
+
+test('nothing more is sent once the case is changed or deleted, not even in the middle of a run', async () => {
+  let there = true;
+  const { session, views } = await start({ calls: [['find_lines', { words: ['Tea'] }], total], judge: () => { there = false; return 1; } }, { current: async () => there });
+  await session.approve(true, 'Is this allowed?');
+  assert.deepEqual([session.problem, session.exchanges.length, views.map(({ role }) => role)], ['edited', 0, ['reader']]);
+});
+
+test('a question without an answer is asked again, and so is one in another language', async () => {
+  let language: 'en' | 'hi' = 'en';
+  const { session, views } = await start({ calls: [['finish', { parts: [], open: [] }], total, total] }, { language: () => language });
+  await session.approve(true, 'Who served?');
+  await session.ask('Who served?');
+  assert.deepEqual(session.exchanges.map(({ answer }) => answer.length), [0, 1]);
+  language = 'hi';
+  await session.ask('Who served?');
+  assert.equal(views.filter(({ role }) => role === 'conductor').length, 3);
+});

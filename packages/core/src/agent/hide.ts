@@ -66,6 +66,13 @@ export class Hider {
   readonly #tokens = new Map<string, string>();
   readonly #originals = new Map<string, string>();
 
+  /** What was hidden once stays hidden, also where the word that gave it away is missing, as in an answer that is only tapped. */
+  #known(text: string): string {
+    let result = text;
+    for (const [original, token] of this.#tokens) if (/\d{4}/.test(original.replace(/\D/g, ''))) result = result.split(original).join(token);
+    return result;
+  }
+
   hideText(text: string): string {
     let result = '';
     let position = 0;
@@ -77,10 +84,10 @@ export class Hider {
         this.#tokens.set(original, token);
         this.#originals.set(token, original);
       }
-      result += text.slice(position, start) + token;
+      result += this.#known(text.slice(position, start)) + token;
       position = end;
     }
-    return result + text.slice(position);
+    return result + this.#known(text.slice(position));
   }
 
   hidePaper(paper: AgentPaper, also: readonly Alias[]): AgentPaper {

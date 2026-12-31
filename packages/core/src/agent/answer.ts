@@ -1,20 +1,6 @@
 import type { AgentPaper } from './paper.ts';
 import type { AgentDraft, AnswerPart, Fact, WebSource } from './types.ts';
-
-const SLOT = /\{([a-z][a-z0-9.]*)\}/gi;
-const NUMBER_WORD = /\b(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|million|billion)\b|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:days?|weeks?|months?|years?|hours?|minutes?|percent|rupees?|dollars?)\b|(?:ग्यारह|बारह|तेरह|चौदह|पंद्रह|पन्द्रह|सोलह|सत्रह|अठारह|उन्नीस|बीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|सौ|हज़ार|हजार|लाख|करोड़)(?![\p{L}\p{M}])|(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस)\s+(?:दिन|सप्ताह|माह|महीने|वर्ष|साल|रुपये|रुपए|प्रतिशत)(?![\p{L}\p{M}])/iu;
-
-export function checkWords(text: string, facts: ReadonlyMap<string, Fact>): string | null {
-  let unknown = false;
-  const prose = text.replace(SLOT, (_slot, id: string) => {
-    unknown ||= !facts.has(id);
-    return '';
-  });
-  if (unknown) return 'unknown-slot';
-  if (/[\p{N}\p{Sc}@<>%{}\\`\[\]]/u.test(prose) || /\b(?:https?:|www\.)|\b[\p{L}\p{N}-]+\.(?:com|org|net|gov|edu|in|io|uk)\b/iu.test(prose)
-    || NUMBER_WORD.test(prose)) return 'unverified-value';
-  return null;
-}
+import { checkWords, SLOT } from './words.ts';
 
 const hindiUnits = new Map([
   ['days', 'दिन'], ['weeks', 'सप्ताह'], ['months', 'महीने'],
@@ -27,6 +13,7 @@ export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
     const formatted = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
       year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
     }).format(new Date(value.value + 'T00:00:00Z'));
+    if (fact.doubts.includes('holidays-unknown')) return formatted + (language === 'hi' ? ' (सरकारी छुट्टियाँ नहीं देखी गईं)' : ' (public holidays not looked at)');
     if (fact.doubts.includes('as-understood')) return formatted + (language === 'hi' ? ' (जैसा समझा गया)' : ' (as we understood it)');
     return fact.doubts.includes('assumed-year') ? formatted + (language === 'hi' ? ' (अनुमानित वर्ष)' : ' (assumed year)') : formatted;
   }
@@ -37,7 +24,9 @@ export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
     const sign = value.unit && money.get(value.unit);
     const digits = grouped + (fraction ? '.' + (sign ? fraction.padEnd(2, '0') : fraction) : sign ? '.00' : '');
     const unit = value.unit && language === 'hi' ? hindiUnits.get(value.unit) ?? value.unit : value.unit;
-    return sign ? sign + digits : digits + (unit === 'percent' ? '%' : unit ? ' ' + unit : '');
+    // A number of days that rests on a day the person only described is no surer than that day.
+    const understood = fact.from === 'calculated' && fact.doubts.includes('as-understood') ? language === 'hi' ? ' (जैसा समझा गया)' : ' (as we understood it)' : '';
+    return (sign ? sign + digits : digits + (unit === 'percent' ? '%' : unit ? ' ' + unit : '')) + understood;
   }
   return '“' + fact.raw + '”';
 }
@@ -79,6 +68,12 @@ function bindLiterals(text: string, proof: readonly string[], facts: ReadonlyMap
   return { text: slotted, proof: [...ids] };
 }
 
+/** Each readable cell with the whole of its row. "₹5,000" alone does not say whether it is the fee for BA or for MA. */
+export const rowsOf = (paper: AgentPaper): Map<string, string> => new Map(paper.rows.flatMap((row) => {
+  const cells = row.cells.filter((cell) => cell.mark === ''), whole = cells.map((cell) => cell.text).join(' | ');
+  return cells.map((cell) => [cell.alias, whole] as const);
+}));
+
 /** A sentence is only as good as the weakest page it rests on. */
 function signOf(sources: readonly WebSource[], calculated: boolean): AnswerPart['sign'] {
   if (sources.some(({ trust }) => trust === 'other')) return 'website';
@@ -102,11 +97,11 @@ export function checkDraft(proposal: unknown, facts: ReadonlyMap<string, Fact>, 
 }
 
 export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>, paper: AgentPaper, language: 'en' | 'hi'):
-  { ok: true; parts: CandidateAnswer[]; open: string[] } | { ok: false; why: string } {
+  { ok: true; parts: CandidateAnswer[]; missing: boolean } | { ok: false; why: string } {
   if (!proposal || typeof proposal !== 'object') return { ok: false, why: 'shape' };
   const { parts, open } = proposal as { parts?: unknown; open?: unknown };
   if (!Array.isArray(parts) || parts.length > 6 || !Array.isArray(open) || open.length > 6) return { ok: false, why: 'shape' };
-  const lines = new Map(paper.rows.flatMap((row) => row.cells.filter((cell) => cell.mark === '').map((cell) => [cell.alias, cell.text])));
+  const lines = rowsOf(paper);
   const checked: CandidateAnswer[] = [];
   for (const part of parts) {
     if (!part || typeof part.text !== 'string' || !part.text.trim() || part.text.length > 500
@@ -127,6 +122,7 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
       if (fact?.standing === 'checked' && fact.value !== null) {
         const source = fact.at.map((alias) => lines.get(alias)).filter((line) => line !== undefined);
         if (fact.from === 'paper' && source.length === 0) return { ok: false, why: 'unverified-proof' };
+        if (fact.from === 'paper' && fact.label) evidence.push(`${fact.label}: ${fact.raw}`);
         evidence.push(...source, ...(fact.steps ?? []));
         if (fact.from === 'web' && fact.source) {
           evidence.push(`${fact.source.host} says: ${fact.raw}`);
@@ -146,7 +142,6 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
       ...(sources.length ? { sources } : {}),
     });
   }
-  const safeOpen = open.filter((text: unknown): text is string =>
-    typeof text === 'string' && text.length <= 400 && !checkWords(text, facts) && !text.includes('{'));
-  return { ok: true, parts: checked, open: safeOpen };
+  // Its own words for what is missing are never shown. Nothing on the paper proves them, so a hostile line could speak through them.
+  return { ok: true, parts: checked, missing: open.length > 0 };
 }

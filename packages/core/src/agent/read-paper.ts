@@ -1,4 +1,5 @@
 import contract from './contract.json' with { type: 'json' };
+import { rowsOf } from './answer.ts';
 import { Meter } from './meter.ts';
 import { partsOfPaper, type AgentPaper } from './paper.ts';
 import { checkRecord, joinRecords, sumsOf } from './record.ts';
@@ -62,7 +63,7 @@ export async function readPaper({ paper, today, signal, parts = new Map() }: Rea
   if (!records.length) return no('bad-output');
 
   const record = joinRecords(records);
-  const text = new Map(paper.rows.flatMap((row) => row.cells).map((cell) => [cell.alias, cell.text]));
+  const rows = rowsOf(paper);
   // Code has proved that the value stands on its line. Whether the label fits it is a question of meaning, so another model is asked.
   const labelled = record.facts.filter((fact) => fact.standing === 'checked' && fact.value !== null);
   for (let offset = 0; offset < labelled.length; offset += LABELS_AT_ONCE) {
@@ -70,7 +71,7 @@ export async function readPaper({ paper, today, signal, parts = new Map() }: Rea
     if (stopped) return no(stopped);
     const group = labelled.slice(offset, offset + LABELS_AT_ONCE);
     const verdict = await transport.decide('label-fits', group.map((fact) => ({
-      sentence: fact.label + ': ' + fact.raw, evidence: fact.at.map((alias) => text.get(alias) ?? '').join('\n'),
+      sentence: fact.label + ': ' + fact.raw, evidence: [...new Set(fact.at.map((alias) => rows.get(alias) ?? ''))].join('\n'),
     })));
     if ('failed' in verdict) return no(verdict.failed);
     meter.add(verdict.usage);
@@ -81,6 +82,7 @@ export async function readPaper({ paper, today, signal, parts = new Map() }: Rea
       }
     });
   }
-  record.sumResults = sumsOf(record, record.facts);
+  // With a hidden or unread line a missing part is as likely as a wrong total, and a paper must not be blamed for that.
+  record.sumResults = sumsOf(record, record.facts).map((sum) => sum.result === 'differs' && (unread > 0 || record.invented > 0) ? { ...sum, result: 'maybe-differs' as const } : sum);
   return { ok: true, reading: { digest: paper.digest, record, unread }, usage: meter.usage };
 }

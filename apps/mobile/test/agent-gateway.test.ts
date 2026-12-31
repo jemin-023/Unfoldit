@@ -108,3 +108,17 @@ test('results and pages of the web are taken only in their own shape', async () 
   for (const [wrong, expected] of [[{ ...page, url: 'http://example.gov.in/a' }, 'failed'], [{ ...page, url: 'https://evil.example/a' }, 'failed'], [{ ...page, url: 'intent://x' }, 'failed'], [{ ...page, lines: [1] }, 'failed'],
     [{ failure: 'pdf' }, 'unread']] as const) { next = wrong; assert.ok(expected in await connected.transport.page('n'), JSON.stringify(wrong)); }
 });
+
+test('a line that drops in the middle of a run is a pause, and an answer that nobody can read is not', async () => {
+  let turn: () => Response = () => { throw new TypeError('Network request failed'); };
+  const send: typeof fetch = async (input) => {
+    const path = String(input).split('/').at(-1);
+    return path === 'status' ? answer({ on: true, private: true, contract: 'agent-1' }) : path === 'installations' ? answer({ token: 'installation' }) : path === 'runs' ? answer({ run: 'run' }) : turn();
+  };
+  const connected = await connectAgent(host, new AbortController().signal, send);
+  assert.ok('transport' in connected);
+  const ask = () => connected.transport.decide('supports', [{ sentence: 'a', evidence: 'b' }]);
+  assert.deepEqual(await ask(), { failed: 'offline' });
+  turn = () => new Response('<html>', { status: 200 });
+  assert.deepEqual(await ask(), { failed: 'unclear' });
+});

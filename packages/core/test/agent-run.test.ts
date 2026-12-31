@@ -109,8 +109,8 @@ test('only an exact, unambiguous cited literal can be rebound to a checked slot'
   const input = { parts: [{ text: 'Coverage lasts 18 months.', proof: ['p1.1'] }], open: ['Call 1234.'] };
   assert.deepEqual(checkAnswer(input, facts, paper, 'en'), {
     ok: true,
-    parts: [{ text: 'Coverage lasts 18 months.', evidence: 'Coverage: 18 months', proof: ['p1.1'], sign: 'paper' }],
-    open: [],
+    parts: [{ text: 'Coverage lasts 18 months.', evidence: 'Coverage: 18 months\nf1: 18 months', proof: ['p1.1'], sign: 'paper' }],
+    missing: true,
   });
   assert.deepEqual(checkAnswer({ ...input, parts: [{ text: 'Coverage lasts 19 months.', proof: ['p1.1'] }] }, facts, paper, 'en'),
     { ok: false, why: 'unverified-value' });

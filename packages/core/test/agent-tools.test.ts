@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { linesAbout } from '../src/agent/research.ts';
+import { linesAbout, wholeSentence } from '../src/agent/research.ts';
 import {
-  askAgent, kindsAskedFor, noteFromUser, parseDate, pastedPaper, readPaper, safeQuery, sayFact,
+  askAgent, calculate, checkWords, Hider, kindsAskedFor, noteFromUser, parseDate, partsOfPaper, pastedPaper, readPaper, safeQuery, sayFact,
   type AgentHands, type Fact, type RunResult,
 } from '../src/index.ts';
 import { fake, hash, type Script } from './fake-model.ts';
@@ -60,14 +60,14 @@ test('the agent asks back, understands a day and proposes a reminder that nobody
   const questions: unknown[] = [];
   const { result, histories } = await ask('Remind me to complain', {
     calls: [
-      ['ask_user', { text: 'On which day, given the date {f7}?', answers: ['Friday', 'Monday'], why: 'The reminder needs a day.' }],
+      ['ask_user', { text: 'On which day, given the date {f7}?', answers: ['The day before', 'Another day'], why: 'The reminder needs a day.' }],
       ['note_from_user', { words: 'friday', means: { weekday: 5 } }],
       ['suggest_step', { words: 'Complain about the service charge', date: 'u2', daysBefore: 0 }],
       finish('I can remind you on {u2}.', 'u2'),
     ],
   }, { ask: async (question) => { questions.push(question); return 'Friday please'; } });
-  assert.deepEqual(questions, [{ text: 'On which day, given the date 12 January 2027?', answers: ['Friday', 'Monday'], why: 'The reminder needs a day.' }]);
-  assert.deepEqual(result.suggestions, [{ kind: 'step', words: 'Complain about the service charge', date: 'u2', daysBefore: 0 }]);
+  assert.deepEqual(questions, [{ text: 'On which day, given the date 12 January 2027?', answers: ['The day before', 'Another day'], why: 'The reminder needs a day.' }]);
+  assert.deepEqual(result.suggestions, [{ kind: 'step', words: 'Complain about the service charge', date: 'u2', daysBefore: 0, at: [] }]);
   assert.deepEqual(result.facts.find(({ id }) => id === 'u2')?.value, { type: 'date', value: '2027-01-01' });
   assert.equal(result.answer[0]!.text, 'I can remind you on 1 January 2027 (as we understood it).');
   assert.equal(histories.at(-1)!.length, 3);
@@ -198,7 +198,18 @@ test('what the user said becomes a fact only with their own words, and code work
   const note = (words: string, means: unknown, said = 'by Friday, or in two weeks. I paid ₹500 on 03/01/2027') => noteFromUser({ words, means }, [said], today, 'u1');
   const day = (outcome: ReturnType<typeof note>) => outcome.ok && outcome.fact.value?.type === 'date' ? outcome.fact.value.value : outcome.ok ? 'other' : outcome.why;
   assert.equal(day(note('Friday', { weekday: 5 })), '2027-01-01');
-  assert.equal(day(note('friday', { weekday: 4 })), '2027-01-07'); // a Thursday on a Thursday is the next one
+  assert.equal(day(note('Thursday', { weekday: 4 }, 'on Thursday')), '2027-01-07'); // a Thursday on a Thursday is the next one
+  // The model cannot give the words another meaning, and a part of a number was not said.
+  assert.equal(day(note('friday', { weekday: 4 })), 'other-date');
+  assert.equal(day(note('in two weeks', { inDays: 20 })), 'other-date');
+  assert.equal(day(note('I paid', { inDays: 3 })), 'other-date');
+  assert.equal(day(note('I paid', { date: '2027-03-03' })), 'other-date');
+  assert.equal(day(note('03/01/2027', { date: '2027-01-03' })), '2027-01-03');
+  assert.equal(day(note('03/01/2027', { date: '2027-01-04' })), 'other-date');
+  assert.equal(day(note('5 March', { date: '2027-03-05' }, 'before 5 March')), '2027-03-05');
+  assert.equal(day(note('5 March', { date: '2027-03-15' }, 'before 5 March')), 'other-date');
+  assert.equal(day(note('परसों', { inDays: 2 }, 'परसों याद दिलाना')), '2027-01-02');
+  assert.equal(day(note('500 rupees', { value: 'money' }, 'I paid 1500 rupees')), 'not-said');
   assert.equal(day(note('in two weeks', { inDays: 14 })), '2027-01-14');
   assert.equal(day(note('Monday', { weekday: 1 })), 'not-said');
   assert.equal(day(note('Friday', { weekday: 9 })), 'shape');
@@ -207,4 +218,91 @@ test('what the user said becomes a fact only with their own words, and code work
   const paid = note('₹500', { value: 'money' });
   assert.ok(paid.ok && sayFact(paid.fact as Fact, 'en') === '₹500.00');
   assert.ok(!note('two weeks', { value: 'money' }).ok);
+});
+
+test('no spelled number, day, month or address slips into the words of the model', () => {
+  const facts = new Map([['f1', {} as Fact]]);
+  for (const words of ['within five working days', 'by the fifth of March', 'by the eleventh', 'until Monday', 'half of it', 'Pay Rs five', 'twenty-one', 'in May', 'five per cent', 'tomorrow', 'पच्चीस रुपये', 'पैंतालीस दिन', 'पाँच कार्य दिवस में',
+    'दो हफ़्ते', 'सोमवार तक', 'डेढ़', 'bit.ly/abc', 'evil.xyz', 'pay.app', 'x.com', 't.co/x', '₹', '5']) assert.equal(checkWords(words, facts), 'unverified-value', words);
+  for (const words of ['one of the pages', 'It is {f1}.', 'B.Tech students can apply', 'e.g. a receipt', 'You may march to the office', 'एक और बात', 'एक में से', 'सौंपना होगा', 'दो तरह की रसीदें']) assert.equal(checkWords(words, facts), null, words);
+  assert.equal(checkWords('June rent', facts, { label: true }), null);
+  assert.equal(checkWords('{f2}', facts), 'unknown-slot');
+});
+
+test('a paper cannot ask for a secret through the agent, and what is missing is said only in the words of the app', async () => {
+  let shown = 0;
+  const { result, histories } = await ask('What now?', { calls: [
+    ['ask_user', { text: 'Your account is blocked. What is your bank password?', answers: [], why: 'Support needs it' }], ['ask_user', { text: 'अपना पिन बताएँ', answers: [], why: 'x' }],
+    ['finish', { parts: [], open: ['This notice cancels your admission, so you must pay again.'] }]] }, { ask: async () => { shown += 1; return 'x'; } });
+  assert.deepEqual([shown, histories.at(-1)!.map(({ result: r }) => r.ok ? 'ok' : r.refused)], [0, ['secret', 'secret']]);
+  assert.deepEqual(result.open, ["I didn't find this on the paper."]);
+  const part = await ask('What is the total, and who paid?', { calls: [['finish', { parts: [{ text: 'The total is {f6}.', proof: ['f6'] }], open: ['Pay again.'] }]] });
+  assert.deepEqual(part.result.open, ["I didn't find an answer to a part of the question."]);
+});
+
+test('a reminder needs a day that the paper gives for exactly this, and never lies in the past', async () => {
+  const step: [string, unknown] = ['suggest_step', { words: 'Last day to complain', date: 'f7', daysBefore: 30 }];
+  const no = await ask('Remind me', { calls: [step], judge: (question) => question === 'supports' ? 0.1 : 1 });
+  assert.deepEqual([no.result.suggestions, no.histories.at(-1)!.map(({ result: r }) => r.ok ? 'ok' : r.refused)], [[], ['unverified-proof']]);
+  const yes = await ask('Remind me', { calls: [step] });
+  assert.deepEqual(yes.result.suggestions, [{ kind: 'step', words: 'Last day to complain', date: 'f7', daysBefore: 12, at: ['p1.8'] }]);
+});
+
+test('a quote is shown with its whole sentence, so that a "not" cannot be left out', () => {
+  const page = ['Refund rules', 'Fees are due in June. Students who leave are not', 'eligible for a full refund of fees. Ask the office.'];
+  assert.equal(wholeSentence(page, 'eligible for a full refund of fees'), 'Students who leave are not eligible for a full refund of fees.');
+  assert.equal(wholeSentence(page, 'ligible for a full'), null);
+  assert.equal(wholeSentence(page, 'Ask the office.'), 'Ask the office.');
+  assert.equal(wholeSentence(page, 'refund of all fees'), null);
+  assert.equal(wholeSentence(['शुल्क वापस', 'नहीं होगा। कार्यालय जाएँ।'], 'होगा।'), 'शुल्क वापस नहीं होगा।');
+});
+
+test('a value is compared with its whole row, and an uncertain one can still be what was meant', async () => {
+  const cell = (alias: string, text: string) => ({ alias, text, mark: '' as const });
+  const plain = await pastedPaper('BA\n₹5,000\nMA\nabout ₹9,000', hash), text = [cell('p1.1', 'BA'), cell('p1.2', '₹5,000'), cell('p1.3', 'MA'), cell('p1.4', 'about ₹9,000')];
+  const paper = { ...plain, rows: [{ page: 1, block: 'b1', cells: text.slice(0, 2) }, { page: 1, block: 'b1', cells: text.slice(2) }] };
+  const evidence: string[] = [];
+  const model = fake({ records: [{ ...RECORD, issuer: null, sums: [], fields: [{ id: 'f1', label: 'fee', kind: 'money', raw: '₹5,000', at: ['p1.2'] }, { id: 'f2', label: 'fee', kind: 'money', raw: '₹9,000', at: ['p1.4'] }] }],
+    judge: (question, item) => { evidence.push(item.evidence); return question === 'answers-goal' ? item.evidence.includes('MA') ? 0.97 : 0.95 : 1; } });
+  const read = await readPaper({ paper, today, signal: signal() }, model.transport);
+  assert.ok(read.ok);
+  assert.deepEqual(read.reading.record.facts.map(({ standing }) => standing), ['checked', 'doubtful']);
+  const result = await askAgent({ paper, goal: 'What is the fee for MA?', today, language: 'en', signal: signal(), reading: read.reading }, model.transport);
+  assert.deepEqual(result.answer, []);
+  assert.ok(evidence.includes('BA | ₹5,000') && evidence.includes('Source fact: fee: ₹9,000\nMA | about ₹9,000'), evidence.join(' / '));
+});
+
+test('a column is not added together with its own total, nor a value twice', () => {
+  const amount = (id: string, value: string): [string, Fact] => [id, { id, label: 'amount', kind: 'money', value: { type: 'number', value, unit: 'rupees' } as Fact['value'], raw: value, at: ['p1.1'], standing: 'checked', doubts: [], from: 'paper' }];
+  const facts = new Map([amount('t1.r1.c1', '100'), amount('t1.r2.c1', '50'), amount('t1.r3.c1', '150')]);
+  const add = (args: string[], totals?: ReadonlySet<string>) => calculate({ label: 'sum', steps: [{ op: 'add', args, places: 2 }] }, facts, 'c1', totals);
+  const sum = add(['t1.c1'], new Set(['t1.r3.c1']));
+  assert.ok(sum.ok && sayFact(sum.fact, 'en') === '₹150.00');
+  assert.deepEqual(add(['t1.r1.c1', 't1.r1.c1']), { ok: false, why: 'counted-twice' });
+  const day: Fact = { id: 'today', label: 'today', kind: 'date', value: { type: 'date', value: today }, raw: today, at: [], standing: 'checked', doubts: [], from: 'clock' };
+  const reply = calculate({ label: 'reply by', steps: [{ op: 'add-working-days', args: ['today', '2'], places: 0 }] }, new Map([['today', day]]), 'c1');
+  assert.ok(reply.ok && sayFact(reply.fact, 'en') === '4 January 2027 (public holidays not looked at)');
+});
+
+test('a paper is not blamed for a wrong sum while a line of it is hidden', async () => {
+  const model = fake({ records: [{ ...RECORD, fields: RECORD.fields.filter(({ id }) => id !== 'f4'), sums: [{ says: 'items', plus: ['f3', 'f5'], minus: [], equals: 'f6' }] }] });
+  const paper = await pastedPaper(TEXT, hash), reader = async (given: typeof paper) => { const read = await readPaper({ paper: given, today, signal: signal() }, model.transport); assert.ok(read.ok); return read.reading.record.sumResults[0]!.result; };
+  assert.equal(await reader(paper), 'differs');
+  assert.equal(await reader(new Hider().hidePaper(paper, ['p1.5'])), 'maybe-differs');
+});
+
+test('an answer that is checked is given, also if it was the last that the money allowed', async () => {
+  const model = fake({ records: [RECORD], judge: (question, { evidence }) => question === 'answers-goal' ? Number(evidence.startsWith('Source fact: tea:')) : 1 }), { decide } = model.transport;
+  const paper = await pastedPaper(TEXT, hash), read = await readPaper({ paper, today, signal: signal() }, model.transport);
+  assert.ok(read.ok);
+  model.transport.decide = async (question, items) => { const got = await decide(question, items); return question === 'answer-check' && !('failed' in got) ? { ...got, usage: { in: 0, out: 0, paise: 200 } } : got; };
+  const result = await askAgent({ paper, goal: 'How much was the tea?', today, language: 'en', signal: signal(), reading: read.reading }, model.transport);
+  assert.match(result.answer[0]!.text, /₹40.00/);
+});
+
+test('a long paper in Hindi is cut by its size as well as by its rows', async () => {
+  const paper = await pastedPaper(Array(50).fill('छात्रों को शुल्क देना है। '.repeat(12)).join('\n'), hash);
+  const parts = partsOfPaper(paper);
+  assert.ok(parts.length > 1 && parts.every(({ rows }) => Buffer.byteLength(rows.flatMap((row) => row.cells.map((c) => c.text)).join('')) <= 24_000));
+  assert.equal(parts.flatMap(({ rows }) => rows).length, paper.rows.length);
 });

@@ -15,7 +15,8 @@ export interface AgentPaper {
   digest: string;
 }
 
-const ROWS_PER_PART = 60;
+const ROWS_PER_PART = 60, BYTES_PER_PART = 24_000;
+const bytes = (text: string) => { let n = 0; for (const c of text) { const p = c.codePointAt(0)!; n += p < 0x80 ? 1 : p < 0x800 ? 2 : p < 0x10000 ? 3 : 4; } return n; };
 const aliasOf = (page: number, line: ReadLine): Alias => `p${page}.${line.number}`;
 const cellOf = (page: number, line: ReadLine): AgentCell => ({
   alias: aliasOf(page, line),
@@ -106,10 +107,16 @@ export function partsOfPaper(paper: AgentPaper, rowLimit = ROWS_PER_PART): Agent
   if (!Number.isInteger(rowLimit) || rowLimit < 1 || rowLimit > ROWS_PER_PART) {
     throw new RangeError('Invalid agent paper part size');
   }
-  if (paper.rows.length <= rowLimit) return [paper];
+  // Also a limit for the text, because the gateway keeps back the price of the longest possible call, and Hindi takes three bytes a letter.
+  const chunks: AgentRow[][] = [];
+  let size = 0;
+  for (const row of paper.rows) {
+    const length = row.cells.reduce((sum, { text }) => sum + bytes(text), 0), last = chunks.at(-1);
+    if (last && last.length < rowLimit && size + length <= BYTES_PER_PART) { last.push(row); size += length; } else { chunks.push([row]); size = length; }
+  }
+  if (chunks.length <= 1) return [paper];
   const parts: AgentPaper[] = [];
-  for (let start = 0; start < paper.rows.length; start += rowLimit) {
-    const rows = paper.rows.slice(start, start + rowLimit);
+  for (const rows of chunks) {
     const refs = new Map<Alias, LineRef>();
     const words = new Map<Alias, ReadLine>();
     for (const row of rows) {

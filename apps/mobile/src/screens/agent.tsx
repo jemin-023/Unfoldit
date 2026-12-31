@@ -4,7 +4,7 @@ import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Linking, Share } from 'react-native';
 import { configuredAgentHost, connectAgent, type TokenPlace } from '../agent/gateway';
-import { agentMode, agentSession, type AgentMode, type AgentSession, type Exchange } from '../agent/session';
+import { agentMode, agentSession, forgetAgents, type AgentMode, type AgentSession, type Exchange } from '../agent/session';
 import { addStep, ownStep } from '../case/plan';
 import { agentLocale, agentWords, KINDS, SIGNS, STOPS, SUMS } from '../i18n/agent';
 import { localDay, newId, session, useApp, useWork } from '../session';
@@ -67,9 +67,10 @@ function Talk({ agent, mode, caseId, openLine }: { agent: AgentSession; mode: Ag
       {busy && <Status id="agent-state" sign="…" words={w(phase === 'reading' ? 'reading' : 'answering')} />}
       {busy && agent.trace.map((row, i) => { const words = trace(row); return words && <Body key={i}>{words}</Body>; })}
       {question && (
-        <Card id="agent-question" title={question.text} tone="attention">
+        <Card id="agent-question" title={w('asks')} tone="attention">
+          <Quote>{question.text}</Quote>
           <Body>{w('why', { why: question.why })}</Body>
-          <Row>{question.answers.map((answer, i) => <Button key={i} id={`agent-answer-${i}`} quiet label={answer} onPress={() => agent.answer(answer)} />)}</Row>
+          <Row>{question.answers.map((answer, i) => <Button key={i} id={`agent-answer-${i}`} quiet label={`“${answer}”`} onPress={() => agent.answer(answer)} />)}</Row>
           <Field label={w('yourAnswer')} id="agent-reply" value={typed} onChangeText={setTyped} maxLength={300} />
           <Row>
             <Button id="agent-reply-send" label={w('send')} disabled={!typed.trim()} onPress={() => { agent.answer(typed); setTyped(''); }} />
@@ -127,13 +128,15 @@ function Preview({ agent, goal, mode, allow, leave }: { agent: AgentSession; goa
   );
 }
 
+/** The name that the model gave a value, if it holds no value of its own. */
+const labelOf = ({ label }: Fact) => label.trim() !== '' && label.length <= 60 && !checkWords(label, new Map(), { label: true }) ? label : null;
 const lineOf = (paper: AgentPaper, at: readonly string[]): LineRef | undefined => at.map((alias) => paper.refs.get(alias)).find((ref) => ref !== undefined);
 /** Every value here was worked out by code from the characters on the page. The reading is already paid, so looking at it costs nothing. */
 function Found({ agent, openLine }: { agent: AgentSession; openLine?: ((line: LineRef) => void) | undefined }) {
   const { language } = useApp(), { w, pick } = agentWords(language), locale = agentLocale(language), [more, setMore] = useState(false);
-  const { record, unread } = agent.reading!, none = new Map<string, Fact>();
+  const { record, unread } = agent.reading!;
   const facts = record.facts.filter((fact) => fact.value !== null && fact.at.length > 0), listed = more ? facts : facts.slice(0, SHOWN);
-  const name = (fact: Fact) => fact.label.length <= 60 && !checkWords(fact.label, none) ? fact.label : pick(KINDS[fact.kind]);
+  const name = (fact: Fact) => labelOf(fact) ?? pick(KINDS[fact.kind]);
   // A sum is written in the unit of the total it belongs to.
   const amount = (index: number, value: string) => {
     const total = record.facts.find(({ id }) => id === record.sums[index]?.equals);
@@ -141,7 +144,7 @@ function Found({ agent, openLine }: { agent: AgentSession; openLine?: ((line: Li
   };
   return (
     <Card id="agent-found" title={w('says')}>
-      {record.kind.length <= 60 && record.kind.trim() !== '' && !checkWords(record.kind, none) && <Body>{w('kind', { kind: record.kind })}</Body>}
+      {record.kind.length <= 60 && record.kind.trim() !== '' && !checkWords(record.kind, new Map(), { label: true }) && <Body>{w('kind', { kind: record.kind })}</Body>}
       {record.sumResults.map(({ result, found, printed }, i) => result !== 'unknown' && (
         <Status key={i} id={`agent-sum-${i}`} sign={result === 'holds' ? '✓' : '!'} words={pick(SUMS[result], { found: amount(i, found), printed: amount(i, printed) })} />
       ))}
@@ -196,6 +199,8 @@ function Answer({ exchange, agent, caseId, openLine }: { exchange: Exchange; age
           <Strong>{w('stepText', { words: step.words, date: date(step.date) })}</Strong>
           {step.daysBefore > 0 && <Body>{w('stepBefore', { days: step.daysBefore })}</Body>}
           {step.understood && <Body>{w('understood')}</Body>}
+          {step.fact.from === 'paper' && <Body>{w('stepFrom', { label: labelOf(step.fact) ?? pick(KINDS.date) })}</Body>}
+          {openLine && lineOf(agent.paper, step.at) && <Button quiet label={w('open')} onPress={() => openLine(lineOf(agent.paper, step.at)!)} />}
           {savedSteps.includes(i) ? <Status sign="✓" words={w('stepSaved')} /> : <Button id={`agent-step-save-${i}`} label={w('stepSave')} disabled={busy} onPress={() => save(i)} />}
         </Card>
       ))}
@@ -222,7 +227,7 @@ export function AgentSettings() {
   return (
     <Card id="agent-settings" title={w('settings')}>
       <Body>{w('settingsText')}</Body>
-      <Choices id="agent-mode" chosen={mode} onChoose={(next) => work(async () => { await keep(MODE, next); setMode(next); })}
+      <Choices id="agent-mode" chosen={mode} onChoose={(next) => work(async () => { await keep(MODE, next); forgetAgents(); setMode(next); })}
         items={[{ key: 'ask', label: w('modeAsk') }, { key: 'public', label: w('modePublic') }, { key: 'off', label: w('modeOff') }]} />
       <Field label={w('code')} id="agent-code" value={code} onChangeText={(next) => { setCode(next); setStored(false); }} maxLength={200} secureTextEntry />
       {/* Another code needs another token, so the old one goes. */}
