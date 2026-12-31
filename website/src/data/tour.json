@@ -557,7 +557,7 @@
     "Updates → Sync status",
     "Read update status",
     "Check Source checked, List synced, Cases compared and Last backup separately. Never means no check has completed.",
-    "The release’s live update server is offline. No sources tracked yet cannot confirm that a paper is current."
+    "The signed notice feed is offline in this release. Use Web pages you watch (in Track changes & AI) to follow a public web page for your own papers."
   ],
   [
     "Library",
@@ -662,5 +662,69 @@
     "Choose how to practise",
     "Start live guided tour follows a sample with prompts. Explore on my own closes the guide and returns to your desk.",
     "The practice updates are simulated. For real work, return to Cases and select your own saved paper."
+  ],
+  [
+    "Track changes & AI",
+    "goal-track",
+    "New case → What do you need?",
+    "Track changes is now active",
+    "In the updated v0.0.1 release, Track changes sits beside Explain it and Check it. Pick it to watch the official web page a paper comes from.",
+    "Reading remains local and offline until you choose to search for a page or ask online AI."
+  ],
+  [
+    "Track changes & AI",
+    "track-selected",
+    "New case → Track changes",
+    "Choose to follow a public page",
+    "Select Track changes and tap Continue. After you save the paper, UnfoldIt opens the page finder right at the top of Answer.",
+    "You control which public page gets watched. No account is required."
+  ],
+  [
+    "Track changes & AI",
+    "read-exact",
+    "Look at the pages → Optional online AI",
+    "Enhanced reading consent",
+    "Connected builds offer Read it more exactly? for Hindi and unclear photos. Sending page images goes to Sarvam AI only after your confirmation.",
+    "Sarvam may keep uploaded images for up to 45 days. Use only public papers, or tap Not now to stay on-device."
+  ],
+  [
+    "Track changes & AI",
+    "track-search",
+    "Paper → Track changes → Search",
+    "Find the official web page",
+    "Search words or paste an https:// link. Search terms go through UnfoldIt’s server to Tavily and return candidate sites labelled Government, Institution or Other.",
+    "Remove anything private before searching. PDF links cannot be watched directly—pick the HTML page that lists notices instead."
+  ],
+  [
+    "Track changes & AI",
+    "track-watching",
+    "Paper → Track changes → Watching",
+    "See changes on the watched page",
+    "Once you pick a page, UnfoldIt stores the baseline text on your phone and shows its status, last-read date and controls to Open, Check now or Stop watching.",
+    "Watched pages are re-read when you open the app, at most every 6 hours—not while the app is closed."
+  ],
+  [
+    "Track changes & AI",
+    "ai-chat",
+    "Paper → Ask about this paper",
+    "Open the online AI assistant",
+    "The updated v0.0.1 build connects to the hosted AI gateway. Tap Understand this paper or pick a quick action like Explain it simply or Write a message.",
+    "A warning banner stays visible when parts of the scan could not be read."
+  ],
+  [
+    "Track changes & AI",
+    "ai-preview",
+    "Ask about this paper → Consent",
+    "Review every line before sending",
+    "Before any text leaves the phone, UnfoldIt previews the exact lines Sarvam AI will receive. Phone numbers, e-mails and long numbers are already hidden.",
+    "Tap any line to hide names or addresses. Choose It is public, read it only for public papers, or stay on this phone."
+  ],
+  [
+    "Track changes & AI",
+    "updates-watch",
+    "Updates → Web pages you watch",
+    "Monitor watched pages in Updates",
+    "Every page you track appears under Web pages you watch in the Updates tab, with changed pages sorted first and the last-read date shown underneath.",
+    "The signed notice feed and server backup remain offline; Track changes covers the specific public pages you pick."
   ]
 ]

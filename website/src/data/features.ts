@@ -20,7 +20,7 @@ const rows: [Stage, FeatureItem['group'], string, string, string][] = [
   ['Online','reading','Ask in English or Hindi','Type a question about a public sample and inspect the source line behind the answer.','If the paper omits a detail, check with the issuer.'],
   ['Online','reading','Voice questions','Speak a question and listen to the explanation.','Online voice needs a connection. Use only public examples.'],
   ['Online','reading','Bill arithmetic','Check whether the printed total matches the sum of the parts.','The phone checks the calculation. Verify the printed digits too.'],
-  ['Online','reading','Text review','Preview what the AI will receive and hide individual lines before approving.','The pilot gateway is for public samples only.'],
+  ['Online','reading','Text review','Preview what the AI will receive and hide individual lines before approving.','The hosted gateway is for public samples only.'],
   ['Device','watching','Case search','Search saved cases by title, quote or date.','Use Needs attention to narrow down the list.'],
   ['Device','watching','Encrypted storage','Keep saved papers in an encrypted store on your phone without an account.','Server backup is offline. Keep your own originals.'],
   ['Device','watching','Dates and reminders','Review a date from your paper and save a reminder.','Check the date and notification permissions on your phone.'],

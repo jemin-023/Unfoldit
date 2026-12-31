@@ -14,7 +14,7 @@ const LAYERS = [
     title: 'Public notices',
     lead: 'Follow three versions of the DU admission notice.',
     detail:
-      'The sample lets you load a simulated revision and compare it with earlier dates. The live update service is offline in this build.',
+      'Pick a public web page with Track changes and UnfoldIt re-reads it when you open the app (at most every 6 hours) to show which lines changed. Sample updates are simulated; the signed notice feed is offline.',
     flow: 'Sources  →  Versions  →  Changes  →  Case history',
     mark: '↓',
     tone: 'is-bone',

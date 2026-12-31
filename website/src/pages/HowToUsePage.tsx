@@ -115,7 +115,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
         <div className="wrap">
           <div className="hu-walk-head">
             <h2 className="hu-walk-title">Take the tour.</h2>
-            <p className="hu-walk-sub">Play the cards in order or jump to a screen. Tap a screenshot to enlarge it. Captured on the Android pilot, with simulated changes in demo cases.</p>
+            <p className="hu-walk-sub">Play the cards in order or jump to a screen. Tap a screenshot to enlarge it. Combines the Android walkthrough with fresh captures of Track changes and online AI from the updated v0.0.1 release.</p>
           </div>
           <div className="tour-tools" id="tour-card">
             <select aria-label="Jump to chapter" value={active.chapter} onChange={e => select(screens.findIndex(s => s.chapter === e.target.value))}>
