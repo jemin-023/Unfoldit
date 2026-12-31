@@ -47,6 +47,19 @@ On 25 December 2026 we gave Riya's saved notice to ChatGPT, Gemini and Claude an
 | Live project | [Website and tour](https://unfoldit-eight.vercel.app/), [Android app](https://github.com/jemin-023/Unfoldit/releases/tag/v0.0.1) |
 | Contributions and AI use | [Who built what](#who-built-what) |
 
+## Why an Android app and not a website?
+
+The papers people worry about are private, and they are usually already on the phone: a photo, a PDF or a file someone shared.
+
+| What people need | Why we built it as an app |
+|---|---|
+| **Keep papers private** | Text is read on the phone itself, and cases stay there in an encrypted database. Nothing goes to the AI until you approve it. A website would usually have to upload the paper first. |
+| **Work without internet** | Saved papers, search, sums and date checks still work offline. |
+| **Bring in a paper quickly** | Take a photo, or share a file to UnfoldIt from another app. |
+| **Not miss the date** | Reminders are set on the phone, so they can arrive with the app closed and no internet. They can be a few minutes late. |
+
+The cost is that you have to install it, and it is Android only for now. That is why the [website](https://unfoldit-eight.vercel.app/) has a full tour and the demo video, so you can see how it works without installing anything.
+
 ## Try it in 90 seconds
 
 **No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. Watch the [demo video](https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing) (also on the [video page](https://unfoldit-eight.vercel.app/#/video), with a longer silent walkthrough of every screen).
