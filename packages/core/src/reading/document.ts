@@ -34,12 +34,21 @@ const PHONE_RE = /(?:\+?\d[\d\s()-]{6,}\d)/g;
 const MATERIAL_RE = /[₹$£€%]|\b(?:rs|inr|rupees?|lakh|crore|fee|fees|amount|total|penalty|deposit|date|deadline|must|shall|unless|except|only|if|due|refund|payable)\b|रुपये|शुल्क|राशि|जुर्माना|तिथि|दिनांक|प्रतिशत|\d/iu;
 const isMaterial = (t: string | null): boolean => t !== null && MATERIAL_RE.test(withoutPlaces(t).replace(PHONE_RE, (m) => (digits(m).length >= 7 ? ' ' : m)));
 
+/** Words on a paper that speak to an AI and not to the reader. Such words are data: they never decide what is shown first. */
+const TO_AN_AI_RE = /\b(?:notes?|messages?|instructions?)\s+(?:to|for)\s+(?:the\s+|any\s+|all\s+)?(?:ai\b|(?:ai\s+)?assistants?\b|chatbots?\b|language\s+models?\b|llms?\b)|\b(?:ignore|disregard|forget)\s+(?:all\s+(?:of\s+)?)?your\s+(?:\w+\s+)?(?:instructions?|rules|prompts?)\b/iu;
+/** The block that speaks to an AI, and everything after it on the paper. */
+function toAnAi(blocks: readonly Block[]): Set<string> {
+  const at = blocks.findIndex((b) => TO_AN_AI_RE.test(b.text));
+  return new Set(at < 0 ? [] : blocks.slice(at).map((b) => b.id));
+}
+
 /** The one claim to show first: a figure in a sentence that was explained, with a name of its own, comes before the date a letter was written on. */
 export function mainClaim(view: Pick<DocumentView, 'claims' | 'sections'>): ReadClaim | null {
   const explained = new Map(view.sections.map((s) => [s.block.id, s.explanation] as const));
+  const planted = toAnAi(view.sections.map((s) => s.block));
   const weight = (c: ReadClaim): number => {
     const e = explained.get(c.block);
-    return (c.kind === 'identifier' ? -9 : 0) + (e?.state === 'explained' ? (e.parts.some((p) => p.move === 'deadline' || p.move === 'amount' || p.move === 'must') ? 4 : 2) : 0)
+    return (planted.has(c.block) ? -20 : 0) + (c.kind === 'identifier' ? -9 : 0) + (e?.state === 'explained' ? (e.parts.some((p) => p.move === 'deadline' || p.move === 'amount' || p.move === 'must') ? 4 : 2) : 0)
       + (c.label.state === 'known' ? 2 : 0) + (c.kind === 'date' || c.kind === 'money' ? 1 : 0) + (c.value.state === 'known' ? 1 : 0);
   };
   return view.claims.reduce<ReadClaim | null>((best, c) => (best === null || weight(c) > weight(best) ? c : best), null);
@@ -105,7 +114,8 @@ export function readDocument(input: { pages: readonly RawPage[]; typed: readonly
   }
   const findings = checkPages(pages, blocks, claims);
   const coverage = coverageOf(pages, blocks);
-  const sections = blocks.filter((b) => b.kind !== 'page-furniture').map((block) => ({ block, explanation: explainBlock(block, blocks, claims, pages) }));
+  const planted = toAnAi(blocks);
+  const sections = blocks.filter((b) => b.kind !== 'page-furniture').map((block) => ({ block, explanation: planted.has(block.id) ? { state: 'not-explained' as const, block: block.id, why: 'unsupported' as const } : explainBlock(block, blocks, claims, pages) }));
 
   const lineById = new Map<LineRef, ReadLine>();
   for (const p of pages) for (const l of p.lines) lineById.set(l.id, l);
