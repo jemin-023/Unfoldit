@@ -3,7 +3,6 @@ import { askPaper, type PaperAnswer, type DocumentView, type LineRef, type Paper
 import { useMemo } from 'react';
 import type { PaperPage } from '../case/document';
 import type { Key } from '../i18n';
-import { sayExplanation } from '../i18n/explain';
 import { useApp } from '../session';
 import { Body, Button, Card, Field, Notice, Quote, Status, Strong, Tap } from '../ui';
 
@@ -12,18 +11,14 @@ const UNCLEAR = { empty: 'ask.empty', 'too-long': 'ask.tooLong', 'no-words': 'as
 /** Kept by the screen as long as it is open, so that going to the page and back does not lose it. `asked` is null until the button is pressed. */
 export interface Asking { typed: string; asked: string | null }
 export function AskCard({ view, pages, asking, set, open }: { view: DocumentView; pages: readonly PaperPage[]; asking: Asking; set: (a: Asking) => void; open: (line: LineRef) => void }) {
-  const { t, language } = useApp(), { typed, asked } = asking;
+  const { t } = useApp(), { typed, asked } = asking;
   // Asked again whenever the paper changes, so a line that was typed in counts at once.
   const a = useMemo<PaperAnswer | null>(() => (asked === null ? null : askPaper(view, pages.map((p) => p.page), asked)), [view, pages, asked]);
   const where = (id: LineRef) => { const n = pages.findIndex((p) => p.page.lines.some((l) => l.id === id)), line = pages[n]?.page.lines.find((l) => l.id === id); return t('ask.where', { number: n + 1, line: line?.number ?? 0 }); };
   const part = (p: PaperPassage, id: string, answers: boolean) => {
-    const meaning = answers && p.explanation ? sayExplanation(language, p.explanation) : [];
     return (
-      <Tap key={id} id={id} tone={answers ? 'good' : 'card'} label={[answers ? t(`ask.how.${p.how}`) : '', where(p.best), p.quote, ...meaning.map((m) => m.text), p.doubtful ? t('ask.doubtful') : '', t('ask.open')].filter(Boolean).join('. ')} onPress={() => open(p.best)}>
-        {answers && <Status sign={p.how === 'explained' ? '✓' : '○'} words={t(`ask.how.${p.how}`)} />}
-        {meaning.map((m, i) => <Body key={i}>{m.text}</Body>)}
+      <Tap key={id} id={id} tone={answers ? 'good' : 'card'} label={[where(p.best), p.quote, t('ask.open')].filter(Boolean).join('. ')} onPress={() => open(p.best)}>
         <Quote>{p.quote}</Quote>
-        {p.doubtful && <Status sign="?" words={t('ask.doubtful')} />}
         <Status sign="›" words={`${where(p.best)} · ${t('ask.open')}`} />
       </Tap>
     );

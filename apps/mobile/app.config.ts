@@ -5,15 +5,14 @@ const config: ExpoConfig = {
   name: 'UnfoldIt',
   slug: 'unfoldit',
   version: '0.0.1',
+  icon: './assets/icon.png',
   platforms: ['android'],
   orientation: 'default',
   userInterfaceStyle: 'light',
-  icon: './assets/icon.png',
   android: {
     package: 'com.unfoldit.app',
     versionCode: 1,
     allowBackup: false,
-    adaptiveIcon: { foregroundImage: './assets/adaptive.png', monochromeImage: './assets/mono.png', backgroundColor: '#1F6B4F' },
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.VIBRATE',
       'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE',

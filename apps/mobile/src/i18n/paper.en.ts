@@ -1,10 +1,10 @@
 /** Bringing a paper in, in English. */
 export const paperEn = {
-  'paper.camera': 'Take a photo', 'paper.cameraText': 'The photo stays inside UnfoldIt and does not go to the gallery.',
-  'paper.file': 'Choose a file', 'paper.fileText': 'A PDF or a picture from this phone.',
-  'paper.photos': 'Choose photos', 'paper.photosText': 'One or more photos of the pages, in order.',
-  'paper.private': 'It is read on this phone. The part of the app that reads it has no internet access.',
-  'paper.waiting': 'A file is waiting', 'paper.waitingText': 'You shared or chose something. Add it as a paper?', 'paper.waitingAdd': 'Add it', 'paper.waitingDrop': 'Do not add it',
+  'paper.camera': 'Take a photo', 'paper.cameraText': 'Stays inside UnfoldIt, never added to gallery',
+  'paper.file': 'Choose a file', 'paper.fileText': 'PDF or picture from this phone',
+  'paper.photos': 'Choose photos', 'paper.photosText': 'One or more page photos in order',
+  'paper.private': 'Read on this phone with no internet access',
+  'paper.waiting': 'File waiting', 'paper.waitingText': 'Add the file you shared?', 'paper.waitingAdd': 'Add it', 'paper.waitingDrop': 'Skip',
   'paper.lost': 'Something you shared was lost, because the app was closed before you added it. Please share it again.',
   'paper.take': 'Take the photo', 'paper.done': 'Done, {count} taken', 'paper.torchOn': 'Light on', 'paper.torchOff': 'Light off',
   'paper.hint.ready': 'Good. Take the photo.', 'paper.hint.hold-still': 'Hold still', 'paper.hint.more-light': 'More light is needed', 'paper.hint.glare': 'Too much shine. Tilt the page a little.', 'paper.hint.closer': 'Move closer',

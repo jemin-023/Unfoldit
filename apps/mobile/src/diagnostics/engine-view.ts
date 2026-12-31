@@ -26,6 +26,19 @@ export function duView(file: NoticeFile, rules: RulePack, input: DuInput): DuVie
   const { status, answers } = r.outcomes, values = answers.map((a) => String(a.value));
   const asked: string[] = r.question.ask, ask = asked.includes('officialCoverage');
   const reason = 'reason' in r.question ? r.question.reason : null;
+  const humanRole = (role: string) => {
+    if (role === 'replaced') return 'Outdated (replaced by a newer notice)';
+    if (role === 'replaced-within-scope') return 'Applies to everyone except the few departments named later';
+    if (role === 'conditional') return 'Applies only to a few unnamed departments';
+    if (role === 'applies') return 'Applies to everyone';
+    return role.replaceAll('-', ' ');
+  };
+  const shortDate = (iso: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1] ?? m[2]} ${m[1]}`;
+  };
   return {
     headline: status === 'settled' || status === 'split' ? percent(values) : null,
     message: status === 'settled' ? 'Every possibility gives the same answer.' : status === 'split' ? 'It depends on whether the department is covered by the notice of 15 December.' : status === 'conflict' ? 'The notices disagree.' : status === 'needs-evidence' ? 'Something is missing.' : 'Not resolved within the work limit.',
@@ -34,7 +47,7 @@ export function duView(file: NoticeFile, rules: RulePack, input: DuInput): DuVie
       ...(r.nameIsNotEnough ? ['A department name alone does not show that it is covered. The notice names no departments.'] : []),
       ...(reason === 'asked-enough' ? ['You were asked twice. The admission office can confirm it.'] : reason === 'answers-agree' ? ['No question is needed.'] : []),
     ],
-    notices: r.resolution.considered.map((c) => `${c.id.slice(3)}: ${c.role.replaceAll('-', ' ')}. ${c.reason.replaceAll('du-', '')}`),
+    notices: r.resolution.considered.map((c) => `${shortDate(c.id.slice(3))}: ${humanRole(c.role)}`),
   };
 }
 
@@ -44,8 +57,29 @@ export const loadSources = (...files: { sources: unknown }[]): Sources => { cons
 /** A likely figure the user can accept or refuse. The two decisions are ready to use. */
 export interface Suggestion { words: string; yes: LinkDecision; no: LinkDecision }
 export interface Row { text: string; before: string; after: string; state: string; claim: string | null; reason: string; suggestion?: Suggestion | null }
-const STATES: Record<Link['status'], string> = { automatic: 'Linked', confirmed: 'Linked, confirmed by you', rejected: 'Rejected by you', 'not-sure': 'Not sure', 'no-link': 'No link. Not in these sources' };
-const around = (text: string, start: number, end: number) => ({ before: `${start > 38 ? '…' : ''}${text.slice(Math.max(0, start - 38), start)}`.replace(/\s+/g, ' '), after: `${text.slice(end, end + 38)}${end + 38 < text.length ? '…' : ''}`.replace(/\s+/g, ' ') });
+const STATES: Record<Link['status'], string> = { automatic: 'Matched', confirmed: 'Confirmed by you', rejected: 'Rejected', 'not-sure': 'Needs check', 'no-link': 'No match found' };
+const around = (text: string, start: number, end: number) => {
+  const leftBreak = Math.max(text.lastIndexOf('\n', start - 1) + 1, text.lastIndexOf('. ', start - 1) >= 0 ? text.lastIndexOf('. ', start - 1) + 2 : 0);
+  const nextNl = text.indexOf('\n', end);
+  const nextDot = text.indexOf('. ', end);
+  const rightBreak = nextNl >= 0 && (nextDot < 0 || nextNl < nextDot) ? nextNl : nextDot >= 0 ? nextDot + 1 : text.length;
+  return {
+    before: text.slice(leftBreak, start).replace(/\s+/g, ' ').trimStart(),
+    after: text.slice(end, rightBreak).replace(/\s+/g, ' ').trimEnd(),
+  };
+};
+const plainReason = (reasons: readonly string[]): string => {
+  if (!reasons.length) return '';
+  return reasons.map((r) =>
+    r
+      .replace(/^It rests on “([^”]+)”, which is linked\.$/i, 'Based on “$1” above.')
+      .replace(/^The figure it rests on is not linked yet\.$/i, 'Check the figure this depends on first.')
+      .replace(/^The citation names the source\. Measure and group match:.*$/i, 'Matches the source named in this line.')
+      .replace(/^Measure and group match:.*$/i, 'Matches this source figure and group.')
+      .replace(/\blinked\b/gi, 'matched')
+      .replace(/\blink\b/gi, 'match')
+  ).join(' ');
+};
 function describe(s: Sources, link: Link): string | null {
   const claim = s.claims.find((c) => c.id === link.supportSets[0]?.[0]?.claimId), entry = claim && s.entries.find((e) => e.id === claim.sourceId);
   return claim && entry ? `${entry.title}: ${claim.metric}, ${claim.group}` : null;
@@ -67,7 +101,7 @@ export function pasteView(s: Sources, text: string, decisions: readonly LinkDeci
     const base = { statementText: text.slice(st.start, st.end), useText: use.expectedText, occurrence: draft.uses.filter((x) => x.statementId === use.statementId && x.expectedText === use.expectedText && x.start < use.start).length, claimId: claim.id, evidenceVersionId: evidence.id };
     return { words: `${SIGN[claim.unit](evidence.value)}: ${claim.group}. ${claim.metric}. ${s.entries.find((e) => e.id === claim.sourceId)!.title}`, yes: { ...base, choice: 'confirm' }, no: { ...base, choice: 'reject' } };
   };
-  return { message: null, rows: draft.uses.map((u, i) => ({ text: u.expectedText, ...around(text, u.start, u.end), state: STATES[links[i]!.status], claim: describe(s, links[i]!), reason: links[i]!.reasons.join(' '), suggestion: suggest(i) })) };
+  return { message: null, rows: draft.uses.map((u, i) => ({ text: u.expectedText, ...around(text, u.start, u.end), state: STATES[links[i]!.status], claim: describe(s, links[i]!), reason: plainReason(links[i]!.reasons), suggestion: suggest(i) })) };
 }
 
 export const ONS_CLAIM = 'ons-tus-2024/staff-management/supervisors';
@@ -83,7 +117,7 @@ export function onsView(s: Sources, text: string): { links: Row[]; effects: Row[
   const effects = propagate(draft, links, earlier, event, []);
   const count = (a: string) => effects.filter((e) => e.action === a).length;
   return {
-    links: links.map((l, i) => ({ ...row(i), state: STATES[l.status], claim: describe(s, l), reason: l.reasons.join(' ') })),
+    links: links.map((l, i) => ({ ...row(i), state: STATES[l.status], claim: describe(s, l), reason: plainReason(l.reasons) })),
     effects: effects.map((e, i) => ({ ...row(i), state: ACTIONS[e.action]!, claim: e.span ? `“${e.span.text}” becomes “${e.newText}”` : null, reason: `${e.reason}${e.history ? ` ${e.history}` : ''}` })),
     summary: `${count('change')} changes, ${count('refresh')} with new evidence, ${count('keep')} kept, ${count('ask')} question, ${count('untouched')} untouched`,
   };

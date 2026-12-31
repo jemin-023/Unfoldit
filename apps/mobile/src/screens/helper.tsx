@@ -193,7 +193,7 @@ function Found({ agent, openLine, caseId }: { agent: AgentSession; openLine: Ope
         const day = (fact.value as { value: string }).value, at = lineOf(agent.paper, fact.at);
         return (
           <View key={fact.id} style={s.dateRow}>
-            <Pressable accessibilityRole="button" disabled={!at || !openLine} onPress={() => openLine?.(at!)} style={s.dateWords}><Small>{nameOf(fact)}</Small><Strong>{words}</Strong>{fact.standing === 'doubtful' && <Small>{`? ${w('doubtful')}`}</Small>}</Pressable>
+            <Pressable accessibilityRole="button" disabled={!at || !openLine} onPress={() => openLine?.(at!)} style={s.dateWords}><Small>{nameOf(fact)}</Small><Strong>{words}</Strong></Pressable>
             {saved.includes(fact.id) ? <Small>{`✓ ${t('simple.reminded')}`}</Small> : day <= today ? <Small>{t('simple.passed')}</Small> : fact.standing === 'checked' && <Pressable testID="chat-remind" accessibilityRole="button" accessibilityLabel={`${t('simple.remind')}. ${nameOf(fact)}, ${date(day)}`} disabled={busy} onPress={() => remind(fact, day)} style={({ pressed }) => [s.remind, pressed && s.dim]}><Text style={s.remindText}>{t('simple.remind')}</Text></Pressable>}
           </View>
         );
@@ -201,7 +201,7 @@ function Found({ agent, openLine, caseId }: { agent: AgentSession; openLine: Ope
       {facts.length > 0 && <><Section>{t('simple.facts')}</Section><View style={s.list}>
         {(more ? facts : facts.slice(0, 5)).map(({ fact, words }) => {
           const at = lineOf(agent.paper, fact.at), name = nameOf(fact);
-          return <Line key={fact.id} label={`${name}: ${words}`} does={at && openLine ? '›' : undefined} onPress={at && openLine ? () => openLine(at) : undefined}><Small>{name}</Small><Strong>{words}</Strong>{fact.standing === 'doubtful' && <Small>{`? ${w('doubtful')}`}</Small>}</Line>;
+          return <Line key={fact.id} label={`${name}: ${words}`} does={at && openLine ? '›' : undefined} onPress={at && openLine ? () => openLine(at) : undefined}><Small>{name}</Small><Strong>{words}</Strong></Line>;
         })}
         {facts.length > 5 && !more && <Where words={t('simple.moreFound')} onPress={() => setMore(true)} />}
       </View></>}

@@ -3,22 +3,22 @@ import type { AnswerPart, FieldKind, StopReason, SumResult, TraceRow } from '@un
 import type { Language } from './index.ts';
 
 export const agentEn = {
-  title: 'Ask AI about this paper', offer: 'AI can read this paper and answer questions about it. Nothing is sent before you say yes.',
-  question: 'Your question (you can also ask later)', preview: 'See what will be sent',
+  title: 'Ask about this document', offer: 'Get verified answers from this document. Nothing leaves your phone without approval',
+  question: 'Ask a question', preview: 'Review what is sent',
   consent: 'Let AI read this paper? This text, and what you ask about it, goes through UnfoldIt’s server to Sarvam AI in order to answer you. Our server does not keep it. Phone numbers, e-mails and long numbers are already replaced. Names and addresses are not: tap a line to hide it.',
   yes: 'Read it', yesPublic: 'This paper is public. Read it', publicHint: 'Choose this only if the paper and your questions hold nothing private.', no: 'Keep it on this phone',
   hide: 'Hide this line', hidden: 'Hidden. Show it', back: 'Previous lines', next: 'More lines', sentAs: 'It is sent as:',
   asked: 'Your question and the text you allowed go to Sarvam AI through our server.', ask: 'Ask', another: 'Ask something',
   reading: 'Reading the paper…', answering: 'Working on it…', stop: 'Stop', goOn: 'Go on', open: 'Show the line', openPage: 'Open the page', readOn: 'read on {date}',
-  says: 'What AI found on this paper', kind: 'Kind of paper: {kind}', doubtful: 'Not certain. Compare it with the page.', unread: 'Some parts of this paper could not be read.',
-  noFacts: 'No amount or date was found.', unconfirmed: 'What I couldn’t confirm', changeText: 'Change what is sent',
-  asks: 'AI has a question', skip: 'Skip', yourAnswer: 'Your answer', send: 'Answer', why: 'Why this is asked: {why}',
+  says: 'Extracted details', kind: 'Type: {kind}', doubtful: 'Uncertain, verify on page', unread: 'Some parts could not be read',
+  noFacts: 'No amount or date found', unconfirmed: 'Unconfirmed details', changeText: 'Edit shared lines',
+  asks: 'Quick clarification', skip: 'Skip', yourAnswer: 'Your answer', send: 'Answer', why: 'Why: {why}',
   search: 'UnfoldIt will search the web for these words. It may word them a little differently. They go to Tavily, a search service.', searchYes: 'Search for this', searchNo: 'Do not search',
-  oneSite: 'Only one website says this.', step: 'A reminder is proposed', stepText: '{words}, on {date}', stepBefore: 'Reminder {days} days before', understood: 'Is this the day you meant?', stepFrom: 'The day comes from: {label}',
-  stepSave: 'Save this step', stepSaved: 'Saved in the plan', draft: 'A draft for you', draftText: 'Nothing has left this phone. You choose the app and send it there yourself.', share: 'Share the draft',
-  warning: 'Read by AI. Check it before you act.', edited: 'This paper was changed. Ask again.',
-  settings: 'AI reading', settingsText: 'What AI may read. Whatever you choose here, no paper is sent before you have seen its text and said yes.',
-  modeAsk: 'Ask me for each paper', modePublic: 'Only public papers', modeOff: 'Off', code: 'Access code, if you were given one', codeSave: 'Save the code', codeSaved: 'Saved',
+  oneSite: 'Only one website says this', step: 'Suggested reminder', stepText: '{words} · {date}', stepBefore: 'Reminder {days} days before', understood: 'Is this the day you meant?', stepFrom: 'From: {label}',
+  stepSave: 'Save reminder', stepSaved: 'Saved to plan', draft: 'Draft message', draftText: 'Nothing has left this phone. You choose the app and send it yourself', share: 'Share draft',
+  warning: 'Verify before acting', edited: 'Document changed, ask again',
+  settings: 'Smart reading', settingsText: 'Control what can be reviewed. Nothing is sent before you approve the exact text',
+  modeAsk: 'Ask each time', modePublic: 'Public only', modeOff: 'Off', code: 'Access code (optional)', codeSave: 'Save code', codeSaved: 'Saved',
   sends: 'Besides the checks for updates and a backup, AI reading uses the network. It sends only the text you saw and allowed, and your questions about it. A picture of a page, your voice or an answer to be read aloud goes to Sarvam AI only when you tap for it.',
 } as const;
 export type AgentKey = keyof typeof agentEn;

@@ -5,13 +5,14 @@ import approvalFile from '@unfoldit/fixtures/speech/voice-approvals.json' with {
 import gone from '@unfoldit/fixtures/speech/withdrawn.json' with { type: 'json' };
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import native, { type VoiceApproval, type VoiceState } from '../modules/vault/src';
 import type { Key } from './i18n';
 import { Listener, type HeardLine, type Way } from './listen-core';
 import { session, useApp } from './session';
 import { colour } from './theme';
-import { Body, Button, Card, Choices, Notice, Row, Status, Strong } from './ui';
+import { ChevronDown, VolumeIcon } from './icons';
+import { Body, Button, Card, Choices, Divider, Notice, Row, SettingsRow, Status, Strong } from './ui';
 import { updates } from './updates';
 
 const APPROVALS = approvalFile.approvals as readonly VoiceApproval[];
@@ -60,10 +61,10 @@ const useOwner = () => useSyncExternalStore((f) => { owners.add(f); return () =>
 interface Props {
   id: string;
   /** The exact page version, release or case revision. */
-  what: string; label?: string; about: 'public' | 'private';
+  what: string; label?: string; about: 'public' | 'private'; compact?: boolean;
   lines: (language: SpeechLanguage) => readonly SpeechLine[]; onHeard?: (id: string | null) => void;
 }
-export function Listen({ id, what, label, about, lines, onHeard }: Props) {
+export function Listen({ id, what, label, about, compact, lines, onHeard }: Props) {
   const { t, language: own } = useApp(), me = useId(), open = useOwner() === me, l = useListener();
   const [language, setLanguage] = useState<SpeechLanguage>(noteLanguage(own)), [ask, setAsk] = useState(false), states = useVoiceStates(open && about === 'private');
   const ready = about === 'public' || states !== null, key = `${what}@${language}@${about === 'private' ? JSON.stringify(states) : ''}`;
@@ -79,7 +80,21 @@ export function Listen({ id, what, label, about, lines, onHeard }: Props) {
   const mine = open && l.queue?.key === key, heard = mine ? l.heard : null;
   useEffect(() => { onHeard?.(heard); }, [heard]);
 
-  if (!open) return <Button id={id} quiet label={`▶  ${label ?? t('listen.open')}`} onPress={() => take(me)} />;
+  if (!open) {
+    if (compact) {
+      return (
+        <Pressable
+          testID={id} accessibilityRole="button" accessibilityLabel={label ?? t('listen.open')}
+          onPress={() => take(me)}
+          style={({ pressed }) => [s.compactPill, pressed && s.compactPressed]}
+        >
+          <VolumeIcon size={14} color={colour.teal} />
+          <Text style={s.compactText}>{label ?? t('listen.open')}</Text>
+        </Pressable>
+      );
+    }
+    return <Button id={id} quiet icon={<VolumeIcon size={17} color={colour.teal} />} label={label ?? t('listen.open')} onPress={() => take(me)} />;
+  }
   const line = mine ? l.line : null, busy = mine && (l.state === 'starting' || l.state === 'playing'), sound = made.some((x) => typeof x.way === 'object');
   const play = () => { if (saved(NOTED) !== 'yes') return setAsk(true); listener.play(); };
   const missing = [...new Set(made.filter((x) => x.way === 'not-verified').map((x) => x.language))], none = missing.filter((x) => states?.[x] === 'no-voice');
@@ -120,17 +135,38 @@ export function Listen({ id, what, label, about, lines, onHeard }: Props) {
 }
 export function SpeedChoice() {
   const { t } = useApp(); useListener();
-  return <><Strong>{t('listen.speed')}</Strong><Choices id="listen-speed" chosen={speedName()} onChoose={setSpeed} items={(['slow', 'normal', 'fast'] as const).map((key) => ({ key, label: t(`listen.${key}`) }))} /></>;
+  return <><Strong>{t('listen.speed')}</Strong><Choices id="listen-speed" role="tab" chosen={speedName()} onChoose={setSpeed} items={(['slow', 'normal', 'fast'] as const).map((key) => ({ key, label: t(`listen.${key}`) }))} /></>;
 }
 export function ListenSettings() {
-  const { t } = useApp(), states = useVoiceStates(true);
+  const { t } = useApp(), states = useVoiceStates(true), [open, setOpen] = useState(false);
   return (
-    <Card title={t('listen.set')}>
-      <Body id="listen-set-text">{t('listen.setText')}</Body>
-      {(['en', 'hi'] as const).map((x) => <Body key={x} id={`listen-set-${x}`}>{t('listen.setVoice', { language: t(x === 'en' ? 'listen.english' : 'listen.hindi'), state: t(!states ? 'listen.checking' : states[x] === 'approved' ? 'listen.approved' : 'listen.unapproved') })}</Body>)}
-      <SpeedChoice />
-      <Button id="listen-set-voices" quiet label={t('listen.openVoices')} onPress={() => { native.openVoiceSettings(); }} />
-    </Card>
+    <View style={s.groupCard}>
+      <SettingsRow
+        icon={<VolumeIcon size={17} color={colour.indigo} />}
+        iconBg={colour.indigoBg}
+        title={t('listen.set')}
+        subtitle={(['en', 'hi'] as const).map((x) => `${t(x === 'en' ? 'listen.english' : 'listen.hindi')}: ${t(!states ? 'listen.checking' : states[x] === 'approved' ? 'listen.approved' : 'listen.unapproved')}`).join(' · ')}
+      />
+      <View style={s.hidden}>
+        {(['en', 'hi'] as const).map((x) => <Body key={x} id={`listen-set-${x}`}>{t('listen.setVoice', { language: t(x === 'en' ? 'listen.english' : 'listen.hindi'), state: t(!states ? 'listen.checking' : states[x] === 'approved' ? 'listen.approved' : 'listen.unapproved') })}</Body>)}
+      </View>
+      <View style={s.pad}>
+        <SpeedChoice />
+      </View>
+      <Divider />
+      <SettingsRow
+        title={t('listen.openVoices')}
+        subtitle="Manage installed phone speech voices"
+        onPress={() => { native.openVoiceSettings(); }}
+      />
+      <Divider />
+      <SettingsRow
+        title="How private voice works"
+        right={<ChevronDown size={15} color={colour.muted} />}
+        onPress={() => setOpen((v) => !v)}
+      />
+      {open && <View style={s.expand}><Body id="listen-set-text">{t('listen.setText')}</Body></View>}
+    </View>
   );
 }
 const s = StyleSheet.create({
@@ -139,4 +175,11 @@ const s = StyleSheet.create({
   words: { fontSize: 16, lineHeight: 26, color: colour.soft },
   nowWords: { fontWeight: '700', color: colour.text },
   ask: { gap: 8 },
+  groupCard: { backgroundColor: colour.card, borderRadius: 20, borderWidth: 1, borderColor: colour.line, overflow: 'hidden', elevation: 2, shadowColor: '#0C2131', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8 },
+  pad: { paddingHorizontal: 14, paddingBottom: 14, gap: 8 },
+  expand: { paddingHorizontal: 14, paddingBottom: 14, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colour.line, backgroundColor: colour.subtle },
+  hidden: { width: 0, height: 0, opacity: 0 },
+  compactPill: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colour.card, borderWidth: 1, borderColor: colour.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6.5, marginTop: -4, marginBottom: -4 },
+  compactPressed: { opacity: 0.78, transform: [{ scale: 0.96 }] },
+  compactText: { fontSize: 13, fontWeight: '700', color: colour.teal },
 });

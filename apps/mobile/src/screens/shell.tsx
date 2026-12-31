@@ -55,7 +55,7 @@ export function PlusMenu({ choose, close }: { choose: (way: Way) => void; close:
     </View>
   );
 }
-export const routeOf = (way: Way): Route => way === 'more' ? { at: 'add' } : { at: 'add', start: way };
+export const routeOf = (way: Way): Route => way === 'more' ? { at: 'add' } : way === 'paste' ? { at: 'add', quick: 'text' } : way === 'camera' || way === 'file' ? { at: 'add', quick: way } : { at: 'add' };
 
 export function Drawer({ papers, open, go, close }: { papers: readonly { id: string; title: string }[]; open: (id: string) => void; go: (to: 'home' | 'cases' | 'updates' | 'settings') => void; close: () => void }) {
   const { t } = useApp(), [now] = useState(papers.slice(0, 12));

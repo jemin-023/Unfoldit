@@ -1,5 +1,4 @@
 /** One notice: its picture with a line highlighted, the exact words, the plain meaning, and every line. */
-import { noteLanguage } from '../i18n/languages';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import native from '../../modules/vault/src';
@@ -36,8 +35,8 @@ export function PagePicture({ page, lines, wide = false }: { page: PageRecord; l
 }
 
 export function PageCards({ page, selected, select }: { page: PageRecord; selected: number[]; select: (lines: number[]) => void }) {
-  const { t, language } = useApp(), [wide, setWide] = useState(false), [heard, setHeard] = useState<string | null>(null);
-  const at = page.lines.filter((l) => selected.includes(l.line)), meaning = page.meanings.find((m) => selected.some((n) => m.lines.includes(n))), unread = at.some((l) => l.text === null);
+  const { t } = useApp(), [wide, setWide] = useState(false), [heard, setHeard] = useState<string | null>(null);
+  const at = page.lines.filter((l) => selected.includes(l.line)), unread = at.some((l) => l.text === null);
   return (
     <>
       {page.covered && <Notice id="made-up-cover">{t('add.madeUp')}</Notice>}
@@ -47,22 +46,17 @@ export function PageCards({ page, selected, select }: { page: PageRecord; select
       <Choices id="zoom" chosen={wide ? 'bigger' : 'smaller'} onChoose={(k) => setWide(k === 'bigger')} items={[{ key: 'smaller', label: t('page.smaller') }, { key: 'bigger', label: t('page.bigger') }]} />
       {at.length > 0 && (
         <Card id="selected-line" tone={unread ? 'attention' : 'good'} eyebrow={t('page.selected', { number: at.map((l) => l.line).join(', ') })}>
-          <Strong>{t('page.quote')}</Strong>
           <Quote id="page-quote">{at.map((l) => l.text ?? t('page.unread')).join(' ')}</Quote>
-          <Strong>{t('page.meaning')}</Strong>
-          <Body id="page-meaning">{unread ? t('page.unread') : meaning ? meaning[noteLanguage(language)] : t('page.noMeaning')}</Body>
-          <Status sign={LEVEL_SIGN[meaning && !unread ? 'explained' : 'found']} words={t(meaning && !unread ? 'level.explained' : 'level.found')} />
-          <Body>{t('page.original')}</Body>
+          {unread && <Status sign="▨" words={t('page.unread')} />}
         </Card>
       )}
       <Strong>{t('page.lines')}</Strong>
       {page.lines.map((l) => {
-        const m = page.meanings.find((x) => x.lines.includes(l.line)), words = l.text ?? t('page.unread');
+        const words = l.text ?? t('page.unread');
         return (
           <Tap key={l.line} id={`line-${l.line}`} tone={selected.includes(l.line) ? 'good' : l.text === null ? 'attention' : 'card'} label={`${t('page.line', { number: l.line })}. ${words}`} onPress={() => select([l.line])}>
             <Strong>{t('page.line', { number: l.line })}</Strong>
             {l.text === null ? <Status sign="▨" words={words} /> : <Quote>{words}</Quote>}
-            <Body>{l.text === null ? '' : m ? m[noteLanguage(language)] : t('page.noMeaning')}</Body>
           </Tap>
         );
       })}

@@ -1,8 +1,8 @@
-/** Adding a paper: why, bring it, look at the pages while they are read, choose what to keep, save. */
+/** Adding a paper: clear Goal picker, pro Camera scanner with framing brackets & round shutter, crisp Keep choice. */
 import { fusePage, judgePage, markMissing, type PageTransform, type RawPage } from '@unfoldit/core';
 import type { Goal, Keep, StagedPage } from '@unfoldit/store';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Linking, PanResponder, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Linking, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import native, { CameraPane, SealedPage, type CameraHint, type CameraRef, type Refused } from '../../modules/vault/src/capture';
 import { bring, isPaper, readingJob, retake, savePaper, sweep, type Better } from '../capture';
 import type { AgentMode } from '../agent/session';
@@ -10,8 +10,9 @@ import { withVision, wouldHelp } from '../vision';
 import { chosenMode, onlyPublic, reachAgent } from './agent';
 import type { ReadingJob } from '../capture-core';
 import type { Key } from '../i18n';
+import { ArrowRightIcon, BookOpenIcon, CheckIcon, ChevronLeft, CircleCheckIcon, CloseIcon, LockIcon, ShieldIcon } from '../icons';
 import { newId, session, useApp, useWork } from '../session';
-import { colour } from '../theme';
+import { colour, radius, shadow } from '../theme';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
 import { LostCard } from './lost';
 
@@ -19,9 +20,129 @@ export type Start = 'camera' | 'file' | 'photos' | 'waiting';
 type Step = 'goal' | 'camera' | 'pages' | 'crop' | 'keep';
 const verdict = (raw: RawPage) => judgePage(raw.measures, markMissing(fusePage(raw), raw.measures, raw.transform));
 
+/** Shared visual Goal Picker used by both Intake & PaperIntake. */
+export function GoalPicker({
+  goal,
+  onChoose,
+  onNext,
+  onCancel,
+  nextLabel,
+  nextId = 'paper-begin',
+  warn,
+  showTrack,
+  privateNote,
+  busy,
+}: {
+  goal: Goal | null;
+  onChoose: (g: Goal) => void;
+  onNext: () => void;
+  onCancel: () => void;
+  nextLabel: string;
+  nextId?: string;
+  warn?: React.ReactNode;
+  showTrack?: boolean;
+  privateNote?: string;
+  busy?: boolean;
+}) {
+  const { t, language } = useApp();
+  const hi = language === 'hi';
+  return (
+    <View style={s.goalScreen}>
+      <ScrollView style={s.fill} contentContainerStyle={{ paddingBottom: 28 }} showsVerticalScrollIndicator={false}>
+        <View style={s.goalHeader}>
+          <Pressable testID="cancel" accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onCancel} style={s.backCircle} hitSlop={8}>
+            <ChevronLeft size={21} color="#FFFFFF" />
+          </Pressable>
+          <Text style={s.goalEyebrow}>{hi ? 'चरण 1' : 'STEP 1 OF 2'}</Text>
+          <Text style={s.goalTitle}>{t('add.goal')}</Text>
+          <Text style={s.goalSub}>{t('add.goalText')}</Text>
+        </View>
+
+        <View style={s.goalBody}>
+          {warn}
+
+          <Pressable
+            testID="goal-explain" accessibilityRole="radio" accessibilityState={{ checked: goal === 'explain', selected: goal === 'explain' }}
+            onPress={() => onChoose('explain')}
+            style={({ pressed }) => [s.goalCard, goal === 'explain' && s.goalCardOn, pressed && s.dim]}
+          >
+            <View style={[s.goalIcon, { backgroundColor: goal === 'explain' ? colour.teal : colour.good }]}>
+              <BookOpenIcon size={22} color={goal === 'explain' ? '#FFFFFF' : colour.teal} />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={s.goalCardTop}>
+                <Text style={s.goalCardTitle}>{t('add.explain')}</Text>
+                <View style={[s.checkRing, goal === 'explain' && s.checkRingOn]}>
+                  {goal === 'explain' && <CheckIcon size={12} color="#FFFFFF" />}
+                </View>
+              </View>
+              <Text style={s.goalCardDesc}>{t('add.explainText')}</Text>
+            </View>
+          </Pressable>
+
+          <Pressable
+            testID="goal-check" accessibilityRole="radio" accessibilityState={{ checked: goal === 'check', selected: goal === 'check' }}
+            onPress={() => onChoose('check')}
+            style={({ pressed }) => [s.goalCard, goal === 'check' && s.goalCardOn, pressed && s.dim]}
+          >
+            <View style={[s.goalIcon, { backgroundColor: goal === 'check' ? colour.coral : colour.peach }]}>
+              <CircleCheckIcon size={22} color={goal === 'check' ? '#FFFFFF' : colour.coral} />
+            </View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <View style={s.goalCardTop}>
+                <Text style={s.goalCardTitle}>{t('add.check')}</Text>
+                <View style={[s.checkRing, goal === 'check' && s.checkRingOnCoral]}>
+                  {goal === 'check' && <CheckIcon size={12} color="#FFFFFF" />}
+                </View>
+              </View>
+              <Text style={s.goalCardDesc}>{t('add.checkText')}</Text>
+            </View>
+          </Pressable>
+
+          {showTrack && (
+            <View style={[s.goalCard, s.goalCardDisabled]}>
+              <View style={[s.goalIcon, { backgroundColor: colour.slateBg }]}>
+                <ShieldIcon size={20} color={colour.muted} />
+              </View>
+              <View style={{ flex: 1, gap: 3 }}>
+                <View style={s.goalCardTop}>
+                  <Text style={[s.goalCardTitle, { color: colour.muted }]}>{t('add.track')}</Text>
+                  <View style={s.soonPill}><Text style={s.soonText}>{t('add.notYet')}</Text></View>
+                </View>
+                <Text style={[s.goalCardDesc, { color: colour.muted }]}>{hi ? 'आगे के अपडेट में आ रहा है' : 'Watch official updates automatically'}</Text>
+              </View>
+            </View>
+          )}
+
+          {privateNote && (
+            <View style={s.privateChip}>
+              <LockIcon size={15} color={colour.teal} />
+              <Text style={s.privateChipText}>{privateNote}</Text>
+            </View>
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={s.goalFooter}>
+        <Pressable accessibilityRole="button" onPress={onCancel} style={s.cancelBtn}>
+          <Text style={s.cancelText}>{t('common.cancel')}</Text>
+        </Pressable>
+        <Pressable
+          testID={nextId} accessibilityRole="button" disabled={!goal || busy}
+          onPress={onNext}
+          style={({ pressed }) => [s.nextBtn, (!goal || busy) && s.nextDisabled, pressed && !!goal && s.dim]}
+        >
+          <Text style={s.nextText}>{nextLabel}</Text>
+          <ArrowRightIcon size={16} color="#FFFFFF" />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 export function PaperIntake({ start, draftId, back, open }: { start?: Start; draftId?: string; back: () => void; open: (id: string) => void }) {
   const { t } = useApp(), { busy, message, work } = useWork();
-  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>('explain'), [keep, setKeep] = useState<Keep>('original');
+  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>(null), [keep, setKeep] = useState<Keep>('original');
   const [pages, setPages] = useState<StagedPage[]>([]), [refused, setRefused] = useState<Refused | null>(null), [reading, setReading] = useState(false), [paused, setPaused] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const id = useRef(draftId ?? newId()), job = useRef<ReadingJob | null>(null), gone = useRef(false);
@@ -35,7 +156,6 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
     if ('failed' in first) { if (first.failed === 'public-only') setOffer('public'); else { setTrouble(true); setOffer('done'); } return; }
     setTrouble(false); setOffer('done');
     better.current = async (file, page, raw) => {
-      // Each page is a run of its own, so that a long paper does not stop at the limit of one question.
       const way = await reachAgent(signal, isPrivate);
       const picture = 'failed' in way || !way.senses ? null : await native.pagePicture(file, page, raw.transform);
       const seen = 'failed' in way || !way.senses || !picture ? { failed: 'off' as const } : await way.senses.look(picture, [raw.latin, raw.devanagari].some((r) => r.state === 'done' && r.lines.some((l) => /[\u0900-\u097F]/.test(l.text))) ? 'hi' : 'en');
@@ -45,7 +165,6 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
     for (const p of pages) await session.run((v) => v.changePages(id.current, { pageId: p.pageId, transform: p.transform }));
     await load(); readOn();
   });
-  /** One job at a time. A change of the pages in the meantime makes its result stale, and it goes on with what is left. */
   const read = async () => {
     if (gone.current) return;
     job.current?.cancel();
@@ -73,7 +192,7 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
   const stop = () => work(async () => {
     job.current?.cancel();
     await session.run((v) => v.cancelStaged(id.current)); await session.run(sweep);
-    if (start === 'waiting') for (const s of native.shares()) await native.letGo(s.picked);
+    if (start === 'waiting') for (const x of native.shares()) await native.letGo(x.picked);
     back();
   });
   const stepBack = () => { if (step === 'crop' || step === 'keep' || (step === 'camera' && pages.length)) { setTarget(null); setStep('pages'); } else stop(); };
@@ -89,14 +208,11 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
   const from = (what: Start) => work(async () => {
     setRefused(null);
     if (what === 'camera') return setStep('camera');
-    if (what === 'waiting') return take(native.shares().map((s) => s.picked));
+    if (what === 'waiting') return take(native.shares().map((x) => x.picked));
     const got = what === 'file' ? await native.pickFile() : await native.pickPhotos(20);
     if (got && (got.picked.length || got.refused)) await take(got.picked, got.refused);
-    else if (!pages.length) stop(); // nothing was chosen, so there is no paper to go on with
   });
   const begin = () => work(async () => { await session.run((v) => v.stage(id.current, { paper: true, goal })); from(start ?? 'file'); });
-  useEffect(() => { if (!draftId) begin(); }, []);
-  const save = () => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); });
   const change = (c: Parameters<Parameters<Parameters<typeof session.run>[0]>[0]['changePages']>[1]) => work(async () => { await session.run((v) => v.changePages(id.current, c)); await session.run(sweep); if ((await load()).some((p) => p.state === 'waiting')) readOn(); });
   const move = (at: number, by: number) => { const ids = pages.map((p) => p.pageId), [x] = ids.splice(at, 1); ids.splice(at + by, 0, x!); change({ order: ids }); };
 
@@ -119,19 +235,25 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
   const cropped = pages.find((p) => p.pageId === target);
   if (step === 'crop' && cropped?.fileId) return <Crop page={cropped} done={(transform) => { setStep('pages'); setTarget(null); if (transform) change({ pageId: cropped.pageId, transform }); }} />;
   if (step === 'goal') return (
-    <Page title={t('simple.addPaper')}>
-      {warn}
-      {busy ? <Body>{t('common.working')}</Body> : others}
-      {cancelButton}
-    </Page>
+    <GoalPicker
+      goal={goal}
+      onChoose={setGoal}
+      onNext={begin}
+      onCancel={stop}
+      nextLabel={t('common.continue')}
+      nextId="paper-begin"
+      privateNote={t('paper.private')}
+      busy={busy}
+      warn={<>{warn}{refused && others}</>}
+    />
   );
   if (step === 'keep') return (
     <Page eyebrow={t('add.eyebrow')} title={t('paper.keepTitle')}>
       {warn}
-      <Choices id="keep" chosen={keep} onChoose={setKeep} items={(['original', 'pages', 'words'] as const).map((k) => ({ key: k, label: t(`paper.keep.${k}`) }))} />
-      <Body>{t(`paper.keepText.${keep}`)}</Body>
+      <Choices id="keep" role="tab" chosen={keep} onChoose={setKeep} items={(['original', 'pages', 'words'] as const).map((k) => ({ key: k, label: t(`paper.keep.${k}`) }))} />
+      <Card><Body>{t(`paper.keepText.${keep}`)}</Body></Card>
       <LostCard><Body>{t('paper.keepLocked')}</Body></LostCard>
-      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={save} />
+      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={() => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); })} />
       <Button id="paper-back" quiet label={t('paper.pages')} disabled={busy} onPress={() => setStep('pages')} />
     </Page>
   );
@@ -143,7 +265,7 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       {reading && done < pages.length && <Notice id="paper-progress">{t('paper.reading', { number: done + 1, count: pages.length })}</Notice>}
       {pages.length > 0 && done === pages.length && <Status id="paper-all-read" sign="✓" words={t('paper.allRead')} />}
       {paused && <Card tone="attention" title={t('paper.paused')}><Body>{t(`paper.paused.${paused}` as Key)}</Body><Button id="paper-go-on" label={t('paper.goOn')} onPress={readOn} /></Card>}
-      {pages.length > 0 && <Button id="paper-next" label={busy ? t('common.working') : t('simple.use')} disabled={busy || done < pages.length} onPress={save} />}
+      {pages.length > 0 && <Button id="paper-next" label={t('paper.next')} disabled={busy || done < pages.length} onPress={() => setStep('keep')} />}
       {trouble && <Notice id="better-failed">{t('simple.betterFailed')}</Notice>}
       {mode !== 'off' && offer !== 'done' && pages.length > 0 && done === pages.length && pages.some((p) => p.raw && wouldHelp(p.raw, markMissing(fusePage(p.raw), p.raw.measures, p.raw.transform).lines.filter((l) => l.state !== 'read').length)) && (
         <Card id="better" tone="good" title={t('simple.better')}>
@@ -173,8 +295,6 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       })}
       <Strong>{t('paper.add')}</Strong>
       {others}
-      <Body>{t('simple.kept')}</Body>
-      {pages.length > 0 && <Button id="paper-keep" quiet label={t('simple.keepChoice')} disabled={busy || done < pages.length} onPress={() => setStep('keep')} />}
       {cancelButton}
     </Page>
   );
@@ -192,7 +312,6 @@ function Crop({ page, done }: { page: StagedPage; done: (t: PageTransform | null
   const w = Math.min(width - 60, 420), h = w * ratio, now = useRef({ corners, w, h }); now.current = { corners, w, h };
   const hands = useRef([0, 1, 2, 3].map((i) => {
     let from: [number, number] = [0, 0];
-    // Each corner stays in its own quarter, so the four can never cross.
     const side = (v: number, high: boolean) => (high ? Math.min(1, Math.max(0.55, v)) : Math.max(0, Math.min(0.45, v)));
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true, onPanResponderTerminationRequest: () => false,
@@ -216,9 +335,17 @@ function Crop({ page, done }: { page: StagedPage; done: (t: PageTransform | null
   );
 }
 
+/** Pro-grade document scanner camera UI: frosted top bar, framing corners, live status pill, circular shutter. */
 function Camera({ one, others, stop, done }: { one: boolean; others: React.ReactNode; stop: () => void; done: (picked: string[]) => void }) {
-  const { t } = useApp(), [may, setMay] = useState<'yes' | 'no' | 'never' | null>(null), [hint, setHint] = useState<CameraHint | null>(null), [torch, setTorch] = useState(false), [taken, setTaken] = useState<string[]>([]), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const { t } = useApp();
+  const [may, setMay] = useState<'yes' | 'no' | 'never' | null>(null);
+  const [hint, setHint] = useState<CameraHint | null>(null);
+  const [torch, setTorch] = useState(false);
+  const [taken, setTaken] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const camera = useRef<CameraRef>(null);
+
   useEffect(() => { native.cameraAllowed().then((a) => (a === 'no' ? native.askCamera() : a)).then(setMay, () => setMay('never')); }, []);
   if (may === null) return <Page title={t('paper.camera')}><Body>{t('common.working')}</Body></Page>;
   if (may !== 'yes') return (
@@ -229,31 +356,141 @@ function Camera({ one, others, stop, done }: { one: boolean; others: React.React
       <Button id="camera-stop" quiet label={t('common.cancel')} onPress={stop} />
     </Page>
   );
+
   const shoot = async () => {
     setBusy(true); setFailed(false);
-    try { const r = await camera.current?.take(); if (!r) return setFailed(true); if (one) return done([r.picked]); setTaken((x) => [...x, r.picked]); } catch { setFailed(true); } finally { setBusy(false); }
+    try {
+      const r = await camera.current?.take();
+      if (!r) return setFailed(true);
+      if (one) return done([r.picked]);
+      setTaken((x) => [...x, r.picked]);
+    } catch { setFailed(true); } finally { setBusy(false); }
   };
+  const dotColor = failed ? colour.coral : hint === 'ready' ? '#34D399' : colour.butter;
   return (
     <View style={s.camera}>
       <CameraPane ref={camera} torch={torch} style={s.pane} onHint={(e) => setHint(e.nativeEvent.hint)} />
-      <Text testID="camera-hint" accessibilityLiveRegion="polite" style={s.hint}>{failed ? t('paper.takeFailed') : hint ? t(`paper.hint.${hint}`) : t('common.working')}</Text>
-      <View style={s.buttons}>
-        <Button id="camera-take" label={busy ? t('common.working') : t('paper.take')} disabled={busy} onPress={() => { void shoot(); }} />
-        {taken.length > 0 && <Button id="camera-done" label={t('paper.done', { count: taken.length })} disabled={busy} onPress={() => done(taken)} />}
-        <Row>
-          <Button id="camera-torch" quiet label={t(torch ? 'paper.torchOff' : 'paper.torchOn')} onPress={() => setTorch(!torch)} />
-          <Button id="camera-stop" quiet label={t('common.cancel')} onPress={() => { for (const p of taken) void native.letGo(p); stop(); }} />
-        </Row>
+
+      {/* Framing guide corners */}
+      <View pointerEvents="none" style={s.frame}>
+        <View style={[s.corner, s.cTL]} />
+        <View style={[s.corner, s.cTR]} />
+        <View style={[s.corner, s.cBL]} />
+        <View style={[s.corner, s.cBR]} />
+      </View>
+
+      {/* Top frosted overlay bar */}
+      <View style={s.camTop}>
+        <Pressable testID="camera-stop" accessibilityRole="button" accessibilityLabel={t('common.cancel')} onPress={() => { for (const p of taken) void native.letGo(p); stop(); }} style={s.camCircle}>
+          <CloseIcon size={19} color="#FFFFFF" />
+        </Pressable>
+        {taken.length > 0 && (
+          <View style={s.countPill}><Text style={s.countText}>{`${taken.length} ${taken.length === 1 ? 'page' : 'pages'}`}</Text></View>
+        )}
+        <Pressable testID="camera-torch" accessibilityRole="button" accessibilityLabel={t(torch ? 'paper.torchOff' : 'paper.torchOn')} onPress={() => setTorch(!torch)} style={[s.camPill, torch && s.camPillOn]}>
+          <Text style={[s.camPillText, torch && { color: colour.butterInk }]}>{t(torch ? 'paper.torchOff' : 'paper.torchOn')}</Text>
+        </Pressable>
+      </View>
+
+      {/* Bottom shutter dock */}
+      <View style={s.camBottom}>
+        <View style={s.hintPill}>
+          <View style={[s.hintDot, { backgroundColor: dotColor }]} />
+          <Text testID="camera-hint" accessibilityLiveRegion="polite" style={s.hintText}>
+            {failed ? t('paper.takeFailed') : hint ? t(`paper.hint.${hint}`) : t('common.working')}
+          </Text>
+        </View>
+
+        <View style={s.shutterRow}>
+          <View style={s.shutterSide}>
+            <Pressable accessibilityRole="button" onPress={() => { for (const p of taken) void native.letGo(p); stop(); }}>
+              <Text style={s.camLink}>{t('common.cancel')}</Text>
+            </Pressable>
+          </View>
+
+          <Pressable
+            testID="camera-take"
+            accessibilityRole="button"
+            accessibilityLabel={t('paper.take')}
+            disabled={busy}
+            onPress={() => { void shoot(); }}
+            style={({ pressed }) => [s.shutterOuter, (pressed || busy) && s.dim]}
+          >
+            <View style={[s.shutterInner, busy && { backgroundColor: colour.butter }]} />
+          </Pressable>
+
+          <View style={[s.shutterSide, { alignItems: 'flex-end' }]}>
+            {taken.length > 0 && (
+              <Pressable testID="camera-done" accessibilityRole="button" disabled={busy} onPress={() => done(taken)} style={s.donePill}>
+                <Text style={s.donePillText}>{`Done (${taken.length})`}</Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  crop: { flex: 1, padding: 24, gap: 14, alignItems: 'center', justifyContent: 'center' },
+  fill: { flex: 1 },
+  goalScreen: { flex: 1, backgroundColor: colour.page },
+  goalHeader: { backgroundColor: colour.teal, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 8, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, ...shadow.deck },
+  backCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  goalEyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, color: '#CBECE4' },
+  goalTitle: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6, color: '#FFFFFF' },
+  goalSub: { fontSize: 14, lineHeight: 20, color: '#D3EFE8' },
+  goalBody: { paddingHorizontal: 18, paddingTop: 20, gap: 12 },
+  goalCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colour.card, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colour.line, padding: 16, ...shadow.card },
+  goalCardOn: { borderColor: colour.teal, backgroundColor: '#F5FBF8' },
+  goalCardDisabled: { backgroundColor: colour.subtle, opacity: 0.72 },
+  goalIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  goalCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  goalCardTitle: { fontSize: 17, fontWeight: '800', color: colour.text },
+  goalCardDesc: { fontSize: 13.5, lineHeight: 19, color: colour.soft },
+  checkRing: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colour.line, alignItems: 'center', justifyContent: 'center' },
+  checkRingOn: { backgroundColor: colour.teal, borderColor: colour.teal },
+  checkRingOnCoral: { backgroundColor: colour.coral, borderColor: colour.coral },
+  soonPill: { backgroundColor: colour.track, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3 },
+  soonText: { fontSize: 11, fontWeight: '700', color: colour.muted },
+  privateChip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colour.good, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11, marginTop: 4 },
+  privateChipText: { flex: 1, fontSize: 13, lineHeight: 18, fontWeight: '600', color: colour.goodText },
+  goalFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 12, backgroundColor: colour.card, borderTopWidth: 1, borderTopColor: colour.line, ...shadow.bar },
+  cancelBtn: { paddingVertical: 10, paddingHorizontal: 10 },
+  cancelText: { fontSize: 14.5, fontWeight: '700', color: colour.soft },
+  nextBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colour.coral, paddingHorizontal: 22, paddingVertical: 13, borderRadius: radius.pill, ...shadow.fab },
+  nextDisabled: { opacity: 0.4, elevation: 0 },
+  nextText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+  dim: { opacity: 0.84, transform: [{ scale: 0.97 }] },
+
+  crop: { flex: 1, padding: 24, gap: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colour.page },
   hand: { position: 'absolute', width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 26, height: 26, borderRadius: 13, borderWidth: 4, borderColor: colour.action, backgroundColor: 'rgba(255,255,255,0.7)' },
-  camera: { flex: 1, backgroundColor: '#000' }, pane: { flex: 1 },
-  hint: { color: '#fff', textAlign: 'center', fontSize: 17, lineHeight: 26, padding: 10 },
-  buttons: { padding: 16, gap: 10, backgroundColor: colour.page },
+  dot: { width: 26, height: 26, borderRadius: 13, borderWidth: 4, borderColor: colour.teal, backgroundColor: 'rgba(255,255,255,0.85)' },
+
+  camera: { flex: 1, backgroundColor: '#000' },
+  pane: { flex: 1 },
+  frame: { position: 'absolute', top: 96, left: 28, right: 28, bottom: 206 },
+  corner: { position: 'absolute', width: 28, height: 28, borderColor: 'rgba(255,255,255,0.85)' },
+  cTL: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: 8 },
+  cTR: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: 8 },
+  cBL: { bottom: 0, left: 0, borderBottomWidth: 3, borderLeftWidth: 3, borderBottomLeftRadius: 8 },
+  cBR: { bottom: 0, right: 0, borderBottomWidth: 3, borderRightWidth: 3, borderBottomRightRadius: 8 },
+  camTop: { position: 'absolute', top: 18, left: 18, right: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  camCircle: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.48)', alignItems: 'center', justifyContent: 'center' },
+  countPill: { backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill },
+  countText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  camPill: { backgroundColor: 'rgba(0,0,0,0.48)', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill },
+  camPillOn: { backgroundColor: colour.butter },
+  camPillText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  camBottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 22, paddingTop: 14, paddingBottom: 28, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', gap: 18 },
+  hintPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.pill },
+  hintDot: { width: 8, height: 8, borderRadius: 4 },
+  hintText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' },
+  shutterRow: { flexDirection: 'row', alignItems: 'center', width: '100%' },
+  shutterSide: { flex: 1 },
+  camLink: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  shutterOuter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFFFFF' },
+  donePill: { backgroundColor: colour.coral, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.pill },
+  donePillText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
 });

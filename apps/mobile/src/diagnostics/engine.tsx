@@ -18,23 +18,34 @@ const SCRIPT_BUILD = process.env.EXPO_PUBLIC_BUILD_ID ?? 'dev';
 function Rows({ rows, id, decide }: { rows: Row[]; id: string; decide?: (d: LinkDecision) => void }) {
   return (
     <View testID={id} style={s.rows}>
-      {rows.map((r, i) => (
-        <View key={i} style={s.item}>
-          <Text style={s.passage}>{r.before}<Text style={s.words}>{r.text}</Text>{r.after}</Text>
-          <Text style={s.state}>{r.state}</Text>
-          {r.claim && <Text style={s.claim}>{r.claim}</Text>}
-          <Text style={s.reason}>{r.reason}</Text>
-          {decide && r.suggestion && (
-            <View style={s.ask}>
-              <Text testID={`${id}-ask-${i}`} style={s.claim}>{`Is it this figure? ${r.suggestion.words}`}</Text>
-              <View style={s.wrap}>
-                <Button id={`${id}-yes-${i}`} label="Yes" onPress={() => decide(r.suggestion!.yes)} />
-                <Button id={`${id}-no-${i}`} quiet label="No" onPress={() => decide(r.suggestion!.no)} />
-              </View>
+      {rows.map((r, i) => {
+        const good = r.state === 'Matched' || r.state === 'Confirmed by you' || r.state === 'Kept';
+        return (
+          <View key={i} style={s.item}>
+            {/* Exact document line clearly separated at top */}
+            <View style={s.docQuote}>
+              <Text style={s.passage}>{r.before}<Text style={s.words}>{r.text}</Text>{r.after}</Text>
             </View>
-          )}
-        </View>
-      ))}
+            {/* Plain-English explanation below */}
+            <View style={s.metaBlock}>
+              <View style={[s.badge, good ? s.badgeGood : s.badgeWarn]}>
+                <Text style={[s.state, good ? s.stateGood : s.stateWarn]}>{r.state}</Text>
+              </View>
+              {r.claim && <Text style={s.claim}>{r.claim}</Text>}
+              {r.reason ? <Text style={s.reason}>{r.reason}</Text> : null}
+            </View>
+            {decide && r.suggestion && (
+              <View style={s.ask}>
+                <Text testID={`${id}-ask-${i}`} style={s.claim}>{`Is it this figure? ${r.suggestion.words}`}</Text>
+                <View style={s.wrap}>
+                  <Button id={`${id}-yes-${i}`} label="Yes" onPress={() => decide(r.suggestion!.yes)} />
+                  <Button id={`${id}-no-${i}`} quiet label="No" onPress={() => decide(r.suggestion!.no)} />
+                </View>
+              </View>
+            )}
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -83,10 +94,10 @@ function OnsCard() {
   const view = useMemo(() => onsView(sources, demo.text), []);
   return (
     <Card title="ONS correction">
-      <Body>{corrected ? 'After the correction of 21 November 2024. The supervisor figure moved from 62% to 65%.' : 'These links were made from plain text, with only what was known before the correction.'}</Body>
+      <Body>{corrected ? 'After the correction of 21 November 2024. The supervisor figure moved from 62% to 65%.' : 'Checked against what was known before the correction. Each card shows the exact line from the document first, then what it means.'}</Body>
       {corrected && <Text testID="ons-summary" style={s.label}>{view.summary}</Text>}
       <Rows id="ons-rows" rows={corrected ? view.effects : view.links} />
-      <Button id="ons-apply" label={corrected ? 'Show the links again' : 'Apply correction'} onPress={() => setCorrected(!corrected)} />
+      <Button id="ons-apply" label={corrected ? 'Show before correction' : 'Apply correction'} onPress={() => setCorrected(!corrected)} />
     </Card>
   );
 }
@@ -149,12 +160,19 @@ const s = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   result: { backgroundColor: colour.good, borderRadius: 12, padding: 14, gap: 4 },
   big: { fontSize: 30, fontWeight: '700', color: colour.text },
-  rows: { gap: 12 },
+  rows: { gap: 16 },
   ask: { backgroundColor: colour.page, borderRadius: 12, padding: 12, gap: 8, marginTop: 4 },
-  item: { borderLeftWidth: 3, borderLeftColor: colour.line, paddingLeft: 12, gap: 3 },
-  passage: { fontSize: 16, lineHeight: 23, color: colour.soft },
-  words: { fontWeight: '700', color: colour.text, backgroundColor: colour.attention },
-  state: { fontSize: 16, fontWeight: '700', color: colour.action },
-  claim: { fontSize: 15, lineHeight: 21, color: colour.text },
-  reason: { fontSize: 15, lineHeight: 21, color: colour.soft },
+  item: { backgroundColor: colour.subtle, borderRadius: 14, padding: 12, gap: 10 },
+  docQuote: { backgroundColor: colour.card, borderLeftWidth: 3, borderLeftColor: colour.teal, borderTopRightRadius: 8, borderBottomRightRadius: 8, paddingVertical: 9, paddingHorizontal: 11 },
+  metaBlock: { gap: 5, paddingHorizontal: 2 },
+  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  badgeGood: { backgroundColor: colour.good },
+  badgeWarn: { backgroundColor: colour.attention },
+  passage: { fontSize: 15, lineHeight: 22, color: colour.text },
+  words: { fontWeight: '800', color: colour.text, backgroundColor: colour.attention },
+  state: { fontSize: 12, fontWeight: '800' },
+  stateGood: { color: colour.goodText },
+  stateWarn: { color: colour.attentionText },
+  claim: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: colour.text },
+  reason: { fontSize: 13.5, lineHeight: 19, color: colour.soft },
 });

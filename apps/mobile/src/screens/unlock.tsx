@@ -1,28 +1,41 @@
 /** Unlocking, the recovery code, and what to say when the vault cannot be opened. */
-import { useEffect, useRef, useState } from 'react';
 import { Phase11Card } from '#selftest';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import native, { type KeyFailure } from '../../modules/vault/src';
 import type { Key } from '../i18n';
+import { BrandMark, LockIcon } from '../icons';
 import { deleteAll, session, useApp, useSession, useWork } from '../session';
 import type { Broken } from '../session-core';
-import { colour } from '../theme';
+import { colour, radius, shadow } from '../theme';
 import { Body, Button, Card, Field, Notice, Page, Row, Strong } from '../ui';
 
 /** Typed without suggestions, and never kept anywhere else. */
-const CodeField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => { const { t } = useApp(); return <Field id="code-field" label={t('lock.codeLabel')} value={value} onChangeText={onChange} autoCapitalize="characters" keyboardType="visible-password" maxLength={60} />; };
+const CodeField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
+  const { t } = useApp();
+  return <Field id="code-field" label={t('lock.codeLabel')} value={value} onChangeText={onChange} autoCapitalize="characters" keyboardType="visible-password" maxLength={60} />;
+};
 
 export function LockedScreen({ problem }: { problem: KeyFailure | null }) {
-  const { t, covered } = useApp(), [code, setCode] = useState(''), [byCode, setByCode] = useState(false), [busy, setBusy] = useState(false), asked = useRef(false);
-  // Asks once by itself. After a cancel it waits for the button.
+  const { t, covered } = useApp();
+  const [code, setCode] = useState(''), [byCode, setByCode] = useState(false), [busy, setBusy] = useState(false), asked = useRef(false);
   useEffect(() => { if (!covered && !asked.current && problem === null) { asked.current = true; void session.unlock(); } }, [covered, problem]);
   const typing = byCode || problem === 'key-destroyed' || problem === 'wrong-code';
   useEffect(() => { native.secureScreen(typing); return () => native.secureScreen(false); }, [typing]);
   const words: Partial<Record<KeyFailure, Key>> = { cancelled: 'lock.cancelled', 'key-destroyed': 'lock.lostKey', unavailable: 'lock.unavailable', 'wrong-code': 'lock.wrongCode', 'invalid-state': 'broken.damaged' };
   return (
-    <Page title={t('lock.title')}>
+    <Page title="">
+      <View style={s.lockHero}>
+        <View style={s.lockBadge}><BrandMark size={76} /></View>
+        <Text style={s.lockTitle}>{t('lock.title')}</Text>
+        <Text style={s.lockSub}>{t('lock.text')}</Text>
+      </View>
       {problem && <Notice id="lock-problem">{t(words[problem]!)}</Notice>}
-      {problem !== 'key-destroyed' && <Card><Body>{t('lock.text')}</Body><Button id="unlock" label={t('lock.open')} onPress={() => { void session.unlock(); }} /></Card>}
+      {problem !== 'key-destroyed' && (
+        <Card>
+          <Button id="unlock" label={t('lock.open')} icon={<LockIcon size={17} color="#FFFFFF" />} onPress={() => { void session.unlock(); }} />
+        </Card>
+      )}
       {typing
         ? <Card title={t('lock.useCode')}><CodeField value={code} onChange={setCode} /><Button id="open-with-code" label={t('lock.openWithCode')} disabled={!code.trim() || busy} onPress={() => { setBusy(true); void session.recover(code).finally(() => setBusy(false)); }} /></Card>
         : <Button id="use-code" quiet label={t('lock.useCode')} onPress={() => setByCode(true)} />}
@@ -38,7 +51,6 @@ export function BrokenScreen({ why }: { why: Broken }) {
       {message && <Notice>{t(message)}</Notice>}
       <Button id="retry" label={t('broken.retry')} disabled={busy} onPress={() => work(() => session.start())} />
       <Phase11Card />
-      {/* Never offered where updating the app would help instead. */}
       {why !== 'newer' && why !== 'cipher' && (sure
         ? <Card tone="errorCard"><Strong>{t('set.deleteAllAsk')}</Strong><Row><Button id="restart-yes" danger label={t('set.deleteAllYes')} disabled={busy} onPress={() => work(deleteAll)} /><Button id="restart-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
         : <Button id="restart" quiet label={t('broken.restart')} onPress={() => setSure(true)} />)}
@@ -46,9 +58,10 @@ export function BrokenScreen({ why }: { why: Broken }) {
   );
 }
 
-/** Shows a new code, takes it back in full, and only then says that the lock is on. */
 export function CodeSetup({ mode, done, leave }: { mode: 'lock' | 'new-code'; done: () => void; leave: () => void }) {
-  const { t } = useApp(), [code, setCode] = useState<string | null>(null), [typing, setTyping] = useState(false), [typed, setTyped] = useState(''), [problem, setProblem] = useState<Key | null>(null), [busy, setBusy] = useState(false), [finished, setFinished] = useState(false);
+  const { t } = useApp();
+  const [code, setCode] = useState<string | null>(null), [typing, setTyping] = useState(false), [typed, setTyped] = useState('');
+  const [problem, setProblem] = useState<Key | null>(null), [busy, setBusy] = useState(false), [finished, setFinished] = useState(false);
   const not: Key = mode === 'lock' ? 'code.notDone' : 'code.newNotDone';
   useEffect(() => {
     let here = true;
@@ -78,7 +91,13 @@ export function CodeSetup({ mode, done, leave }: { mode: 'lock' | 'new-code'; do
         </Card>
       ) : (
         <>
-          <Card><Strong>{t('code.write')}</Strong><View style={s.code}>{code.split('-').map((g, i) => <Text key={i} style={s.group}>{g}</Text>)}</View><Body>{t('code.noScreens')}</Body></Card>
+          <Card>
+            <Strong>{t('code.write')}</Strong>
+            <View style={s.code}>
+              {code.split('-').map((g, i) => <View key={i} style={s.groupPill}><Text style={s.group}>{g}</Text></View>)}
+            </View>
+            <Body>{t('code.noScreens')}</Body>
+          </Card>
           <Card tone="attention"><Body>{t('code.why')}</Body><Strong>{t('code.notBackup')}</Strong></Card>
           <Button id="code-written" label={t('code.written')} onPress={() => setTyping(true)} />
         </>
@@ -88,7 +107,6 @@ export function CodeSetup({ mode, done, leave }: { mode: 'lock' | 'new-code'; do
   );
 }
 
-/** Asked once, before the first private text. "Not now" is a full answer. */
 export function LockOffer({ done }: { done: () => void }) {
   const { t } = useApp(), { status } = useSession(), [setup, setSetup] = useState(false);
   if (setup) return <CodeSetup mode="lock" done={done} leave={() => setSetup(false)} />;
@@ -102,7 +120,6 @@ export function LockOffer({ done }: { done: () => void }) {
   );
 }
 
-/** After a recovery the old way in is gone, so the user decides at once how the vault is protected from now on. */
 export function ProtectAgain() {
   const { t } = useApp(), { status } = useSession(), { busy, message, say, work } = useWork(), [setup, setSetup] = useState(false);
   if (setup) return <CodeSetup mode="lock" done={() => undefined} leave={() => setSetup(false)} />;
@@ -117,6 +134,11 @@ export function ProtectAgain() {
 }
 
 const s = StyleSheet.create({
-  code: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, paddingVertical: 8 },
-  group: { fontSize: 24, lineHeight: 36, fontWeight: '700', fontFamily: 'monospace', letterSpacing: 2, color: colour.text },
+  lockHero: { alignItems: 'center', paddingTop: 28, paddingBottom: 14, gap: 10 },
+  lockBadge: { width: 82, height: 82, borderRadius: 24, backgroundColor: colour.peach, alignItems: 'center', justifyContent: 'center', marginBottom: 6, ...shadow.card },
+  lockTitle: { fontSize: 28, fontWeight: '800', letterSpacing: -0.6, color: colour.text, textAlign: 'center' },
+  lockSub: { fontSize: 15, lineHeight: 22, color: colour.soft, textAlign: 'center', maxWidth: 290 },
+  code: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingVertical: 8 },
+  groupPill: { backgroundColor: colour.subtle, borderWidth: 1, borderColor: colour.line, borderRadius: radius.xs, paddingHorizontal: 12, paddingVertical: 8 },
+  group: { fontSize: 20, lineHeight: 28, fontWeight: '800', fontFamily: 'monospace', letterSpacing: 2, color: colour.text },
 });
