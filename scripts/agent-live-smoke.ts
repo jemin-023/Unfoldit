@@ -4,7 +4,7 @@ import contract from '../packages/core/src/agent/contract.json' with { type: 'js
 import { parseDate, pastedPaper, runPaperAgent } from '../packages/core/src/index.ts';
 import { connectAgent } from '../apps/mobile/src/agent/gateway.ts';
 import type { AgentTransport } from '../packages/core/src/index.ts';
-import { scoreEvidence } from '../packages/evaluation/src/agent-evidence.ts';
+import { scoreEvidence } from './agent-evidence.ts';
 
 const target = process.argv[2];
 const offline = target === '--offline';

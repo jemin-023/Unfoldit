@@ -1,4 +1,4 @@
-import type { RunResult } from '../../core/src/agent/types.ts';
+import type { RunResult } from '../packages/core/src/agent/types.ts';
 
 export type EvidenceExpectation =
   | { kind: 'answer'; value: string; lines: readonly string[] }

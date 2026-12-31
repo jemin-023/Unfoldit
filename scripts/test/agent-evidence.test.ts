@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { scoreEvidence, type EvidenceExpectation, type EvidenceRun } from '../src/agent-evidence.ts';
+import { scoreEvidence, type EvidenceExpectation, type EvidenceRun } from '../agent-evidence.ts';
 
 const expected: EvidenceExpectation = { kind: 'answer', value: '18 months', lines: ['p1.2'] };
 const done = (text: string, proof: string[]): EvidenceRun => ({ status: 'done', answer: [{ text, proof, sign: 'paper' }] });
