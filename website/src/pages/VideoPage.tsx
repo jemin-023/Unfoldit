@@ -7,6 +7,7 @@ const VIDEO_CHAPTERS = CHAPTERS.filter(name => name !== 'Track changes & AI').ma
   name, start: APP_WALKTHROUGH.findIndex(s => s.chapter === name) * STEP_SECONDS,
 }));
 const film = assetUrl('tour/unfoldit.mp4');
+const demo = assetUrl('unfoldit-demo.mp4');
 
 export function VideoPage() {
   const video = useRef<HTMLVideoElement>(null);
@@ -22,11 +23,11 @@ export function VideoPage() {
             <span className="hero-stroke">on Android.</span>
           </h1>
           <p data-hero-enter className="vp-hero-sub">
-            Watch the UnfoldIt demo video below, or open it directly on Google Drive. A chaptered silent walkthrough is also available underneath.
+            Watch the 5-minute UnfoldIt demo below. A longer silent walkthrough of every screen is underneath.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center', marginTop: '1.25rem' }}>
             <a className="btn-ink" href={PROJECT_LINKS.videoDrive} target="_blank" rel="noreferrer">
-              <span>Open demo video ↗</span>
+              <span>Open on Google Drive ↗</span>
             </a>
             <a className="hero-text-link" href={film} download>Download silent walkthrough ↓</a>
           </div>
@@ -35,12 +36,8 @@ export function VideoPage() {
       <section data-header-tone="dark" className="vp-stage-section grain-layer">
         <div className="wrap">
           <div className="vp-embed-frame">
-            <iframe
-              src={PROJECT_LINKS.videoDriveEmbed}
-              title="UnfoldIt Demo Video"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-            />
+            <video controls playsInline preload="metadata" poster={assetUrl('unfoldit-demo.jpg')}
+              src={demo} aria-label="UnfoldIt demo video with on-screen subtitles" />
           </div>
 
           <div style={{ marginTop: '4rem' }}>

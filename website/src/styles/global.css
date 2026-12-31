@@ -6033,7 +6033,7 @@ em.editorial {
   background: #141412;
 }
 
-.vp-embed-frame iframe {
+.vp-embed-frame video {
   position: absolute;
   inset: 0;
   width: 100%;
