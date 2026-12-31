@@ -152,6 +152,24 @@ uv run pytest
 
 </details>
 
+## Who built what
+
+We split the work by phase. This is taken from the commit history, where each part can be checked.
+
+| Tarun Ahuja | Jemin Morabiya |
+|---|---|
+| **Research and specification:** the first research reports, the app specification and the development plan | **Research:** the agent research, and the live test of ChatGPT, Gemini and Claude |
+| **Foundation (phases 0 to 3):** project setup, the refund rules, matching a draft to its sources, the encrypted vault, the first screens in English and Hindi, repairing a corrected figure, and questions to the office | **Reading papers (phase 5):** camera, PDF and shared files, on-device text recognition, page layout, and the paper screen |
+| **Listening (phase 4):** read-aloud, voice recordings and voice checks | **Public updates (phases 7 and 8):** checking official pages, signed updates, two-person review, watches and alerts |
+| **Comparing (phase 6):** Word files, added sources, two papers side by side, and invoice sums | **Plans and backup (phases 9 and 10):** plans, reminders, sending through the user's own apps, and encrypted backup |
+| **Education checks (phase 11):** the Delhi University and UGC case, and the replay of the UK correction | **Questions, public status and evaluation (phases 12 and 14):** directed by Jemin, committed by Claude |
+| **AI reading (phase 15):** the first gateway, the consent screen, and the tests on unseen papers | **AI reading (phase 15):** the agents, web search and cost work (directed by Jemin, committed by Claude), then the live phone run, voice, better page reading and the hosted gateway |
+| **Design and website:** the app redesign, the guided tour, the website and the demo video | **Track changes and slides:** following a public web page, and the final slides (made with Claude) |
+
+**AI tools we used.** Claude helped with research, planning, code, tests, reviews, design and the slides, and is named as co-author on most commits. Gemini helped with some of the code for reading papers. GPT, Gemini and Claude wrote or marked test drafts.
+
+**Inside the app.** Sarvam AI, DeepSeek through Sarvam, and Tavily for web search. The main third-party parts are Expo, React Native, Google ML Kit, SQLCipher and FastAPI.
+
 ---
 
 **Team Kernal Panic** · Tarun Ahuja and Jemin Morabiya<br>
