@@ -577,7 +577,7 @@ The app, the scorer and the tests all use `readPaper` and `driveRun`. A `TraceRo
 - [ ] Build it. `next` and `acceptResult` keep all their old tests. Commit.
 
 ### Task 5: The gateway
-The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The hosted counter store, demo budget reservation and live provider validation remain open.
+The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The live PC gateway passed the three-document synthetic check recorded below. The hosted counter store and demo budget reservation remain open.
 
 From `services/api`, the local command is `uv run --env-file .env python serve.py --agent`. The gateway reads `AGENT_ON`, `AGENT_PRIVATE`, the signing key and the provider key from its process settings. Keep private documents disabled while the provider review is open. For a synthetic-only USB test, the Android self-test build can use `UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768` with `adb reverse tcp:8768 tcp:8768`.
 
@@ -642,6 +642,8 @@ Every answer ends with "Read by AI. Check it before you act." Used up, offline, 
 - [ ] Build it. Types, `pnpm test`, bundle check. Commit.
 
 ### Task 9: Is it better than the rules?
+The smoke scorer now distinguishes a checked answer from a wrong value, wrong source line, unanswered question and failed run. It requires the expected value and evidence to appear on the same answer part. This scorer is used by the three-case synthetic gateway probe. The larger development and unseen comparisons remain open.
+
 **Files:** create `packages/fixtures/agents/dev/*.json`, `packages/fixtures/agents/README.md`, `scripts/score-agent.ts`, `packages/core/test/agent-score.test.ts`, `packages/fixtures/agents/recorded/*.json`, `packages/fixtures/agents/rules-results.json` (what the old rules answer, kept so that the comparison survives Task 13).
 
 **Papers.** 20 for development, in the repository, and 20 unseen, which stay outside it. All are made up or public, never a private one. They are printed, photographed with the test phone and read by its OCR, or typed as lines where there is no time, and each says which. Kinds for development: grocery receipt, restaurant bill, electricity bill, school notice, bank letter. The unseen 20 have **at least 12 of other kinds** (for example rent receipt, warranty card, traffic fine, train ticket, pharmacy bill, gym contract, society notice), 6 in Hindi, 4 with a wrong sum, 4 badly lit. Somebody who did not write the prompts makes them, and writes the right answers down before the first run.
@@ -768,7 +770,17 @@ The 105B utility-bill response hit the 4,096-token limit. DeepSeek passed the to
 
 The real gateway and mobile client ran from the PC against the live models with the same synthetic receipt, warranty and Hindi notice. The combined runs were inconsistent. The receipt returned **₹140.00** in one run, the Hindi notice returned **₹500.00** in another, and the warranty returned **18 months** in focused runs. The initial failures exposed missing tool-result roles, invalid answer templates and a source fact discarded because its ID was `coverage`. The gateway now sends structured tool-result messages. The checker normalizes unique Reader IDs, keeps their source references and can return one directly relevant checked value. The final focused warranty run verified **18 months** against one source line in **2.673 seconds** and booked **7 paise**.
 
-The combined capability and gateway probes booked **₹4.822787** against the **₹5** approval. The remaining balance did not cover the measured **22 paise** opening reservation for a fresh warranty run, so a new combined live run after the final fix is pending. `scripts/probe-agent.py --live --gateway --budget-paise N` runs the three fixed synthetic cases through the real gateway on the PC. `--document warranty` selects the focused sample. Use a cap covered by the owner's approval.
+The first capability and gateway probes booked **₹4.822787** against the **₹5** approval. A separately approved final run on commit `5731dd4` passed all three documents together.
+
+| Synthetic document | Checked answer | Source lines returned | Time | Booked budget |
+|---|---:|---:|---:|---:|
+| Receipt | ₹140.00 printed total | 1 | 6.588 s | 9 paise |
+| Warranty | 18 months | 1 | 2.045 s | 7 paise |
+| Hindi hostel notice | ₹500.00 fee | 1 | 2.022 s | 8 paise |
+
+The combined check used **₹0.24** of its separate **₹2** approval. It exercised the direct checked-fact path. The receipt question concerned the printed total. The Android stand-in check separately exercised the ₹120 calculation. The live report checked the value and the presence of a citation. Future runs also check the precise source line.
+
+`scripts/probe-agent.py --live --gateway --budget-paise N` runs the three fixed synthetic cases through the real gateway on the PC. `--document warranty` selects the focused sample. Use a cap covered by the owner's approval. `node scripts/agent-live-smoke.ts --offline` runs the three checked fixtures in memory and scores their exact source lines without network access.
 
 An isolated build named `phase15-phone-check` opened a fresh vault on Android 16. The installed Phase 11 self-test app still showed its vault error. The first photo of the synthetic receipt included surrounding screen text and produced 11 readable lines, 11 uncertain lines, and five gaps. The receipt evidence included 80.00 and 140.00 and read 40.00 as 4.00.
 
