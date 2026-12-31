@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
-from app.agent.model import CONTRACT
+from app.agent.model import CONTRACT, DEFAULT_HINDI_MODEL, DEFAULT_MODEL
 from app.agent.purse import Purse
 from app.agent_main import create_app
 
@@ -58,6 +58,38 @@ def test_gateway_reads_and_checks_documents_without_saving_the_request(tmp_path)
     }, headers=auth)
     assert checked.json()["values"] == [0.9]
     assert b"Courtyard Cafe" not in (tmp_path / "purse.db").read_bytes()
+
+
+def test_gateway_uses_the_probed_model_for_each_role_and_answer_language(tmp_path, monkeypatch):
+    monkeypatch.delenv("AGENT_MODEL", raising=False)
+    monkeypatch.delenv("AGENT_HINDI_MODEL", raising=False)
+    client, model = setup(tmp_path)
+    headers, run = run_token(client)
+    request = {**CONTRACT["examples"]["conductor"]["request"], "run": run, "private": True}
+    assert client.post("/v1/agent/turn", json=request, headers=headers).status_code == 200
+    request["view"] = {**request["view"], "language": "hi"}
+    assert client.post("/v1/agent/turn", json=request, headers=headers).status_code == 200
+    reader = {**CONTRACT["examples"]["reader"]["request"], "run": run, "private": True}
+    assert client.post("/v1/agent/turn", json=reader, headers=headers).status_code == 200
+    assert [(wire["model"], wire["reasoning_effort"]) for _, wire in model.calls] == [
+        (DEFAULT_MODEL, "none"), (DEFAULT_HINDI_MODEL, None), (DEFAULT_MODEL, "none"),
+    ]
+
+
+def test_tool_outputs_are_replayed_in_their_native_roles(tmp_path):
+    client, model = setup(tmp_path)
+    headers, run = run_token(client)
+    call = {"id": "test-call", "tool": "find_lines", "input": {"words": ["coverage"]}}
+    result = {"id": "test-call", "ok": True, "output": [{"alias": "p1.2", "text": "Coverage: 18 months"}]}
+    request = {**CONTRACT["examples"]["conductor"]["request"], "run": run,
+               "history": [{"call": call, "result": result}]}
+    assert client.post("/v1/agent/turn", json=request, headers=headers).status_code == 200
+    _, wire = model.calls[0]
+    assert [part["role"] for part in wire["messages"]] == ["system", "user", "assistant", "tool"]
+    assert wire["messages"][2]["tool_calls"][0]["id"] == wire["messages"][3]["tool_call_id"] == "test-call"
+    assert "Coverage: 18 months" in wire["messages"][3]["content"]
+    result["id"] = "unrelated"
+    assert client.post("/v1/agent/turn", json=request, headers=headers).status_code == 400
 
 
 def test_gateway_refuses_unauthorized_private_wrong_version_and_large_requests(tmp_path):

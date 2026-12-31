@@ -15,7 +15,10 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
-from .agent.model import CONTRACT, ModelError, SarvamModel, decision_request, fits, parse_reply, turn_request
+from .agent.model import (
+    CONTRACT, DEFAULT_HINDI_MODEL, DEFAULT_MODEL, ModelError, SarvamModel,
+    decision_request, fits, parse_reply, turn_request, valid_history,
+)
 from .agent.purse import Purse
 
 MAX_BODY = 256 * 1024
@@ -84,8 +87,9 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
     if purse is None:
         path = Path(os.environ.get("AGENT_DB", "agent-spend.db"))
         purse = Purse(path)
-    model_name = os.environ.get("AGENT_MODEL", "sarvam-105b")
-    online = enabled and len(key) >= 32 and model is not None and model_name in MODELS
+    model_name = os.environ.get("AGENT_MODEL", DEFAULT_MODEL)
+    hindi_model = os.environ.get("AGENT_HINDI_MODEL", DEFAULT_HINDI_MODEL)
+    online = enabled and len(key) >= 32 and model is not None and {model_name, hindi_model} <= MODELS
 
     def phone_of(request):
         token = request.headers.get("authorization", "").removeprefix("Bearer ")
@@ -167,12 +171,10 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         role = view.get("role") if isinstance(view, dict) else None
         if role not in ("reader", "conductor") or not fits(view, CONTRACT["views"][role]):
             return error(400, "shape")
-        if type(history) is not list or len(history) > 10 or not all(
-            type(turn) is dict and set(turn) == {"call", "result"}
-            and type(turn["call"]) is dict and type(turn["result"]) is dict for turn in history
-        ):
+        if not valid_history(history, reader=role == "reader"):
             return error(400, "shape")
-        return await run_in_threadpool(call, *authorized, turn_request(view, history, model_name), reader=role == "reader")
+        selected_model = hindi_model if role == "conductor" and view["language"] == "hi" else model_name
+        return await run_in_threadpool(call, *authorized, turn_request(view, history, selected_model), reader=role == "reader")
 
     @app.post("/v1/agent/decide")
     async def decide(request: Request):

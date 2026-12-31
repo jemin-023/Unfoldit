@@ -183,21 +183,42 @@ export function checkRecord(proposal: unknown, paper: AgentPaper, today: CivilDa
   const title = proposed.title === null ? null : check(proposed.title);
   const issuer = proposed.issuer === null ? null : check(proposed.issuer);
 
-  const used = new Set<string>();
+  const counts = new Map<string, number>();
+  for (const { id } of [...proposed.fields, ...proposed.tables]) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const ids = new Map<string, string>();
+  const fieldIds = new Set(proposed.fields.map(({ id }) => id).filter((id) => /^f[1-9]\d*$/.test(id)));
+  const tableIds = new Set(proposed.tables.map(({ id }) => id).filter((id) => /^t[1-9]\d*$/.test(id)));
+  let fieldNumber = 1, tableNumber = 1;
+  const unique = (id: string) => counts.get(id) === 1 && /^[\p{L}\p{M}\p{N}_-]{1,64}$/u.test(id);
+  const remap = (id: string) => ids.get(id) ?? '';
+
   const fields = proposed.fields.flatMap((field) => {
-    if (!/^f[1-9]\d*$/.test(field.id) || used.has(field.id)) { invented += 1; return []; }
-    used.add(field.id);
-    const proof = addFact(field.id, field.label, field.kind, field);
-    return proof ? [{ ...field, ...proof }] : [];
+    if (!unique(field.id)) { invented += 1; return []; }
+    let id = field.id;
+    if (!fieldIds.has(id)) {
+      do { id = `f${fieldNumber++}`; } while (fieldIds.has(id));
+      fieldIds.add(id);
+    }
+    const proof = addFact(id, field.label, field.kind, field);
+    if (!proof) return [];
+    ids.set(field.id, id);
+    return [{ ...field, ...proof, id }];
   });
   const tables = proposed.tables.flatMap((table) => {
-    if (!/^t[1-9]\d*$/.test(table.id) || used.has(table.id) || table.columns.length === 0
+    if (!unique(table.id) || table.columns.length === 0
         || table.rows.some(({ cells }) => cells.length !== table.columns.length)) { invented += 1; return []; }
-    used.add(table.id);
+    let tableId = table.id;
+    if (!tableIds.has(tableId)) {
+      do { tableId = `t${tableNumber++}`; } while (tableIds.has(tableId));
+      tableIds.add(tableId);
+    }
+    for (const index of table.columns.keys()) ids.set(`${table.id}.c${index + 1}`, `${tableId}.c${index + 1}`);
     const rows = table.rows.map(({ cells }, row) => ({
       cells: cells.map((cell, index) => {
         const column = table.columns[index]!;
-        const id = `${table.id}.r${row + 1}.c${index + 1}`;
+        const suffix = `.r${row + 1}.c${index + 1}`;
+        const id = tableId + suffix;
+        ids.set(table.id + suffix, id);
         const proof = addFact(id, column.name, column.kind, cell);
         if (proof) return proof;
         facts.push({ id, label: column.name, kind: column.kind, value: null, raw: '', at: [],
@@ -205,7 +226,7 @@ export function checkRecord(proposal: unknown, paper: AgentPaper, today: CivilDa
         return emptyCell();
       }),
     }));
-    return [{ ...table, rows }];
+    return [{ ...table, id: tableId, rows }];
   });
 
   const record: PaperRecord = {
@@ -215,6 +236,9 @@ export function checkRecord(proposal: unknown, paper: AgentPaper, today: CivilDa
     duties: proposed.duties.filter(({ at }) => at.length > 0 && at.every((alias) => {
       const mark = lines.get(alias)?.cell.mark;
       return mark === '' || mark === '?';
+    })).map((duty) => ({ ...duty, by: duty.by === null ? null : ids.get(duty.by) ?? null })),
+    sums: proposed.sums.map((sum) => ({
+      ...sum, plus: sum.plus.map(remap), minus: sum.minus.map(remap), equals: remap(sum.equals),
     })),
     unclear: proposed.unclear.map((item) => ({ ...item, at: item.at.filter((alias) => lines.has(alias)) })),
   };

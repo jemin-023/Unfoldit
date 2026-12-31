@@ -1,14 +1,14 @@
 import contract from './contract.json' with { type: 'json' };
-import { checkAnswer } from './answer.ts';
+import { checkAnswer, sayFact } from './answer.ts';
 import { calculate } from './calculate.ts';
 import { partsOfPaper, type AgentPaper } from './paper.ts';
 import { checkRecord, joinRecords } from './record.ts';
 import type { CivilDate } from '../values.ts';
-import type { AgentToolResult, AgentTurn, AgentView, CheckedRecord, Fact, ModelFailure, ModelReply, RunResult, StopReason, Usage } from './types.ts';
+import type { AgentToolResult, AgentTurn, AgentView, CheckedRecord, Fact, ModelFailure, ModelReply, RunResult, StopReason, TraceRow, Usage } from './types.ts';
 
 export interface AgentTransport {
   turn(view: AgentView, history: readonly AgentTurn[]): Promise<{ reply: ModelReply; usage: Usage } | { failed: ModelFailure }>;
-  decide(question: 'supports' | 'label-fits', items: { sentence: string; evidence: string }[]):
+  decide(question: 'supports' | 'label-fits' | 'answers-goal', items: { sentence: string; evidence: string }[]):
     Promise<{ values: number[]; usage: Usage } | { failed: ModelFailure }>;
 }
 
@@ -32,6 +32,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
   const usage: Usage = { in: 0, out: 0, paise: 0 };
   const started = Date.now();
   const history: AgentTurn[] = [];
+  const trace: TraceRow[] = [];
   const facts = new Map<string, Fact>();
   const seen = new Map<string, number>();
   const noAnswer = language === 'hi' ? 'जिन पन्नों को पढ़ सका, उनमें इसकी पुष्टि नहीं हुई।'
@@ -42,7 +43,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
   const result = (why: StopReason | null, answer: RunResult['answer'] = [], open: string[] = []): RunResult => ({
     status: why ? why === 'cancelled' ? 'stopped' : 'partial' : 'done',
     why, answer, open: answer.length ? open : [noAnswer, ...open],
-    suggestions: [], draft: null, facts: [...facts.values()], trace: [], usage,
+    suggestions: [], draft: null, facts: [...facts.values()], trace, usage,
   });
 
   const batches = partsOfPaper(paper);
@@ -79,6 +80,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
     if (!read) unread += part.rows.length;
   }
   if (!records.length) return result('bad-output');
+  trace.push({ kind: 'read', key: 'records', params: { count: String(records.length) } });
   const record = joinRecords(records);
   const cells = paper.rows.flatMap((row) => row.cells);
   const lineText = new Map(cells.map(({ alias, text }) => [alias, text]));
@@ -100,6 +102,34 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
     });
   }
   for (const fact of record.facts) facts.set(fact.id, fact);
+  const readable = new Set(cells.filter((cell) => cell.mark === '').map((cell) => cell.alias));
+  const direct = record.facts.filter((fact) =>
+    fact.standing === 'checked' && (fact.value?.type === 'date' || fact.value?.type === 'number')
+    && fact.at.length > 0 && fact.at.every((alias) => readable.has(alias))).slice(0, 12);
+  if (direct.length) {
+    const before = stop();
+    if (before) return result(before);
+    const matched = await transport.decide('answers-goal', direct.map((fact) => ({
+      sentence: goal,
+      evidence: 'Source fact: ' + fact.label + ': ' + fact.raw + '\n'
+        + fact.at.map((alias) => lineText.get(alias) ?? '').join('\n'),
+    })));
+    if (!('failed' in matched)) {
+      consumed(usage, matched.usage);
+      const after = stop();
+      if (after) return result(after);
+      const candidates = direct.map((fact, index) => ({ fact, score: matched.values[index] ?? 0 }))
+        .sort((a, b) => b.score - a.score);
+      const best = candidates[0];
+      const displayed = best ? sayFact(best.fact, language) : null;
+      const alternate = candidates.find(({ fact }) => sayFact(fact, language) !== displayed);
+      if (best && displayed !== null && best.score >= 0.9 && (!alternate || best.score - alternate.score >= 0.08)) {
+        const text = (language === 'hi' ? 'दस्तावेज़ में दिया गया मान ' : 'The paper gives ') + displayed + '.';
+        trace.push({ kind: 'read', key: 'direct-source-answer', params: {} });
+        return result(null, [{ text, sign: 'paper', proof: best.fact.at }], unread ? [noAnswer] : []);
+      }
+    }
+  }
   let repair: string | null = null;
   let errors = 0;
   for (let turn = 0; turn < contract.limits.conductor.turns; turn += 1) {
@@ -117,6 +147,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
     if (after) return result(after);
     if (response.reply.kind !== 'call') {
       repair = 'Return one allowed tool call.';
+      trace.push({ kind: 'refused', key: response.reply.kind, params: {} });
       if (++errors >= 2) return result('bad-output');
       continue;
     }
@@ -130,6 +161,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
       const answer = checkAnswer(call.input, facts, paper, language);
       if (!answer.ok) {
         repair = answer.why;
+        trace.push({ kind: 'refused', key: answer.why, params: {} });
         if (++errors >= 2) return result('bad-output');
         continue;
       }
@@ -150,6 +182,7 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
       if (calculated.ok) {
         const { fact } = calculated;
         facts.set(fact.id, fact);
+        trace.push({ kind: 'calculate', key: 'calculated', params: {} });
         effect = { id: call.id, ok: true, output: fact };
       } else effect = { id: call.id, ok: false, refused: calculated.why };
     } else if (call.tool === 'get_lines' || call.tool === 'find_lines') {
@@ -169,8 +202,9 @@ export async function runPaperAgent(input: AgentRunInput, transport: AgentTransp
       effect = found?.length ? { id: call.id, ok: true, output: found.slice(0, 24) }
         : { id: call.id, ok: false, refused: 'no-lines' };
     } else effect = { id: call.id, ok: false, refused: 'tool-unavailable' };
+    if (!effect.ok) trace.push({ kind: 'refused', key: effect.refused, params: {} });
     errors = 0;
-    repair = null;
+    repair = repeats === 2 ? 'same-call' : null;
     history.push({ call, result: effect });
   }
   return result('turns');

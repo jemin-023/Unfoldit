@@ -4,10 +4,18 @@ import argparse
 import json
 import os
 import re
+import secrets
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
 from collections import Counter
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
-from time import monotonic
+from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -55,18 +63,19 @@ def fits(value, schema):
 
 
 class Probe:
-    def __init__(self, key):
+    def __init__(self, key, budget_paise=500):
         self.key = key
         self.opener = build_opener(NoRedirect())
         self.results = []
         self.reserved_micro_rupees = 0
+        self.ceiling = budget_paise * 10_000
 
     def call(self, group, endpoint, body, score):
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         # Use ₹20/M input and ₹70/M output plus GST, rounded up in micro-rupees
         # per token. Reserve room for framing as well as the full completion.
         worst = 24 * (len(payload) + 1024) + 83 * body.get("max_tokens", 0)
-        if len(self.results) >= 40 or self.reserved_micro_rupees + worst > 5_000_000:
+        if len(self.results) >= 40 or self.reserved_micro_rupees + worst > self.ceiling:
             raise SystemExit("Probe ceiling reached. No further calls made.")
         self.reserved_micro_rupees += worst
         started = monotonic()
@@ -219,18 +228,88 @@ def run(probe, model):
     return True
 
 
+def gateway_probe(key, budget_paise, document, trace):
+    """Exercise the real phone client and gateway with only the built-in synthetic cases."""
+    sys.path.insert(0, str(API))
+    import uvicorn
+    from app.agent.model import ModelError, SarvamModel
+    from app.agent.purse import Purse
+    from app.agent_main import create_app
+
+    class LimitedModel(SarvamModel):
+        def __init__(self):
+            super().__init__(key)
+            self._calls = 0
+            self._lock = threading.Lock()
+
+        def request(self, endpoint, body):
+            with self._lock:
+                if self._calls >= 24:
+                    raise ModelError("busy")
+                self._calls += 1
+            return super().request(endpoint, body)
+
+    with tempfile.TemporaryDirectory(prefix="unfoldit-live-probe-") as folder, socket.socket() as listener:
+        path = Path(folder) / "budget.db"
+        purse = Purse(path, total=budget_paise, daily=budget_paise, phone=budget_paise)
+        app = create_app(model=LimitedModel(), purse=purse, signing_key=secrets.token_bytes(32), private=True, enabled=True)
+        listener.bind(("127.0.0.1", 0))
+        port = listener.getsockname()[1]
+        server = uvicorn.Server(uvicorn.Config(app, access_log=False, proxy_headers=False, log_level="warning"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        thread.start()
+        deadline = monotonic() + 10
+        try:
+            while not server.started and monotonic() < deadline and thread.is_alive():
+                sleep(0.05)
+            if not server.started:
+                print("The local probe gateway did not start.", file=sys.stderr)
+                return 1
+            env = {name: value for name, value in os.environ.items() if name != "SARVAM_API_KEY"}
+            args = ["node", str(API.parents[1] / "scripts" / "agent-live-smoke.ts"), f"http://127.0.0.1:{port}", document]
+            if trace:
+                args.append("--trace-synthetic")
+            try:
+                process = subprocess.run(
+                    args, env=env, cwd=API.parents[1], timeout=375, check=False,
+                )
+            except subprocess.TimeoutExpired:
+                print("The local gateway probe timed out.", file=sys.stderr)
+                return 1
+            return process.returncode
+        finally:
+            server.should_exit = True
+            thread.join(10)
+            if path.exists():
+                with closing(sqlite3.connect(path)) as db:
+                    row = db.execute("SELECT used FROM agent_spend WHERE id = 'total'").fetchone()
+                print(json.dumps({"gateway_booked_paise": row[0] if row else 0, "gateway_budget_paise": budget_paise}))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Send synthetic data to Sarvam, using up to INR 5 per run")
     parser.add_argument("--model", choices=MODELS, default=MODELS[0])
+    parser.add_argument("--budget-paise", type=int, default=500, help="Limit this probe to the remaining approved budget")
+    parser.add_argument("--gateway", action="store_true", help="Probe the real local gateway with the three synthetic app cases")
+    parser.add_argument("--document", choices=("all", "receipt", "warranty", "notice"), default="all")
+    parser.add_argument("--trace-synthetic", action="store_true", help="Print model records and tool inputs for the built-in samples")
     args = parser.parse_args()
+    if not 1 <= args.budget_paise <= 500:
+        parser.error("The budget must be between 1 and 500 paise.")
     if not args.live:
-        print("Dry run. Five synthetic document inputs, 36 planned requests, up to INR 5. Nothing sent.")
+        if args.gateway:
+            sample = "three synthetic gateway cases" if args.document == "all" else "one synthetic gateway case"
+        else:
+            sample = "five synthetic inputs and 36 planned requests"
+        print(f"Dry run. {sample.capitalize()}, up to INR {args.budget_paise / 100:.2f}. Nothing sent.")
         return 0
     key = key_from_environment()
     if not key:
         parser.error("SARVAM_API_KEY is required in the local environment or services/api/.env.")
-    probe = Probe(key)
+    if args.gateway:
+        return gateway_probe(key, args.budget_paise, args.document, args.trace_synthetic)
+    probe = Probe(key, args.budget_paise)
     print(json.dumps({"started": datetime.now(timezone.utc).isoformat(), "model": args.model, "contract": CONTRACT["version"]}))
     complete = run(probe, args.model)
     valid = Counter(row["group"].split("/")[0] for row in probe.results if row["status"] == "valid")

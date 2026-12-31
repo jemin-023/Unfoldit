@@ -489,7 +489,7 @@ export interface RunLimits { turns: number; research: number; questions: number;
 
 - [ ] Failing tests: every schema is strict, closed and refers to nothing; every role names only tools that exist; no tool is called send, pay, sign, submit, delete or open; the examples fit the schemas; the two copies are the same bytes; new key names (`TAVILY_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `AGENT_SIGNING_KEY`, values beginning `tvly-`) are found by `secretIn`.
 - [x] Build it. Run `node --test packages/core/test/agent-contract.test.ts` and the types. Commit, so that the lanes can start.
-- [ ] Run the probe. The owner's PC may already hold a key in `services/api/.env`, from the voice recordings. **Gate:** at least 9 of 10 calls and 5 of 5 records valid, otherwise run it with `deepseekv4.1-flash-1214` and take the better one. Write the figures into "What was measured" at the end of this file. **Without a key**, Tasks 2 to 5 go on with the stand-in model, and the gate must be passed before Task 8.
+- [x] Run the probe. The owner's PC may already hold a key in `services/api/.env`, from the voice recordings. **Gate:** at least 9 of 10 calls and 5 of 5 records valid, otherwise run it with `deepseekv4.1-flash-1214` and take the better one. Write the figures into "What was measured" at the end of this file. **Without a key**, Tasks 2 to 5 go on with the stand-in model, and the gate must be passed before Task 8.
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
 ### Task 2: Lines out, checked record in
@@ -757,7 +757,18 @@ The times are the latest useful ones, not estimates. If a time passes, cut, do n
 
 # What was measured
 
-No live model figures yet. All 36 requests completed with a local stand-in. The probe uses five synthetic inputs covering a receipt with a wrong total, a Hindi notice, a utility bill, a warranty with an instruction in its text, and a torn receipt. This checkout has no Sarvam key configured. The live model gate and cost measurements are pending.
+The live capability probes ran on **31 December 2026 IST**. The inputs were synthetic: a receipt with a wrong total, a Hindi notice, a utility bill, a warranty containing an instruction and a torn receipt. Both models were accessed through Sarvam.
+
+| Model | Valid tool calls, thinking off | Valid tool calls, thinking low | Valid Reader records, thinking off | Hindi answer with the requested slot | Conservative budget accounting |
+|---|---:|---:|---:|---|---:|
+| Sarvam 105B | 8/10 | 10/10 | 4/5 | Passed | ₹0.848391 |
+| DeepSeek V4.1 Flash 1214 | 10/10 | 10/10 | 5/5 | Failed | ₹0.994396 |
+
+The 105B utility-bill response hit the 4,096-token limit. DeepSeek passed the tool-and-record capability gate. The gateway defaults to DeepSeek for Reader and English Conductor calls and uses Sarvam 105B for the Hindi Conductor. Sarvam Prism returned probabilities of at least 0.97 for all five supported pairs and below 0.05 for all five unsupported pairs in each probe. The table reports conservative booked cost, not a provider invoice or an estimate of monthly cost.
+
+The real gateway and mobile client ran from the PC against the live models with the same synthetic receipt, warranty and Hindi notice. The combined runs were inconsistent. The receipt returned **₹140.00** in one run, the Hindi notice returned **₹500.00** in another, and the warranty returned **18 months** in focused runs. The initial failures exposed missing tool-result roles, invalid answer templates and a source fact discarded because its ID was `coverage`. The gateway now sends structured tool-result messages. The checker normalizes unique Reader IDs, keeps their source references and can return one directly relevant checked value. The final focused warranty run verified **18 months** against one source line in **2.673 seconds** and booked **7 paise**.
+
+The combined capability and gateway probes booked **₹4.822787** against the **₹5** approval. The remaining balance did not cover the measured **22 paise** opening reservation for a fresh warranty run, so a new combined live run after the final fix is pending. `scripts/probe-agent.py --live --gateway --budget-paise N` runs the three fixed synthetic cases through the real gateway on the PC. `--document warranty` selects the focused sample. Use a cap covered by the owner's approval.
 
 An isolated build named `phase15-phone-check` opened a fresh vault on Android 16. The installed Phase 11 self-test app still showed its vault error. The first photo of the synthetic receipt included surrounding screen text and produced 11 readable lines, 11 uncertain lines, and five gaps. The receipt evidence included 80.00 and 140.00 and read 40.00 as 4.00.
 
@@ -765,7 +776,7 @@ Importing the original receipt image through the file picker produced six readab
 
 In a separate replay with the three uncertain OCR readings, the local Phase 15 checker marked INR 48 against the printed INR 140 as a possible discrepancy. With the intended text it reported INR 120 against the printed INR 140 as a discrepancy. These are local checker results. The receipt fixture needs an OCR retest before it is used in the demo.
 
-The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These checks used synthetic documents and incurred no provider charges. Live provider results, hosted deployment and the remaining tools in this plan are open.
+The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These Android and PC stand-in checks incurred no provider charges. The live Android test, hosted deployment and the remaining tools in this plan are open.
 
 # Sources
 

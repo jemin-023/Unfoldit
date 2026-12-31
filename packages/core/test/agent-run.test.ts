@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import contract from '../src/agent/contract.json' with { type: 'json' };
 import { calculate, dec, parseDate, pastedPaper, runPaperAgent, type AgentTransport, type Fact } from '../src/index.ts';
+import { checkAnswer } from '../src/agent/answer.ts';
 
 const usage = { in: 1, out: 1, paise: 1 };
 const hash = async (text: string) => text;
@@ -50,7 +51,7 @@ test('the same Reader and Conductor answer a receipt, warranty and Hindi notice'
         return { reply: { kind: 'call', call: { id: 'finish', tool: 'finish',
           input: { parts: [{ text: 'The document result is {' + id + '}.', proof: [id] }], open: [] } } }, usage };
       },
-      async decide(_question, items) { return { values: items.map(() => 1), usage }; },
+      async decide(question, items) { return { values: items.map(() => question === 'answers-goal' ? 0 : 1), usage }; },
     };
     const result = await runPaperAgent({ paper, goal: 'What is the key figure?', today, language: 'en',
       signal: new AbortController().signal }, synthetic);
@@ -73,9 +74,46 @@ test('the Checker can veto the answer and unconfirmed labels cannot fill slots',
       return { reply: { kind: 'call', call: { id: 'f', tool: 'finish',
         input: { parts: [{ text: 'The total is {f1}.', proof: ['f1'] }], open: [] } } }, usage };
     },
-    async decide(question, items) { return { values: items.map(() => question === 'supports' ? 0 : 1), usage }; },
+    async decide(question, items) { return { values: items.map(() => question === 'label-fits' ? 1 : 0), usage }; },
   };
   assert.deepEqual((await runPaperAgent(input, model)).answer, []);
   model.decide = async (_question, items) => ({ values: items.map(() => 0), usage });
   assert.equal((await runPaperAgent(input, model)).why, 'bad-output');
+});
+
+test('a direct answer uses only the locally checked fact selected for the exact question', async () => {
+  const fixture = contract.readerExamples.warranty;
+  const paper = await pastedPaper(fixture.view.rows.flatMap((row) => row.cells.map(({ text }) => text)).join('\n'), hash);
+  const model: AgentTransport = {
+    async turn(view) {
+      assert.equal(view.role, 'reader');
+      return { reply: { kind: 'record', record: fixture.record }, usage };
+    },
+    async decide(question, items) {
+      if (question === 'answers-goal') {
+        assert.equal(items[0]?.sentence, 'How long is coverage?');
+        assert.match(items[0]?.evidence ?? '', /18 months/);
+      }
+      return { values: items.map(() => 1), usage };
+    },
+  };
+  const value = await runPaperAgent({ paper, goal: 'How long is coverage?', today, language: 'en',
+    signal: new AbortController().signal }, model);
+  assert.deepEqual(value.answer, [{ text: 'The paper gives 18 months.', sign: 'paper', proof: ['p1.2'] }]);
+});
+
+test('only an exact, unambiguous cited literal can be rebound to a checked slot', async () => {
+  const paper = await pastedPaper('Coverage: 18 months', hash);
+  const fact = { ...amount('f1', '18', 'months', 'duration'), raw: '18 months', at: ['p1.1'] };
+  const facts = new Map([['f1', fact]]);
+  const input = { parts: [{ text: 'Coverage lasts 18 months.', proof: ['p1.1'] }], open: ['Call 1234.'] };
+  assert.deepEqual(checkAnswer(input, facts, paper, 'en'), {
+    ok: true,
+    parts: [{ text: 'Coverage lasts 18 months.', evidence: 'Coverage: 18 months', proof: ['p1.1'], sign: 'paper' }],
+    open: [],
+  });
+  assert.deepEqual(checkAnswer({ ...input, parts: [{ text: 'Coverage lasts 19 months.', proof: ['p1.1'] }] }, facts, paper, 'en'),
+    { ok: false, why: 'unverified-value' });
+  assert.deepEqual(checkAnswer({ ...input, parts: [{ text: 'Coverage lasts −18 months.', proof: ['p1.1'] }] }, facts, paper, 'en'),
+    { ok: false, why: 'unverified-value' });
 });

@@ -36,6 +36,42 @@ export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
 }
 
 export type CandidateAnswer = AnswerPart & { evidence: string };
+
+/** Bind a literal scalar only when its exact spelling and checked citation identify one fact. */
+function bindLiterals(text: string, proof: readonly string[], facts: ReadonlyMap<string, Fact>, language: 'en' | 'hi') {
+  const ids = new Set(proof);
+  const spellings = new Map<string, string | null>();
+  for (const fact of facts.values()) {
+    if (fact.standing !== 'checked' || !(ids.has(fact.id) || fact.at.some((alias) => ids.has(alias)))) continue;
+    const value = fact.value;
+    if (value?.type !== 'number' && value?.type !== 'date') continue;
+    const forms = [fact.raw, sayFact(fact, language)];
+    if (value.type === 'number') {
+      if (value.unit === 'rupees') forms.push('₹' + value.value, 'INR ' + value.value,
+        value.value + ' रुपये', value.value + ' रुपए', value.value + ' rupees');
+      else if (value.unit === null) forms.push(value.value);
+    }
+    for (const form of forms) {
+      if (!form || form.length > 120 || !/\p{Nd}/u.test(form)) continue;
+      const key = form.toLowerCase();
+      spellings.set(key, spellings.has(key) && spellings.get(key) !== fact.id ? null : fact.id);
+    }
+  }
+  const spell = [...spellings.keys()].filter((form) => spellings.get(form) !== null).sort((a, b) => b.length - a.length);
+  if (!spell.length) return { text, proof };
+  const escaped = spell.map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp('\\{[a-z][a-z0-9.]*\\}|(?<![\\p{L}\\p{N}\\p{Sc}+−-])(?:' + escaped.join('|')
+    + ')(?![\\p{L}\\p{N}]|[.,]\\d)', 'giu');
+  const slotted = text.replace(pattern, (literal) => {
+    if (literal.startsWith('{')) return literal;
+    const id = spellings.get(literal.toLowerCase());
+    if (!id) return literal;
+    ids.add(id);
+    return '{' + id + '}';
+  });
+  return { text: slotted, proof: [...ids] };
+}
+
 export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>, paper: AgentPaper, language: 'en' | 'hi'):
   { ok: true; parts: CandidateAnswer[]; open: string[] } | { ok: false; why: string } {
   if (!proposal || typeof proposal !== 'object') return { ok: false, why: 'shape' };
@@ -45,15 +81,17 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
   const checked: CandidateAnswer[] = [];
   for (const part of parts) {
     if (!part || typeof part.text !== 'string' || !part.text.trim() || part.text.length > 500
-        || !Array.isArray(part.proof) || part.proof.length === 0 || part.proof.length > 12) return { ok: false, why: 'shape' };
-    if (checkWords(part.text, facts)) return { ok: false, why: 'unverified-value' };
-    for (const match of part.text.matchAll(SLOT)) {
-      if (!part.proof.includes(match[1]) || facts.get(match[1]!)?.standing !== 'checked') return { ok: false, why: 'unverified-proof' };
+        || !Array.isArray(part.proof) || part.proof.length === 0 || part.proof.length > 12
+        || !part.proof.every((id: unknown) => typeof id === 'string')) return { ok: false, why: 'shape' };
+    const bound = bindLiterals(part.text, part.proof, facts, language);
+    if (checkWords(bound.text, facts)) return { ok: false, why: 'unverified-value' };
+    for (const match of bound.text.matchAll(SLOT)) {
+      if (!bound.proof.includes(match[1]!) || facts.get(match[1]!)?.standing !== 'checked') return { ok: false, why: 'unverified-proof' };
     }
     const evidence: string[] = [];
     let calculated = false;
     const proof = new Set<string>();
-    for (const id of part.proof) {
+    for (const id of bound.proof) {
       if (typeof id !== 'string') return { ok: false, why: 'shape' };
       const fact = facts.get(id);
       if (fact?.standing === 'checked' && fact.value !== null) {
@@ -67,11 +105,10 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
         proof.add(id);
       } else return { ok: false, why: 'unverified-proof' };
     }
-    const text = part.text.replace(SLOT, (_slot: string, id: string) => sayFact(facts.get(id)!, language));
+    const text = bound.text.replace(SLOT, (_slot: string, id: string) => sayFact(facts.get(id)!, language));
     checked.push({ text, proof: [...proof], sign: calculated ? 'worked-out' : 'paper', evidence: [...new Set(evidence)].join('\n') });
   }
-  if (!open.every((text: unknown) => typeof text === 'string' && text.length <= 400 && !checkWords(text, facts) && !text.includes('{'))) {
-    return { ok: false, why: 'unverified-value' };
-  }
-  return { ok: true, parts: checked, open };
+  const safeOpen = open.filter((text: unknown): text is string =>
+    typeof text === 'string' && text.length <= 400 && !checkWords(text, facts) && !text.includes('{'));
+  return { ok: true, parts: checked, open: safeOpen };
 }

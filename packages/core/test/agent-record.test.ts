@@ -134,6 +134,25 @@ test('a quote cannot bridge a line the user hid', async () => {
   assert.equal(checked.record.invented, 1);
 });
 
+test('unique Reader field and table names are remapped without losing evidence or arithmetic', async () => {
+  const paper = await pastedPaper('Tea ₹40.00\nToast ₹80.00\nTotal ₹120.00', hash);
+  const checked = checkRecord({
+    ...baseline,
+    fields: [{ id: 'grand-total', label: 'total', kind: 'money', ...proof('₹120.00', 'p1.3') }],
+    tables: [{
+      id: 'line-items', columns: [{ name: 'price', kind: 'money' }],
+      rows: [{ cells: [proof('₹40.00', 'p1.1')] }, { cells: [proof('₹80.00', 'p1.2')] }],
+    }],
+    sums: [{ says: 'items', plus: ['line-items.c1'], minus: [], equals: 'grand-total' }],
+  }, paper, today);
+  assert.ok(checked.ok);
+  assert.equal(checked.record.facts[0]?.id, 'f1');
+  assert.deepEqual(checked.record.facts[0]?.at, ['p1.3']);
+  assert.equal(checked.record.tables[0]?.id, 't1');
+  assert.equal(checked.record.sumResults[0]?.result, 'holds');
+  assert.equal(checked.record.invented, 0);
+});
+
 test('the checker refuses malformed and overlong proposals', async () => {
   const paper = await pastedPaper('Sample', hash);
   for (const value of [null, 'paper', { ...baseline, kind: {} }, { ...baseline, fields: Array(10_000).fill({}) }]) {
