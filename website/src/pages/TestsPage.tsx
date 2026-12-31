@@ -34,7 +34,7 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
   const pageRef = useRef<HTMLDivElement | null>(null);
   const [shotGroup, setShotGroup] = useState<ShotGroup>('t3');
   const [activeShotIdx, setActiveShotIdx] = useState<number | null>(null);
-  const [ledgerView, setLedgerView] = useState<'dec25' | 'dec29' | 'linker'>('dec25');
+  const [ledgerView, setLedgerView] = useState<'dec25' | 'dec29' | 'linker' | 'app'>('app');
 
   const visibleShots =
     shotGroup === 'all'
@@ -106,7 +106,7 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
               </h1>
 
               <p className="tp-hero-lead">
-                65 live chats in December 2026, 27 unedited screenshots, and 8 unseen linker rounds. Every raw file lives in this repository.
+                80 questions on 20 sample papers, plus 65 earlier chatbot runs and 27 screenshots. See the Android results in the ledger.
               </p>
 
               <div className="tp-hero-models" aria-label="Apps tested">
@@ -314,6 +314,7 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
             <div className="tp-tabs tp-tabs-light" role="tablist" aria-label="Test sessions">
               {(
                 [
+                  ['app', '31 Dec · Android'],
                   ['dec25', '25 Dec · 27 runs'],
                   ['dec29', '29 Dec · 38 chats'],
                   ['linker', 'Phase 1 · Linker'],
@@ -332,6 +333,22 @@ export function TestsPage({ onNavigate }: TestsPageProps) {
               ))}
             </div>
           </div>
+
+          {ledgerView === 'app' && (
+            <div className="tp-ledger-dossier">
+              <div className="tp-dossier-strip">
+                <div><span>Correct answers</span><strong>59 of 60</strong></div>
+                <div><span>Missing answers flagged</span><strong>20 of 20</strong></div>
+                <div><span>Correct sum checks</span><strong>12 of 12</strong></div>
+                <div><span>Invented values</span><strong>0</strong></div>
+              </div>
+              <p className="tp-dossier-note">
+                On 31 December 2026 we tested 80 questions on 20 made-up papers used during development.
+                The final build has yet to be scored on unseen papers.{' '}
+                <a href={PROJECT_LINKS.github + '/blob/main/docs/signoff/phase-15.md'}>Read the test report ↗</a>
+              </p>
+            </div>
+          )}
 
           {ledgerView === 'dec25' && (
             <div className="tp-ledger-dossier">

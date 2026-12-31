@@ -11,11 +11,11 @@ const LAYERS = [
     id: 'public',
     num: '01',
     watermark: 'PUBLIC',
-    title: 'Public Ledger',
-    lead: 'Watches official notice boards and keeps every older copy intact.',
+    title: 'Public notices',
+    lead: 'Follow three versions of the DU admission notice.',
     detail:
-      'When a university or issuer replaces a notice, the ledger records what changed and issues an ordered update. It never touches your files, your searches, or who you are.',
-    flow: 'Sources  →  Versions  →  Changes  →  Signed updates',
+      'The sample lets you load a simulated revision and compare it with earlier dates. The live update service is offline in this build.',
+    flow: 'Sources  →  Versions  →  Changes  →  Case history',
     mark: '↓',
     tone: 'is-bone',
   },
@@ -24,9 +24,9 @@ const LAYERS = [
     num: '02',
     watermark: 'DEVICE',
     title: 'Your Phone',
-    lead: 'All reading, matching, and checking runs inside your own device.',
+    lead: 'Read saved papers and find lines offline.',
     detail:
-      'Your PDFs, notes, and drafts stay encrypted on your phone. Even a document filled with tricky wording is treated purely as data and can never trigger an action or send anything out.',
+      'Saved papers live in an encrypted store on your phone. Local checks verify sums, dates and quotations against the text. No account is required.',
     flow: 'Your file  →  Verified facts  →  Linked uses  →  Your approval',
     mark: '●',
     tone: 'is-lime',
@@ -36,10 +36,10 @@ const LAYERS = [
     num: '03',
     watermark: 'OPT-IN',
     title: 'Optional',
-    lead: 'Backup and remote AI stay completely off until you choose them.',
+    lead: 'Review the text before asking AI.',
     detail:
-      'Turn on encrypted backup to recover your cases on a new phone using ciphertext only. Remote voice and cloud inference remain disabled by default, and saying no never changes your local route.',
-    flow: 'Encrypted backup  ·  Remote inference off by default',
+      'Use public samples only. Hide lines before approving the text for online processing. AI answers and online voice need internet. Server backup is unavailable.',
+    flow: 'Preview  →  Hide lines  →  Approve',
     mark: '—',
     tone: 'is-ink',
   },
@@ -66,7 +66,7 @@ export function ArchitectureSection({ onNavigate, githubUrl }: ArchitectureSecti
             </span>
           </h2>
           <p data-gsap-up className="mw-opener-copy">
-            Most assistants mix web search and personal documents in the same cloud chat. UnfoldIt separates them cleanly across three distinct layers.
+            See what stays on the phone, how the DU sample works and what you share when you ask AI.
           </p>
         </div>
       </div>

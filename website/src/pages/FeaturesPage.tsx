@@ -11,7 +11,7 @@ interface FeaturesPageProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-const STAGE_FILTERS: ('All' | Stage)[] = ['All', 'Demo', 'Pilot', 'Expansion'];
+const STAGE_FILTERS: ('All' | Stage)[] = ['All', 'Device', 'Online', 'Sample'];
 
 /* Unique tactile print-stock colors over the deep drafting forest (#0c2f23):
    Ivory Rag -> Terracotta Clay -> Mineral Sage -> Ochre Parchment -> Smoked Plum */
@@ -60,7 +60,7 @@ function CardVisual({ index }: { index: number }) {
     return (
       <div className="fp-vis fp-vis-clay">
         <div className="fp-vis-head">
-          <span>Exam recall watch</span>
+          <span>Bill total</span>
           <button
             type="button"
             className="fp-vis-action"
@@ -72,12 +72,12 @@ function CardVisual({ index }: { index: number }) {
         </div>
         <div className="fp-vis-body">
           <p className="fp-vis-metric">
-            {alertFired ? '17 Jan → 22 Jan' : 'Exam: 17 Jan'}
+            {alertFired ? '₹120 · ₹20 difference' : 'Printed total ₹140'}
           </p>
           <p className="fp-vis-note">
             {alertFired
-              ? 'Scanning once started the watch automatically.'
-              : 'Tap Simulate to see a revised exam date.'}
+              ? '₹50 + ₹70 = ₹120. Check the extra ₹20.'
+              : 'Tap Simulate to add both items.'}
           </p>
         </div>
       </div>
@@ -88,23 +88,23 @@ function CardVisual({ index }: { index: number }) {
     return (
       <div className="fp-vis fp-vis-sage">
         <div className="fp-vis-head">
-          <span>Corridor board sheet</span>
+          <span>Which departments?</span>
           <button
             type="button"
             className="fp-vis-action"
             onClick={() => setBoardVerified((v) => !v)}
           >
-            <span>{boardVerified ? 'Pending' : 'Verify'}</span>
+            <span>{boardVerified ? 'Question' : 'Source'}</span>
           </button>
         </div>
         <div className="fp-vis-body">
           <p className="fp-vis-metric">
-            {boardVerified ? 'Verified, roll numbers hidden' : 'Check with office'}
+            {boardVerified ? '“few departments”' : 'Who is covered?'}
           </p>
           <p className="fp-vis-note">
             {boardVerified
-              ? 'Confirmed by a person before alerting.'
-              : 'Unverified photos never send firm alerts.'}
+              ? '15 December notice · No names listed.'
+              : 'Tap Source to check the wording.'}
           </p>
         </div>
       </div>
@@ -115,23 +115,23 @@ function CardVisual({ index }: { index: number }) {
     return (
       <div className="fp-vis fp-vis-ochre">
         <div className="fp-vis-head">
-          <span>Forwarded group card</span>
+          <span>Office draft</span>
           <button
             type="button"
             className="fp-vis-action"
             onClick={() => setLinkReplaced((v) => !v)}
           >
-            <span>{linkReplaced ? 'Original' : 'Update'}</span>
+            <span>{linkReplaced ? 'Reset' : 'Draft'}</span>
           </button>
         </div>
         <div className="fp-vis-body">
           <p className="fp-vis-metric">
-            {linkReplaced ? 'Notice replaced' : 'Original date active'}
+            {linkReplaced ? 'Is my department covered?' : 'Missing list'}
           </p>
           <p className="fp-vis-note">
             {linkReplaced
-              ? 'Old link updates in place on every phone.'
-              : 'Showing 25 Nov 2026 from the original copy.'}
+              ? 'Draft ready for review · Unsent'
+              : 'Ask the office to confirm coverage.'}
           </p>
         </div>
       </div>
@@ -139,14 +139,14 @@ function CardVisual({ index }: { index: number }) {
   }
 
   const days = [
-    { d: '14 Dec', label: 'Change posted', res: 'Two exam dates moved' },
-    { d: '16 Dec', label: 'Withdrawn', res: 'Original dates restored' },
-    { d: 'Today', label: 'Active copy', res: 'Original dates apply' },
+    { d: '18 Dec', label: 'Question open', res: '50% or 100%' },
+    { d: '21 Dec', label: 'Next band', res: '50%' },
+    { d: '5 Jan', label: 'Last band', res: '0%' },
   ];
   return (
     <div className="fp-vis fp-vis-plum">
       <div className="fp-vis-head">
-        <span>Dated status chain</span>
+        <span>DU refund timeline</span>
       </div>
       <div className="fp-vis-chain">
         {days.map((item, i) => (
@@ -275,20 +275,20 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
         <div className="wrap fp-hero-inner">
           <div className="fp-hero-grid">
             <h1 data-hero-enter className="hero-upright-title">
-              <strong>Every</strong>{' '}
-              <span className="hero-marker">feature</span>
+              <strong>Explore</strong>{' '}
+              <span className="hero-marker">the app</span>
               <br />
-              <strong>has a</strong>{' '}
-              <span className="hero-stroke">proof.</span>
+              <strong>feature by</strong>{' '}
+              <span className="hero-stroke">feature.</span>
             </h1>
 
             <div data-hero-enter className="fp-hero-side">
               <p className="fp-hero-lead">
-                Reading, tracking, repair, and recovery built to pass real verification tests.
+                Scan, check, compare and plan. See what works on your phone, what needs internet and what you can try in a sample.
               </p>
 
               <a href="#all-features" className="btn-ink">
-                <span>Browse all 21 features</span>
+                <span>Browse all {FEATURES.length} features</span>
                 <ArrowRight size={15} />
               </a>
             </div>
@@ -303,12 +303,12 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
             <h2 data-gsap-lines className="fp-section-title">
               <span className="line-mask">
                 <span data-gsap-line style={{ display: 'block' }}>
-                  Five features built
+                  Five things to try
                 </span>
               </span>
               <span className="line-mask">
                 <span data-gsap-line style={{ display: 'block' }}>
-                  for the gap chats miss.
+                  with a paper.
                 </span>
               </span>
             </h2>
@@ -379,7 +379,7 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
 
               <div className="fp-voice-note">
                 <Volume2 size={16} />
-                <span>Offline English and Hindi voice included.</span>
+                <span>Ask in English or Hindi with an internet connection.</span>
               </div>
             </div>
           </div>
@@ -392,13 +392,13 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
           <div className="fp-deck-head">
             <div>
               <h2 className="fp-deck-title">
-                All {filtered.length} features
+                {filtered.length} {filtered.length === 1 ? "feature" : "features"}
               </h2>
               <p className="fp-deck-legend">
                 <span className="fp-leg-solid" aria-hidden="true" />
-                <span>Demo</span>
+                <span>Device</span>
                 <span className="fp-leg-dashed" aria-hidden="true" />
-                <span>Pilot</span>
+                <span>Online</span>
               </p>
             </div>
 
@@ -415,7 +415,7 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
                 />
               </label>
 
-              <div className="fp-filter-tabs" role="group" aria-label="Filter by stage">
+              <div className="fp-filter-tabs" role="group" aria-label="Filter by availability">
                 {STAGE_FILTERS.map((st) => (
                   <button
                     key={st}
@@ -454,7 +454,7 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
                   <button
                     key={f.id}
                     type="button"
-                    className={`ftm-tile stage-${f.stage.toLowerCase()} ${isActive ? 'is-active' : ''}`}
+                    className={`ftm-tile stage-${f.stage === 'Device' ? 'demo' : f.stage === 'Online' ? 'pilot' : 'expansion'} ${isActive ? 'is-active' : ''}`}
                     onClick={() => setLockedFeatureId(f.id)}
                     aria-label={`${f.title} (${f.stage}). Click to read details.`}
                   >
@@ -489,11 +489,11 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
             >
               <div className="ftm-zoom-top">
                 <p className="ftm-zoom-status">
-                  {activeSpotlight.stage === 'Demo'
-                    ? 'Available in the current demo'
-                    : activeSpotlight.stage === 'Pilot'
-                      ? 'Scheduled for pilot'
-                      : 'Planned for expansion'}
+                  {activeSpotlight.stage === 'Device'
+                    ? 'On your phone'
+                    : activeSpotlight.stage === 'Online'
+                      ? 'Internet required'
+                      : 'Sample case'}
                   {' · '}
                   {activeSpotlight.group === 'reading' ? 'Reading & deciding' : 'Watching & recovering'}
                 </p>
@@ -556,7 +556,7 @@ export function FeaturesPage({ onNavigate }: FeaturesPageProps) {
         <div className="wrap">
           <div className="fp-limits-grid">
             <div>
-              <h2 className="fp-limits-title">What stays strictly off-limits.</h2>
+              <h2 className="fp-limits-title">Before you start.</h2>
             </div>
             <div>
               <ul className="fp-limits-list">

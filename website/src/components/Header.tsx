@@ -52,7 +52,7 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
     onNavigate(route);
   };
 
-  const downloadHref = PROJECT_LINKS.downloadApp || `${PROJECT_LINKS.github}/releases`;
+  const downloadHref = PROJECT_LINKS.downloadApp;
 
   return (
     <>
@@ -141,7 +141,7 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                 aria-current={active === 'video' ? 'page' : undefined}
               >
                 <Play size={10} fill="currentColor" />
-                <span>Video</span>
+                <span>Tour</span>
               </button>
             )}
           </div>
@@ -195,7 +195,7 @@ export function Header({ active, onNavigate, darkSurface = false, scrolled = fal
                 GitHub ↗
               </a>
               <button type="button" onClick={() => go('video')}>
-                Demo Video →
+                App tour →
               </button>
             </div>
           </div>

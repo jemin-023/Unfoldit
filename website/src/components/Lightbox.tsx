@@ -2,8 +2,10 @@ import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { EvidenceShot } from '../data/testsData';
 
+export type LightboxShot = Pick<EvidenceShot, "title" | "test" | "src" | "caption" | "filename"> & { app: string };
+
 interface LightboxProps {
-  shot: EvidenceShot | null;
+  shot: LightboxShot | null;
   onClose: () => void;
   onPrev?: () => void;
   onNext?: () => void;

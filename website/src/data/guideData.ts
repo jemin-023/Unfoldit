@@ -1,181 +1,77 @@
-export interface OnsPassage {
-  id: string;
-  label: string;
-  excerpt: string;
-  action: 'Propose edit' | 'Recompute' | 'New evidence' | 'Preserve' | 'Ask user' | 'Untouched';
-  tone: 'change' | 'keep' | 'ask' | 'neutral';
-  outcome: string;
-  reason: string;
+import { assetUrl } from '../utils/asset';
+
+export interface GuideScreen {
+  step: string;
+  title: string;
+  navPath: string;
+  src: string;
+  alt: string;
+  summary: string;
+  actions: string[];
 }
 
-export const ONS_PASSAGES: OnsPassage[] = [
+export const APP_WALKTHROUGH: GuideScreen[] = [
   {
-    id: 'sup-62',
-    label: 'Passage 01 · Specific metric',
-    excerpt: '“Supervisors rated 62% of staff management time as very important.”',
-    action: 'Propose edit',
-    tone: 'change',
-    outcome: 'Proposed: replace 62% with 65% and attach the 21 Nov 2024 ONS correction anchor.',
-    reason: 'Matches subgroup (supervisors), observation and Section 5 metric corrected from 62% to 65%.',
+    step: '01', title: 'Start at your desk', navPath: 'Home → Add new',
+    src: assetUrl('screen-home.png'), alt: 'Home with Your Desk, Scan, PDF, Compare and Try demo',
+    summary: 'Open UnfoldIt and follow the short guide. Your Desk shows how many cases still need attention.',
+    actions: ['Tap the book icon to replay the guide.', 'Use Scan for a photo or PDF for a file.', 'Tap Add new to try a public sample first.'],
   },
   {
-    id: 'cutoff-64',
-    label: 'Passage 02 · User threshold',
-    excerpt: '“That is below our 64% cutoff.”',
-    action: 'Recompute',
-    tone: 'change',
-    outcome: 'Proposed: change “below” to “above”. Keep 64% unchanged.',
-    reason: '64% belongs to your own threshold, not the statistical release. Only the comparison flips.',
+    step: '02', title: 'Open the DU sample', navPath: 'Add document → Sample cases',
+    src: assetUrl('screen-add.png'), alt: 'Add document with DU withdrawal sample and Hidden date sample',
+    summary: 'Tap Open beside DU withdrawal sample. It brings together three notices about the last day of admission.',
+    actions: ['You can also paste text or choose a saved photo.', 'Select Compare two papers to review them side by side.', 'Use public samples only for online AI. Review the text and hide sensitive lines before sharing.'],
   },
   {
-    id: 'majority',
-    label: 'Passage 03 · Qualitative claim',
-    excerpt: '“It is still a majority.”',
-    action: 'New evidence',
-    tone: 'keep',
-    outcome: 'Keep wording unchanged. Attach the revised 65% citation.',
-    reason: '65% still satisfies “majority”. Words stay intact while proof updates.',
+    step: '03', title: 'Check both outcomes', navPath: 'DU admission withdrawal → Answer',
+    src: assetUrl('screen-du.png'), alt: 'Two refund outcomes for 18 December and a question about department coverage',
+    summary: 'The sample shows 50% or 100% for a withdrawal on 18 December. Which one applies depends on whether the extension covers your department.',
+    actions: ['Read the conditions under each percentage.', 'Choose “I don’t know” if you have no official list.', 'Tap Listen to hear the explanation when voice is available.'],
   },
   {
-    id: 'overall-62',
-    label: 'Passage 04 · Aggregate figure',
-    excerpt: '“Overall, 62% of staff management time.”',
-    action: 'Preserve',
-    tone: 'keep',
-    outcome: 'No edit proposed. Figure 6 remains 62%.',
-    reason: 'The overall aggregate is a different group from supervisors. Never blind-replace every "62%".',
+    step: '04', title: 'Read the original lines', navPath: 'DU admission withdrawal → Evidence',
+    src: assetUrl('screen-proof.png'), alt: 'Evidence timeline with the replaced 16 November notice and its successor',
+    summary: 'The first notice says 25 November. The next one moves the date to 10 December. A third extends it to 20 December for some departments.',
+    actions: ['Find the Replaced label on the earliest notice.', 'Tap Open the page to check the wording.', 'Look for the missing department list before relying on the later date.'],
   },
   {
-    id: 'quote-oct',
-    label: 'Passage 05 · Historical quotation',
-    excerpt: '“The October 2024 release printed ‘… 62% …’”',
-    action: 'Preserve',
-    tone: 'keep',
-    outcome: 'Keep verbatim with edition label and original reference.',
-    reason: 'True statement of what the earlier edition actually printed.',
+    step: '05', title: 'See when the answer changes', navPath: 'DU admission withdrawal → Plan',
+    src: assetUrl('screen-plan.png'), alt: 'Plan timeline with dated refund bands and an open question',
+    summary: 'Plan puts each date beside its possible outcomes. Compare the 18 December result with the band starting on 21 December.',
+    actions: ['Review the open question below the timeline.', 'Check any proposed reminder before saving it.', 'Review drafts and recipients yourself before sending.'],
   },
   {
-    id: 'lone-62',
-    label: 'Passage 06 · Unlabelled fragment',
-    excerpt: 'A lone cropped “62%” without caption or group.',
-    action: 'Ask user',
-    tone: 'ask',
-    outcome: 'Held back. Prompts: “Is it this figure?” with Yes / No / Not sure.',
-    reason: 'Ambiguous subject. Leaves the sentence untouched until a person confirms.',
+    step: '06', title: 'Follow a revision', navPath: 'DU admission withdrawal → History',
+    src: assetUrl('screen-history.png'), alt: 'History showing the first version of the DU case and Load next update',
+    summary: 'History keeps the earlier result visible. Load next update plays a simulated change in this demo case.',
+    actions: ['Read the result recorded under Version 1.', 'Tap Load next update and compare the Answer and History tabs.', 'Live notice checks and server backup are offline in this build.'],
   },
   {
-    id: 'librarians',
-    label: 'Passage 07 · Separate series',
-    excerpt: '“62% of its librarians…” from an unrelated survey.',
-    action: 'Untouched',
-    tone: 'neutral',
-    outcome: 'Ignored cleanly. No false alarm raised.',
-    reason: 'A matching number alone never proves a link between two documents.',
-  },
-];
-
-export interface PromiseRow {
-  promise: string;
-  source: string;
-  termMatch: string;
-  verdict: 'Contradicted' | 'Written' | 'Weaker' | 'Missing';
-  note: string;
-}
-
-export const SAID_VS_SIGNED: PromiseRow[] = [
-  {
-    promise: 'Full refund any time in the first 30 days',
-    source: 'Advert headline',
-    termMatch: 'Term 4: ₹8,000 non-refundable; rest within 7 days in writing',
-    verdict: 'Contradicted',
-    note: 'Direct conflict with signed terms. Show "Hold off" before payment.',
-  },
-  {
-    promise: 'Never more than 40 students in a batch',
-    source: 'Advert copy',
-    termMatch: 'Term 2: No batch will have more than 40 students',
-    verdict: 'Written',
-    note: 'Confirmed in writing. Flagging this would be a false alarm.',
-  },
-  {
-    promise: 'Doubt-clearing sessions every day',
-    source: 'Advert copy',
-    termMatch: 'Term 5: Held when faculty are available',
-    verdict: 'Weaker',
-    note: 'Promise diluted by conditional language in the signed document.',
-  },
-  {
-    promise: 'Twenty mock tests included',
-    source: 'Advert copy',
-    termMatch: 'No matching clause found in terms',
-    verdict: 'Missing',
-    note: 'Silence in terms under clause 6 ("only written terms apply").',
-  },
-  {
-    promise: 'Free shift to another branch',
-    source: 'Counsellor chat message',
-    termMatch: 'No matching clause found in terms',
-    verdict: 'Missing',
-    note: 'Verbal/chat promise omitted from contract. Offer draft asking to add it.',
+    step: '07', title: 'Find your case again', navPath: 'Cases → Search',
+    src: assetUrl('screen-desk.png'), alt: 'Cases with filters and the DU admission withdrawal sample',
+    summary: 'Open Cases and search for DU admission withdrawal. You can return to your evidence and plan from here.',
+    actions: ['Tap Examples for sample cases.', 'Search for a title, quote or date.', 'Tap the arrow beside a case to reopen it.'],
   },
 ];
 
 export const TESTABLE_CHECKLIST = [
-  {
-    id: '01',
-    area: 'DU withdrawal boundary replay',
-    where: 'Android app → Settings → Engine check',
-    steps: [
-      'Select 18 December 2026: confirm output reads "50% or 100%" and asks about official department coverage.',
-      'Select "I don’t know" on the coverage question: confirm both outcomes remain visible.',
-      'Select 22 December 2026: confirm output resolves cleanly to "50%" with no question.',
-      'Select 5 January 2027: confirm "0%". Toggle the synthetic 21 Dec cutoff on and verify it switches to "0% or 50%".',
-    ],
-  },
-  {
-    id: '02',
-    area: 'ONS correction selective repair',
-    where: 'Android app → Settings → Engine check',
-    steps: [
-      'Inspect all 7 passages in the correction fixture.',
-      'Confirm exactly 2 proposed changes (supervisor 62%→65%, below→above 64%), 1 updated evidence (majority), 2 kept (overall 62%, quoted edition), 1 question (lone 62%) and 1 untouched (librarians).',
-    ],
-  },
-  {
-    id: '03',
-    area: 'Suggest-and-confirm linker',
-    where: 'Android app → Paste your own paragraph',
-    steps: [
-      'Paste a short paragraph containing a percentage or date.',
-      'When UnfoldIt asks "Is it this figure?", test both Yes (links figure) and No (advances to next candidate).',
-      'Force-close the app and reopen it: confirm the pasted test text is completely gone from screen and app files.',
-    ],
-  },
-  {
-    id: '04',
-    area: 'Offline voice & airplane mode',
-    where: 'Android app · Airplane mode enabled',
-    steps: [
-      'Turn on airplane mode before opening UnfoldIt.',
-      'Check that the app opens cleanly, renders the DU PDF page showing 20 December, and speaks the result using the phone’s offline voice.',
-      'Confirm zero silent fallback to a network voice.',
-    ],
-  },
-];
-
-export const DEMO_SCRIPT_60S = [
-  { time: '00–15s', action: 'Scan the real 16 Nov DU Ph.D. notice. Show "Replaced twice."', line: 'These dates have passed. Nine plain chatbot runs missed this. We loaded this issuer in advance.' },
-  { time: '15–25s', action: 'Scan our demo test notice. Show "No later notice found. Watching."', line: 'This one we made for the demo.' },
-  { time: '25–40s', action: 'Teammate pins up a new version, photographs it, a person confirms it.', line: 'This is not on any website.' },
-  { time: '40–52s', action: 'First phone receives recall alert. Reminder date moves.', line: 'This student did not search or ask.' },
-  { time: '52–60s', action: 'Open the old class group link on a phone without the app. Card reads "Replaced."', line: 'The old forward now corrects itself.' },
-];
-
-export const PHASE_ROADMAP = [
-  { phase: 'Phase 0', title: 'Android shell, encrypted DB, PDF, share & offline voice', status: 'Signed off · 30 Dec 2026' },
-  { phase: 'Phase 1', title: 'Core engine: DU 47-date rules, ONS repair, suggest-and-confirm linker', status: 'Signed off · 30 Dec 2026' },
-  { phase: 'Phase 2', title: 'Recoverable vault key, real local SQLCipher database & i18n strings', status: 'Next in development' },
-  { phase: 'Phase 3–7', title: 'Capture, unread-ink verifier, 3-level explanations, live issuer feeds', status: 'Planned' },
-  { phase: 'Phase 8', title: 'Two Year Test: controlled publisher, historical replay & live polling', status: 'Key milestone gate' },
-  { phase: 'Phase 9–14', title: 'Backup/restore rehearsal, bound actions, full Chapter 17 evaluation', status: 'Planned' },
+  { id: '01', area: 'Install the Android app', where: 'Android 7+ · ARM64', steps: [
+    'Download the 47.6 MB APK on a compatible phone. Open it from Downloads and choose Install.',
+    'Open UnfoldIt and follow the guide. No account is needed.',
+  ] },
+  { id: '02', area: 'Try the DU sample', where: 'Home → Add new', steps: [
+    'Open the DU withdrawal sample and find the 18 December result.',
+    'Check the original wording in Evidence and compare dates in Plan.',
+    'Load a simulated update and check History for the earlier result.',
+  ] },
+  { id: '03', area: 'Check a sample bill', where: 'Home → Paste', steps: [
+    'Paste a made-up bill with two items of ₹50 and ₹70 and a printed total of ₹140.',
+    'Review the public sample text before approving online AI. Ask about the total in English or Hindi.',
+    'Compare the printed total with the ₹120 sum and check the source lines.',
+  ] },
+  { id: '04', area: 'Return to your work', where: 'Cases → Search', steps: [
+    'Find DU admission withdrawal by title and reopen it.',
+    'Check which questions still need an answer before acting.',
+  ] },
 ];

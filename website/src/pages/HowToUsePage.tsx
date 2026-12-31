@@ -4,8 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Maximize2, RotateCcw, X } from 'lucide
 import { useEffect, useRef, useState } from 'react';
 import type { PageRoute } from '../components/Header';
 import { PROJECT_LINKS, REPO_META } from '../config/links';
-import { assetUrl } from '../utils/asset';
-import { TESTABLE_CHECKLIST } from '../data/guideData';
+import { APP_WALKTHROUGH, type GuideScreen, TESTABLE_CHECKLIST } from '../data/guideData';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,80 +12,11 @@ interface HowToUsePageProps {
   onNavigate?: (route: PageRoute) => void;
 }
 
-interface GuideScreen {
-  step: string;
-  title: string;
-  navPath: string;
-  src: string;
-  alt: string;
-  summary: string;
-  actions: string[];
-}
-
-const APP_WALKTHROUGH: GuideScreen[] = [
-  {
-    step: '01',
-    title: 'Home & guided intake',
-    navPath: 'Home → Add a document',
-    src: assetUrl('app-home.png'),
-    alt: 'UnfoldIt app home screen showing Your cases and guided Add a document intake',
-    summary:
-      'Open UnfoldIt to see active cases sorted by urgency. Tap Add a document to start from camera, files, paste, or system share while keeping everything local on your phone.',
-    actions: [
-      'Review pending updates, open questions, and offline-pinned cases.',
-      'Pick a goal first: Explain, Check for changes, or Compare.',
-      'Confirm "Keep on this phone" before saving any file.',
-    ],
-  },
-  {
-    step: '02',
-    title: 'Conditional result & draft question',
-    navPath: 'Cases → Admission withdrawal',
-    src: assetUrl('app-decision.png'),
-    alt: 'UnfoldIt conditional refund screen showing 50% or 100% and unsent draft request',
-    summary:
-      'When an official notice omits details, UnfoldIt refuses to guess. Both outcomes stay visible alongside the exact source line and an unsent draft addressed to the right office.',
-    actions: [
-      'Inspect the conditional result ("50% or 100%") and its source date.',
-      'Tap "Ask the office for the list" to preview the unsent draft.',
-      'Verify zero attachments are added until you explicitly approve.',
-    ],
-  },
-  {
-    step: '03',
-    title: 'Selective repair & recovery',
-    navPath: 'Updates → A source changed · Settings → Recovery',
-    src: assetUrl('app-repair.png'),
-    alt: 'UnfoldIt source change review showing 62% to 65% selective repair and encrypted recovery screen',
-    summary:
-      'When a source figure changes, UnfoldIt proposes edits only where the fact actually applies, preserves unrelated figures, and lets you rehearse encrypted recovery.',
-    actions: [
-      'Check which sentences change (62% → 65%) and which stay untouched.',
-      'Accept individual edits or tap "Keep my original".',
-      'Open Recovery to verify encrypted backup status and local storage.',
-    ],
-  },
-  {
-    step: '04',
-    title: 'Privacy boundary & data route',
-    navPath: 'Settings → Architecture & privacy',
-    src: assetUrl('app-system.png'),
-    alt: 'UnfoldIt system architecture diagram separating public service, private phone case, and optional services',
-    summary:
-      'Check how UnfoldIt splits public notices from private files. Your documents, extracted facts, and drafts stay inside the phone vault with private cloud inference turned off by default.',
-    actions: [
-      'Public service tracks approved official notices by signed cursor.',
-      'Private case logic runs directly on your Android device.',
-      'Optional encrypted backup receives ciphertext only.',
-    ],
-  },
-];
-
 const NAV_MAP = [
-  { tab: 'Home', does: 'See open cases, offline pins, and start a guided intake.' },
-  { tab: 'Cases', does: 'Inspect conditional answers, source dates, and unsent drafts.' },
-  { tab: 'Updates', does: 'Review revised notices and accept or reject selective edits.' },
-  { tab: 'Settings', does: 'Run Phase 1 engine checks, manage recovery, and offline voice.' },
+  { tab: 'Home', does: 'Replay the guide, scan a page or open a sample.' },
+  { tab: 'Cases', does: 'Search saved papers by title, quote or date.' },
+  { tab: 'Updates', does: 'Review changes and open the case they affect.' },
+  { tab: 'Settings', does: 'Adjust language, voice and storage preferences.' },
 ] as const;
 
 export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
@@ -104,7 +34,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
   useEffect(() => {
     const root = pageRef.current;
     if (!root) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(max-width: 960px), (prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
       const steps = root.querySelectorAll<HTMLElement>('[data-hu-step]');
@@ -147,11 +77,11 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                 <br />
                 <span className="hero-marker">walk through</span>
                 <br />
-                <span className="hero-stroke">every screen.</span>
+                <span className="hero-stroke">a DU case.</span>
               </h1>
 
               <p className="hu-hero-lead">
-                Real screens, navigation paths, and a step-by-step checklist to verify every built feature directly on Android.
+                Download the APK, open it from Downloads and tap Install. Try the DU sample first. The online AI service is for public examples only.
               </p>
 
               <div className="hu-hero-meta">
@@ -160,12 +90,12 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
               </div>
 
               <div className="hu-hero-actions">
-                <a href="#walkthrough" className="btn-ink">
-                  <span>Start walkthrough</span>
+                <a href={PROJECT_LINKS.downloadApp} download className="btn-ink">
+                  <span>Download Android APK</span>
                   <ArrowRight size={15} />
                 </a>
-                <a href="#self-check" className="hero-text-link">
-                  Jump to checklist ↓
+                <a href="#walkthrough" className="hero-text-link">
+                  Start walkthrough ↓
                 </a>
               </div>
             </div>
@@ -177,15 +107,15 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                 onClick={() => setZoomedScreen(APP_WALKTHROUGH[0])}
                 aria-label="Inspect UnfoldIt home screen screenshot full size"
               >
-                <img src={assetUrl('app-home.png')} alt="UnfoldIt Android app home and intake screens" />
+                <img src={APP_WALKTHROUGH[0].src} alt={APP_WALKTHROUGH[0].alt} />
               </button>
               <button
                 type="button"
                 className="hu-hero-plate-back"
                 onClick={() => setZoomedScreen(APP_WALKTHROUGH[1])}
-                aria-label="Inspect UnfoldIt decision screen screenshot full size"
+                aria-label="Inspect UnfoldIt Add document screen screenshot full size"
               >
-                <img src={assetUrl('app-decision.png')} alt="UnfoldIt conditional refund and draft request screens" />
+                <img src={APP_WALKTHROUGH[1].src} alt={APP_WALKTHROUGH[1].alt} />
               </button>
             </div>
           </div>
@@ -211,7 +141,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
                     key={screen.step}
                     type="button"
                     data-hu-step
-                    onClick={() => setActiveStepIdx(i)}
+                    onClick={() => { setActiveStepIdx(i); if (window.matchMedia("(max-width: 960px)").matches) setZoomedScreen(screen); }}
                     className={`hu-step ${active ? 'is-active' : ''}`}
                   >
                     <div className="hu-step-body">
@@ -273,7 +203,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
           <div className="hu-navmap-head">
             <h2 className="hu-navmap-title">Where each tab takes you.</h2>
             <p className="hu-navmap-tip">
-              Turn on airplane mode before starting to verify offline PDF rendering and voice.
+              Without internet you can still read a paper and find lines. AI answers require a connection.
             </p>
           </div>
 
@@ -293,7 +223,7 @@ export function HowToUsePage({ onNavigate }: HowToUsePageProps) {
         <div className="wrap">
           <div className="hu-check-head">
             <div>
-              <h2 className="hu-check-title">Check each feature yourself.</h2>
+              <h2 className="hu-check-title">Try it yourself.</h2>
               <p className="hu-check-sub">
                 Tick off each line as you verify it inside the Android build.
               </p>

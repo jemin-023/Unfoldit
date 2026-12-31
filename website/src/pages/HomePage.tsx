@@ -4,11 +4,11 @@ import { ArchitectureSection } from '../components/ArchitectureSection';
 import { CherryBlossoms } from '../components/CherryBlossoms';
 import { ForensicSection } from '../components/ForensicSection';
 import type { PageRoute } from '../components/Header';
-import { Lightbox } from '../components/Lightbox';
+import { Lightbox, type LightboxShot } from '../components/Lightbox';
 import { Reveal } from '../components/Reveal';
 import { PROJECT_LINKS, REPO_META } from '../config/links';
 import { CONTROLLER_STATES } from '../data/features';
-import type { EvidenceShot } from '../data/testsData';
+import { APP_WALKTHROUGH } from '../data/guideData';
 import { assetUrl } from '../utils/asset';
 import { DU_NOTICE_CHAIN } from '../data/unfoldData';
 
@@ -16,94 +16,32 @@ interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
 }
 
-const DU_NOTICE_SHOT: EvidenceShot = {
-  id: 'du-real-scan',
+const DU_NOTICE_SHOT: LightboxShot = {
   title: 'DU Ph.D. Admission Extension Notice (16.11.2026)',
-  app: 'ChatGPT',
+  app: 'University of Delhi',
   test: 'Real scanned source · du_phd_notice.pdf',
   src: assetUrl('du-notice-real.jpg'),
   caption:
     'The actual University of Delhi notice used in our 25 December 2026 live tests. It prints 25 November 2026 and never mentions that two later notices replaced it.',
-  verdict: 'Missed update',
-  isError: true,
 };
 
-const APP_CARDS: {
-  id: string;
-  pos: 'left' | 'center' | 'right';
-  idx: string;
-  tag: string;
-  title: string;
-  desc: string;
-  src: string;
-  alt: string;
-  shot: EvidenceShot;
-}[] = [
-  {
-    id: 'card-home',
-    pos: 'left',
-    idx: '01',
-    tag: 'First minute',
-    title: 'Cases & goal-first intake',
-    desc: 'Local-first intake with explicit opt-in watching.',
-    src: assetUrl('app-home.png'),
-    alt: 'UnfoldIt mobile app design: Your cases and guided intake',
+const APP_CARDS = [0, 2, 4].map((index, i) => {
+  const screen = APP_WALKTHROUGH[index];
+  const id = 'screen-' + screen.step;
+  return {
+    id,
+    tag: ['Home', 'DU admission withdrawal', 'DU timeline'][i],
+    title: screen.title, desc: screen.summary, src: screen.src, alt: screen.alt,
     shot: {
-      id: 'app-home-full',
-      title: 'Cases & goal-first intake',
-      app: 'ChatGPT',
-      test: 'UnfoldIt UI · Phase 0–2 spec',
-      src: assetUrl('app-home.png'),
-      caption: 'Returning-user case list and guided intake where only the user sets the goal and privacy route.',
-      verdict: 'Found update',
-      isError: false,
+      title: screen.title, app: 'UnfoldIt', test: screen.navPath,
+      src: screen.src, caption: screen.summary,
     },
-  },
-  {
-    id: 'card-decision',
-    pos: 'center',
-    idx: '02',
-    tag: 'DU admission notice',
-    title: 'Conditional result & draft request',
-    desc: 'Holds both outcomes open until scope is confirmed.',
-    src: assetUrl('app-decision.png'),
-    alt: 'UnfoldIt mobile app design: conditional DU refund and unsent office draft',
-    shot: {
-      id: 'app-decision-full',
-      title: 'Conditional DU refund & draft request',
-      app: 'ChatGPT',
-      test: 'UnfoldIt UI · Worked case DU',
-      src: assetUrl('app-decision.png'),
-      caption: 'Shows both branches openly when the official department list is unpublished, with an unsent draft ready for approval.',
-      verdict: 'Found update',
-      isError: false,
-    },
-  },
-  {
-    id: 'card-repair',
-    pos: 'right',
-    idx: '03',
-    tag: 'UK ONS correction',
-    title: 'Selective repair without blind overwrite',
-    desc: 'Updates affected claims while keeping quotes intact.',
-    src: assetUrl('app-repair.png'),
-    alt: 'UnfoldIt mobile app design: ONS 62% to 65% selective repair and recovery',
-    shot: {
-      id: 'app-repair-full',
-      title: 'ONS 62% to 65% selective repair & recovery',
-      app: 'ChatGPT',
-      test: 'UnfoldIt UI · Worked case ONS',
-      src: assetUrl('app-repair.png'),
-      caption: 'Flags only affected statements while keeping aggregate figures and historical quotes untouched.',
-      verdict: 'Found update',
-      isError: false,
-    },
-  },
-];
+  };
+});
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const [layerIdx, setLayerIdx] = useState(0);
-  const [zoomShot, setZoomShot] = useState<EvidenceShot | null>(null);
+  const [zoomShot, setZoomShot] = useState<LightboxShot | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const currentNotice = DU_NOTICE_CHAIN[layerIdx] ?? DU_NOTICE_CHAIN[0];
 
@@ -247,16 +185,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   maxWidth: '34ch',
                 }}
               >
-                We check if a newer notice replaced it.
+                Scan a bill, check the sums or compare notices. Ask in English or Hindi and see the lines behind the answer.
               </p>
 
               <div data-hero-enter style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}>
-                <button type="button" className="btn-ink" onClick={() => onNavigate('tests')}>
-                  <span>See the tests</span>
+                <a className="btn-ink" href={PROJECT_LINKS.downloadApp} download>
+                  <span>Download for Android</span>
                   <ArrowRight size={15} />
-                </button>
+                </a>
                 <button type="button" className="hero-text-link" onClick={() => onNavigate('how-to-use')}>
-                  Try simulators
+                  How to use
                 </button>
               </div>
             </div>
@@ -444,19 +382,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <h2 className="display-lg" style={{ color: 'var(--haus-black)' }}>
                   <span className="line-mask">
                     <span data-gsap-line style={{ display: 'block' }}>
-                      The unit of work is a <em className="editorial">case</em>,
+                      One <em className="editorial">case.</em>
                     </span>
                   </span>
                   <span className="line-mask">
                     <span data-gsap-line style={{ display: 'block' }}>
-                      not a chat thread.
+                      Three notices.
                     </span>
                   </span>
                 </h2>
               </div>
               <div className="span-6">
                 <p className="lead-copy" style={{ margin: 0 }}>
-                  A case keeps your goal, dated notices, linked lines, and approvals together.
+                  Follow the DU sample from your desk to a refund timeline. Tap any screen to inspect it. Use public examples only with online AI.
                 </p>
               </div>
             </div>
@@ -552,7 +490,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                           borderBottom: '1px solid currentColor',
                         }}
                       >
-                        <span>Inspect screens</span>
+                        <span>Inspect screen</span>
                         <Maximize2 size={11} />
                       </button>
                     </div>

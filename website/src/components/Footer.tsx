@@ -37,9 +37,10 @@ export function Footer({ onNavigate }: FooterProps) {
 
           <div className="ft-side">
             <p className="ft-blurb">
-              Know whether the paper in your hand still holds, before you act on it.
+              Read your paper, check the details and plan your next step.
             </p>
             <div className="ft-ext">
+              <a className="ft-ext-link" href={PROJECT_LINKS.downloadApp} download>Android APK ↓</a>
               <a
                 href={PROJECT_LINKS.github}
                 target="_blank"
@@ -63,7 +64,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   onClick={() => onNavigate('video')}
                   className="ft-ext-link"
                 >
-                  Demo video →
+                  App tour →
                 </button>
               )}
             </div>

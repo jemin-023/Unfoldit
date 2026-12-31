@@ -40,12 +40,22 @@ export function App() {
   useScrollMotion(appRef, route);
 
   useEffect(() => {
+    // Section links share the URL fragment with the page router.
+    const jump = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      const section = link && document.getElementById(link.hash.slice(1));
+      if (!section) return;
+      event.preventDefault();
+      section.scrollIntoView();
+    };
+    document.addEventListener('click', jump);
     const onHash = () => {
       setRoute(parseRouteFromHash());
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => { document.removeEventListener('click', jump); window.removeEventListener('hashchange', onHash); };
   }, []);
 
   useEffect(() => {

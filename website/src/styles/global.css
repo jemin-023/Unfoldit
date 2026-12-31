@@ -5375,7 +5375,7 @@ em.editorial {
 .hu-hero-plate,
 .hu-hero-plate-back {
   position: absolute;
-  width: min(390px, 84%);
+  width: min(180px, 44%);
   background: #fcfbf7;
   padding: 0.55rem;
   border-radius: 14px;
