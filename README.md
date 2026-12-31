@@ -191,6 +191,31 @@ uv run pytest
 
 </details>
 
+## What comes next
+
+None of this is built yet. It is what we would do to turn UnfoldIt into a real product.
+
+**First, make it ready for everyone**
+
+- **Test it again on papers it has never seen,** then run a pilot with real students.
+- **Turn on the notice server.** It is built but offline today. Once it runs, a phone can hear about a new notice without the person opening the app.
+- **iPhone app.** The document rules, sums and answer checks are shared TypeScript, and the screens use React Native, so much of the work carries over. The camera, page reading, encrypted storage and reminders are written in Kotlin and need an iPhone version.
+- **More Indian languages,** starting with the ones our pilot users ask for.
+
+**Then, the bigger ideas**
+
+| Idea | What it would do |
+|---|---|
+| **"This changed" alerts** | One student saves a notice. When the university replaces it, everyone who saved the old one is told, without us seeing their other papers. |
+| **Forward it on WhatsApp** | Send a notice to a UnfoldIt number and get back the date, the line that proves it, and whether a newer notice exists. Only for public notices, because the paper leaves the phone. |
+| **Point your camera at a notice board** | Old dates get crossed out on the screen, with the new date beside them. |
+| **Family mode** | Help a parent with their bills and letters from your own phone. They choose which papers you can see. |
+| **A deadline map** | See every date from all your papers in one place, and what each missed date would cost you. |
+| **A stamp for official notices** | Colleges publish notices with a QR code. Scan it to see whether this is still the latest version. |
+| **AI that never leaves the phone** | A small model on the phone answers questions, so even private papers need no internet. |
+
+**How it could pay for itself.** Free for students and families. Colleges and offices would pay to publish notices that people can check, and to get fewer "is this still the last date?" calls.
+
 ## Who built what
 
 We split the work by phase. This is taken from the commit history, where each part can be checked.
