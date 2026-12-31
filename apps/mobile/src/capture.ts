@@ -48,13 +48,15 @@ export async function retake(stagingId: string, pageId: string, picked: string):
   return null;
 }
 
-export function readingJob(vault: Vault, stagingId: string): ReadingJob {
+/** `better` gives a second reading of a page after the user's yes. If it does not come, the phone's own reading stays. */
+export type Better = (fileId: string, page: number, raw: RawPage) => Promise<RawPage>;
+export function readingJob(vault: Vault, stagingId: string, better: Better | null = null): ReadingJob {
   const job = createJob({
     id: newId(), trigger: 'user', request: 'add-document', caseRevision: '0', sourceVersions: {}, permission: true, permissionEpoch: 0,
     versions: { model: 'mlkit-text-16.0.1', schema: '1', rules: '1' }, limits: { pages: LIMITS.casePages, steps: 200, seconds: 600 },
   });
   if ('error' in job) throw new Error(job.error);
-  return new ReadingJob({ recognise: native.recognise, resources: native.resources }, vault, job, stagingId);
+  return new ReadingJob({ recognise: better ? async (file, page, token, transform) => better(file, page, await native.recognise(file, page, token, transform)) : native.recognise, resources: native.resources }, vault, job, stagingId);
 }
 
 /** A page that could not be read stays in the paper as a page with nothing on it, so nobody thinks the paper is shorter. */

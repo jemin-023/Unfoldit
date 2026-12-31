@@ -4,7 +4,7 @@
 
 ## What stays on the phone
 
-Papers, photos, texts, cases, plans, reminders and receipts are kept in an encrypted store on the phone. The phone's own cloud backup never contains them. Photos of papers are read on the phone. There are no accounts, no advertising, no analytics and no crash reports.
+Papers, photos, texts, cases, plans, reminders and receipts are kept in an encrypted store on the phone. The phone's own cloud backup never contains them. Photos of papers are read on the phone, unless somebody asks for the better reading below. There are no accounts, no advertising, no analytics and no crash reports.
 
 ## What leaves the phone
 
@@ -16,10 +16,13 @@ Papers, photos, texts, cases, plans, reminders and receipts are kept in an encry
 | A public label, only if somebody opens it | Our server | The number of a public record. No case |
 | A report on that page, only if somebody sends it | Our server | The words that were shown before sending |
 | Optional AI reading, in a build and gateway that have it enabled, after the user approves a preview | UnfoldIt's agent gateway and Sarvam AI | The approved document lines, redacted question, and working evidence for that run. The preliminary redaction can miss names, addresses and identifiers. The user can hide more lines before sending |
+| "Read it more exactly", only after a tap below the sentence that says so | UnfoldIt's agent gateway and Sarvam's Document AI | The picture of each page of that paper, cropped as shown, with everything on it. **Sarvam keeps uploaded documents for 45 days by default** ([its page](https://docs.sarvam.ai/doc-ai/resources/data-retention), read on 31 December 2026; another page of theirs says 8 days). Our gateway keeps nothing of it |
+| A spoken question, only while the microphone button is on, at most 30 seconds, and only for a paper that AI may read | UnfoldIt's agent gateway and Sarvam's speech to text | The recording. It stays in memory on the phone and on our server. The words are shown before they are asked |
+| "Read aloud" below an AI answer, only after a tap | UnfoldIt's agent gateway and Sarvam's text to speech | The words of that answer |
 | A web search of the AI, in a gateway that has a search key. For a private paper only after the user has seen the words and said yes | UnfoldIt's agent gateway and Tavily, then the websites whose pages are opened | One short question. Phone numbers, e-mails, long numbers and names found on the paper are refused. The websites see our server and not the phone |
 | A mail or a file that somebody hands on | The app and the person they chose | Exactly what they approved. Those can keep it |
 
-The local paper question tool, linking and reading aloud need no network. The optional AI card uses the network only after approval. A phone voice is offered only if it was checked on that phone. Sending private text to a voice service is switched off, on the server too.
+The local paper question tool, linking and reading aloud need no network. The optional AI card uses the network only after approval. A phone voice is offered only if it was checked on that phone. An AI answer is sent to a voice service only by "Read aloud". The gateway takes page pictures, recordings and answers of a private paper only if private reading is switched on there.
 
 The hosted AI gateway defaults to private reading off. Its public-paper option is for questions and documents that contain only public or made-up information. The gateway retains counters and pseudonymous identifiers for enforcing limits: a random name for the phone, and a keyed digest of the network address that changes every day. It does not persist the approved lines. Search results and pages found for a paper that the user called public are kept for one day and used for everybody. Nothing of a search for a private paper is kept.
 
@@ -50,6 +53,7 @@ Google's push library brings addresses of its own, which this table cannot show.
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Checks and reminders go on after a restart |
 | `android.permission.FOREGROUND_SERVICE` | Brought by Android's library for background work |
 | `android.permission.CAMERA` | Photos of papers, taken inside the app |
+| `android.permission.RECORD_AUDIO` | A spoken question. Asked for on the first tap of the microphone button |
 | `com.google.android.c2dm.permission.RECEIVE` | Push hints |
 | `android.permission.POST_NOTIFICATIONS` | Notes about reminders and updates. The phone asks first |
 

@@ -24,6 +24,7 @@ from .agent.model import (
 from .agent.prices import cost, load_prices, paise, price_of
 from .agent.purse import WEB_LIMITS, Purse, today
 from .agent.redis_purse import BudgetUnavailable, RedisPurse
+from .agent.senses import MAX_PICTURE, MAX_SOUND, MAX_SPOKEN, PAGE, SarvamSenses, decoded, seconds_of, sound_cost, speech_cost
 from .agent.web import TavilySearch, WebUnavailable, read_page, safe_query, site_name
 
 MAX_BODY = 256 * 1024
@@ -36,11 +37,11 @@ def error(status, code):
     return JSONResponse({"code": code}, status_code=status)
 
 
-async def body_of(request):
+async def body_of(request, limit=MAX_BODY):
     raw = bytearray()
     try:
         async for chunk in request.stream():
-            if len(raw) + len(chunk) > MAX_BODY:
+            if len(raw) + len(chunk) > limit:
                 return error(413, "too-large")
             raw.extend(chunk)
         body = json.loads(raw)
@@ -125,16 +126,25 @@ class Settings:
     hindi_model: str
     compact: bool
     missing: list
+    reader: object
+    senses: object
 
 
-def agent_settings(*, model=None, purse=None, signing_key=None, enabled=None, compact=None):
+def agent_settings(*, model=None, purse=None, signing_key=None, enabled=None, compact=None, senses=None):
     """Read once, at the start. An empty line in .env means the first value."""
     key = signing_key if signing_key is not None else os.environ.get("AGENT_SIGNING_KEY", "").strip().encode()
     if enabled is None:
         enabled = os.environ.get("AGENT_ON", "").strip() == "on"
     provider_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    # Two keys share the work. The first answers: Conductor, Writer, Researcher and Checker. The second reads and listens: page pictures,
+    # the Reader and both directions of the voice. With one key that one does everything, and each takes over when the other is empty.
+    reading_key = os.environ.get("SARVAM_READING_KEY", "").strip()
+    reader = model
     if model is None and provider_key:
-        model = SarvamModel(provider_key)
+        model = reader = SarvamModel(provider_key, spare=reading_key or None)
+        if reading_key:
+            reader = SarvamModel(reading_key, spare=provider_key)
+        senses = senses or SarvamSenses(reading_key or provider_key, spare=provider_key if reading_key else None)
     if purse is None:
         purse = configured_purse()
     try:
@@ -147,12 +157,13 @@ def agent_settings(*, model=None, purse=None, signing_key=None, enabled=None, co
     reader_model = os.environ.get("AGENT_READER_MODEL") or model_name
     hindi_model = os.environ.get("AGENT_HINDI_MODEL") or DEFAULT_HINDI_MODEL
     missing = why_off(enabled=enabled, key=key, model=model, purse=purse, prices=prices, models={model_name, reader_model, hindi_model})
-    return Settings(key, model, purse, prices, model_name, reader_model, hindi_model, compact, missing)
+    return Settings(key, model, purse, prices, model_name, reader_model, hindi_model, compact, missing, reader, senses)
 
 
-def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page, compact=None):
+def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page, compact=None, senses=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    settings = agent_settings(model=model, purse=purse, signing_key=signing_key, enabled=enabled, compact=compact)
+    settings = agent_settings(model=model, purse=purse, signing_key=signing_key, enabled=enabled, compact=compact, senses=senses)
+    senses = settings.senses
     key, model, purse, prices, compact = settings.key, settings.model, settings.purse, settings.prices, settings.compact
     model_name, reader_model, hindi_model = settings.model_name, settings.reader_model, settings.hindi_model
     if private is None:
@@ -214,7 +225,7 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             if reservation is None:
                 return error(429, "used-up")
             try:
-                response = model.request("/systemone" if count is not None else "/chat/completions", wire)
+                response = (settings.reader if role == "reader" else model).request("/systemone" if count is not None else "/chat/completions", wire)
             except ModelError as failure:
                 if failure.unpaid:
                     settled(reservation, reserved, 0)
@@ -231,7 +242,7 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
 
     @app.get("/v1/agent/status")
     def status():
-        return {"on": online, "private": bool(online and private), "search": bool(online and searcher is not None), "contract": VERSION}
+        return {"on": online, "private": bool(online and private), "search": bool(online and searcher is not None), "senses": bool(online and senses is not None), "contract": VERSION}
 
     @app.post("/v1/agent/installations")
     def installation(request: Request):
@@ -301,6 +312,60 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         if question == "answer-check" and len(items) < 2:
             return error(400, "shape")
         return await run_in_threadpool(call, *authorized, decision_request(question, items, mark=mark_for(authorized[0])), count=len(items))
+
+    async def sense(request, field, limit, prepare):
+        """One picture, sound or sentence. `prepare` gives what the call costs, what is done, and the name of the answer, or None."""
+        if not online or senses is None:
+            return error(403, "off")
+        body = await body_of(request, limit)
+        if isinstance(body, JSONResponse):
+            return body
+        if set(body) != {"contract", "run", "private", "language", field} or body["language"] not in ("en", "hi"):
+            return error(400, "shape")
+        access = authorize(request, body)
+        if isinstance(access, JSONResponse):
+            return access
+        ready = prepare(body[field], body["language"])
+        if ready is None:
+            return error(400, "shape")
+        price, act, name = ready
+
+        def go():
+            try:
+                reservation = purse.reserve(access[0], access[1], price, access[2])
+                if reservation is None:
+                    return error(429, "used-up")
+                try:
+                    return {name: act(), "usage": {"in": 0, "out": 0, "paise": paise(price), "cached": 0, "milli": price}}
+                except ModelError as failure:
+                    if failure.unpaid:
+                        settled(reservation, price, 0)
+                    return error({"busy": 503, "off": 403}.get(failure.code, 504), failure.code)
+            except (sqlite3.Error, BudgetUnavailable):
+                return error(503, "busy")
+        return await run_in_threadpool(go)
+
+    @app.post("/v1/agent/look")
+    async def look(request: Request):
+        def prepare(value, language):
+            picture = decoded(value, MAX_PICTURE)
+            return (PAGE, lambda: senses.look(picture, language), "lines") if picture and picture[:3] == b"\xff\xd8\xff" else None
+        return await sense(request, "picture", MAX_PICTURE * 4 // 3 + 4096, prepare)
+
+    @app.post("/v1/agent/hear")
+    async def hear(request: Request):
+        def prepare(value, language):
+            sound = decoded(value, MAX_SOUND)
+            seconds = seconds_of(sound) if sound else None
+            return (sound_cost(seconds), lambda: senses.hear(sound, language), "text") if seconds and seconds >= 0.3 else None
+        return await sense(request, "sound", MAX_SOUND * 4 // 3 + 4096, prepare)
+
+    @app.post("/v1/agent/speak")
+    async def speak(request: Request):
+        def prepare(value, language):
+            good = type(value) is str and value.strip() and len(value) <= MAX_SPOKEN
+            return (speech_cost(len(value)), lambda: senses.speak(value, language), "sound") if good else None
+        return await sense(request, "text", MAX_BODY, prepare)
 
     async def web_access(request, fields):
         if not online or searcher is None:

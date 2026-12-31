@@ -94,6 +94,8 @@ test('a direct answer uses only the locally checked fact selected for the exact 
         assert.equal(items[0]?.sentence, 'How long is coverage?');
         assert.match(items[0]?.evidence ?? '', /18 months/);
       }
+      // The Checker sees the label and the value, never the frame that the person reads around them.
+      if (question === 'answer-check') assert.match(items[0]?.sentence ?? '', /^\S.*: 18 months\.$/);
       return { values: items.map(() => 1), usage };
     },
   };
@@ -116,4 +118,28 @@ test('only an exact, unambiguous cited literal can be rebound to a checked slot'
     { ok: false, why: 'unverified-value' });
   assert.deepEqual(checkAnswer({ ...input, parts: [{ text: 'Coverage lasts −18 months.', proof: ['p1.1'] }] }, facts, paper, 'en'),
     { ok: false, why: 'unverified-value' });
+});
+
+test('an answer that names no proof is never shown, and ends as not confirmed instead of as an error', async () => {
+  const paper = await pastedPaper('Courtyard Cafe\nTotal INR 140.00', hash);
+  const record = { ...contract.examples.reader.answer.record, tables: [], sums: [],
+    fields: [{ id: 'f1', label: 'total', kind: 'money', raw: 'INR 140.00', at: ['p1.2'] }] };
+  const run = (finishes: unknown[]) => {
+    const left = [...finishes];
+    return runPaperAgent({ paper, goal: 'Who opened the cafe?', today, language: 'en', signal: new AbortController().signal }, {
+      async turn(view) {
+        if (view.role === 'reader') return { reply: { kind: 'record', record }, usage };
+        return { reply: { kind: 'call', call: { id: 'f', tool: 'finish', input: left.shift() } }, usage };
+      },
+      async decide(question, items) { return { values: items.map(() => question === 'label-fits' ? 1 : 0), usage }; },
+    });
+  };
+  const nothing = { parts: [{ text: 'The paper does not say who opened it.', proof: [] }], open: [] };
+  for (const second of [{ ...nothing, open: ['Not there.'] }, { parts: [{ text: '...', proof: ['...'] }], open: [] }]) {
+    const value = await run([nothing, second]);
+    assert.deepEqual([value.status, value.why, value.answer.length, value.open.length], ['done', null, 0, 1]);
+    assert.doesNotMatch(value.open[0]!, /opened/);
+  }
+  // A proof that does not hold is something else, and stays an error.
+  assert.equal((await run([{ parts: [{ text: 'Someone.', proof: ['f9'] }], open: [] }, { parts: [{ text: 'Somebody.', proof: ['f9'] }], open: [] }])).why, 'bad-output');
 });

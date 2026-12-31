@@ -81,7 +81,7 @@ const PARTS = {
     await wipe(); await tap('add'); await tap('source-paste');
     await tap('offer-not-now'); await sleep(500); check(shown(/only copy/), 'the lost-phone warning comes before the first own text'); await tap('keep-no');
     const s = 'Staff management was rated very important 62% of the time.';
-    await type('text', `${s} ${s}`); await tap('text-next'); await tap('goal-check'); await tap('save'); await sleep(1500);
+    await type('text', `${s} ${s}`); await tap('text-next'); await sleep(1500);
     await tap('row-0-yes'); await sleep(1200); await stop(); await start(); await tap('case-text'); await sleep(900);
     check((await text('row-0-state')) === 'Linked, confirmed by you', 'Yes is kept after a restart');
     check((await text('row-1-state')) === 'Not sure', 'the same sentence further on is still not confirmed');
@@ -115,7 +115,7 @@ const PARTS = {
       const r = await wait('scan-result', /^Searching|^Not run/); check(/^Not found\..*Planted control found\./.test(r), `${when}: ${r}`); await tab('home');
     };
     await stop(); await start(); await scan('unfinished text, all files of the app');
-    await tap('draft-open'); await sleep(700); await tap('text-next'); await tap('goal-check'); await tap('save'); await sleep(1500);
+    await tap('draft-open'); await sleep(700); await tap('text-next'); await sleep(1500);
     check(shown(new RegExp(marker)), 'the case shows the marker'); await stop(); await start(); await scan('saved case, all files of the app');
     const lines = adb('logcat', '-d').split('\n').filter((l) => l.includes(marker)), typed = lines.filter((l) => /\badbd\s*: adbd service requested '.*raw:input text /.test(l));
     check(typed.length > 0, "the log search works: it finds this script's own typing"); check(lines.length === typed.length, `nothing else in the phone log (${lines.length - typed.length} other lines)`);

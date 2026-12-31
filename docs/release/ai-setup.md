@@ -36,10 +36,13 @@ Open `.env` in an editor and fill in:
 | Line | What goes there |
 |---|---|
 | `SARVAM_API_KEY=` | The key from the Sarvam dashboard. **Needed** |
+| `SARVAM_READING_KEY=` | A second Sarvam key, if there is one. See below |
 | `AGENT_SIGNING_KEY=` | The 64 characters that the command above printed. **Needed.** It is your own secret and comes from nobody |
 | `AGENT_ON=` | `on` |
 | `TAVILY_API_KEY=` | The key from Tavily. Without it nothing is searched on the web, and all the rest works |
 | `AGENT_PRIVATE=` | Leave `off`, or see step 6 |
+
+**Two keys.** The first pays for the answers: Conductor, Writer, Researcher and Checker. The second pays for reading and voice: page pictures (Sarvam Vision, ₹0.50 a page), the Reader, the spoken question (Saaras, ₹0.49 a minute) and "Read aloud" (Bulbul, ₹2 for 1,000 characters), all before GST. When one key has no credit left, the other one takes over until the gateway is started again. With one key, that one does everything. The ceilings count both together.
 
 The other lines have working values. The first ceilings are ₹300 in total, ₹100 a day, ₹15 a day for one phone and ₹2 for one question.
 

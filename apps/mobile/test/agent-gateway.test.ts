@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { agentHost, connectAgent } from '../src/agent/gateway.ts';
+import { agentHost, connectAgent, takesPrivate } from '../src/agent/gateway.ts';
 
 const answer = (body: unknown, status = 200) => Response.json(body, { status });
 const host = 'https://agent.example.org';
@@ -20,7 +20,7 @@ test('a gateway with private documents disabled receives only the status call', 
     paths.push(String(input));
     return answer({ on: true, private: false, contract: 'agent-1' });
   };
-  assert.deepEqual(await connectAgent(host, new AbortController().signal, send), { failed: 'off' });
+  assert.deepEqual(await connectAgent(host, new AbortController().signal, send), { failed: 'public-only' });
   assert.deepEqual(paths, [host + '/v1/agent/status']);
 });
 
@@ -121,4 +121,11 @@ test('a line that drops in the middle of a run is a pause, and an answer that no
   assert.deepEqual(await ask(), { failed: 'offline' });
   turn = () => new Response('<html>', { status: 200 });
   assert.deepEqual(await ask(), { failed: 'unclear' });
+});
+
+test('whether private papers are taken is asked with nothing about a paper, and no answer is not a no', async () => {
+  const seen: unknown[] = [], say = (body: unknown): typeof fetch => async (input, options) => { seen.push([String(input), options?.body]); return answer(body); };
+  assert.deepEqual([await takesPrivate(host, say({ on: true, private: false })), await takesPrivate(host, say({ on: true, private: true })), await takesPrivate(host, say({ on: false }))], [false, true, null]);
+  assert.equal(await takesPrivate(host, async () => { throw new TypeError('offline'); }), null);
+  assert.deepEqual(seen[0], [host + '/v1/agent/status', undefined]);
 });

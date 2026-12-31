@@ -84,7 +84,7 @@ CONDUCTOR_TOOLS = ("get_lines", "find_lines", "calculate", "note_from_user", "as
 RESEARCHER_TOOLS = ("web_search", "web_read", "report")
 REPAIRS = {
     "Return one allowed tool call.": "Return exactly one tool call using its declared schema.",
-    "shape": "Use the finish schema exactly, with parts, text, proof and open.",
+    "shape": "Use the finish schema exactly, with parts, text, proof and open. A part needs proof. If the lines do not say what is asked, return an empty parts list and one short sentence in open.",
     "same-call": "Use the tool results already supplied. Finish with the evidence you have.",
     "unverified-proof": "Use checked fact IDs or readable line aliases. Put every slot ID in the same part's proof.",
     "unverified-value": "Put values in slots. Keep the prose free of numerals, currency symbols and links.",

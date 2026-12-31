@@ -176,7 +176,9 @@ export function firstHeading(read: { view: DocumentView }): string | null {
   const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
   const all = read.view.sections, body = all.findIndex((s) => s.explanation.state === 'explained' || (s.block.kind === 'paragraph' && words(s.block.text) >= 12));
   const isTitle = (s: DocumentView['sections'][number]) => (s.block.kind === 'heading' || s.block.kind === 'paragraph') && s.explanation.state !== 'explained' && !s.block.text.includes('▨')
-    && words(s.block.text) >= 2 && words(s.block.text) <= 14 && !/(?:[.।,;]|कि|that)$/iu.test(s.block.text.trim()) && !/@|\d{6,}/.test(s.block.text);
+    && words(s.block.text) >= 2 && words(s.block.text) <= 14 && !/(?:[.।,;]|कि|that)$/iu.test(s.block.text.trim()) && !/@|\d{6,}/.test(s.block.text)
+    // "Date 28-12-2026" and "Bill no. 47" say when and which, not what.
+    && !/^\s*(?:dated?|(?:bill|invoice|receipt|notice|ref(?:erence)?)?\s*(?:no|number)|दिनांक|तिथि|तारीख|(?:सूचना|बिल|क्रम)?\s*संख्या)[\s.:#-]+\S*\d/iu.test(s.block.text);
   const h = (body < 0 ? [] : all.slice(0, body).reverse()).find(isTitle) ?? all.find((s) => s.block.kind === 'heading' && isTitle(s));
   if (!h) return null;
   const line = h.block.text.replace(/\s+/g, ' ').trim();

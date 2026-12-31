@@ -17,7 +17,7 @@ import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
 import { DocumentCase } from './document';
-import { AgentCard } from './agent';
+import { PaperHelp } from './helper';
 import { configuredAgentHost } from '../agent/gateway';
 import { waitingFile } from '../office';
 import { sayPlace } from '../place';
@@ -43,21 +43,25 @@ interface Parts { ask: () => void; c: OpenCase; shown: Shown; busy: boolean; sav
 /** A notice of this case: one of the three real ones, or a made-up one from a demo update. */
 const pageFor = (c: OpenCase) => (id: string, covered: boolean) => { const n = movedBy(c.events).find((x) => x.id === id); return n ? movedPage(n) : realPage(id, covered); };
 
-export function CaseScreen({ id, back }: { id: string; back: () => void }) {
+export function CaseScreen({ id, back: leave }: { id: string; back: () => void }) {
   const { t, date } = useApp(), { busy, message, say, work } = useWork(), titleOf = useTitle();
+  const at0 = waitingFile()?.for === 'source' ? 'source' : 'case';
   const [c, setCase] = useState<OpenCase | null>(null), [tab, setTab] = useState<View4 | null>(null), [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
   const [line, setLine] = useState<{ notice: string; lines: number[] } | null>(null), [sure, setSure] = useState(false);
-  const [at, setAt] = useState<'case' | 'edit' | 'office' | 'source'>(waitingFile()?.for === 'source' ? 'source' : 'case'), [newer, setNewer] = useState<string | null>(() => { const w = waitingFile(); return w?.for === 'source' ? w.sourceId ?? null : null; }), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null);
-  const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return back(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
+  const [at, setAt] = useState<'case' | 'edit' | 'office' | 'source'>(waitingFile()?.for === 'source' ? 'source' : 'case'), [newer, setNewer] = useState<string | null>(() => { const w = waitingFile(); return w?.for === 'source' ? w.sourceId ?? null : null; }), [three, setThree] = useState<{ seq: number; e: Extract<Edited, { ok: false }> } | null>(null), [next, setNext] = useState<Key | null>(null), [talk, setTalk] = useState(at0 === 'case');
+  const load = async () => { const next = await session.run((v) => v.openCase(id)); if (!next) return leave(); setCase(next); setTab((now) => now ?? (next.goal === 'explain' ? 'evidence' : 'answer')); };
+  /** The user's own words are talked about first. Examples and demos open with their figures, as they are made to show them. */
+  const chats = !!c && c.kind === 'text' && !c.scenarioId && !!configuredAgentHost, back = () => (chats && !talk ? setTalk(true) : leave());
   // Opening the paper is what counts as seeing its news.
   useEffect(() => { work(async () => { await load(); await session.run((v) => v.seen(id)); }); }, [id]);
   useEffect(() => {
-    const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } return false; });
+    const press = BackHandler.addEventListener('hardwareBackPress', () => { if (at !== 'case') { setAt('case'); work(load); return true; } if (line) { setLine(null); return true; } if (old) { setOld(null); return true; } if (chats && !talk) { setTalk(true); return true; } return false; });
     return () => press.remove();
-  }, [line, old, at]);
+  }, [line, old, at, talk, chats]);
   if (!c) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
   if (c.missing) return <MissingText c={c} title={titleOf(c)} reload={load} back={back} />;
-  if (c.form === 'document') return <DocumentCase c={c} back={back} reload={load} busy={busy} message={message} say={say} work={work} />;
+  if (c.form === 'document') return <DocumentCase c={c} back={leave} reload={load} busy={busy} message={message} say={say} work={work} />;
+  if (chats && talk) return <PaperHelp key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision} text={textOf(c.documents)} title={titleOf(c)} back={leave} details={() => setTalk(false)} main={null} warnings={[]} />;
   if (!tab) return <Page title={t('common.working')}>{message && <Notice>{t(message)}</Notice>}<BackButton back={back} /></Page>;
 
   const rawView = (old ? old.row.evaluation.result : c.evaluation.result) as CaseView;
@@ -116,8 +120,6 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
           : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
       )}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
-      {configuredAgentHost && !old && tab === 'answer' && c.kind === 'text' && !c.scenarioId &&
-        <AgentCard key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision} text={textOf(c.documents)} />}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
@@ -125,7 +127,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         <>
           {(!c.scenarioId || isReplay(c)) && <WatchCard c={c} changed={() => work(load)} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
-          {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
+          {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); leave(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}
         </>
       )}

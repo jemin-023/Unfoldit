@@ -1,5 +1,25 @@
 # Phase 15 verification: AI reads any paper
 
+## 31 December 2026, evening: run live, on a phone, with a new surface
+
+vivo V2437, Android 16, self-test app over the USB cable, `AGENT_PRIVATE=off`, made-up papers only. This part replaces what the sections below say about "not tested" where it names the same thing.
+
+**Live score, 20 development papers and 80 questions, after two fixes:** 59 of 60 answers right, 20 of 20 "I don't know", 12 of 12 sums, no invented value, no wrong source. Before the second fix it was 59, 14 of 20, 12 and 0. These are the development papers. **The pass over unseen papers has not been repeated,** so the gate of Task 13 (removing the old rules) is still closed.
+
+| Found | Fixed |
+|---|---|
+| "What is the total?" was answered rightly by the model and thrown away by our check, 4 times out of 4. The Checker scored the frame "The paper gives …" anywhere from 0.13 to 0.81 | The label and value are checked, not our frame. The limit of 0.8 is unchanged |
+| A Hindi question without an answer on the paper ended as an error, because the model said "not there" in a part without proof | It is told how to say so, and otherwise the run ends as "not confirmed". Words without proof are never shown |
+| "Read it" always failed when the gateway takes only public papers, with a sentence that did not say why | The app asks the gateway first and puts the right question. That request carries nothing about a paper |
+
+**New:** two Sarvam keys with their own agents, reading page pictures with Sarvam Vision after a yes of its own, a spoken question, answers read aloud, and new screens: a start page with one clear way in, and one page for each paper with checks, dates, facts, actions and questions. The former tabs are behind the menu and "Details".
+
+**Reading compared** on one made-up Hindi notice, clean and as a dark, blurred, tilted photo: Sarvam read every word of both. The phone read "₹150" as "र150" on the clean one and three words wrongly on the photo. That is two pictures, not a study. A number that only Sarvam sees is marked as uncertain.
+
+**Seen on the phone:** wrong total found, right answer with its line, "I didn't find this", a draft, a reminder saved in the plan, connection cut and "Go on", a paper that asks for the UPI PIN (nothing happened), Hindi, better reading, "Read aloud", the microphone with silence, text at 1.6 times the size on the start and paper pages. Native self-tests: keys 38 of 38, database 11 of 11, files 5 of 5.
+
+**Not tested:** a real voice in the microphone of the app (only through the gateway, with a made voice), a real photo from the camera, the app lock (needs the owner's PIN), a deleted case in the middle of a run, the web search (no Tavily key), a hosted gateway, and a Hindi speaker's look at the new sentences. The older phone scripts were adapted to the menu and not run again.
+
 **Built and merged. Off until somebody adds the keys. No live call and no phone check was made with this version.** How to add the keys: [ai-setup.md](../release/ai-setup.md). What it costs: [ai-cost.md](../release/ai-cost.md).
 
 ## Tested on the PC, with stand-ins for Sarvam and Tavily

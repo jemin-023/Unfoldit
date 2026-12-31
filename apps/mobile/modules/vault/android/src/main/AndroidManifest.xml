@@ -2,6 +2,7 @@
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
   <!-- Photos are taken inside the app and stay in memory. The camera is optional: the app still works without one. -->
   <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <!-- One general notification, "Updates available to check". Asked for only after a tap. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Reminders of the plan are set again after a restart. -->

@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.File
+import android.util.Base64
 
 /** The one reader and the one folder of sealed files. Used by the module and by the page view. */
 internal object Papers {
@@ -73,7 +74,7 @@ class CaptureModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("Capture")
-    Events("onShare")
+    Events("onShare", "onSoundOver")
     OnCreate { Waiting.tell = { sendEvent("onShare", emptyMap<String, Any>()) } }
     OnDestroy { Waiting.tell = null }
     OnActivityResult { _, r -> if (r.requestCode == REQUEST) chosen(r.resultCode, r.data) }
@@ -127,6 +128,23 @@ class CaptureModule : Module() {
         mapOf("id" to asId, "kind" to "page", "mime" to "image/jpeg", "bytes" to bytes.size, "sha256" to SealedFiles.sha256(bytes), "pageId" to pageId)
       }
     }
+
+    /** The picture of one page, for a reading that the user asked for. It leaves this side only after that yes, and is not written anywhere. */
+    AsyncFunction("pagePicture") Coroutine { fileId: String, page: Int, turn: Int, corners: List<Double>? ->
+      withContext(Dispatchers.IO) {
+        val b = Papers.draw(context, fileId, page, turn, corners?.let { c -> FloatArray(8) { c[it].toFloat() } })
+        val most = maxOf(b.width, b.height); val small = if (most <= 2200) b else Bitmap.createScaledBitmap(b, b.width * 2200 / most, b.height * 2200 / most, true)
+        val out = ByteArrayOutputStream(); small.compress(Bitmap.CompressFormat.JPEG, 85, out); if (small !== b) small.recycle(); b.recycle()
+        Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+      }
+    }
+    AsyncFunction("micState") { promise: Promise -> Permissions.getPermissionsWithPermissionsManager(appContext.permissions, promise, Manifest.permission.RECORD_AUDIO) }
+    AsyncFunction("micAsk") { promise: Promise -> Permissions.askForPermissionsWithPermissionsManager(appContext.permissions, promise, Manifest.permission.RECORD_AUDIO) }
+    AsyncFunction("micStart") Coroutine { -> withContext(Dispatchers.IO) { Mouth.stop(); Ear.start() } }
+    AsyncFunction("micStop") Coroutine { -> withContext(Dispatchers.IO) { Ear.stop()?.let { Base64.encodeToString(it, Base64.NO_WRAP) } } }
+    AsyncFunction("micCancel") Coroutine { -> withContext(Dispatchers.IO) { Ear.cancel() } }
+    AsyncFunction("playSound") { sound: String -> Mouth.play(Base64.decode(sound, Base64.NO_WRAP)) { sendEvent("onSoundOver") } }
+    Function("stopSound") { Mouth.stop() }
 
     Function("resources") {
       val power = context.getSystemService(PowerManager::class.java); val battery = context.getSystemService(BatteryManager::class.java)

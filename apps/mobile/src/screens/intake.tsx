@@ -1,7 +1,7 @@
 /** Adding a case: what, then why, then a look at the pages, then save. Nothing is written before the user has been told where it goes. */
 import { DEMO_BUNDLE, cancel, type Job } from '@unfoldit/core';
 import type { Goal } from '@unfoldit/store';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { acceptResult, newDuCase, newTextCase, onsText, readingState, startJob, surveyText, textProblem, titleFrom, type Choice } from '../case/build';
 import type { Paper } from '../case/compare';
@@ -30,9 +30,9 @@ export async function addDemo(goal: Goal, covered: boolean): Promise<{ ons: stri
 }
 
 type Step = 'source' | 'lock' | 'before' | 'text' | 'goal' | 'pages' | 'file' | 'compare';
-export function Intake({ back, open, draftId, shared, file }: { back: () => void; open: (id: string) => void; draftId?: string; shared?: string; file?: boolean }) {
+export function Intake({ back, open, draftId, shared, file, start }: { back: () => void; open: (id: string) => void; draftId?: string; shared?: string; file?: boolean; start?: Start | 'paste' }) {
   const { t, date } = useApp(), { busy, message, work } = useWork();
-  const [step, setStep] = useState<Step>(!file ? 'source' : waitingFile()?.for === 'pair' ? 'compare' : 'file'), [after, setAfter] = useState<'text' | 'file' | 'compare'>('text'), [choice, setChoice] = useState<Choice | null>(null), [goal, setGoal] = useState<Goal | null>(null);
+  const [step, setStep] = useState<Step>(!file ? 'source' : waitingFile()?.for === 'pair' ? 'compare' : 'file'), [after, setAfter] = useState<'text' | 'file' | 'compare'>('text'), [choice, setChoice] = useState<Choice | null>(null), [chosen, setGoal] = useState<Goal | null>(null), goal = chosen;
   const [text, setText] = useState(''), [keep, setKeep] = useState(false), [at, setAt] = useState(0), [clear, setClear] = useState(false);
   const [paper, setPaper] = useState<Start | null>(null), next = useRef<Start | null>(null);
   const draft = useRef<Draft | null>(null), job = useRef<Job | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,6 +67,8 @@ export function Intake({ back, open, draftId, shared, file }: { back: () => void
     setPaper(what);
   });
   useEffect(() => { if (shared) enter('text'); }, [shared]);
+  // Chosen on the home screen already, so the list of sources is not shown again.
+  useEffect(() => { if (start === 'paste') enter('text'); else if (start) addPaper(start)(); }, []);
   /** The lock is offered once, before the first private paper. */
   const enter = (to: 'text' | 'file' | 'compare') => work(async () => {
     setAfter(to);
@@ -94,8 +96,8 @@ export function Intake({ back, open, draftId, shared, file }: { back: () => void
     if (d.keep) timer.current = setTimeout(() => { session.run((v) => d.save(v)).catch(() => undefined); }, 400);
   };
 
-  const save = (covered: boolean) => work(async () => {
-    const mine = job.current, c = choice;
+  const save = (covered: boolean, c: Choice | null = choice, goal: Goal | null = chosen) => work(async () => {
+    const mine = job.current;
     if (!mine || !c || !goal) return;
     if (timer.current) clearTimeout(timer.current);
     const id = newId(), d = draft.current;
@@ -143,7 +145,7 @@ export function Intake({ back, open, draftId, shared, file }: { back: () => void
       <Field id="text" area label={t('add.textLabel')} value={text} onChangeText={typed} />
       <Body id="text-count">{t('add.textCount', { count: [...text].length.toLocaleString('en-IN') })}</Body>
       {(problem === 'too-long' || problem === 'unsupported') && <Notice id="text-problem">{t(problem === 'too-long' ? 'add.tooLong' : 'add.unsupported')}</Notice>}
-      <Button id="text-next" label={t('common.continue')} disabled={!!problem || busy} onPress={() => begin({ from: 'text', text })} />
+      <Button id="text-next" label={t('simple.use')} disabled={!!problem || busy} onPress={() => { const c: Choice = { from: 'text', text }, j = startJob(newId(), c); if ('error' in j) return; job.current = j; save(false, c, 'explain'); }} />
       {cancelButton}
     </Page>
   );
@@ -174,12 +176,16 @@ export function Intake({ back, open, draftId, shared, file }: { back: () => void
       </Page>
     );
   }
+  if (start && busy) return <Page eyebrow={t('add.eyebrow')} title={t('add.title')}>{warn}</Page>;
   return (
     <Page eyebrow={t('add.eyebrow')} title={t('add.title')}>
       {warn}
       <Strong>{t('add.source')}</Strong>
       {([['camera', 'paper.camera', 'paper.cameraText', addPaper('camera')], ['file', 'paper.file', 'paper.fileText', addPaper('file')], ['photos', 'paper.photos', 'paper.photosText', addPaper('photos')], ['office', 'file.source', 'file.sourceText', () => enter('file')], ['paste', 'add.paste', 'add.pasteText', () => enter('text')], ['compare', 'compare.source', 'compare.sourceText', () => enter('compare')], ['du', 'add.du', 'add.duText', () => begin({ from: 'du', covered: false })], ['covered', 'add.duCovered', 'add.duCoveredText', () => begin({ from: 'du', covered: true })], ['ons', 'add.ons', 'add.onsText', () => begin({ from: 'ons' })]] as const).map(([id, name, more, go]) => (
-        <Tap key={id} id={`source-${id}`} label={`${t(name)}. ${t(more)}`} onPress={go}><Strong>{t(name)}</Strong><Body>{t(more)}</Body></Tap>
+        <Fragment key={id}>
+          {id === 'du' && <Strong>{t('cases.examples')}</Strong>}
+          <Tap id={`source-${id}`} label={`${t(name)}. ${t(more)}`} onPress={go}><Strong>{t(name)}</Strong><Body>{t(more)}</Body></Tap>
+        </Fragment>
       ))}
       <BackButton back={stop} />
     </Page>

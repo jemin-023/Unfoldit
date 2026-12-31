@@ -70,9 +70,11 @@ test('a dropped network is a pause: going on repeats the question and not the re
   online = false;
   await session.approve(true, 'Is that everything?');
   assert.deepEqual([session.problem, session.exchanges.length, session.reading !== null], ['offline', 0, true]);
+  assert.equal(session.waiting, 'Is that everything?');
   online = true;
   await session.goOn();
   assert.deepEqual([session.problem, session.exchanges.length], [null, 1]);
+  assert.equal(session.waiting, null);
   assert.equal(model.views.filter((view) => view.role === 'reader').length, 1);
 });
 

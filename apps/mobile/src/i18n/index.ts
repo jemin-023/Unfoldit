@@ -15,14 +15,15 @@ import { readEn } from './read.en.ts';
 import { readHi } from './read.hi.ts';
 import { en6, hi6, type Key6 } from './phase6.ts';
 import { en12, hi12, type Key12 } from './phase12.ts';
+import { enSimple, hiSimple, type KeySimple } from './simple.ts';
 import { watchEn } from './watch.en.ts';
 import { watchHi } from './watch.hi.ts';
-export type Key = keyof typeof en | keyof typeof readEn | keyof typeof paperEn | keyof typeof watchEn | keyof typeof alertsEn | keyof typeof planEn | keyof typeof backupEn | Key6 | Key12;
+export type Key = keyof typeof en | keyof typeof readEn | keyof typeof paperEn | keyof typeof watchEn | keyof typeof alertsEn | keyof typeof planEn | keyof typeof backupEn | Key6 | Key12 | KeySimple;
 /** Gujarati is a draft. Whether a language is offered is decided in languages.ts. */
 export type Language = WrittenLanguage;
 export type Values = Readonly<Record<string, string | number>>;
-const english: Record<Key, string> = { ...en, ...readEn, ...paperEn, ...watchEn, ...alertsEn, ...planEn, ...backupEn, ...en6, ...en12 };
-export const tables: Record<Language, Record<Key, string>> = { en: english, gu: { ...english, ...gu }, hi: { ...hi, ...readHi, ...paperHi, ...watchHi, ...alertsHi, ...planHi, ...backupHi, ...hi6, ...hi12 } };
+const english: Record<Key, string> = { ...en, ...readEn, ...paperEn, ...watchEn, ...alertsEn, ...planEn, ...backupEn, ...en6, ...en12, ...enSimple };
+export const tables: Record<Language, Record<Key, string>> = { en: english, gu: { ...english, ...gu }, hi: { ...hi, ...readHi, ...paperHi, ...watchHi, ...alertsHi, ...planHi, ...backupHi, ...hi6, ...hi12, ...hiSimple } };
 
 export function translate(language: Language, key: Key, values: Values = {}): string {
   return tables[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {

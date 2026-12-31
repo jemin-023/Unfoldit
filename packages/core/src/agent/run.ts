@@ -29,6 +29,11 @@ const unverified = (language: 'en' | 'hi') => language === 'hi' ? 'जिन प
   : "I couldn't verify this in the pages I could read.";
 /** The only sentences about something missing. The model says that something is missing, and never in its own words. */
 const notThere = (language: 'en' | 'hi') => language === 'hi' ? 'मुझे यह इस कागज़ पर नहीं मिला।' : "I didn't find this on the paper.";
+/** Every part of this answer names no proof at all. */
+const withoutProof = (proposal: unknown): boolean => {
+  const parts = (proposal as { parts?: unknown } | null)?.parts;
+  return Array.isArray(parts) && parts.length > 0 && parts.every((part) => Array.isArray(part?.proof) && part.proof.length === 0);
+};
 const notAll = (language: 'en' | 'hi') => language === 'hi' ? 'सवाल के एक हिस्से का जवाब मुझे नहीं मिला।' : "I didn't find an answer to a part of the question.";
 
 /**
@@ -109,7 +114,8 @@ export async function askAgent(input: AgentRunInput & { reading: PaperReading },
       const alternate = candidates.find(({ fact }) => sayFact(fact, language) !== displayed);
       if (certain(best.fact) && best.score >= 0.9 && (!alternate || best.score - alternate.score >= 0.08)) {
         const text = (language === 'hi' ? 'दस्तावेज़ में दिया गया मान ' : 'The paper gives ') + displayed + '.';
-        const checked = await confirm([{ text, evidence: best.fact.label + ': ' + best.fact.raw + '\n' + lined(best.fact) }]);
+        // The label and its value are what gets checked. The frame around them is ours, and the Checker scored the same true value anywhere from 0.13 to 0.81 because of it.
+        const checked = await confirm([{ text: (best.fact.label ? best.fact.label + ': ' : '') + displayed + '.', evidence: best.fact.label + ': ' + best.fact.raw + '\n' + lined(best.fact) }]);
         if (input.signal.aborted) return result('cancelled');
         if (!('failed' in checked) && checked.accepted.length) {
           note({ kind: 'read', key: 'direct-source-answer', params: {} });
@@ -134,7 +140,7 @@ export async function askAgent(input: AgentRunInput & { reading: PaperReading },
   const seen = new Map<string, number>();
   const said = [goal];
   const canSearch = Boolean(transport.search && transport.page && (!isPrivate || hands.allowSearch));
-  let repair: string | null = null, errors = 0, researched = 0, asked = 0, found = 0, webUsed = false;
+  let repair: string | null = null, errors = 0, researched = 0, asked = 0, found = 0, webUsed = false, unproven = false;
 
   const askUser = async (given: unknown): Promise<{ output: unknown } | { refused: string }> => {
     const { text, answers, why } = (given ?? {}) as Partial<UserQuestion>;
@@ -275,7 +281,9 @@ export async function askAgent(input: AgentRunInput & { reading: PaperReading },
       if (!answer.ok) {
         repair = answer.why;
         note({ kind: 'refused', key: answer.why, params: {} });
-        if (++errors >= 2) return result('bad-output');
+        // "The paper does not say who opens the fair", with no proof: a model that found nothing. Its words are not shown, and it is asked once more.
+        unproven ||= withoutProof(call.input);
+        if (++errors >= 2) return result(unproven ? null : 'bad-output');
         continue;
       }
       if (!answer.parts.length) return result(null, [], suggestions.length || draft ? [] : [unread || webUsed ? noAnswer : notThere(language)]);

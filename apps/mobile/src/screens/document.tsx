@@ -4,8 +4,7 @@ import { mainClaim, type DocumentView, type Finding, type LineRef, type PageBox,
 import type { OpenCase, RevisionRow, SavedDocument } from '@unfoldit/store';
 import { addStep, claimStep } from '../case/plan';
 import { AskCard, type Asking } from './ask';
-import { AgentCard } from './agent';
-import { configuredAgentHost } from '../agent/gateway';
+import { PaperHelp } from './helper';
 import { forgetAgent } from '../agent/session';
 import { DatesCard } from './dates';
 import { PlanPart } from './plan';
@@ -24,7 +23,7 @@ import { useTitle } from './home';
 import { BackButton, LEVEL_SIGN } from './page';
 import { WatchCard } from './watch';
 
-type View4 = 'answer' | 'evidence' | 'plan' | 'history';
+type View4 = 'help' | 'answer' | 'evidence' | 'plan' | 'history';
 
 const pageOfLine = (id: LineRef): string => id.split('/')[0] ?? '';
 
@@ -77,7 +76,7 @@ const findingText = (f: Finding, t: (k: Key, v?: Readonly<Record<string, string 
 
 export function DocumentCase({
   c,
-  back,
+  back: leave,
   reload,
   busy,
   message,
@@ -93,7 +92,7 @@ export function DocumentCase({
   work: (f: () => Promise<void>) => void;
 }) {
   const { t, date, language } = useApp(), titleOf = useTitle(), { width } = useWindowDimensions();
-  const [tab, setTab] = useState<View4>('answer');
+  const [tab, setTab] = useState<View4>('help');
   const [old, setOld] = useState<{ row: RevisionRow; documents: SavedDocument[] } | null>(null);
   const [asking, setAsking] = useState<Asking>({ typed: '', asked: null });
   const [pageIdx, setPageIdx] = useState(0);
@@ -109,10 +108,12 @@ export function DocumentCase({
     const press = BackHandler.addEventListener('hardwareBackPress', () => {
       if (typing) { setTyping(false); return true; }
       if (old) { setOld(null); return true; }
+      if (tab !== 'help') { setTab('help'); return true; }
       return false;
     });
     return () => press.remove();
-  }, [old, typing]);
+  }, [old, typing, tab]);
+  const back = () => (tab === 'help' ? leave() : setTab('help'));
 
   const opened = useMemo(
     () => (old ? openPaper(c, { view: old.row.evaluation.result as DocumentView, documents: old.documents }) : openPaper(c)),
@@ -174,6 +175,17 @@ export function DocumentCase({
   const hasUnreadOrGaps = cov.unread + cov.uncertain + cov.gaps > 0;
   const hiddenKey: Key = view.hidden === 'compared' ? 'doc.hiddenCompared' : view.hidden === 'partly' ? 'doc.hiddenPartly' : 'doc.hiddenPictureOnly';
   const statusSign = view.status === 'read' ? '✓' : view.status === 'partly-read' ? '◐' : '▨';
+
+  if (tab === 'help') {
+    const known = primaryClaim?.value.state === 'known' && primaryClaim.value.value.type === 'date' ? date(primaryClaim.value.value.value) : primaryClaim ? claimHeadline(primaryClaim, t('doc.claimUnread')) : null;
+    const label = primaryClaim?.label.state === 'known' ? primaryClaim.label.value : null;
+    return (
+      <PaperHelp key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision} title={titleOf(c)} back={leave} view={view} pages={pages.map((p) => p.page)}
+        details={() => setTab('answer')} see={() => setTab('evidence')} openLine={jumpToLine}
+        main={known && label ? `${label}: ${known}` : known}
+        warnings={[...(hasUnreadOrGaps ? [t('simple.partly')] : []), ...view.findings.filter((f) => f.kind !== 'hidden-text-not-compared').map((f) => findingText(f, t, date).text), ...(c.events.some((e) => e.outcome === 'reviewed') ? [t('doc.news')] : [])]} />
+    );
+  }
 
   return (
     <Page key={`${tab}-${old?.row.revision ?? 'now'}`} title={titleOf(c)} eyebrow={t('cases.paperTag')}>
@@ -239,8 +251,6 @@ export function DocumentCase({
           )}
 
           <AskCard view={view} pages={pages} asking={asking} set={setAsking} open={jumpToLine} />
-          {configuredAgentHost && live && <AgentCard key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision}
-            pages={pages.map((page) => page.page)} openLine={jumpToLine} />}
 
           <Card id="doc-not-decision" tone="card">
             <Status sign="○" words={t('doc.notDecision')} />
@@ -292,7 +302,7 @@ export function DocumentCase({
                 <Card tone="errorCard">
                   <Strong>{t('case.deleteAsk')}</Strong>
                   <Row>
-                    <Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); back(); })} />
+                    <Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); leave(); })} />
                     <Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} />
                   </Row>
                 </Card>

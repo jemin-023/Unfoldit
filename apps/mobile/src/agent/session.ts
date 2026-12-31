@@ -25,7 +25,7 @@ export type AgentPhase = 'idle' | 'reading' | 'answering' | 'question' | 'permis
 const plain = (goal: string) => goal.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 const KEPT = 20;
 /** After these the question is still open. It stays, and "Go on" asks it again. */
-const PAUSES: ReadonlySet<StopReason> = new Set(['offline', 'busy', 'unclear', 'used-up', 'off', 'code', 'update']);
+const PAUSES: ReadonlySet<StopReason> = new Set(['offline', 'busy', 'unclear', 'used-up', 'off', 'public-only', 'code', 'update']);
 const useful = ({ answer, steps, result }: Exchange) => answer.length > 0 || steps.length > 0 || result.draft !== null;
 
 export class AgentSession {
@@ -76,6 +76,9 @@ export class AgentSession {
   }
   /** Puts back on this phone what was hidden before sending. */
   shown(text: string) { return this.#hider.back(text); }
+
+  /** The question that was not answered yet, for example because the service was not there. */
+  get waiting(): string | null { return this.#waiting; }
 
   approve(isPrivate: boolean, goal: string | null = null): Promise<void> {
     if (this.busy || !this.sent.rows.length) return Promise.resolve();

@@ -1,3 +1,4 @@
+import type { SeenLine } from '../vision';
 import type { AgentTransport, ModelFailure, ModelReply, Usage, WebPage, WebResult } from '@unfoldit/core';
 
 export function agentHost(input: string | undefined, testApp: boolean): string | null {
@@ -14,6 +15,13 @@ export function agentHost(input: string | undefined, testApp: boolean): string |
 
 export const configuredAgentHost = agentHost(process.env.EXPO_PUBLIC_AGENT_HOST, process.env.EXPO_PUBLIC_DRAFTS === '1');
 const version = 'agent-1';
+type Heard<T> = Promise<T | { failed: ModelFailure }>;
+/** One page picture to lines, one spoken question to words, one answer to sound. */
+export interface AgentSenses {
+  look(picture: string, language: 'en' | 'hi'): Heard<{ lines: SeenLine[] }>;
+  hear(sound: string, language: 'en' | 'hi'): Heard<{ text: string }>;
+  speak(text: string, language: 'en' | 'hi'): Heard<{ sound: string }>;
+}
 const none: Usage = { in: 0, out: 0, paise: 0 };
 const installations = new Map<string, string>();
 
@@ -50,11 +58,20 @@ function readWebPage(value: Wire): WebPage | null {
 export interface TokenPlace { read(): Promise<string | null>; write(token: string | null): Promise<void> }
 
 /** Opens one approved run. */
+/** Whether this gateway takes private papers at all, so that the right question is asked at once. It carries nothing about a paper. Null: nobody answered. */
+export async function takesPrivate(host: string, send: typeof fetch = fetch): Promise<boolean | null> {
+  try {
+    const response = await send(host + '/v1/agent/status', { headers: { Accept: 'application/json' }, credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5_000) });
+    const body = await response.json() as { on?: unknown; private?: unknown };
+    return response.ok && body.on === true ? body.private === true : null;
+  } catch { return null; }
+}
+
 export async function connectAgent(
   host: string, signal: AbortSignal, send: typeof fetch = fetch,
   options: { private: boolean; installationCode?: string; tokens?: TokenPlace } = { private: true },
 ):
-  Promise<{ transport: AgentTransport } | Failure> {
+  Promise<{ transport: AgentTransport; senses: AgentSenses | null } | Failure> {
   const { tokens } = options;
   let token = (tokens ? await tokens.read() : send === fetch ? installations.get(host) : undefined) ?? undefined;
   const keep = async (next: string | null) => {
@@ -99,7 +116,8 @@ export async function connectAgent(
   const status = await call('status');
   if ('failed' in status) return status;
   if (status.body['contract'] !== version) return { failed: 'update' };
-  if (status.body['on'] !== true || (options.private && status.body['private'] !== true)) return { failed: 'off' };
+  if (status.body['on'] !== true) return { failed: 'off' };
+  if (options.private && status.body['private'] !== true) return { failed: 'public-only' };
   const install = async (): Promise<Failure | null> => {
     const installed = await call('installations', {});
     if ('failed' in installed) return installed;
@@ -123,7 +141,31 @@ export async function connectAgent(
   running = true;
   const envelope = { run, contract: version, private: options.private };
 
-  return { transport: {
+  const sense = async (path: 'look' | 'hear' | 'speak', field: string, value: string, language: 'en' | 'hi') => call(path, { ...envelope, language, [field]: value });
+  const senses: AgentSenses | null = status.body['senses'] !== true ? null : {
+    async look(picture, language) {
+      const response = await sense('look', 'picture', picture, language);
+      if ('failed' in response) return response;
+      const lines = response.body['lines'];
+      const good = (line: unknown): line is SeenLine => typeof line === 'object' && line !== null && typeof (line as SeenLine).text === 'string' && (line as SeenLine).text.trim() !== '' && (line as SeenLine).text.length <= 2_000
+        && Array.isArray((line as SeenLine).box) && (line as SeenLine).box.length === 4 && (line as SeenLine).box.every((v) => typeof v === 'number' && v >= 0 && v <= 1.001);
+      return Array.isArray(lines) && lines.length <= 400 && lines.every(good) ? { lines } : { failed: 'unclear' };
+    },
+    async hear(sound, language) {
+      const response = await sense('hear', 'sound', sound, language);
+      if ('failed' in response) return response;
+      const text = response.body['text'];
+      return typeof text === 'string' && text.length <= 300 ? { text } : { failed: 'unclear' };
+    },
+    async speak(text, language) {
+      const response = await sense('speak', 'text', text, language);
+      if ('failed' in response) return response;
+      const sound = response.body['sound'];
+      return typeof sound === 'string' && sound.length > 0 ? { sound } : { failed: 'unclear' };
+    },
+  };
+
+  return { senses, transport: {
     async turn(view, history) {
       const response = await call('turn', { ...envelope, view, history });
       if ('failed' in response) return response;

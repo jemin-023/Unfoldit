@@ -71,6 +71,16 @@ const sampleRead = () =>
     checkedOn: '2026-12-30',
   });
 
+test('a line that only says when or which number is not the title', () => {
+  const title = (...texts: string[]) => {
+    const lines = texts.map((text, i) => makeLine(text, 0.05 + i * 0.18)); // as far apart as on a real receipt, so each is a block of its own
+    return paperTitle(readDocument({ pages: [{ ...makeRawPage('p1', []), latin: { state: 'done', lines }, devanagari: { state: 'done', lines } }], typed: [], checkedOn: '2026-12-31' }));
+  };
+  assert.equal(title('Lakeview Cafe', 'Date 28-12-2026', 'Idli Rs 80.00', 'Tea Rs 40.00', 'Total Rs 140.00'), 'Lakeview Cafe');
+  for (const line of ['Date 28-12-2026', 'Bill No. 47/2026', 'Notice number 12']) assert.equal(title(line, 'Total Rs 140.00'), 'Paper of 31 December 2026', line);
+  assert.equal(title('Date Palm Traders', 'Total Rs 140.00'), 'Date Palm Traders');
+});
+
 test('title uses first heading or Paper of date, never a file name', () => {
   const withHeading = sampleRead();
   assert.equal(paperTitle(withHeading), 'Public Notice');

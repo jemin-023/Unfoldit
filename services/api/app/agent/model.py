@@ -246,8 +246,9 @@ _TURNED_AWAY = (400, 404, 413, 422, 429)
 
 
 class SarvamModel:
-    def __init__(self, key, *, opener=None, wait=time.sleep):
-        self._key = key
+    def __init__(self, key, *, spare=None, opener=None, wait=time.sleep):
+        """`spare`: another key of the same owner, used from the moment this one has no credit left."""
+        self._key, self._spare = key, spare
         self._opener = opener or build_opener(NoRedirect())
         self._wait = wait
 
@@ -275,6 +276,10 @@ class SarvamModel:
                 raise ModelError("unclear")
             return document
         except HTTPError as error:
+            if error.code == 402 and self._spare:
+                print("Sarvam: a key has no credit left. The other key takes over.", flush=True)
+                self._key, self._spare = self._spare, None
+                return self._once(endpoint, body)
             if error.code in _NOT_ALLOWED:
                 print(f"Sarvam refused a call with {error.code}: {_NOT_ALLOWED[error.code]}", flush=True)
                 raise ModelError("off", unpaid=True) from None

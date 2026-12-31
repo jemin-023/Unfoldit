@@ -19,7 +19,7 @@ export const agentEn = {
   warning: 'Read by AI. Check it before you act.', edited: 'This paper was changed. Ask again.',
   settings: 'AI reading', settingsText: 'What AI may read. Whatever you choose here, no paper is sent before you have seen its text and said yes.',
   modeAsk: 'Ask me for each paper', modePublic: 'Only public papers', modeOff: 'Off', code: 'Access code, if you were given one', codeSave: 'Save the code', codeSaved: 'Saved',
-  sends: 'Besides the checks for updates and a backup, AI reading uses the network. It sends only the text you saw and allowed, and your questions about it.',
+  sends: 'Besides the checks for updates and a backup, AI reading uses the network. It sends only the text you saw and allowed, and your questions about it. A picture of a page, your voice or an answer to be read aloud goes to Sarvam AI only when you tap for it.',
 } as const;
 export type AgentKey = keyof typeof agentEn;
 export const agentHi: Record<AgentKey, string> = {
@@ -39,7 +39,7 @@ export const agentHi: Record<AgentKey, string> = {
   warning: 'AI ने पढ़ा है। कुछ करने से पहले जाँच लें।', edited: 'यह कागज़ बदल गया है। फिर से पूछें।',
   settings: 'AI से पढ़ना', settingsText: 'AI क्या पढ़ सकता है। आप यहाँ जो भी चुनें, कोई कागज़ तब तक नहीं भेजा जाता जब तक आपने उसका पाठ देखकर हाँ न कही हो।',
   modeAsk: 'हर कागज़ के लिए मुझसे पूछें', modePublic: 'केवल सार्वजनिक कागज़', modeOff: 'बंद', code: 'एक्सेस कोड, अगर आपको दिया गया हो', codeSave: 'कोड सेव करें', codeSaved: 'सेव हो गया',
-  sends: 'अपडेट की जाँच और बैकअप के अलावा AI से पढ़ना नेटवर्क का उपयोग करता है। वह केवल वही पाठ भेजता है जिसे आपने देखकर अनुमति दी, और उसके बारे में आपके सवाल।',
+  sends: 'अपडेट की जाँच और बैकअप के अलावा AI से पढ़ना नेटवर्क का उपयोग करता है। वह केवल वही पाठ भेजता है जिसे आपने देखकर अनुमति दी, और उसके बारे में आपके सवाल। पन्ने की तस्वीर, आपकी आवाज़ या सुनाने के लिए जवाब Sarvam AI को तभी जाता है जब आप उसके लिए दबाते हैं।',
 };
 
 type Both = readonly [en: string, hi: string];
@@ -48,6 +48,7 @@ export const STOPS: Record<StopReason, Both> = {
   offline: ['No connection. The basic reading works without one. You can go on when you are online.', 'कनेक्शन नहीं है। साधारण पढ़ाई बिना कनेक्शन के चलती है। ऑनलाइन होने पर आगे बढ़ें।'],
   busy: ['The AI service is busy. Try again in a minute.', 'AI सेवा अभी व्यस्त है। एक मिनट बाद फिर कोशिश करें।'],
   'used-up': ['AI reading is used up for today. The basic reading goes on.', 'आज के लिए AI से पढ़ना पूरा हो चुका है। साधारण पढ़ाई चलती रहेगी।'],
+  'public-only': ['This AI service reads only papers that you call public. Nothing was sent. If nothing in this paper is private, tap “Change what is sent” and then “This paper is public. Read it”.', 'यह AI सेवा केवल वे कागज़ पढ़ती है जिन्हें आप सार्वजनिक बताते हैं। कुछ नहीं भेजा गया। अगर इस कागज़ में कुछ भी निजी नहीं है, तो “भेजा जाने वाला पाठ बदलें” और फिर “यह कागज़ सार्वजनिक है। पढ़ने दें” दबाएँ।'],
   off: ['AI is not set up, or it does not take this paper. The basic reading goes on.', 'AI चालू नहीं है, या यह कागज़ नहीं लेता। साधारण पढ़ाई चलती रहेगी।'],
   code: ['This AI service needs an access code. You can enter it in Settings.', 'इस AI सेवा के लिए एक्सेस कोड चाहिए। इसे सेटिंग में लिख सकते हैं।'],
   update: ['Please update UnfoldIt to use AI.', 'AI का उपयोग करने के लिए UnfoldIt को अपडेट करें।'],

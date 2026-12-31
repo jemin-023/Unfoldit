@@ -58,7 +58,11 @@ export async function find(want, { scroll = true, tries = 28 } = {}) {
   throw new Error(`Not on screen: ${want}`);
 }
 /** What is only just visible above the tab bar is brought up first, so that the tap does not land on a tab. */
+// Since the simple start screen, these stand behind the menu, the "+" or a button of Settings. They are opened first.
+const BEHIND = { 'tab-home': ['menu'], 'tab-cases': ['menu'], 'tab-updates': ['menu'], 'tab-settings': ['menu'], add: ['plus'], 'open-engine': ['open-developer'], 'open-proof': ['open-developer'] };
 export async function tap(want, options) {
+  if (Object.hasOwn(BEHIND, want) && !nodes().some(matches(want))) for (const first of BEHIND[want]) await tap(first, { scroll: first === 'open-developer' });
+  if (want === 'add') want = 'way-more';
   let n = await find(want, options);
   if (n.y > 2050 && options?.scroll !== false) { sh('input swipe 30 1700 30 1100 400'); await sleep(700); n = await find(want, options); }
   sh(`input tap ${Math.round(n.x)} ${Math.round(n.y)}`); await sleep(700); return n; }

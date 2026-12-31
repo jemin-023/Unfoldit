@@ -16,7 +16,7 @@ export interface Waiting { picked: string; kind: 'pdf' | 'image' | 'text'; mime:
 
 type Corners = number[] | null;
 type Permission = { granted: boolean; canAskAgain: boolean };
-declare class CaptureModule extends NativeModule<{ onShare: () => void }> {
+declare class CaptureModule extends NativeModule<{ onShare: () => void; onSoundOver: () => void }> {
   pick(photos: boolean, max: number): Promise<Picked | null>;
   seal(picked: string, fileId: string): Promise<Sealed>;
   letGo(picked: string): Promise<void>;
@@ -26,6 +26,14 @@ declare class CaptureModule extends NativeModule<{ onShare: () => void }> {
   shareText(picked: string): Promise<{ ok: true; text: string } | { ok: false; why: Refused }>;
   recogniseText(fileId: string, page: number, turn: number, corners: Corners): Promise<string>;
   renderKept(fileId: string, page: number, turn: number, corners: Corners, asId: string, pageId: string): Promise<StoredFile>;
+  pagePicture(fileId: string, page: number, turn: number, corners: Corners): Promise<string>;
+  micState(): Promise<Permission>;
+  micAsk(): Promise<Permission>;
+  micStart(): Promise<boolean>;
+  micStop(): Promise<string | null>;
+  micCancel(): Promise<void>;
+  playSound(sound: string): Promise<void>;
+  stopSound(): void;
   resources(): NativeResources;
   removeFiles(ids: string[]): Promise<string[]>;
   closeFiles(): void;
@@ -63,6 +71,15 @@ const capture = {
     ({ ...JSON.parse(await native.recogniseText(fileId, page, transform.turn, flat(transform))) as Omit<RawPage, 'pageId' | 'reading' | 'transform'>, pageId: token.pageId, reading: token.reading, transform }),
   /** Draws a page upright and cropped, and seals that picture as a file of its own. */
   renderKept: (fileId: string, page: number, t: PageTransform, asId: string, pageId: string) => native.renderKept(fileId, page, t.turn, flat(t), asId, pageId),
+  /** Base64 of one page as JPEG. Only for a reading that the user said yes to. */
+  pagePicture: (fileId: string, page: number, t: PageTransform) => native.pagePicture(fileId, page, t.turn, flat(t)),
+  micAllowed: async () => { const now = allowed(await native.micState()); return now === 'yes' ? now : allowed(await native.micAsk()); },
+  micStart: () => native.micStart(),
+  micStop: () => native.micStop(),
+  micCancel: () => native.micCancel(),
+  playSound: (sound: string) => native.playSound(sound),
+  stopSound: () => native.stopSound(),
+  onSoundOver: (f: () => void) => native.addListener('onSoundOver', f),
   resources: () => native.resources(),
   /** Gives the IDs that are really gone. */
   removeFiles: (ids: string[]) => native.removeFiles(ids),

@@ -4,7 +4,10 @@ import type { Goal, Keep, StagedPage } from '@unfoldit/store';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Linking, PanResponder, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import native, { CameraPane, SealedPage, type CameraHint, type CameraRef, type Refused } from '../../modules/vault/src/capture';
-import { bring, isPaper, readingJob, retake, savePaper, sweep } from '../capture';
+import { bring, isPaper, readingJob, retake, savePaper, sweep, type Better } from '../capture';
+import type { AgentMode } from '../agent/session';
+import { withVision, wouldHelp } from '../vision';
+import { chosenMode, onlyPublic, reachAgent } from './agent';
 import type { ReadingJob } from '../capture-core';
 import type { Key } from '../i18n';
 import { newId, session, useApp, useWork } from '../session';
@@ -18,17 +21,35 @@ const verdict = (raw: RawPage) => judgePage(raw.measures, markMissing(fusePage(r
 
 export function PaperIntake({ start, draftId, back, open }: { start?: Start; draftId?: string; back: () => void; open: (id: string) => void }) {
   const { t } = useApp(), { busy, message, work } = useWork();
-  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>(null), [keep, setKeep] = useState<Keep>('original');
+  const [step, setStep] = useState<Step>('goal'), [goal, setGoal] = useState<Goal | null>('explain'), [keep, setKeep] = useState<Keep>('original');
   const [pages, setPages] = useState<StagedPage[]>([]), [refused, setRefused] = useState<Refused | null>(null), [reading, setReading] = useState(false), [paused, setPaused] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const id = useRef(draftId ?? newId()), job = useRef<ReadingJob | null>(null), gone = useRef(false);
 
   const load = async () => { const r = await session.run((v) => v.stagedPages(id.current)); if (!gone.current) setPages(r.pages); return r.pages; };
+  const better = useRef<Better | null>(null), [offer, setOffer] = useState<'ask' | 'public' | 'done' | null>(null), [mode, setMode] = useState<AgentMode>('off'), [trouble, setTrouble] = useState(false);
+  useEffect(() => { chosenMode().then(async (m) => { setMode(m); if (await onlyPublic(m)) setOffer((now) => now ?? 'public'); }).catch(() => undefined); }, []);
+  /** The pictures go to Sarvam only after this tap, and only the pages of this paper. */
+  const readBetter = (isPrivate: boolean) => work(async () => {
+    const signal = AbortSignal.timeout(240_000), first = await reachAgent(signal, isPrivate);
+    if ('failed' in first) { if (first.failed === 'public-only') setOffer('public'); else { setTrouble(true); setOffer('done'); } return; }
+    setTrouble(false); setOffer('done');
+    better.current = async (file, page, raw) => {
+      // Each page is a run of its own, so that a long paper does not stop at the limit of one question.
+      const way = await reachAgent(signal, isPrivate);
+      const picture = 'failed' in way || !way.senses ? null : await native.pagePicture(file, page, raw.transform);
+      const seen = 'failed' in way || !way.senses || !picture ? { failed: 'off' as const } : await way.senses.look(picture, [raw.latin, raw.devanagari].some((r) => r.state === 'done' && r.lines.some((l) => /[\u0900-\u097F]/.test(l.text))) ? 'hi' : 'en');
+      if ('failed' in seen) { if (!gone.current) setTrouble(true); return raw; }
+      return withVision(raw, seen.lines);
+    };
+    for (const p of pages) await session.run((v) => v.changePages(id.current, { pageId: p.pageId, transform: p.transform }));
+    await load(); readOn();
+  });
   /** One job at a time. A change of the pages in the meantime makes its result stale, and it goes on with what is left. */
   const read = async () => {
     if (gone.current) return;
     job.current?.cancel();
-    const mine = await session.run(async (v) => readingJob(v, id.current));
+    const mine = await session.run(async (v) => readingJob(v, id.current, better.current));
     job.current = mine; setReading(true); setPaused(null);
     try {
       const end = await mine.run(() => { load().catch(() => undefined); });
@@ -71,8 +92,11 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
     if (what === 'waiting') return take(native.shares().map((s) => s.picked));
     const got = what === 'file' ? await native.pickFile() : await native.pickPhotos(20);
     if (got && (got.picked.length || got.refused)) await take(got.picked, got.refused);
+    else if (!pages.length) stop(); // nothing was chosen, so there is no paper to go on with
   });
   const begin = () => work(async () => { await session.run((v) => v.stage(id.current, { paper: true, goal })); from(start ?? 'file'); });
+  useEffect(() => { if (!draftId) begin(); }, []);
+  const save = () => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); });
   const change = (c: Parameters<Parameters<Parameters<typeof session.run>[0]>[0]['changePages']>[1]) => work(async () => { await session.run((v) => v.changePages(id.current, c)); await session.run(sweep); if ((await load()).some((p) => p.state === 'waiting')) readOn(); });
   const move = (at: number, by: number) => { const ids = pages.map((p) => p.pageId), [x] = ids.splice(at, 1); ids.splice(at + by, 0, x!); change({ order: ids }); };
 
@@ -95,13 +119,9 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
   const cropped = pages.find((p) => p.pageId === target);
   if (step === 'crop' && cropped?.fileId) return <Crop page={cropped} done={(transform) => { setStep('pages'); setTarget(null); if (transform) change({ pageId: cropped.pageId, transform }); }} />;
   if (step === 'goal') return (
-    <Page eyebrow={t('add.eyebrow')} title={t('add.goal')}>
+    <Page title={t('simple.addPaper')}>
       {warn}
-      <Body>{t('add.goalText')}</Body>
-      <Choices id="goal" chosen={goal} onChoose={setGoal} items={[{ key: 'explain', label: t('add.explain') }, { key: 'check', label: t('add.check') }]} />
-      <Body>{t('paper.private')}</Body>
-      <Button id="paper-begin" label={t('common.continue')} disabled={!goal || busy} onPress={begin} />
-      {refused && others}
+      {busy ? <Body>{t('common.working')}</Body> : others}
       {cancelButton}
     </Page>
   );
@@ -111,7 +131,7 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       <Choices id="keep" chosen={keep} onChoose={setKeep} items={(['original', 'pages', 'words'] as const).map((k) => ({ key: k, label: t(`paper.keep.${k}`) }))} />
       <Body>{t(`paper.keepText.${keep}`)}</Body>
       <LostCard><Body>{t('paper.keepLocked')}</Body></LostCard>
-      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={() => work(async () => { const r = await savePaper(id.current, goal ?? 'explain', keep, () => gone.current); if (r) open(r.id); else back(); })} />
+      <Button id="paper-save" label={busy ? t('common.working') : t('add.save')} disabled={busy} onPress={save} />
       <Button id="paper-back" quiet label={t('paper.pages')} disabled={busy} onPress={() => setStep('pages')} />
     </Page>
   );
@@ -123,7 +143,16 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       {reading && done < pages.length && <Notice id="paper-progress">{t('paper.reading', { number: done + 1, count: pages.length })}</Notice>}
       {pages.length > 0 && done === pages.length && <Status id="paper-all-read" sign="✓" words={t('paper.allRead')} />}
       {paused && <Card tone="attention" title={t('paper.paused')}><Body>{t(`paper.paused.${paused}` as Key)}</Body><Button id="paper-go-on" label={t('paper.goOn')} onPress={readOn} /></Card>}
-      {pages.length > 0 && <Button id="paper-next" label={t('paper.next')} disabled={busy || done < pages.length} onPress={() => setStep('keep')} />}
+      {pages.length > 0 && <Button id="paper-next" label={busy ? t('common.working') : t('simple.use')} disabled={busy || done < pages.length} onPress={save} />}
+      {trouble && <Notice id="better-failed">{t('simple.betterFailed')}</Notice>}
+      {mode !== 'off' && offer !== 'done' && pages.length > 0 && done === pages.length && pages.some((p) => p.raw && wouldHelp(p.raw, markMissing(fusePage(p.raw), p.raw.measures, p.raw.transform).lines.filter((l) => l.state !== 'read').length)) && (
+        <Card id="better" tone="good" title={t('simple.better')}>
+          <Body>{t('simple.betterText')}</Body>
+          {offer === 'public' && <Strong>{t('simple.publicFirst')}</Strong>}
+          <Button id="better-yes" label={t(offer === 'public' || mode === 'public' ? 'simple.betterPublic' : 'simple.betterYes')} disabled={busy} onPress={() => readBetter(offer !== 'public' && mode !== 'public')} />
+          <Button id="better-no" quiet label={t('common.notNow')} onPress={() => setOffer('done')} />
+        </Card>
+      )}
       {pages.map((p, i) => {
         const seen = p.raw ? verdict(p.raw) : null, found = seen?.problems ?? [];
         return (
@@ -144,6 +173,8 @@ export function PaperIntake({ start, draftId, back, open }: { start?: Start; dra
       })}
       <Strong>{t('paper.add')}</Strong>
       {others}
+      <Body>{t('simple.kept')}</Body>
+      {pages.length > 0 && <Button id="paper-keep" quiet label={t('simple.keepChoice')} disabled={busy || done < pages.length} onPress={() => setStep('keep')} />}
       {cancelButton}
     </Page>
   );
