@@ -1158,7 +1158,8 @@ em.editorial {
 .mw-headline em.editorial {
   font-family: var(--font-display);
   font-style: normal;
-  font-weight: 400;  font-size: 1.04em;
+  font-weight: 400;
+  font-size: 1.04em;
   letter-spacing: -0.02em;
 }
 
@@ -1204,7 +1205,8 @@ em.editorial {
   bottom: -0.14em;
   font-family: var(--font-display);
   font-style: normal;
-  font-weight: 500;  font-size: clamp(6rem, 19vw, 17.5rem);
+  font-weight: 500;
+  font-size: clamp(6rem, 19vw, 17.5rem);
   line-height: 0.76;
   letter-spacing: -0.045em;
   color: rgba(20, 20, 18, 0.068);
@@ -1293,7 +1295,8 @@ em.editorial {
   padding-top: 1.15rem;
   border-top: 1px solid currentColor;
   font-family: var(--font-display);
-  font-style: normal;  font-size: clamp(1.28rem, 2.3vw, 1.95rem);
+  font-style: normal;
+  font-size: clamp(1.28rem, 2.3vw, 1.95rem);
   line-height: 1.28;
   letter-spacing: -0.015em;
 }
@@ -1421,7 +1424,8 @@ em.editorial {
 .ft-blurb {
   margin: 0;
   font-family: var(--font-display);
-  font-style: normal;  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-style: normal;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
   line-height: 1.24;
   letter-spacing: -0.015em;
   color: #141412;
@@ -1476,7 +1480,8 @@ em.editorial {
 .ft-wordmark-it {
   font-family: var(--font-display);
   font-style: normal;
-  font-weight: 400;  letter-spacing: -0.025em;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   font-size: 1.04em;
 }
 
@@ -2032,6 +2037,16 @@ em.editorial {
   }
   .fr-linen-beat {
     opacity: 1;
+  }
+}
+
+/* Phones: a column may be narrower than its toolbar, otherwise the whole section runs past the screen. */
+@media (max-width: 600px) {
+  .fr-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fr-plate-head {
+    flex-wrap: wrap;
   }
 }
 
