@@ -27,6 +27,28 @@ def today():
     return datetime.now(INDIA).date().isoformat()
 
 
+class OpenPurse:
+    """No ceiling and nothing written down, for a short time with known people. The credit on the Sarvam keys is then the only limit."""
+
+    def reserve(self, phone, run, amount, network=""):
+        return ()
+
+    def settle(self, reservation, reserved, billed):
+        pass
+
+    def install(self, network):
+        return True
+
+    def web(self, phone, run, action):
+        return True
+
+    def recall(self, key):
+        return None
+
+    def remember(self, key, value):
+        pass
+
+
 class Purse:
     """Ceilings are paise. What is written down is thousandths of a paisa, because one call often costs less than one paisa."""
 

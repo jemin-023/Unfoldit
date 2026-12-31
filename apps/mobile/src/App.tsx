@@ -14,6 +14,7 @@ import { refreshPlans } from './case/plan';
 import { syncReminders } from './reminders';
 import { Home, useTitle } from './screens/home';
 import { Intake } from './screens/intake';
+import { Opening } from './screens/opening';
 import { PaperIntake } from './screens/paper';
 import { Bar, Drawer, Round } from './screens/shell';
 import { Settings } from './screens/settings';
@@ -31,7 +32,7 @@ export type Route = { at: 'case'; id: string } | { at: 'add'; draftId?: string; 
 export const App = () => <SafeAreaProvider><AppProvider><Frame /></AppProvider></SafeAreaProvider>;
 
 function Frame() {
-  const { covered, t } = useApp(), { phase, generation } = useSession(), { fontScale } = useWindowDimensions(), [, redraw] = useState(0);
+  const { covered } = useApp(), [opening, setOpening] = useState(true), { phase, generation } = useSession(), { fontScale } = useWindowDimensions(), [, redraw] = useState(0);
   useEffect(() => { savePublic().catch(() => undefined); const again = () => redraw((n) => n + 1), offs = [reviewAfterUnlock(again), followBackground(again)]; return () => { for (const off of offs) off(); }; }, []);
   return (
     <Roomy.Provider value={fontScale >= 1.4}>
@@ -44,7 +45,7 @@ function Frame() {
           {/* A new session gets new screens. Nothing typed, opened or found before the lock is left on them. */}
           {phase.at === 'open' && (phase.mustProtect ? <ProtectAgain key={generation} /> : <Open key={generation} />)}
         </View>
-        {(covered || phase.at === 'starting') && <View style={s.cover}><Text accessibilityRole="header" style={s.name}>UnfoldIt</Text>{phase.at === 'starting' && <Text style={s.soft}>{t('common.working')}</Text>}</View>}
+        {covered ? <View style={s.cover}><Text accessibilityRole="header" style={s.name}>UnfoldIt</Text></View> : (opening || phase.at === 'starting') && <Opening ready={phase.at !== 'starting'} done={() => setOpening(false)} />}
       </SafeAreaView>
     </Roomy.Provider>
   );
@@ -98,5 +99,4 @@ const s = StyleSheet.create({
   hidden: { display: 'none' },
   cover: { ...StyleSheet.absoluteFill, backgroundColor: colour.page, alignItems: 'center', justifyContent: 'center', gap: 10 },
   name: { fontFamily: 'serif', fontSize: 32, lineHeight: 44, fontWeight: '700', color: colour.action },
-  soft: { fontSize: 16, lineHeight: 25, color: colour.soft },
 });

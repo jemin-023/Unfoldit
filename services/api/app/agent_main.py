@@ -22,7 +22,7 @@ from .agent.model import (
     decision_request, fits, parse_reply, turn_request, valid_history,
 )
 from .agent.prices import cost, load_prices, paise, price_of
-from .agent.purse import WEB_LIMITS, Purse, today
+from .agent.purse import WEB_LIMITS, OpenPurse, Purse, today
 from .agent.redis_purse import BudgetUnavailable, RedisPurse
 from .agent.senses import MAX_PICTURE, MAX_SOUND, MAX_SPOKEN, PAGE, SarvamSenses, decoded, seconds_of, sound_cost, speech_cost
 from .agent.web import TavilySearch, WebUnavailable, read_page, safe_query, site_name
@@ -84,6 +84,8 @@ def _number(name, default):
 
 def configured_purse():
     """None if a setting is wrong, or if the hosted gateway has no place for its counters. The gateway then stays off."""
+    if os.environ.get("AGENT_NO_LIMITS", "").strip() == "on":
+        return OpenPurse()
     try:
         ceilings = {name: _number(f"AGENT_{name.upper()}_PAISE", default) for name, default in CEILINGS.items()}
         searches = {"day": _number("AGENT_SEARCHES_PER_DAY", WEB_LIMITS["search"]["day"]), "month": _number("AGENT_SEARCHES_PER_MONTH", WEB_LIMITS["search"]["month"])}

@@ -49,3 +49,21 @@ def test_a_hosted_gateway_without_redis_stays_off(monkeypatch):
     client = TestClient(app)
     assert client.get("/v1/agent/status").json()["on"] is False
     assert client.post("/v1/agent/installations").status_code == 403
+
+
+def test_without_limits_a_hosted_gateway_needs_no_counters_and_never_says_used_up(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("AGENT_NO_LIMITS", "on")
+    monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
+    monkeypatch.delenv("UPSTASH_REDIS_REST_TOKEN", raising=False)
+    client = TestClient(create_app(model=object(), signing_key=b"x" * 32, enabled=True))
+    assert client.get("/v1/agent/status").json()["on"] is True
+    from_vercel = {"x-vercel-forwarded-for": "203.0.113.7"}
+    assert {client.post("/v1/agent/installations", headers=from_vercel).status_code for _ in range(60)} == {200}
+
+
+def test_only_the_word_on_removes_the_limits(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("AGENT_NO_LIMITS", "yes")
+    monkeypatch.delenv("UPSTASH_REDIS_REST_URL", raising=False)
+    assert TestClient(create_app(model=object(), signing_key=b"x" * 32, enabled=True)).get("/v1/agent/status").json()["on"] is False

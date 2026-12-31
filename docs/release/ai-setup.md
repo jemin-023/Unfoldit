@@ -100,15 +100,25 @@ The ordinary server (`uv run python serve.py`, without `--agent`) can let AI rea
 
 ## 8. A gateway for people without a cable
 
-Not done yet. It needs an account at Vercel and one at Upstash, and both can cost money.
+It runs at Vercel, in the project `unfoldit-ai`, since 31 December 2026. In `services/api`:
 
-1. New Vercel project from this repository, with `services/api` as its root folder. The region is Mumbai, from `vercel.json`.
-2. New Upstash Redis database, used for nothing else.
-3. In the project's settings add the lines of `.env` under the same names, and `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Set `AGENT_DEMO_TOKEN` to a word of your own: only people who enter it in the app under Settings can then use your money.
-4. Raise the ceilings on purpose. [What it costs](ai-cost.md) says what to expect.
-5. Build with `UNFOLDIT_AGENT_HOST=https://your-project.vercel.app`, for `selftest` or `pilot`.
+```
+npx vercel link --project unfoldit-ai
+npx vercel env add SARVAM_API_KEY production      # and the other lines of .env in the same way
+npx vercel deploy --prod
+UNFOLDIT_AGENT_HOST=https://unfoldit-ai.vercel.app ../../scripts/build-apk.sh pilot
+```
 
-Without the two Upstash lines a hosted gateway stays off, because its spending limits would have no memory.
+There are two ways to run it:
+
+| | Settings |
+|---|---|
+| **For the hackathon, as it runs now** | `AGENT_NO_LIMITS=on`, no access code, `AGENT_PRIVATE=off`. Nothing counts or limits the spending: whoever has the app or finds the address can use up the credit of both Sarvam keys |
+| **For longer** | `AGENT_NO_LIMITS` empty, ceilings of your own, and an Upstash Redis database for the counters (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`). `AGENT_DEMO_TOKEN` can be a word that people enter under Settings |
+
+Without the Upstash lines and without `AGENT_NO_LIMITS` a hosted gateway stays off, because its limits would have no memory.
+
+**After the hackathon:** delete both keys in the Sarvam dashboard, then the project `unfoldit-ai` at Vercel. The app goes on without AI.
 
 ## 9. Two things to measure with the key
 

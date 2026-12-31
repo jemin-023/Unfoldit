@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import plugins from 'expo/config-plugins';
 
-const { withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties, withProjectBuildGradle } = plugins;
+const { withAndroidManifest, withAppBuildGradle, withDangerousMod, withGradleProperties, withProjectBuildGradle, withAndroidColors, withAndroidStyles } = plugins;
 type Config = Parameters<typeof withAppBuildGradle>[0];
 
 function swap(text: string, from: string, to: string): string {
@@ -36,6 +36,18 @@ const network = (all: boolean) => `<?xml version="1.0" encoding="utf-8"?>
   <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">127.0.0.1</domain></domain-config>
 </network-security-config>
 `;
+
+/** What Android shows before the JavaScript runs: the logo on the colour of the page, so that the app's own loading screen can go on from it without a jump. */
+const splash = (icon: string) => `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Theme.App.SplashScreen" parent="AppTheme">
+    <item name="android:windowBackground">@color/unfoldit_page</item>${icon}
+  </style>
+</resources>
+`;
+const SPLASH_31 = `
+    <item name="android:windowSplashScreenBackground">@color/unfoldit_page</item>
+    <item name="android:windowSplashScreenIconBackgroundColor">@color/iconBackground</item>`;
 
 export default function withUnfoldItAndroid(config: Config): Config {
   config = withAppBuildGradle(config, (c) => {
@@ -86,11 +98,25 @@ export default function withUnfoldItAndroid(config: Config): Config {
     app['meta-data'] = [...(app['meta-data'] ?? []), { $: { 'android:name': 'com.unfoldit.BUILD_ID', 'android:value': '${buildId}' } }, { $: { 'android:name': 'com.unfoldit.FEED_HOST', 'android:value': '${feedHost}' } }];
     return c;
   });
+  config = withAndroidColors(config, (c) => {
+    c.modResults = plugins.AndroidConfig.Colors.assignColorValue(c.modResults, { name: 'unfoldit_page', value: '#F5EFE3' });
+    return c;
+  });
+  config = withAndroidStyles(config, (c) => {
+    // Otherwise the window is white, or black on a dark phone, for a moment before the first screen is drawn.
+    c.modResults = plugins.AndroidConfig.Styles.assignStylesValue(c.modResults, { add: true, parent: { name: 'AppTheme' }, name: 'android:windowBackground', value: '@color/unfoldit_page' });
+    return c;
+  });
   return withDangerousMod(config, ['android', (c) => {
     const folder = join(c.modRequest.platformProjectRoot, 'app/src/main/res/xml');
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, 'unfoldit_data_extraction.xml'), RULES);
     writeFileSync(join(folder, 'unfoldit_network.xml'), network(false));
+    for (const [name, icon] of [['values-v24', ''], ['values-v31', SPLASH_31]] as const) {
+      const values = join(c.modRequest.platformProjectRoot, 'app/src/main/res', name);
+      mkdirSync(values, { recursive: true });
+      writeFileSync(join(values, 'unfoldit_splash.xml'), splash(icon));
+    }
     // The debug app loads its JavaScript from the PC. It is never given to anybody.
     const debug = join(c.modRequest.platformProjectRoot, 'app/src/debug/res/xml');
     mkdirSync(debug, { recursive: true });
