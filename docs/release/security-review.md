@@ -13,6 +13,8 @@ One commit of `main`, and the APK built from it. Not in scope: the website, and 
 | Can a false update be shown as real? What if the signing key of the feed is stolen? | `services/api/app/signing.py`, `manifest.py`, `PublicFeed.kt`, `docs/plans/phase-07.md` |
 | Can a paper with bad intent do more than look strange? PDF, Word, photo, shared text | the readers in `packages/core/src`, `docs/plans/phase-05.md` |
 | Does the AI gateway enforce paper consent, evidence checks, counter limits and public-page restrictions? | `apps/mobile/src/screens/agent.tsx`, `packages/core/src/agent`, `services/api/app/agent_main.py`, `services/api/app/agent` |
+| Can a paper or a web page with bad intent make the AI say, search or save something? Can words of a private paper leave in a web search? | `packages/core/src/agent/run.ts`, `query.ts`, `research.ts`, `answer.ts`, `apps/mobile/src/agent/session.ts`, `services/api/app/agent/web.py` |
+| Can somebody spend the owner's AI money? | `services/api/app/agent/purse.py`, `redis_purse.py`, `prices.py`, [ai-cost.md](ai-cost.md) |
 | Can something go to an office without a fresh approval of exactly these words? | the office code in `apps/mobile/src`, `docs/plans/phase-09.md`, the approvals study |
 | What do other apps on the phone get to see? Shares, notes on the lock screen, screenshots, files that stay behind | the Android modules, `scripts/check-apk.mjs` |
 | Can somebody from outside reach the staff page or the fetcher's network? | `staff.py`, `staff_main.py`, `fetch.py`, `serve.py` |

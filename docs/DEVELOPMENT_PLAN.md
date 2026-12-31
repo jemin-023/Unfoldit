@@ -332,7 +332,7 @@ Definitions, the six comparators, safety stops, scoring and thresholds are locke
 
 ### Phase 15 · AI document reading
 
-The consent-based Android workflow and a live multi-document gateway are implemented. The larger evaluation, hosted verification and release gates are tracked in the [Phase 15 sign-off](signoff/phase-15.md).
+Built and merged, and off until somebody adds the keys: reading any paper, questions, web search, reminders, drafts, and one shared reading of a changed public notice. The old rules stay, because the AI said "I don't know" too rarely on unseen papers. Open: a live score of the new prompts, keeping answers on disk, a hosted gateway and the phone checks. See the [sign-off](signoff/phase-15.md), [how to add the keys](release/ai-setup.md) and [what it costs](release/ai-cost.md).
 
 ## Coverage
 

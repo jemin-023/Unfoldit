@@ -46,7 +46,7 @@ for (const example of selected) {
         || answerLines.every((line) => line && evidence.split('\n').includes(line)) ? 1 : 0), usage: zero };
     },
   };
-  const connected = offline ? { transport: standIn } : await connectAgent(target, signal);
+  const connected = offline ? { transport: standIn } : await connectAgent(target, signal, fetch, { private: false });
   if ('failed' in connected) {
     console.log(JSON.stringify({ document: example.name, status: connected.failed }));
     continue;

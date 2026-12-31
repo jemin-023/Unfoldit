@@ -126,7 +126,7 @@ async function live(paper: Paper, doc: ReturnType<typeof readLines>, target: str
   let reading: PaperReading | null = null;
   for (const { goal } of paper.questions) {
     const started = performance.now(), signal = AbortSignal.timeout(120_000);
-    const connected = await connectAgent(target, signal);
+    const connected = await connectAgent(target, signal, fetch, { private: false }); // made-up papers
     let usage: Usage = emptyUsage, result: Pick<RunResult, 'status' | 'answer' | 'reading'> = { status: 'partial', answer: [] };
     if ('transport' in connected) {
       if (!reading) {

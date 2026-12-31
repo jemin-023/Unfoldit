@@ -14,6 +14,22 @@
 
 **Order from the owner:** go through the whole code base first, then a very detailed plan for changing from hard-coded rules to AI agents that live at the center of the app, control the work, call tools, search the web and handle other agents. It must work on any receipt and any document. This file is the plan only. No code was written.
 
+## Where each task stands (31 December 2026)
+
+The boxes below were not all ticked while building. This table counts, and the [sign-off](../signoff/phase-15.md) says what was tested.
+
+| Task | State |
+|---|---|
+| 1 to 6: contract, reading, calculator, run, gateway, search and pages | Built and tested with stand-ins. The first version was also run live |
+| 7 and 8: the agent on the phone, what the user sees | Built and tested on the PC. The first version was seen on a phone, the new screens were not |
+| 9: is it better than the rules? | Measured live on the first version: 51 of 60 against 11 of 60. **"I don't know" failed with 14 of 20.** The new prompts still need a live score |
+| 10: on the server, on the phone | The code is ready. Not deployed, no phone check of the new version |
+| 11: keeping runs | **Not built.** Nobody knows yet why the self-test vault reported an error, and that has to come first |
+| 12: public notices read once for everybody | Built and tested with a stand-in. Not run on real notices |
+| 13: the old rules go | **Not done.** The gate of Task 9 is not passed |
+| 14: the whole phase | Done, but for what needs a key or a phone |
+| 15: pictures | Not begun, as planned |
+
 ---
 
 ## 1. What is there today
