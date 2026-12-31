@@ -6,8 +6,8 @@ import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { connectAgent } from '../apps/mobile/src/agent/gateway.ts';
 import {
-  askPaper, checkInvoice, Hider, parseDate, readDocument, runPaperAgent, toAgentPaper,
-  type PageBox, type RawPage, type RunResult, type Usage,
+  askAgent, askPaper, checkInvoice, Hider, parseDate, readDocument, readPaper, toAgentPaper,
+  type PageBox, type PaperReading, type RawPage, type RunResult, type Usage,
 } from '../packages/core/src/index.ts';
 import { scoreEvidence, type EvidenceExpectation, type EvidenceRun } from './agent-evidence.ts';
 import { outside } from './evaluate.ts';
@@ -115,26 +115,39 @@ function baseline(paper: Paper, doc: ReturnType<typeof readLines>) {
   });
 }
 
+const plus = (a: Usage, b: Usage): Usage => ({
+  in: a.in + b.in, out: a.out + b.out, paise: a.paise + b.paise, cached: (a.cached ?? 0) + (b.cached ?? 0), milli: (a.milli ?? a.paise * 1000) + (b.milli ?? b.paise * 1000),
+});
+
+/** As in the app: the paper is read once, with the first question, and each question is a run of its own. */
 async function live(paper: Paper, doc: ReturnType<typeof readLines>, target: string): Promise<ScoredRun[]> {
-  const input = await toAgentPaper(doc.pages, async (value) => hash(value));
+  const hider = new Hider(), input = hider.hidePaper(await toAgentPaper(doc.pages, async (value) => hash(value)), []);
   const runs: ScoredRun[] = [];
+  let reading: PaperReading | null = null;
   for (const { goal } of paper.questions) {
-    const started = performance.now();
-    const signal = AbortSignal.timeout(120_000);
+    const started = performance.now(), signal = AbortSignal.timeout(120_000);
     const connected = await connectAgent(target, signal);
-    const hider = new Hider();
-    const result = 'failed' in connected ? { status: 'partial' as const, answer: [], usage: emptyUsage }
-      : await runPaperAgent({ paper: hider.hidePaper(input, []), goal: hider.hideText(goal), signal,
-        today, language: paper.language }, connected.transport);
-    const { status, answer, usage } = result;
-    runs.push({ status, answer, usage, seconds: (performance.now() - started) / 1000,
-      ...('reading' in result ? { reading: result.reading } : {}) });
+    let usage: Usage = emptyUsage, result: Pick<RunResult, 'status' | 'answer' | 'reading'> = { status: 'partial', answer: [] };
+    if ('transport' in connected) {
+      if (!reading) {
+        const read = await readPaper({ paper: input, today, signal }, connected.transport);
+        usage = plus(usage, read.usage);
+        if (read.ok) reading = read.reading;
+      }
+      if (reading) {
+        const answered = await askAgent({ paper: input, goal: hider.hideText(goal), signal, today, language: paper.language, reading }, connected.transport);
+        usage = plus(usage, answered.usage);
+        result = answered;
+      }
+    }
+    runs.push({ status: result.status, answer: result.answer, usage, seconds: (performance.now() - started) / 1000,
+      ...(result.reading ? { reading: result.reading } : {}) });
   }
   return runs;
 }
 
 function aggregate(suite: Suite, recording: Recording) {
-  let correct = 0, answerable = 0, abstained = 0, actualSums = 0, expectedSums = 0, invented = 0, paise = 0;
+  let correct = 0, answerable = 0, abstained = 0, actualSums = 0, expectedSums = 0, invented = 0, milli = 0;
   const verdicts: Record<string, number> = {};
   const latency: number[] = [];
   const cases = suite.papers.map(({ id, questions, sum }) => {
@@ -148,7 +161,7 @@ function aggregate(suite: Suite, recording: Recording) {
         if (verdict === 'verified') correct += 1;
       } else if (verdict === 'verified') abstained += 1;
       invented += run.reading?.invented ?? 0;
-      paise += run.usage.paise;
+      milli += run.usage.milli ?? run.usage.paise * 1000;
       latency.push(run.seconds);
       return verdict;
     });
@@ -164,7 +177,7 @@ function aggregate(suite: Suite, recording: Recording) {
   latency.sort((a, b) => a - b);
   const percentile = (p: number) => Number(latency[Math.ceil(latency.length * p) - 1]!.toFixed(3));
   return { split: suite.split, correct, answerable, abstained, abstentions: suite.papers.length, verdicts,
-    actualSums, expectedSums, invented, wrongSourcePapers, paise, medianSeconds: percentile(0.5), p90Seconds: percentile(0.9),
+    actualSums, expectedSums, invented, wrongSourcePapers, paise: Math.ceil(milli / 1000), paisePerQuestion: Number((milli / 1000 / latency.length).toFixed(2)), medianSeconds: percentile(0.5), p90Seconds: percentile(0.9),
     ...(suite.split === 'development' ? { cases } : {}) };
 }
 
