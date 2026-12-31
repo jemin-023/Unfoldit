@@ -108,5 +108,5 @@ def test_gateway_refuses_unauthorized_private_wrong_version_and_large_requests(t
 def test_two_calls_cannot_spend_the_same_budget(tmp_path):
     purse = Purse(tmp_path / "purse.db", total=20)
     with ThreadPoolExecutor(max_workers=2) as workers:
-        reservations = list(workers.map(lambda _: purse.reserve("phone", "run", 15), range(2)))
+        reservations = list(workers.map(lambda _: purse.reserve("phone", "run", 15_000), range(2)))
     assert sum(result is not None for result in reservations) == 1

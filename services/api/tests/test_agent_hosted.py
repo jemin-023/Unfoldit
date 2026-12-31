@@ -24,19 +24,19 @@ class Wire:
 
 def test_hosted_reservations_check_all_counters_in_one_command():
     wire = Wire([{"result": 0}, {"result": 1}, {"result": 1}])
-    purse = RedisPurse("https://fixture.upstash.io", "sample", ceilings=(25, 20, 15, 10), opener=wire)
+    purse = RedisPurse("https://fixture.upstash.io", "sample", ceilings=(25, 20, 18, 15, 10), opener=wire)
     assert purse.reserve("phone", "run", 5) is None
     reservation = purse.reserve("phone", "run", 5)
-    assert reservation is not None and len(reservation) == 4
+    assert reservation is not None and len(reservation) == 5
     purse.settle(reservation, 5, 2)
     assert wire.commands[0] == wire.commands[1]
-    assert wire.commands[1][2:] == ["4", *reservation, "5", "25", "20", "15", "10", "0", "172800", "172800", "1800"]
-    assert wire.commands[2][2:] == ["4", *reservation, "-3"]
+    assert wire.commands[1][2:] == ["5", *reservation, "5", "25000", "20000", "18000", "15000", "10000", "0", "172800", "172800", "172800", "1800"]
+    assert wire.commands[2][2:] == ["5", *reservation, "-3"]
 
 
 @pytest.mark.parametrize("response", [{"error": "unavailable"}, {"result": True}, URLError("unavailable")])
 def test_budget_failure_does_not_look_like_a_reservation(response):
-    purse = RedisPurse("https://fixture.upstash.io", "sample", ceilings=(25, 20, 15, 10), opener=Wire([response]))
+    purse = RedisPurse("https://fixture.upstash.io", "sample", ceilings=(25, 20, 18, 15, 10), opener=Wire([response]))
     with pytest.raises(BudgetUnavailable):
         purse.reserve("phone", "run", 5)
 

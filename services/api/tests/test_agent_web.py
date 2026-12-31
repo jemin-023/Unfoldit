@@ -22,6 +22,8 @@ def test_read_page_removes_hidden_content_and_uses_main():
     assert page["trust"] == "official"
     assert trust("www.du.ac.in") == "institution"
     assert trust("delhi.gov.in.example.com") == "other"
+    assert [trust(host) for host in ("www.delhi.gov.in", "gov.uk", "iitb.ac.in", "notgov.in", "aiims.edu.example.org")] == [
+        "official", "official", "institution", "other", "other"]
     assert public_url("http://example.gov.in") is None
     assert public_url("https://127.0.0.1") is None
     assert safe_query("GST rate restaurant 2026") == "GST rate restaurant 2026"
@@ -51,5 +53,5 @@ def test_search_note_is_run_bound_and_search_is_limited(tmp_path):
     assert client.post("/v1/agent/page", json={**read, "run": second}, headers=auth).status_code == 401
     assert client.post("/v1/agent/page", json={**read, "note": result["note"] + "a"}, headers=auth).status_code == 401
     assert client.post("/v1/agent/search", json={**search, "query": "name@example.com"}, headers=auth).status_code == 400
-    assert all(client.post("/v1/agent/search", json=search, headers=auth).status_code == 200 for _ in range(2))
+    assert all(client.post("/v1/agent/search", json=search, headers=auth).status_code == 200 for _ in range(3))
     assert client.post("/v1/agent/search", json=search, headers=auth).status_code == 429

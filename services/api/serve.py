@@ -15,7 +15,15 @@ import uvicorn
 
 def main() -> None:
     if "--agent" in sys.argv:
-        uvicorn.run("app.agent_main:app", host="127.0.0.1", port=8768, log_level="warning", access_log=False, proxy_headers=False)
+        from app.agent_main import app as agent
+
+        if agent.state.missing:
+            print("AI is not set up. The gateway runs and refuses every request, because:\n  " + "\n  ".join(agent.state.missing), flush=True)
+        else:
+            print("AI gateway: http://127.0.0.1:8768   (Ctrl+C stops it)", flush=True)
+            print("Private papers: " + ("allowed, each after a yes on the phone" if agent.state.private else "refused, AGENT_PRIVATE is not on"), flush=True)
+            print("Web search: " + ("on" if agent.state.search else "off, TAVILY_API_KEY is empty"), flush=True)
+        uvicorn.run(agent, host="127.0.0.1", port=8768, log_level="warning", access_log=False, proxy_headers=False)
         return
     from app import staff_main
     from app.backup import purge

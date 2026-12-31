@@ -20,14 +20,15 @@ from .agent.model import (
     CONTRACT, DEFAULT_HINDI_MODEL, DEFAULT_MODEL, ModelError, SarvamModel,
     decision_request, fits, parse_reply, turn_request, valid_history,
 )
-from .agent.purse import Purse
+from .agent.prices import cost, load_prices, paise, price_of
+from .agent.purse import WEB_LIMITS, Purse, today
 from .agent.redis_purse import BudgetUnavailable, RedisPurse
 from .agent.web import TavilySearch, WebUnavailable, read_page, safe_query, site_name
 
 MAX_BODY = 256 * 1024
 VERSION = CONTRACT["version"]
 MODELS = {"sarvam-105b", "deepseekv4.1-flash-1214"}
-CEILINGS = {"total": 30_000, "daily": 10_000, "phone": 1_500, "run": 200}
+CEILINGS = {"total": 30_000, "daily": 10_000, "network": 5_000, "phone": 1_500, "run": 200}
 
 
 def error(status, code):
@@ -72,54 +73,87 @@ def _open(key, tag, token, *, maximum=256):
     return None
 
 
-def _paise(input_tokens, output_tokens, checker):
-    # Conservative upper prices including GST, in micro-rupees per token.
-    rate_in, rate_out = (5, 0) if checker else (24, 83)
-    return (input_tokens * rate_in + output_tokens * rate_out + 9999) // 10000
+def _number(name, default):
+    value = int(os.environ.get(name) or default)
+    if value <= 0:
+        raise ValueError(name)
+    return value
 
 
-def _configured_purse():
+def configured_purse():
+    """None if a setting is wrong, or if the hosted gateway has no place for its counters. The gateway then stays off."""
     try:
-        ceilings = {name: int(os.environ.get(f"AGENT_{name.upper()}_PAISE", default))
-                    for name, default in CEILINGS.items()}
-        if any(value <= 0 for value in ceilings.values()):
-            return None
+        ceilings = {name: _number(f"AGENT_{name.upper()}_PAISE", default) for name, default in CEILINGS.items()}
+        searches = {"day": _number("AGENT_SEARCHES_PER_DAY", WEB_LIMITS["search"]["day"]), "month": _number("AGENT_SEARCHES_PER_MONTH", WEB_LIMITS["search"]["month"])}
+        web = {**WEB_LIMITS, "search": {**WEB_LIMITS["search"], **searches}}
         origin = os.environ.get("UPSTASH_REDIS_REST_URL", "")
         token = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "")
         if os.environ.get("VERCEL") == "1" or origin or token:
-            return RedisPurse(origin, token, ceilings=tuple(ceilings.values()))
-        return Purse(Path(os.environ.get("AGENT_DB", "agent-spend.db")), **ceilings)
+            return RedisPurse(origin, token, ceilings=tuple(ceilings.values()), web=web)
+        return Purse(Path(os.environ.get("AGENT_DB") or "agent-spend.db"), **ceilings, web=web)
     except ValueError:
         return None
 
 
-def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page):
+def why_off(*, enabled, key, model, purse, prices, models):
+    """For the person who runs the gateway. It names settings and never their values."""
+    missing = []
+    if not enabled:
+        missing.append("AGENT_ON is not on")
+    if model is None:
+        missing.append("SARVAM_API_KEY is empty")
+    if len(key) < 32:
+        missing.append("AGENT_SIGNING_KEY is empty or shorter than 32 characters")
+    if purse is None:
+        missing.append("a ceiling is not a positive number, or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are missing or wrong")
+    if prices is None:
+        missing.append("AGENT_PRICES is not valid")
+    if not models <= MODELS:
+        missing.append("AGENT_MODEL, AGENT_READER_MODEL or AGENT_HINDI_MODEL names an unknown model")
+    return missing
+
+
+def create_app(*, model=None, purse=None, signing_key=None, private=None, enabled=None, searcher=None, page_reader=read_page, compact=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    key = signing_key if signing_key is not None else os.environ.get("AGENT_SIGNING_KEY", "").encode()
+    key = signing_key if signing_key is not None else os.environ.get("AGENT_SIGNING_KEY", "").strip().encode()
     if enabled is None:
         enabled = os.environ.get("AGENT_ON") == "on"
     if private is None:
         private = os.environ.get("AGENT_PRIVATE") == "on"
-    provider_key = os.environ.get("SARVAM_API_KEY", "")
+    provider_key = os.environ.get("SARVAM_API_KEY", "").strip()
     if model is None and provider_key:
         model = SarvamModel(provider_key)
-    if searcher is None and (search_key := os.environ.get("TAVILY_API_KEY", "")):
+    if searcher is None and (search_key := os.environ.get("TAVILY_API_KEY", "").strip()):
         searcher = TavilySearch(search_key)
     if purse is None:
-        purse = _configured_purse()
-    model_name = os.environ.get("AGENT_MODEL", DEFAULT_MODEL)
-    hindi_model = os.environ.get("AGENT_HINDI_MODEL", DEFAULT_HINDI_MODEL)
-    online = enabled and len(key) >= 32 and model is not None and purse is not None and {model_name, hindi_model} <= MODELS
+        purse = configured_purse()
+    try:
+        prices = load_prices()
+    except ValueError:
+        prices = None
+    if compact is None:
+        compact = os.environ.get("AGENT_READER") == "compact"
+    model_name = os.environ.get("AGENT_MODEL") or DEFAULT_MODEL
+    reader_model = os.environ.get("AGENT_READER_MODEL") or model_name
+    hindi_model = os.environ.get("AGENT_HINDI_MODEL") or DEFAULT_HINDI_MODEL
+    missing = why_off(enabled=enabled, key=key, model=model, purse=purse, prices=prices, models={model_name, reader_model, hindi_model})
+    online = not missing
+    app.state.missing = missing
+    app.state.search = searcher is not None
+    app.state.private = private
     vercel = os.environ.get("VERCEL") == "1"
-    demo_token = os.environ.get("AGENT_DEMO_TOKEN", "").encode()
+    demo_token = os.environ.get("AGENT_DEMO_TOKEN", "").strip().encode()
+
+    def mark_for(phone):
+        # The same text on the same phone gets the same frame, and nobody without the key can guess it.
+        return lambda text: _sign(key, "frame", phone + "." + text)[:32]
 
     def phone_of(request):
         token = request.headers.get("authorization", "").removeprefix("Bearer ")
-        pair = _open(key, "installation", token)
-        return pair[0] if pair else None
+        return _open(key, "installation", token)
 
     def authorize(request, body):
-        phone = phone_of(request)
+        phone, network = phone_of(request) or (None, None)
         run = _open(key, "run", body.get("run"))
         if not phone or not run or run[1] != phone:
             return error(401, "token")
@@ -129,32 +163,35 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             return error(400, "shape")
         if body["private"] and not private:
             return error(403, "off")
-        return phone, run[0]
+        return phone, run[0], network
 
-    def call(phone, run, wire, *, reader=False, count=None):
-        checker = count is not None
-        pmax = wire.get("max_tokens", 0)
-        reserved = _paise(len(json.dumps(wire, ensure_ascii=False).encode()) + 1024, pmax, checker)
+    def call(phone, run, network, wire, *, role=None, view=None, count=None):
+        price = price_of(prices, wire["model"], today())
+        # The most this call can cost: every byte a token, nothing from the provider's memory, and the longest answer.
+        reserved = cost(price, len(json.dumps(wire, ensure_ascii=False).encode()) + 1024, wire.get("max_tokens", 0))
         try:
-            reservation = purse.reserve(phone, run, reserved)
+            reservation = purse.reserve(phone, run, reserved, network)
             if reservation is None:
                 return error(429, "used-up")
             try:
-                response = model.request("/systemone" if checker else "/chat/completions", wire)
+                response = model.request("/systemone" if count is not None else "/chat/completions", wire)
             except ModelError as failure:
+                if failure.unpaid:
+                    purse.settle(reservation, reserved, 0)
                 return error(503 if failure.code == "busy" else 504, failure.code)
-            reply = parse_reply(response, reader=reader, count=count)
+            reply = parse_reply(response, role=role, view=view, count=count, compact=compact)
             billed = reserved
             if reply.input_tokens is not None and reply.output_tokens is not None:
-                billed = _paise(reply.input_tokens, reply.output_tokens, checker)
+                billed = cost(price, reply.input_tokens, reply.output_tokens, reply.cached_tokens)
                 purse.settle(reservation, reserved, billed)
-            return {**reply.body, "usage": {"in": reply.input_tokens or 0, "out": reply.output_tokens or 0, "paise": billed}}
+            return {**reply.body, "usage": {"in": reply.input_tokens or 0, "out": reply.output_tokens or 0, "paise": paise(billed),
+                                            "cached": reply.cached_tokens, "milli": billed}}
         except (sqlite3.Error, BudgetUnavailable):
             return error(503, "busy")
 
     @app.get("/v1/agent/status")
     def status():
-        return {"on": bool(online), "private": bool(online and private), "contract": VERSION}
+        return {"on": online, "private": bool(online and private), "search": bool(online and searcher is not None), "contract": VERSION}
 
     @app.post("/v1/agent/installations")
     def installation(request: Request):
@@ -169,11 +206,13 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             except ValueError:
                 return error(503, "busy")
         try:
-            if not purse.install(_sign(key, "network", network)):
+            # A keyed digest that changes every day. It cannot be turned back into the address.
+            network = _sign(key, "network", today() + "." + network)[:32]
+            if not purse.install(network):
                 return error(429, "used-up")
         except (sqlite3.Error, BudgetUnavailable):
             return error(503, "busy")
-        return {"token": _seal(key, "installation", secrets.token_hex(16), "", 7 * 86400)}
+        return {"token": _seal(key, "installation", secrets.token_hex(16), network, 7 * 86400)}
 
     @app.post("/v1/agent/runs")
     def new_run(request: Request):
@@ -182,7 +221,7 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         phone = phone_of(request)
         if not phone:
             return error(401, "token")
-        return {"run": _seal(key, "run", secrets.token_hex(16), phone, 900)}
+        return {"run": _seal(key, "run", secrets.token_hex(16), phone[0], 900)}
 
     @app.post("/v1/agent/turn")
     async def turn(request: Request):
@@ -198,12 +237,13 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             return authorized
         view, history = body["view"], body["history"]
         role = view.get("role") if isinstance(view, dict) else None
-        if role not in ("reader", "conductor") or not fits(view, CONTRACT["views"][role]):
+        if role not in CONTRACT["roles"] or not fits(view, CONTRACT["views"][role]) or not valid_history(history, role):
             return error(400, "shape")
-        if not valid_history(history, reader=role == "reader"):
-            return error(400, "shape")
-        selected_model = hindi_model if role == "conductor" and view["language"] == "hi" else model_name
-        return await run_in_threadpool(call, *authorized, turn_request(view, history, selected_model), reader=role == "reader")
+        if role == "researcher" and searcher is None or role == "conductor" and view["canSearch"] and searcher is None:
+            return error(403, "off")
+        chosen = reader_model if role == "reader" else hindi_model if view.get("language") == "hi" else model_name
+        wire = turn_request(view, history, chosen, mark=mark_for(authorized[0]), compact=compact)
+        return await run_in_threadpool(call, *authorized, wire, role=role, view=view)
 
     @app.post("/v1/agent/decide")
     async def decide(request: Request):
@@ -223,7 +263,9 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
             and all(type(value) is str and 0 < len(value) <= 8_000 for value in item.values()) for item in items
         ):
             return error(400, "shape")
-        return await run_in_threadpool(call, *authorized, decision_request(question, items), count=len(items))
+        if question == "answer-check" and len(items) < 2:
+            return error(400, "shape")
+        return await run_in_threadpool(call, *authorized, decision_request(question, items, mark=mark_for(authorized[0])), count=len(items))
 
     async def web_access(request, fields):
         if not online or searcher is None:
@@ -236,46 +278,52 @@ def create_app(*, model=None, purse=None, signing_key=None, private=None, enable
         access = authorize(request, body)
         if isinstance(access, JSONResponse):
             return access
-        return body, access[1]
+        return body, access
 
-    def web_call(run, action, operation):
+    def web_call(access, body, action, asked, operation, good):
+        """Public answers are kept for a day and shared, so the same search is paid once. One that came from a private paper is never kept."""
+        phone, run, _ = access
+        name = f"kept:{action}:" + _sign(key, "kept", asked)
         try:
-            if not purse.web(run, action):
-                return error(429, "used-up")
-            return operation()
+            found = purse.recall(name)
+            if found is None:
+                if not purse.web(phone, run, action):
+                    return error(429, "used-up")
+                found = operation()
+                if good(found) and not body["private"]:
+                    purse.remember(name, found)
+            return found
         except (sqlite3.Error, BudgetUnavailable, WebUnavailable):
             return error(503, "busy")
 
     @app.post("/v1/agent/search")
     async def search(request: Request):
-        access = await web_access(request, ("query", "site"))
-        if isinstance(access, JSONResponse):
-            return access
-        body, run = access
+        opened = await web_access(request, ("query", "site"))
+        if isinstance(opened, JSONResponse):
+            return opened
+        body, access = opened
         query, site = safe_query(body["query"]), site_name(body["site"])
         if not query or (body["site"] is not None and site is None):
             return error(400, "shape")
-
-        def results():
-            found = searcher.search(query, site)
-            return {"results": [
-                {**{name: value for name, value in entry.items() if name != "url"}, "id": f"r{index}",
-                 "note": _seal(key, "web-result", entry["url"], run, 600)}
-                for index, entry in enumerate(found, 1)
-            ]}
-
-        return await run_in_threadpool(web_call, run, "search", results)
+        found = await run_in_threadpool(web_call, access, body, "search", json.dumps([query.casefold(), site]), lambda: searcher.search(query, site), bool)
+        if isinstance(found, JSONResponse):
+            return found
+        return {"results": [
+            {**{name: value for name, value in entry.items() if name != "url"}, "id": f"r{index}",
+             "note": _seal(key, "web-result", entry["url"], access[1], 600)}
+            for index, entry in enumerate(found, 1)
+        ]}
 
     @app.post("/v1/agent/page")
     async def page(request: Request):
-        access = await web_access(request, ("note",))
-        if isinstance(access, JSONResponse):
-            return access
-        body, run = access
-        opened = _open(key, "web-result", body["note"], maximum=4096)
-        if not opened or opened[1] != run:
+        opened = await web_access(request, ("note",))
+        if isinstance(opened, JSONResponse):
+            return opened
+        body, access = opened
+        note = _open(key, "web-result", body["note"], maximum=4096)
+        if not note or note[1] != access[1]:
             return error(401, "token")
-        return await run_in_threadpool(web_call, run, "page", lambda: page_reader(opened[0]))
+        return await run_in_threadpool(web_call, access, body, "page", note[0], lambda: page_reader(note[0]), lambda found: "failure" not in found)
 
     return app
 

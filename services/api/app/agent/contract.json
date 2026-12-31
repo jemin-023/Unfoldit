@@ -562,7 +562,7 @@
       "additionalProperties": false
     }
   },
-  "questions": ["supports","label-fits","answers-goal"],
+  "questions": ["supports","label-fits","answers-goal","answer-check"],
   "answers": {
     "record": 200,
     "call": 200,

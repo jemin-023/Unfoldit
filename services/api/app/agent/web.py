@@ -47,11 +47,16 @@ def public_url(value):
         return None
 
 
+# Endings that a registry keeps for governments, and for teaching and research. Everything else is "other", a shop's own site too.
+_OFFICIAL = ("gov.in", "nic.in", "gov.uk", "gov")
+_INSTITUTION = ("ac.in", "edu.in", "res.in", "ac.uk", "aiims.edu")
+
+
 def trust(host):
-    if host in ("gov.in", "nic.in") or host.endswith((".gov.in", ".nic.in")):
-        return "official"
-    if host in ("du.ac.in", "iitd.ac.in", "aiims.edu") or host.endswith((".du.ac.in", ".iitd.ac.in", ".aiims.edu")):
-        return "institution"
+    """Decided here, never by the model, and only from the end of the name: delhi.gov.in.example.com is not a government."""
+    for level, endings in (("official", _OFFICIAL), ("institution", _INSTITUTION)):
+        if any(host == ending or host.endswith("." + ending) for ending in endings):
+            return level
     return "other"
 
 

@@ -1,4 +1,4 @@
-"""Atomic Phase 15 counters for the hosted gateway."""
+"""The same counters for the hosted gateway, where many copies of the program run at once and none has a disk."""
 
 import json
 from urllib.error import URLError
@@ -6,13 +6,16 @@ from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
 
 from .model import NoRedirect
-from .purse import Purse
+from .purse import DAY, INSTALLS, WEB_LIMITS, spend_keys, today, web_keys
+
+LARGEST = 200_000
 
 
 class BudgetUnavailable(Exception):
     """A reservation's outcome is unknown, so the model must not be called again."""
 
 
+# One script is one step for Redis, so two copies of the gateway cannot both take the last rupee.
 _RESERVE = """
 local amount = tonumber(ARGV[1])
 for i, key in ipairs(KEYS) do
@@ -43,7 +46,7 @@ return 1
 
 
 class RedisPurse:
-    def __init__(self, origin, token, *, ceilings, opener=None):
+    def __init__(self, origin, token, *, ceilings, web=None, opener=None):
         url = urlsplit(origin)
         if (
             url.scheme != "https" or not url.hostname or not url.hostname.endswith(".upstash.io")
@@ -53,37 +56,62 @@ class RedisPurse:
             raise ValueError("Invalid hosted budget configuration")
         self.origin = origin.rstrip("/")
         self.token = token
-        self.ceilings = ceilings
+        self.ceilings = tuple(1000 * paise for paise in ceilings)
+        self.web_limits = web or WEB_LIMITS
         self.opener = opener or build_opener(NoRedirect())
 
-    def _eval(self, script, keys, *args):
-        command = ["EVAL", script, str(len(keys)), *keys, *(str(value) for value in args)]
+    def _command(self, *command):
         request = Request(self.origin, json.dumps(command).encode(), {
             "Authorization": "Bearer " + self.token, "Content-Type": "application/json",
         })
         try:
             with self.opener.open(request, timeout=5) as response:
-                reply = json.loads(response.read(4096))
-            if isinstance(reply, dict) and "error" not in reply and type(reply.get("result")) is int and reply["result"] in (0, 1):
-                return reply["result"] == 1
+                reply = json.loads(response.read(2 * LARGEST))
+            if isinstance(reply, dict) and "error" not in reply and "result" in reply:
+                return reply["result"]
         except (URLError, OSError, ValueError):
             pass
         raise BudgetUnavailable
 
-    def reserve(self, phone, run, amount):
-        day = Purse.day()
-        ids = tuple("unfoldit:{agent-1}:" + key for key in ("total", f"day:{day}", f"day:{day}:{phone}", f"run:{run}"))
-        return ids if self._eval(_RESERVE, ids, amount, *self.ceilings, 0, 172800, 172800, 1800) else None
+    def _eval(self, script, keys, *args):
+        result = self._command("EVAL", script, str(len(keys)), *keys, *(str(value) for value in args))
+        if type(result) is int and result in (0, 1):
+            return result == 1
+        raise BudgetUnavailable
+
+    @staticmethod
+    def _names(keys):
+        # The braces keep all counters of one script on one machine. "m" says that the unit is a thousandth of a paisa.
+        return tuple("unfoldit:{agent-1}:m:" + key for key in keys)
+
+    def reserve(self, phone, run, amount, network=""):
+        keys = self._names(spend_keys(today(), phone, network, run))
+        return keys if self._eval(_RESERVE, keys, amount, *self.ceilings, 0, 2 * DAY, 2 * DAY, 2 * DAY, 1800) else None
 
     def settle(self, reservation, reserved, billed):
         if billed != reserved:
             self._eval(_SETTLE, reservation, billed - reserved)
 
     def install(self, network):
-        key = f"unfoldit:{{agent-1}}:install:{Purse.day()}:{network}"
-        return self._eval(_RESERVE, (key,), 1, 50, 172800)
+        return self._eval(_RESERVE, self._names((f"install:{today()}:{network}",)), 1, INSTALLS, 2 * DAY)
 
-    def web(self, run, action):
-        key = f"unfoldit:{{agent-1}}:web:{action}"
-        limit = 3 if action == "search" else 5
-        return self._eval(_RESERVE, (f"{key}:day:{Purse.day()}", f"{key}:run:{run}"), 1, 100, limit, 172800, 1800)
+    def web(self, phone, run, action):
+        limits = self.web_limits[action]
+        return self._eval(_RESERVE, self._names(web_keys(today(), phone, run, action)), 1, *(limits[k] for k in ("day", "month", "phone", "run")),
+                          2 * DAY, 33 * DAY, 2 * DAY, 1800)
+
+    def recall(self, key):
+        try:
+            found = self._command("GET", *self._names((key,)))
+            return json.loads(found) if isinstance(found, str) else None
+        except (BudgetUnavailable, ValueError):
+            return None
+
+    def remember(self, key, value):
+        text = json.dumps(value, ensure_ascii=False)
+        if len(text.encode()) > LARGEST:
+            return
+        try:
+            self._command("SET", *self._names((key,)), text, "EX", str(DAY))
+        except BudgetUnavailable:
+            pass
