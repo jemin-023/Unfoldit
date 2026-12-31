@@ -18,6 +18,13 @@ feed_host="${UNFOLDIT_FEED_HOST:-http://127.0.0.1:8765}"
 status_host="${UNFOLDIT_STATUS_HOST:-}"
 [[ -z "$status_host" || "$status_host" =~ ^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || { echo "UNFOLDIT_STATUS_HOST must be https://name" >&2; exit 2; }
 export EXPO_PUBLIC_STATUS_HOST="$status_host"
+agent_host="${UNFOLDIT_AGENT_HOST:-}"
+if [[ "$agent_host" == http://127.0.0.1:8768 && "$variant" == selftest ]]; then
+  : # The isolated app reaches a local gateway over adb reverse.
+elif [[ -n "$agent_host" && ! "$agent_host" =~ ^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]]; then
+  echo "UNFOLDIT_AGENT_HOST must be an HTTPS origin, or the local gateway for selftest" >&2; exit 2
+fi
+export EXPO_PUBLIC_AGENT_HOST="$agent_host"
 # Push hints only if the settings of the Firebase app are there. They stay outside the repository.
 push_app="${UNFOLDIT_PUSH_APP:-$HOME/Android/unfoldit-keys/firebase-app.json}"; push=()
 if [ -f "$push_app" ]; then push=("-Punfoldit.pushApp=$push_app"); echo "push hints: settings found"; else echo "push hints: left out, no settings file"; fi

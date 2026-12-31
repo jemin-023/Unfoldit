@@ -330,6 +330,10 @@ Definitions, the six comparators, safety stops, scoring and thresholds are locke
 
 ---
 
+### Phase 15 · AI document reading
+
+Built and merged, and off until somebody adds the keys: reading any paper, questions, web search, reminders, drafts, and one shared reading of a changed public notice. The old rules stay, because the AI said "I don't know" too rarely on unseen papers. Open: a live score of the new prompts, keeping answers on disk, a hosted gateway and the phone checks. See the [sign-off](signoff/phase-15.md), [how to add the keys](release/ai-setup.md) and [what it costs](release/ai-cost.md).
+
 ## Coverage
 
 The review's proof for each feature (its section 3) becomes a named test in the phase shown.

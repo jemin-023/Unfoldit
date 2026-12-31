@@ -18,8 +18,15 @@ function check(condition: unknown, message: string): asserts condition {
 async function onsExercise(): Promise<void> {
   const file = `phase-11-${randomUUID()}.db`, publicFile = `${file}.public`;
   const key = Array.from(getRandomBytes(32), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  const { vault } = await openVaultFile(key, file).catch(() => {
-    throw new Error('Open the separate encrypted test database');
+  const { vault } = await openVaultFile(key, file).catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : '';
+    const reason = /no-cipher/i.test(message) ? 'SQLCipher unavailable'
+      : /not a database|wrong key/i.test(message) ? 'test database rejected its key'
+      : /database is locked|busy/i.test(message) ? 'test database busy'
+      : /unable to open|access denied/i.test(message) ? 'cannot open the test database file'
+      : /no such|already exists|syntax error|constraint failed/i.test(message) ? 'test database migration failed'
+      : 'database open failed';
+    throw new Error('Open the separate encrypted test database (' + reason + ')');
   });
   try {
     const publicDb = await openPublic(publicFile);

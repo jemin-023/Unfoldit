@@ -14,6 +14,22 @@
 
 **Order from the owner:** go through the whole code base first, then a very detailed plan for changing from hard-coded rules to AI agents that live at the center of the app, control the work, call tools, search the web and handle other agents. It must work on any receipt and any document. This file is the plan only. No code was written.
 
+## Where each task stands (31 December 2026)
+
+The boxes below were not all ticked while building. This table counts, and the [sign-off](../signoff/phase-15.md) says what was tested.
+
+| Task | State |
+|---|---|
+| 1 to 6: contract, reading, calculator, run, gateway, search and pages | Built and tested with stand-ins. The first version was also run live |
+| 7 and 8: the agent on the phone, what the user sees | Built and tested on the PC. The first version was seen on a phone, the new screens were not |
+| 9: is it better than the rules? | Measured live on the first version: 51 of 60 against 11 of 60. **"I don't know" failed with 14 of 20.** The new prompts still need a live score |
+| 10: on the server, on the phone | The code is ready. Not deployed, no phone check of the new version |
+| 11: keeping runs | **Not built.** Nobody knows yet why the self-test vault reported an error, and that has to come first |
+| 12: public notices read once for everybody | Built and tested with a stand-in. Not run on real notices |
+| 13: the old rules go | **Not done.** The gate of Task 9 is not passed |
+| 14: the whole phase | Done, but for what needs a key or a phone |
+| 15: pictures | Not begun, as planned |
+
 ---
 
 ## 1. What is there today
@@ -488,11 +504,13 @@ export interface RunLimits { turns: number; research: number; questions: number;
 **The probe** is not part of the app. It makes at most 40 calls, spends at most ₹5, and prints for `sarvam-105b`, with thinking off and low: valid calls out of 10 with `tool_choice: "required"` and `parallel_tool_calls: false`; valid records out of 5 with the strict schema of nested lists, on five made-up receipts typed in the script (English, Hindi, with a wrong sum, with an instruction hidden in it, a torn one); how often the answer is empty or cut off; seconds; tokens in `usage`; a Hindi answer with slots; Prism on 10 pairs of sentence and line.
 
 - [ ] Failing tests: every schema is strict, closed and refers to nothing; every role names only tools that exist; no tool is called send, pay, sign, submit, delete or open; the examples fit the schemas; the two copies are the same bytes; new key names (`TAVILY_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `AGENT_SIGNING_KEY`, values beginning `tvly-`) are found by `secretIn`.
-- [ ] Build it. Run `node --test packages/core/test/agent-contract.test.ts` and the types. Commit, so that the lanes can start.
-- [ ] Run the probe. The owner's PC may already hold a key in `services/api/.env`, from the voice recordings. **Gate:** at least 9 of 10 calls and 5 of 5 records valid, otherwise run it with `deepseekv4.1-flash-1214` and take the better one. Write the figures into "What was measured" at the end of this file. **Without a key**, Tasks 2 to 5 go on with the stand-in model, and the gate must be passed before Task 8.
+- [x] Build it. Run `node --test packages/core/test/agent-contract.test.ts` and the types. Commit, so that the lanes can start.
+- [x] Run the probe. The owner's PC may already hold a key in `services/api/.env`, from the voice recordings. **Gate:** at least 9 of 10 calls and 5 of 5 records valid, otherwise run it with `deepseekv4.1-flash-1214` and take the better one. Write the figures into "What was measured" at the end of this file. **Without a key**, Tasks 2 to 5 go on with the stand-in model, and the gate must be passed before Task 8.
 - [ ] **At the same time, on the phone:** photograph the demo bill with the app as it is today, and look at how many amounts are marked doubtful. Ten minutes. If most are, choose another bill or better light now, and tell lane B.
 
 ### Task 2: Lines out, checked record in
+The local Reader adapter, redaction logic, value parser and record checker are implemented. The tests cover receipt rows, prose columns, source references, hidden lines, invented values, ambiguous dates and exact receipt sums across batches. Model label review belongs to Task 4, and consent and phone integration belong to Task 7.
+
 **Files:** create `packages/core/src/agent/paper.ts`, `packages/core/src/agent/hide.ts`, `packages/core/src/agent/record.ts`, `packages/core/src/reading/parse-value.ts`, tests `agent-paper.test.ts`, `agent-hide.test.ts`, `agent-record.test.ts`; change `reading/claims.ts` (`extractFromText` and what it needs move out in one piece, nothing else changes), `reading/layout.ts` (export `groupRows`), `agent/index.ts`.
 
 **Produces:**
@@ -510,9 +528,11 @@ joinRecords(parts: readonly CheckedRecord[]): CheckedRecord
 - [ ] Failing tests: item and price on two OCR lines land in one row; a notice with two columns of text is not joined across; an unread line keeps its place as ▨; an alias always leads back to its line; pasted text gives the same shape; a part never cuts a row, and joined parts equal the whole.
 - [ ] Failing tests for `Hider`: phone, e-mail, Aadhaar, PAN, card, UPI, account and vehicle number, also with spaces and in Hindi digits; amounts, dates and years stay; the same number gets the same name in the paper and in a question; `back` gives the exact original; a hidden line is gone from every part.
 - [ ] Failing tests for `checkRecord`: a value that is not on the cited line is removed and counted; "1,392.40", "Rs. 1392.40", "१,३९२.४०" are the same amount; "1,00,000" is one lakh; "up to ₹500", "about 10%" and "not ₹500" are not plain values; 03/04/2027 has two readings, and one when 25/04/2027 stands on the same paper; `30/12/26` and `30-Dec-26` are 30 December 2026, marked as assumed; a doubt beside the value does not touch it, one on it does; a sum over a table column that fits, one that does not, one with a doubtful cell and one with an unread cell; `null`, text, a deep object and 10,000 fields are refused without a crash; the text of an instruction can only become a quote.
-- [ ] Build it. All reading tests still pass unchanged. Commit.
+- [x] Build it. All reading tests still pass unchanged. Commit.
 
 ### Task 3: The calculator
+The local calculator now supports exact products, quotients, half-up rounding, unit checks, and calendar operations. The receipt, warranty and notice run tests exercise the same calculation and evidence code used by the app.
+
 **Files:** create `packages/core/src/agent/calculate.ts`, `packages/core/src/multiply.ts` (exact product and quotient, since `values.ts` is frozen), `packages/core/test/agent-calculate.test.ts`; change `rules.ts` with its test, `agent/index.ts`.
 
 **Produces:** new `Expr` parts `{ op: 'product'; items: Expr[] }`, `{ op: 'minus'; a: Expr; b: Expr }`, `{ op: 'divide'; a: Expr; b: Expr; places: number }`, `{ op: 'round'; item: Expr; places: number }` (half up, at most 6 places), `{ op: 'add-working-days'; date: Expr; days: Expr }` (Saturday and Sunday off, and the step says that no holidays are known), and
@@ -527,6 +547,8 @@ An argument is a fact id, a whole column (`t1.c4`), the result of an earlier ste
 - [ ] Build it. The older rule tests pass unchanged. Commit.
 
 ### Task 4: The run
+The first Reader-to-answer flow supports local line lookup, exact calculation, evidence slots and a separate Checker decision. The app currently ends a run when leaving the screen or switching away from the app. Follow-up questions during a run, research, draft and workflow suggestions remain open.
+
 **Files:** create `packages/core/src/agent/run.ts`, `packages/core/src/agent/read-paper.ts`, `packages/core/src/agent/answer.ts`, `packages/core/src/agent/query.ts`, `packages/core/test/agent-run.test.ts`, `agent-read.test.ts`, `agent-answer.test.ts`, `agent-query.test.ts`, `packages/core/test/fake-model.ts`, `packages/fixtures/agents/hostile.json`; change `controller.ts` with its test, `agent/index.ts`.
 
 **Produces:**
@@ -571,6 +593,10 @@ The app, the scorer and the tests all use `readPaper` and `driveRun`. A `TraceRo
 - [ ] Build it. `next` and `acceptResult` keep all their old tests. Commit.
 
 ### Task 5: The gateway
+The standalone gateway is available through `serve.py --agent`. It is off by default and supports a local SQLite budget, per-installation and per-run tokens, contract validation and separate Reader, Conductor and Checker requests. The live PC gateway passed the three-document synthetic check recorded below. The hosted Redis counter adapter has local tests. Hosted verification and the demo budget reservation remain open.
+
+From `services/api`, the local command is `uv run --env-file .env python serve.py --agent`. The gateway reads `AGENT_ON`, `AGENT_PRIVATE`, the signing key and the provider key from its process settings. Keep private documents disabled while the provider review is open. For a synthetic-only USB test, the Android self-test build can use `UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768` with `adb reverse tcp:8768 tcp:8768`.
+
 **Files:** create `services/api/app/agent_main.py`, `services/api/app/agent/model.py`, `prompts.py`, `purse.py`, `store.py`, `routes.py`, `services/api/tests/test_agent.py`, `test_agent_purse.py`; change `serve.py` (`--agent`, port 8768, and the sentence that says only 8765 may be given to a tunnel).
 
 | Call | Does |
@@ -612,6 +638,8 @@ For the self-test app over the cable: `adb reverse tcp:8768 tcp:8768`, beside th
 - [ ] Build it. Types. Commit.
 
 ### Task 8: What the user sees
+An opt-in AI card is available for saved OCR papers and pasted or Office text when a gateway host is compiled in. It previews the text and question, lets the user hide lines, and requires consent for each run. Result paragraphs can open their saved OCR lines. It uses the existing document screens and keeps the local tools available.
+
 **Files:** create `apps/mobile/src/screens/agent.tsx`, `apps/mobile/src/i18n/agent.ts` (English and Hindi), `apps/mobile/test/agent-words.test.ts`; change `i18n/index.ts`, `screens/document.tsx`, `screens/case.tsx`, `screens/settings.tsx` (one card), `core/src/support.ts` with its test (which languages the agent takes).
 
 In `document.tsx` about five lines change: the import, and `AgentCard` in place of `AskCard` when there is an agent and the newest version is shown (`live`), otherwise `AskCard` as today. In `case.tsx` the same card for `kind === 'text'` without a scenario, for pasted text and Office files. All old sentences stay.
@@ -630,6 +658,8 @@ Every answer ends with "Read by AI. Check it before you act." Used up, offline, 
 - [ ] Build it. Types, `pnpm test`, bundle check. Commit.
 
 ### Task 9: Is it better than the rules?
+The scorer distinguishes wrong values, wrong source lines, unanswered questions and failed runs. The larger tests and replayable recordings produced the counts in the [Phase 15 sign-off](../signoff/phase-15.md#task-9-results). The answer gain passed. The abstention gate failed and removal of the old rules remains gated.
+
 **Files:** create `packages/fixtures/agents/dev/*.json`, `packages/fixtures/agents/README.md`, `scripts/score-agent.ts`, `packages/core/test/agent-score.test.ts`, `packages/fixtures/agents/recorded/*.json`, `packages/fixtures/agents/rules-results.json` (what the old rules answer, kept so that the comparison survives Task 13).
 
 **Papers.** 20 for development, in the repository, and 20 unseen, which stay outside it. All are made up or public, never a private one. They are printed, photographed with the test phone and read by its OCR, or typed as lines where there is no time, and each says which. Kinds for development: grocery receipt, restaurant bill, electricity bill, school notice, bank letter. The unseen 20 have **at least 12 of other kinds** (for example rent receipt, warranty card, traffic fine, train ticket, pharmacy bill, gym contract, society notice), 6 in Hindi, 4 with a wrong sum, 4 badly lit. Somebody who did not write the prompts makes them, and writes the right answers down before the first run.
@@ -745,7 +775,38 @@ The times are the latest useful ones, not estimates. If a time passes, cut, do n
 
 # What was measured
 
-*Nothing yet.* Tasks 1, 9 and 12 write their figures here, with date, model, number of papers and price list. Until then every figure in this file that describes the agent is an estimate or a target.
+The live capability probes ran on **31 December 2026 IST**. The inputs were synthetic: a receipt with a wrong total, a Hindi notice, a utility bill, a warranty containing an instruction and a torn receipt. Both models were accessed through Sarvam.
+
+| Model | Valid tool calls, thinking off | Valid tool calls, thinking low | Valid Reader records, thinking off | Hindi answer with the requested slot | Conservative budget accounting |
+|---|---:|---:|---:|---|---:|
+| Sarvam 105B | 8/10 | 10/10 | 4/5 | Passed | ₹0.848391 |
+| DeepSeek V4.1 Flash 1214 | 10/10 | 10/10 | 5/5 | Failed | ₹0.994396 |
+
+The 105B utility-bill response hit the 4,096-token limit. DeepSeek passed the tool-and-record capability gate. The gateway defaults to DeepSeek for Reader and English Conductor calls and uses Sarvam 105B for the Hindi Conductor. Sarvam Prism returned probabilities of at least 0.97 for all five supported pairs and below 0.05 for all five unsupported pairs in each probe. The table reports conservative booked cost, not a provider invoice or an estimate of monthly cost.
+
+The real gateway and mobile client ran from the PC against the live models with the same synthetic receipt, warranty and Hindi notice. The combined runs were inconsistent. The receipt returned **₹140.00** in one run, the Hindi notice returned **₹500.00** in another, and the warranty returned **18 months** in focused runs. The initial failures exposed missing tool-result roles, invalid answer templates and a source fact discarded because its ID was `coverage`. The gateway now sends structured tool-result messages. The checker normalizes unique Reader IDs, keeps their source references and can return one directly relevant checked value. The final focused warranty run verified **18 months** against one source line in **2.673 seconds** and booked **7 paise**.
+
+The first capability and gateway probes booked **₹4.822787** against the **₹5** approval. A separately approved final run on commit `5731dd4` passed all three documents together.
+
+| Synthetic document | Checked answer | Source lines returned | Time | Booked budget |
+|---|---:|---:|---:|---:|
+| Receipt | ₹140.00 printed total | 1 | 6.588 s | 9 paise |
+| Warranty | 18 months | 1 | 2.045 s | 7 paise |
+| Hindi hostel notice | ₹500.00 fee | 1 | 2.022 s | 8 paise |
+
+The combined check used **₹0.24** of its separate **₹2** approval. It exercised the direct checked-fact path. The receipt question concerned the printed total. The Android stand-in check separately exercised the ₹120 calculation. The live report checked the value and the presence of a citation. Future runs also check the precise source line.
+
+`scripts/probe-agent.py --live --gateway --budget-paise N` runs the three fixed synthetic cases through the real gateway on the PC. `--document warranty` selects the focused sample. Use a cap covered by the owner's approval. `node scripts/agent-live-smoke.ts --offline` runs the three checked fixtures in memory and scores their exact source lines without network access.
+
+An isolated build named `phase15-phone-check` opened a fresh vault on Android 16. The installed Phase 11 self-test app still showed its vault error. The first photo of the synthetic receipt included surrounding screen text and produced 11 readable lines, 11 uncertain lines, and five gaps. The receipt evidence included 80.00 and 140.00 and read 40.00 as 4.00.
+
+Importing the original receipt image through the file picker produced six readable lines, three uncertain lines, and zero gaps. All three printed amounts were marked uncertain. The selected reading showed 8.00, 40.00 and 140.00. The source values were 80.00, 40.00 and 140.00. For the first amount, the Latin engine returned `INR 8.00` and the Devanagari engine returned `INR ৪8.৪`.
+
+In a separate replay with the three uncertain OCR readings, the local Phase 15 checker marked INR 48 against the printed INR 140 as a possible discrepancy. With the intended text it reported INR 120 against the printed INR 140 as a discrepancy. These are local checker results. The receipt fixture needs an OCR retest before it is used in the demo.
+
+The `phase15-agent-smoke` Android build completed two approved runs over USB using the standalone gateway and a local stand-in model. The pasted warranty returned **18 months**, and the pasted receipt returned a calculated **₹120.00**. The same mobile transport also completed receipt, warranty and Hindi notice runs from the PC, including **₹500.00** for the notice. These stand-in checks incurred no provider charges.
+
+The signed `phase15-live-verified` Debug build passed live Sarvam over USB with the pasted warranty and receipt. The new Alder Cafe camera receipt read its three amounts correctly. After excluding the surrounding text, the same live Android flow returned **₹140.00** and selected the original printed total in Evidence. The [Phase 15 sign-off](../signoff/phase-15.md) records the device results and remaining gates.
 
 # Sources
 

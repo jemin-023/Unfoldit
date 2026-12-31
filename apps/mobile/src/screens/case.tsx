@@ -3,6 +3,7 @@ import { addWorkingDays, WEEKENDS, type CivilDate, draftAnswerLines, duAnswerLin
 import type { Change, OpenCase, RevisionRow, SavedDocument, SuppliedSource } from '@unfoldit/store';
 import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { forgetAgent } from '../agent/session';
 import { acceptChange, answerCoverage, askedNow, isReplay, changeDate, changeSource, claims, declineChange, duInput, editText, entries, entriesFor, factsOf, isCovered, movedBy, relinkFor, showClearPages, textOf, undoChange, whatIf, type Edited } from '../case/build';
 import { DU, movedPage, page as realPage } from '../case/example';
 import type { Paper } from '../case/compare';
@@ -16,6 +17,8 @@ import { colour } from '../theme';
 import { Big, Body, Button, Card, Choices, Field, Notice, Page, Quote, Row, Status, Strong, Tap } from '../ui';
 import { updates } from '../updates';
 import { DocumentCase } from './document';
+import { AgentCard } from './agent';
+import { configuredAgentHost } from '../agent/gateway';
 import { waitingFile } from '../office';
 import { sayPlace } from '../place';
 import { CompareScreen } from './compare';
@@ -113,6 +116,8 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
           : tab === 'answer' ? draftAnswerLines(view, wording(l)) : textLines(textOf(shown.documents), l))} />
       )}
       {tab === 'answer' && (view.kind === 'du' ? <DuAnswer {...parts} view={view} /> : <DraftAnswer {...parts} view={view} decide={decide} acts={acts} three={three} work={work} own={own} edit={() => setAt('edit')} />)}
+      {configuredAgentHost && !old && tab === 'answer' && c.kind === 'text' && !c.scenarioId &&
+        <AgentCard key={`${c.id}:${c.revision}`} caseId={c.id} revision={c.revision} text={textOf(c.documents)} />}
       {tab === 'evidence' && (view.kind === 'du' ? <DuEvidence {...parts} view={view} /> : <DraftEvidence {...parts} view={view} />)}
       {tab === 'plan' && <Plan {...parts} />}
       {tab === 'history' && <History c={c} openOld={(row) => work(async () => { const documents = await session.run((v) => v.documentsAt(c.id, row.revision)); setOld({ row, documents }); setTab('answer'); })} />}
@@ -120,7 +125,7 @@ export function CaseScreen({ id, back }: { id: string; back: () => void }) {
         <>
           {(!c.scenarioId || isReplay(c)) && <WatchCard c={c} changed={() => work(load)} />}
           <Button id="pin" quiet label={t(c.pinned ? 'cases.unpin' : 'cases.pin')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.pin(c.id, !c.pinned)); await load(); })} />
-          {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
+          {sure ? <Card tone="errorCard"><Strong>{t('case.deleteAsk')}</Strong><Row><Button id="delete-yes" danger label={t('case.deleteYes')} disabled={busy} onPress={() => work(async () => { await session.run((v) => v.deleteCase(c.id)); forgetAgent(c.id); back(); })} /><Button id="delete-no" quiet label={t('common.cancel')} onPress={() => setSure(false)} /></Row></Card>
             : <Button id="delete" quiet label={t('case.delete')} onPress={() => setSure(true)} />}
         </>
       )}

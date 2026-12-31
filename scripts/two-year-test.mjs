@@ -12,6 +12,9 @@ import { acceptChange, declineChange, editText, newTextCase, textOf } from '../a
 import { firstKinds, watchView } from '../apps/mobile/src/watch.ts';
 import { phoneTools } from '../apps/mobile/test/backup-tools.ts';
 import { draft, phoneWith } from '../apps/mobile/test/world.ts';
+// A Python step stops this program for seconds, and the server closes an idle connection after five. Without a moment to notice that, the next
+// request goes into the closed connection and fails with "other side closed". This was the failure that came and went on a busy computer.
+const fetch = async (...given) => { await new Promise((resolve) => { setTimeout(resolve, 20); }); return globalThis.fetch(...given); };
 
 const root = join(import.meta.dirname, '..'), api = join(root, 'services/api'), BUNDLE = 'test-1', TEST = 'replay-two-year', P = 'http://127.0.0.1:8765', S = 'http://127.0.0.1:8766';
 const drafts = join(root, 'packages/fixtures/drafts/development'), words = (n) => readFileSync(join(drafts, `${n}.txt`), 'utf8').trim(), A = words('correction'), B = words('later-year'), keys = JSON.parse(readFileSync(join(drafts, 'keys.json'), 'utf8')).drafts;

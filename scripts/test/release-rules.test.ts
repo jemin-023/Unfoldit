@@ -83,7 +83,13 @@ test('the privacy page names every permission and every address in the code', ()
   const files = execFileSync('git', ['ls-files', 'apps/mobile', 'packages/core/src', 'packages/store/src'], { cwd: repo, encoding: 'utf8' }).split('\n').filter((f) => /\.(ts|tsx|js|kt|java|xml|gradle)$/.test(f) && !f.includes('/test/'));
   // Names of file formats, not addresses that anything is sent to.
   const formats = ['schemas.android.com', 'schemas.openxmlformats.org', 'purl.oclc.org'];
-  const found = new Set(files.flatMap((f) => [...read(f).matchAll(/https?:\/\/([a-z0-9][a-z0-9.:-]*[a-z0-9])/gi)].map((m) => m[1]!)).filter((h) => !formats.includes(h)));
+  const found = new Set(files.flatMap((file) => {
+    const source = read(file);
+    const literalHosts = [...source.matchAll(/https?:\/\/([a-z0-9][a-z0-9.:-]*[a-z0-9])/gi)].map((m) => m[1]!);
+    const loopbackRules = [...source.matchAll(/\.hostname === '127\.0\.0\.1' && \w+\.port === '(\d+)'/g)]
+      .map((m) => '127.0.0.1:' + m[1]);
+    return [...literalHosts, ...loopbackRules];
+  }).filter((host) => !formats.includes(host)));
   assert.ok(found.size >= 3, 'the search really finds addresses');
   assert.deepEqual([...found].filter((h) => !named('address').has(h)), []);
   assert.deepEqual([...named('address')].filter((h) => !found.has(h)), [], 'and none that is gone');

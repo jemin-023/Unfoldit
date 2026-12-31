@@ -51,3 +51,13 @@ export * from './date-line.ts';
 export * from './qr.ts';
 export * from './status-link.ts';
 export { LANGUAGE_NAMES, SUPPORT, type Skill, type Support, type WrittenLanguage } from './support.ts';
+export type {
+  AgentCell, AgentDraft, AgentFinding, AgentRole, AgentRow, AgentToolCall, AgentToolResult, AgentTurn, AgentView,
+  Alias, AnswerPart, CheckedRecord, Fact, FactId, FactView, FieldKind, ModelFailure, ModelReply, PaperRecord,
+  Proposed, RunLimits, RunResult, StopReason, Suggestion, SumResult, TraceRow, Usage, UserQuestion, WebSource,
+} from './agent/index.ts';
+export { calculate, checkRecord, Hider, joinRecords, partsOfPaper, pastedPaper, toAgentPaper, type AgentPaper, type CalcOp } from './agent/index.ts';
+export {
+  askAgent, checkWords, kindsAskedFor, noteFromUser, readPaper, runPaperAgent, safeQuery, sayFact,
+  type AgentHands, type AgentQuestion, type AgentRunInput, type AgentTransport, type PaperReading, type ReadInput, type ReadResult, type WebPage, type WebResult,
+} from './agent/index.ts';

@@ -1,0 +1,119 @@
+# Switching on the AI, step by step
+
+The app and the gateway work without any key. The app then says that AI is not set up, and the basic reading goes on. This page is for the person who adds the keys. **A key belongs only in `services/api/.env` on that computer, or in the settings of the host.** Never put one in a chat, a commit, a screenshot or the app.
+
+## 1. Get the code
+
+```
+git clone https://github.com/jemin-023/Unfoldit.git
+cd Unfoldit
+```
+
+If it is there already: `git switch main` and `git pull`. Needed: Git, Node 22.18 or newer, [uv](https://docs.astral.sh/uv/), and for building the app JDK 17 with the Android SDK, as for every earlier phase.
+
+Install the project's own locked packages with `scripts/install.sh` (Linux or macOS) or `scripts\install.ps1` (Windows).
+
+## 2. Put the keys in their places
+
+Linux or macOS:
+
+```
+cd services/api
+cp .env.example .env
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Windows (PowerShell):
+
+```
+cd services\api
+Copy-Item .env.example .env
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Open `.env` in an editor and fill in:
+
+| Line | What goes there |
+|---|---|
+| `SARVAM_API_KEY=` | The key from the Sarvam dashboard. **Needed** |
+| `AGENT_SIGNING_KEY=` | The 64 characters that the command above printed. **Needed.** It is your own secret and comes from nobody |
+| `AGENT_ON=` | `on` |
+| `TAVILY_API_KEY=` | The key from Tavily. Without it nothing is searched on the web, and all the rest works |
+| `AGENT_PRIVATE=` | Leave `off`, or see step 6 |
+
+The other lines have working values. The first ceilings are ₹300 in total, ₹100 a day, ₹15 a day for one phone and ₹2 for one question.
+
+## 3. Start the gateway
+
+In `services/api`:
+
+```
+uv run --env-file .env python serve.py --agent
+```
+
+It prints `AI gateway: http://127.0.0.1:8768`, whether private papers are allowed and whether web search is on. If something is missing it says which line, never its value. If Sarvam does not accept the key later, this window says so too, and nothing is counted as spent for that. Leave the window open.
+
+## 4. See that the key works, without the phone
+
+In a second window, from the top folder of the project. This sends three made-up papers and costs a few paise:
+
+```
+node scripts/agent-live-smoke.ts http://127.0.0.1:8768
+```
+
+## 5. Build the app and connect the phone
+
+The self-test app may use the gateway over the USB cable. It is a separate app, so the installed one keeps its papers. A signing file is needed, as before (`scripts\new-pilot-key.ps1` makes one on Windows).
+
+Linux or macOS:
+
+```
+UNFOLDIT_AGENT_HOST=http://127.0.0.1:8768 scripts/build-apk.sh selftest
+adb install -r build-output/unfoldit-selftest.apk
+adb reverse tcp:8768 tcp:8768
+```
+
+Windows (PowerShell):
+
+```
+$env:UNFOLDIT_AGENT_HOST = 'http://127.0.0.1:8768'
+scripts\build-apk.ps1 selftest
+adb install -r build-output\unfoldit-selftest.apk
+adb reverse tcp:8768 tcp:8768
+```
+
+`adb reverse` has to be given again after the cable was out. Then add a **made-up** paper, open it, and use the card "Ask AI about this paper". With `AGENT_PRIVATE=off` choose "This paper is public. Read it". If the card says that AI is not set up, look at the window of step 3 and at the `adb reverse` line.
+
+## 6. What `AGENT_PRIVATE` does
+
+- **off** (as delivered): the gateway refuses every paper that the user has not called public. Nothing of a private paper reaches Sarvam.
+- **on**: a private paper is read too, but only after the user has seen the exact text and said yes to that one paper. There is no way to say yes for all papers.
+
+Before it is switched on for other people, settle this with Sarvam: their page describes a setting that keeps nothing for "Model APIs", and it does not say whether that covers the chat models and the Checker used here. Phone numbers, e-mails and long numbers are replaced on the phone first. Names and addresses are not, unless the user hides the line.
+
+## 7. Public notices, read once for everybody
+
+The ordinary server (`uv run python serve.py`, without `--agent`) can let AI read what changed in a public notice, once, as a help for the person who writes the update. It is off unless that server gets the same settings: `uv run --env-file .env python serve.py`. It then spends from the same ceilings as the phones.
+
+## 8. A gateway for people without a cable
+
+Not done yet. It needs an account at Vercel and one at Upstash, and both can cost money.
+
+1. New Vercel project from this repository, with `services/api` as its root folder. The region is Mumbai, from `vercel.json`.
+2. New Upstash Redis database, used for nothing else.
+3. In the project's settings add the lines of `.env` under the same names, and `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Set `AGENT_DEMO_TOKEN` to a word of your own: only people who enter it in the app under Settings can then use your money.
+4. Raise the ceilings on purpose. [What it costs](ai-cost.md) says what to expect.
+5. Build with `UNFOLDIT_AGENT_HOST=https://your-project.vercel.app`, for `selftest` or `pilot`.
+
+Without the two Upstash lines a hosted gateway stays off, because its spending limits would have no memory.
+
+## 9. Two things to measure with the key
+
+The prompts changed after the live test of 31 December, so two figures are open. Both runs use the 20 development papers in the repository, all made up, and need the gateway of step 3, with `AGENT_DEMO_TOKEN` empty. One pass should cost between ₹2 and ₹10.
+
+```
+node scripts/score-agent.ts --live packages/fixtures/agents/dev/papers.json http://127.0.0.1:8768 first-run.json
+```
+
+- **"I don't know":** `abstained` should be 20 of 20, as with the old rules. On 31 December it was 15 of 20 here and 14 of 20 on unseen papers. The old rules may go only if a pass over **unseen** papers, which are kept outside the repository, reaches it too, and the owner agrees.
+- **The cheaper reading:** set `AGENT_READER=compact`, start the gateway again, and run the same line with another file name. If `correct` and `actualSums` are no lower, keep it. It roughly halves the price of reading a paper.

@@ -60,7 +60,7 @@ try {
   if ($inside.Count -ne $wanted.Count) { $bad += "$($inside.Count) recordings inside, $($wanted.Count) approved" }
   foreach ($e in $zip.Entries | Where-Object { $_.FullName -match '^classes\d*\.dex$|\.bundle$' }) {
     $ms = New-Object IO.MemoryStream; $st = $e.Open(); $st.CopyTo($ms); $st.Dispose(); $text = [Text.Encoding]::ASCII.GetString($ms.ToArray())
-    foreach ($w in 'api.sarvam.ai', 'api-subscription-key', 'SARVAM_API_KEY', 'private-speech') { if ($text.Contains($w)) { $bad += "'$w' in $($e.FullName)" } }
+    foreach ($w in 'api.sarvam.ai', 'api-subscription-key', 'SARVAM_API_KEY', 'TAVILY_API_KEY', 'UPSTASH_REDIS_REST_TOKEN', 'Read any kind of document using only the supplied lines', 'private-speech') { if ($text.Contains($w)) { $bad += "'$w' in $($e.FullName)" } }
   }
 } finally { $zip.Dispose() }
 $cert = (& "$bt\apksigner.bat" verify --print-certs $Apk) -join "`n"

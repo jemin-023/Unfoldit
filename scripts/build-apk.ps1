@@ -9,6 +9,12 @@ $type = if ($Variant -eq 'debug') { 'Debug' } else { 'Release' }
 if ($type -eq 'Release') { $env:UNFOLDIT_SIGNING = 'D:\UnfoldIt-keys\signing.properties'; if (-not (Test-Path $env:UNFOLDIT_SIGNING)) { throw 'Pilot key missing' } }
 $env:EXPO_PUBLIC_BUILD_ID = $BuildId  # stamped into the JavaScript, and compared with the app's own build ID
 $env:UNFOLDIT_SELFTEST = if ($Variant -eq 'selftest') { '1' } else { '0' }  # only the self-test app gets the test key and the sample vault
+$agentHost = $env:UNFOLDIT_AGENT_HOST
+if ($agentHost -and $agentHost -notmatch '^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$' -and
+    -not ($Variant -eq 'selftest' -and $agentHost -eq 'http://127.0.0.1:8768')) {
+  throw 'UNFOLDIT_AGENT_HOST must be an HTTPS origin, or the local gateway for selftest'
+}
+$env:EXPO_PUBLIC_AGENT_HOST = $agentHost
 $tasks = @(); if ($Clean) { $tasks += 'clean' }; $tasks += ":app:assemble$type"
 Push-Location "$repo\apps\mobile\android"
 $log = "$tools\temp\build-$Variant.log"
