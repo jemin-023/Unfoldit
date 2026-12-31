@@ -6,10 +6,10 @@
 
 | Check | Result |
 |---|---|
-| JavaScript and TypeScript tests | @@JS@@ |
-| Server tests | @@PY@@ |
+| JavaScript and TypeScript tests | 1,051 tests: 1,049 pass, 2 are to-do since earlier phases, none fails |
+| Server tests | 244 of 244 pass |
 | Types, bundles, git check, archived files, Phase 7 server test | Passed |
-| Two Year Test | Passed @@TWO@@ times in a row |
+| Two Year Test | Passed 5 times in a row |
 | 20 development papers and 80 questions through the real app code and the real gateway | Ran to the end. The stand-in knows the answers, so this says nothing about how good the AI is |
 | 60 phones and 4 copies of the gateway at once | No ceiling was passed by a single paisa |
 | 20 hostile papers and 10 hostile web pages, with a model that obeys them | Nothing but the allowed steps, and no sentence of theirs outside quotation marks |
