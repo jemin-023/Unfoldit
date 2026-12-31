@@ -9,6 +9,7 @@ import type { Key } from '../i18n';
 import { ListenSettings } from '../listen';
 import { LANGUAGES, deleteAll, session, useApp, useSession, useWork } from '../session';
 import { Body, Button, Card, Choices, Notice, Page, Row, Status, Strong } from '../ui';
+import { AgentSettings } from './agent';
 import { BackgroundCard } from './freshness';
 import { LostCard } from './lost';
 import { CodeSetup } from './unlock';
@@ -33,6 +34,7 @@ export function Settings({ go }: { go: (r: Route) => void }) {
         {table && SKILLS.map((k) => <Fragment key={k}><Strong>{t(`lang.do.${k}`)}</Strong><Body id={`works-${k}`}>{LANGUAGE_ORDER.map((l) => `${LANGUAGE_NAMES[l]}: ${SAY[SUPPORT[k][l]].sign} ${t(SAY[SUPPORT[k][l]].words)}`).join('\n')}</Body></Fragment>)}
       </Card>
       <BackgroundCard />
+      <AgentSettings />
       <ListenSettings />
       <Card title={t('set.lock')}>
         <Status id="lock-state" sign={lockOn ? '✓' : '○'} words={t(lockOn ? 'set.lockOn' : 'set.lockOff')} />

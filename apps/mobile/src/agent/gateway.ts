@@ -1,4 +1,4 @@
-import type { AgentTransport, ModelFailure, ModelReply, Usage } from '@unfoldit/core';
+import type { AgentTransport, ModelFailure, ModelReply, Usage, WebPage, WebResult } from '@unfoldit/core';
 
 export function agentHost(input: string | undefined, testApp: boolean): string | null {
   if (!input) return null;
@@ -25,18 +25,44 @@ function readUsage(body: Wire): Usage | null {
   if (body['usage'] === undefined && (body['invalid'] === true || body['tooLong'] === true)) return none;
   const shape = body['usage'];
   if (!shape || typeof shape !== 'object') return null;
-  const { in: usedIn, out, paise } = shape as Partial<Usage>;
+  const { in: usedIn, out, paise, cached, milli } = shape as Partial<Usage>;
   const valid = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-  return valid(usedIn) && valid(out) && valid(paise) ? { in: usedIn, out, paise } : null;
+  return valid(usedIn) && valid(out) && valid(paise)
+    ? { in: usedIn, out, paise, ...(valid(cached) ? { cached } : {}), ...(valid(milli) ? { milli } : {}) } : null;
 }
 
-/** Tokens live for one approved run in the phone's memory. */
+const TRUST = ['official', 'institution', 'other'];
+const text = (value: unknown): value is string => typeof value === 'string';
+function readResults(value: unknown): WebResult[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.slice(0, 5).flatMap((entry: Partial<WebResult> | null) => entry && text(entry.id) && text(entry.title) && text(entry.host) && text(entry.note) && TRUST.includes(entry.trust ?? '')
+    ? [{ id: entry.id, title: entry.title, host: entry.host, note: entry.note, trust: entry.trust!, snippet: text(entry.snippet) ? entry.snippet : '' }] : []);
+}
+function readWebPage(value: Wire): WebPage | null {
+  const { lines, title, host, url, published, readAt, trust, cut } = value;
+  if (!Array.isArray(lines) || !lines.every(text) || !text(title) || !text(host) || !text(url) || !text(readAt) || !TRUST.includes(String(trust))) return null;
+  // The address is opened only by a tap, and only as https on the host that is shown.
+  try { const address = new URL(url); if (address.protocol !== 'https:' || address.hostname !== host && address.hostname.replace(/^www\./, '') !== host.replace(/^www\./, '')) return null; } catch { return null; }
+  return { lines, title, host, url, published: text(published) ? published : null, readAt, trust: trust as WebPage['trust'], cut: cut === true };
+}
+
+/** Where the token of this phone is kept. In the app that is the vault, so that opening the app again does not use up a new one. */
+export interface TokenPlace { read(): Promise<string | null>; write(token: string | null): Promise<void> }
+
+/** Opens one approved run. */
 export async function connectAgent(
   host: string, signal: AbortSignal, send: typeof fetch = fetch,
-  options: { private: boolean; installationCode?: string } = { private: true },
+  options: { private: boolean; installationCode?: string; tokens?: TokenPlace } = { private: true },
 ):
   Promise<{ transport: AgentTransport } | Failure> {
-  let token = send === fetch ? installations.get(host) : undefined;
+  const { tokens } = options;
+  let token = (tokens ? await tokens.read() : send === fetch ? installations.get(host) : undefined) ?? undefined;
+  const keep = async (next: string | null) => {
+    token = next ?? undefined;
+    if (tokens) await tokens.write(next);
+    else if (send === fetch) { if (next) installations.set(host, next); else installations.delete(host); }
+  };
+  let running = false;
   const call = async (path: string, payload?: Wire): Promise<Response> => {
     if (signal.aborted) return { failed: 'offline' };
     const controller = new AbortController();
@@ -53,10 +79,7 @@ export async function connectAgent(
         ...(payload ? { body: JSON.stringify(payload) } : {}),
       });
       if (response.status === 409) return { failed: 'update' };
-      if (response.status === 401) {
-        installations.delete(host);
-        return { failed: 'off' };
-      }
+      if (response.status === 401) return { failed: running ? 'unclear' : 'code' };
       if (response.status === 403) return { failed: 'off' };
       const body: unknown = await response.json();
       if (typeof body !== 'object' || body === null || Array.isArray(body)) return { failed: 'unclear' };
@@ -74,17 +97,27 @@ export async function connectAgent(
   if ('failed' in status) return status;
   if (status.body['contract'] !== version) return { failed: 'update' };
   if (status.body['on'] !== true || (options.private && status.body['private'] !== true)) return { failed: 'off' };
-  if (!token) {
+  const install = async (): Promise<Failure | null> => {
     const installed = await call('installations', {});
     if ('failed' in installed) return installed;
     if (typeof installed.body['token'] !== 'string') return { failed: 'unclear' };
-    token = installed.body['token'];
-    if (send === fetch) installations.set(host, token);
+    await keep(installed.body['token']);
+    return null;
+  };
+  const held = token !== undefined;
+  if (!held) { const failed = await install(); if (failed) return failed; }
+  let opened = await call('runs', {});
+  // A token ends after a week, or when the gateway got a new key. Then this phone asks for another one, once.
+  if (held && 'failed' in opened && opened.failed === 'code') {
+    await keep(null);
+    const failed = await install();
+    if (failed) return failed;
+    opened = await call('runs', {});
   }
-  const opened = await call('runs', {});
   if ('failed' in opened) return opened;
   const run = opened.body['run'];
   if (typeof run !== 'string') return { failed: 'unclear' };
+  running = true;
   const envelope = { run, contract: version, private: options.private };
 
   return { transport: {
@@ -113,5 +146,21 @@ export async function connectAgent(
           || !values.every((value: unknown) => typeof value === 'number' && value >= 0 && value <= 1)) return { failed: 'unclear' };
       return { values, usage };
     },
+    ...(status.body['search'] !== true ? {} : {
+      async search(query: string, site: string | null) {
+        const response = await call('search', { ...envelope, query, site });
+        if ('failed' in response) return response;
+        const results = readResults(response.body['results']);
+        return results ? { results } : { failed: 'unclear' as const };
+      },
+      async page(note: string) {
+        const response = await call('page', { ...envelope, note });
+        if ('failed' in response) return response;
+        const { failure } = response.body;
+        if (typeof failure === 'string') return { unread: /^[a-z-]{1,30}$/.test(failure) ? failure : 'failed' };
+        const page = readWebPage(response.body);
+        return page ? { page } : { failed: 'unclear' as const };
+      },
+    }),
   } };
 }

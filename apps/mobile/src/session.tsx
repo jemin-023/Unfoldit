@@ -10,11 +10,12 @@ import backup from '../modules/vault/src/backup';
 import capture from '../modules/vault/src/capture';
 import { sayDate, sayPercents, translate, type Key, type Language, type Values } from './i18n';
 import { offeredLanguages, startLanguage, type LanguageReview } from './i18n/languages';
+import { forgetAgents } from './agent/session';
 import { Session } from './session-core';
 import { vaultFiles } from './store/expo-db';
 
 export const session = new Session(native, { ...vaultFiles, remove: async () => { await capture.destroyFiles(); await vaultFiles.remove(); } }, () => native.elapsed());
-session.onClosed = () => capture.closeFiles();
+session.onClosed = () => { forgetAgents(); capture.closeFiles(); };
 export const newId = () => Crypto.randomUUID();
 /** The day on this phone's calendar when something was saved. */
 export function localDay(at: string | number): string { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }

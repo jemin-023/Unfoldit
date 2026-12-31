@@ -80,7 +80,8 @@ export type ModelReply =
   | { kind: 'call'; call: AgentToolCall }
   | { kind: 'invalid' }
   | { kind: 'too-long' };
-export type ModelFailure = 'offline' | 'busy' | 'used-up' | 'off' | 'update' | 'unclear';
+/** `code`: this gateway is open only to people who were given an access code. */
+export type ModelFailure = 'offline' | 'busy' | 'used-up' | 'off' | 'code' | 'update' | 'unclear';
 /** `paise` is rounded up for each call. `milli`, thousandths of a paisa, is what was really booked. `cached` of `in` were charged at the low price. */
 export interface Usage { in: number; out: number; paise: number; cached?: number; milli?: number }
 export interface WebSource {

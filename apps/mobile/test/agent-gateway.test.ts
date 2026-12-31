@@ -67,3 +67,44 @@ test('the transport sends typed approved rows with the authorized run, then chec
   assert.equal(new Headers(calls[3]?.options?.headers).get('authorization'), 'Bearer installation');
   assert.equal(calls[3]?.options?.credentials, 'omit');
 });
+
+test('the token is kept between runs, and one that no longer counts is replaced once', async () => {
+  let kept: string | null = null, valid = 'token-1', made = 0;
+  const paths: string[] = [], tokens = { read: async () => kept, write: async (token: string | null) => { kept = token; } };
+  const send: typeof fetch = async (input, options) => {
+    const path = String(input).split('/').at(-1)!;
+    paths.push(path);
+    if (path === 'status') return answer({ on: true, private: true, search: false, contract: 'agent-1' });
+    if (path === 'installations') { valid = `token-${made += 1}`; return new Headers(options?.headers).get('x-unfoldit-demo') === 'open' ? answer({ token: valid }) : answer({ code: 'token' }, 401); }
+    return new Headers(options?.headers).get('authorization') === `Bearer ${valid}` ? answer({ run: 'run' }) : answer({ code: 'token' }, 401);
+  };
+  const connect = (installationCode = 'open') => connectAgent(host, new AbortController().signal, send, { private: true, tokens, installationCode });
+  assert.deepEqual(await connect('wrong'), { failed: 'code' });
+  assert.ok('transport' in await connect());
+  assert.ok('transport' in await connect());
+  assert.deepEqual(paths.filter((path) => path === 'installations').length, 2);
+  valid = 'another';
+  const again = await connect();
+  assert.ok('transport' in again && again.transport.search === undefined);
+  assert.equal(kept, valid);
+});
+
+test('results and pages of the web are taken only in their own shape', async () => {
+  const page = { lines: ['A rule'], title: 'Rules', host: 'example.gov.in', url: 'https://example.gov.in/a', published: null, readAt: '2026-12-31T10:00:00Z', trust: 'official', cut: false };
+  let next: unknown = page;
+  const send: typeof fetch = async (input) => {
+    const path = String(input).split('/').at(-1);
+    if (path === 'status') return answer({ on: true, private: true, search: true, contract: 'agent-1' });
+    if (path === 'installations') return answer({ token: 't' });
+    if (path === 'runs') return answer({ run: 'r' });
+    if (path === 'search') return answer({ results: [{ id: 'r1', title: 'Rules', host: 'example.gov.in', note: 'n', trust: 'official', snippet: 'x' }, { id: 'r2', trust: 'king' }, null] });
+    return answer(next);
+  };
+  const connected = await connectAgent(host, new AbortController().signal, send);
+  assert.ok('transport' in connected && connected.transport.search && connected.transport.page);
+  const found = await connected.transport.search('rules', null);
+  assert.ok('results' in found && found.results.length === 1);
+  assert.deepEqual(await connected.transport.page('n'), { page });
+  for (const [wrong, expected] of [[{ ...page, url: 'http://example.gov.in/a' }, 'failed'], [{ ...page, url: 'https://evil.example/a' }, 'failed'], [{ ...page, url: 'intent://x' }, 'failed'], [{ ...page, lines: [1] }, 'failed'],
+    [{ failure: 'pdf' }, 'unread']] as const) { next = wrong; assert.ok(expected in await connected.transport.page('n'), JSON.stringify(wrong)); }
+});
