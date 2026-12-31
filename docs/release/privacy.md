@@ -20,6 +20,7 @@ Papers, photos, texts, cases, plans, reminders and receipts are kept in an encry
 | A spoken question, only while the microphone button is on, at most 30 seconds, and only for a paper that AI may read | UnfoldIt's agent gateway and Sarvam's speech to text | The recording. It stays in memory on the phone and on our server. The words are shown before they are asked |
 | "Read aloud" below an AI answer, only after a tap | UnfoldIt's agent gateway and Sarvam's text to speech | The words of that answer |
 | A web search of the AI, in a gateway that has a search key. For a private paper only after the user has seen the words and said yes | UnfoldIt's agent gateway and Tavily, then the websites whose pages are opened | One short question. Phone numbers, e-mails, long numbers and names found on the paper are refused. The websites see our server and not the phone |
+| A message by WhatsApp, only after a tap on WhatsApp | WhatsApp, or the website `wa.me` in the browser if the app does not take the link | The subject and text of the message, and the phone number if there is one. Nothing goes to the other person until the user presses send in WhatsApp |
 | A mail or a file that somebody hands on | The app and the person they chose | Exactly what they approved. Those can keep it |
 
 The local paper question tool, linking and reading aloud need no network. The optional AI card uses the network only after approval. A phone voice is offered only if it was checked on that phone. An AI answer is sent to a voice service only by "Read aloud". The gateway takes page pictures, recordings and answers of a private paper only if private reading is switched on there.
@@ -36,6 +37,7 @@ The separate web gateway routes send the approved query to Tavily and open a pub
 |---|---|
 | `127.0.0.1:8765` | Our updates over the USB cable. A build for people gets an https address instead, given at the build |
 | `127.0.0.1:8768` | The isolated agent gateway over the USB cable. A connected build for people requires an HTTPS origin supplied at build time |
+| `wa.me` | WhatsApp's own link. Opens a chat with the number and the text already filled in, only after a tap |
 | `example.com` | Only the self-test app, one empty request to show that its counter would notice traffic |
 | `www.googleapis.com` | Reading picked Drive files. Not connected in any build, and in no bundle |
 | `oauth2.googleapis.com` | Ending the access to Drive. The same |

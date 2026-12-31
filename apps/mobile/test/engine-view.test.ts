@@ -33,7 +33,7 @@ test('the ONS card runs the whole path', () => {
   const v = onsView(sources, demo);
   assert.equal(v.summary, '2 changes, 1 with new evidence, 2 kept, 1 question, 1 untouched');
   assert.deepEqual(v.effects.flatMap((r) => r.claim ?? []), ['“62%” becomes “65%”', '“below” becomes “above”']);
-  assert.equal(v.links.filter((r) => r.state === 'Linked').length, 5);
+  assert.equal(v.links.filter((r) => r.state === 'Matched').length, 5);
   assert.ok([...v.links, ...v.effects].every((r) => r.reason.length > 10));
 });
 test('pasted text gives rows or a clear message', () => {
@@ -42,20 +42,20 @@ test('pasted text gives rows or a clear message', () => {
   assert.match(pasteView(sources, 'x'.repeat(20_001)).message!, /too long/);
   assert.match(pasteView(sources, 'a\u0000b').message!, /plain text/);
   const v = pasteView(sources, '62% of supervisors called staff management very important, the Civic Work Panel says. 62% agreed.\n\nBread prices rose 9% in bakeries.');
-  assert.deepEqual(v.rows.map((r) => r.state), ['Linked', 'Not sure', 'No link. Not in these sources']);
+  assert.deepEqual(v.rows.map((r) => r.state), ['Matched', 'Needs check', 'No match found']);
 });
 test('an unsure figure is offered, and yes, no and the next one all work', () => {
   const text = '62% of supervisors called staff management very important. That is below our 64% cutoff.';
   const first = pasteView(sources, text), offer = first.rows[0]!.suggestion!;
-  assert.deepEqual([first.rows[0]!.state, first.rows[1]!.suggestion], ['Not sure', null]);
+  assert.deepEqual([first.rows[0]!.state, first.rows[1]!.suggestion], ['Needs check', null]);
   assert.match(offer.words, /^62%: supervisors\. .*Civic Work Panel 2024$/);
-  assert.deepEqual(pasteView(sources, text, [offer.yes]).rows.map((r) => r.state), ['Linked, confirmed by you', 'Linked'], 'the comparison follows the figure');
+  assert.deepEqual(pasteView(sources, text, [offer.yes]).rows.map((r) => r.state), ['Confirmed by you', 'Matched'], 'the comparison follows the figure');
   const second = pasteView(sources, text, [offer.no]).rows[0]!.suggestion;
   assert.notEqual(second?.words, offer.words);
   let decisions = [offer.no], next = second;
   for (let i = 0; i < 10 && next; i++) { decisions = [...decisions, next.no]; next = pasteView(sources, text, decisions).rows[0]!.suggestion; }
   assert.equal(next, null, 'after every "No" it stops asking');
-  assert.equal(pasteView(sources, text, decisions).rows[0]!.state, 'Not sure');
+  assert.equal(pasteView(sources, text, decisions).rows[0]!.state, 'Needs check');
   assert.ok(pasteView(sources, 'Bread prices rose 9% in bakeries.').rows.every((r) => !r.suggestion), 'nothing is offered for "no link"');
 });
 test('pasted text is never logged or stored by this screen', () => {
