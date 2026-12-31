@@ -282,8 +282,8 @@ def gateway_probe(key, budget_paise, document, trace):
             thread.join(10)
             if path.exists():
                 with closing(sqlite3.connect(path)) as db:
-                    row = db.execute("SELECT used FROM agent_spend WHERE id = 'total'").fetchone()
-                print(json.dumps({"gateway_booked_paise": row[0] if row else 0, "gateway_budget_paise": budget_paise}))
+                    row = db.execute("SELECT used FROM counter WHERE id = 'total'").fetchone()
+                print(json.dumps({"gateway_booked_paise": row[0] / 1000 if row else 0, "gateway_budget_paise": budget_paise}))
 
 
 def main():

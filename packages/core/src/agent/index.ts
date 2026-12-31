@@ -7,4 +7,9 @@ export { partsOfPaper, pastedPaper, toAgentPaper, type AgentPaper } from './pape
 export { Hider } from './hide.ts';
 export { checkRecord, joinRecords } from './record.ts';
 export { calculate, type CalcOp } from './calculate.ts';
-export { runPaperAgent, type AgentRunInput, type AgentTransport } from './run.ts';
+export { askAgent, kindsAskedFor, runPaperAgent, type AgentRunInput } from './run.ts';
+export { readPaper, type PaperReading, type ReadInput, type ReadResult } from './read-paper.ts';
+export { checkWords, sayFact } from './answer.ts';
+export { safeQuery } from './query.ts';
+export { noteFromUser } from './note.ts';
+export type { AgentHands, AgentQuestion, AgentTransport, WebPage, WebResult } from './transport.ts';

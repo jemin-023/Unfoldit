@@ -1,5 +1,5 @@
 import type { AgentPaper } from './paper.ts';
-import type { AnswerPart, Fact } from './types.ts';
+import type { AgentDraft, AnswerPart, Fact, WebSource } from './types.ts';
 
 const SLOT = /\{([a-z][a-z0-9.]*)\}/gi;
 const NUMBER_WORD = /\b(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|crore|million|billion)\b|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:days?|weeks?|months?|years?|hours?|minutes?|percent|rupees?|dollars?)\b|(?:ग्यारह|बारह|तेरह|चौदह|पंद्रह|पन्द्रह|सोलह|सत्रह|अठारह|उन्नीस|बीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|सौ|हज़ार|हजार|लाख|करोड़)(?![\p{L}\p{M}])|(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस)\s+(?:दिन|सप्ताह|माह|महीने|वर्ष|साल|रुपये|रुपए|प्रतिशत)(?![\p{L}\p{M}])/iu;
@@ -27,6 +27,7 @@ export function sayFact(fact: Fact, language: 'en' | 'hi'): string {
     const formatted = new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
       year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
     }).format(new Date(value.value + 'T00:00:00Z'));
+    if (fact.doubts.includes('as-understood')) return formatted + (language === 'hi' ? ' (जैसा समझा गया)' : ' (as we understood it)');
     return fact.doubts.includes('assumed-year') ? formatted + (language === 'hi' ? ' (अनुमानित वर्ष)' : ' (assumed year)') : formatted;
   }
   if (value?.type === 'number') {
@@ -78,6 +79,28 @@ function bindLiterals(text: string, proof: readonly string[], facts: ReadonlyMap
   return { text: slotted, proof: [...ids] };
 }
 
+/** A sentence is only as good as the weakest page it rests on. */
+function signOf(sources: readonly WebSource[], calculated: boolean): AnswerPart['sign'] {
+  if (sources.some(({ trust }) => trust === 'other')) return 'website';
+  if (sources.some(({ trust }) => trust === 'institution')) return 'institution';
+  return sources.length ? 'official' : calculated ? 'worked-out' : 'paper';
+}
+
+/** A draft of the Writer. Values stand only in slots of checked facts, and code writes them out. */
+export function checkDraft(proposal: unknown, facts: ReadonlyMap<string, Fact>, language: 'en' | 'hi'):
+  { ok: true; draft: AgentDraft } | { ok: false; why: string } {
+  const { subject, text } = (proposal ?? {}) as { subject?: unknown; text?: unknown };
+  if (typeof subject !== 'string' || typeof text !== 'string' || !subject.trim() || !text.trim()
+      || subject.length > 160 || text.length > 3_000) return { ok: false, why: 'shape' };
+  const why = checkWords(subject, facts) ?? checkWords(text, facts);
+  if (why) return { ok: false, why };
+  for (const match of (subject + ' ' + text).matchAll(SLOT)) {
+    if (facts.get(match[1]!)?.standing !== 'checked') return { ok: false, why: 'unverified-proof' };
+  }
+  const fill = (words: string) => words.replace(SLOT, (_slot, id: string) => sayFact(facts.get(id)!, language)).trim();
+  return { ok: true, draft: { subject: fill(subject).replace(/\s+/g, ' '), text: fill(text) } };
+}
+
 export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>, paper: AgentPaper, language: 'en' | 'hi'):
   { ok: true; parts: CandidateAnswer[]; open: string[] } | { ok: false; why: string } {
   if (!proposal || typeof proposal !== 'object') return { ok: false, why: 'shape' };
@@ -95,6 +118,7 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
       if (!bound.proof.includes(match[1]!) || facts.get(match[1]!)?.standing !== 'checked') return { ok: false, why: 'unverified-proof' };
     }
     const evidence: string[] = [];
+    const sources: WebSource[] = [];
     let calculated = false;
     const proof = new Set<string>();
     for (const id of bound.proof) {
@@ -102,17 +126,25 @@ export function checkAnswer(proposal: unknown, facts: ReadonlyMap<string, Fact>,
       const fact = facts.get(id);
       if (fact?.standing === 'checked' && fact.value !== null) {
         const source = fact.at.map((alias) => lines.get(alias)).filter((line) => line !== undefined);
-        if (fact.from !== 'calculated' && source.length === 0) return { ok: false, why: 'unverified-proof' };
+        if (fact.from === 'paper' && source.length === 0) return { ok: false, why: 'unverified-proof' };
         evidence.push(...source, ...(fact.steps ?? []));
+        if (fact.from === 'web' && fact.source) {
+          evidence.push(`${fact.source.host} says: ${fact.raw}`);
+          sources.push(fact.source);
+        } else if (fact.from === 'user') evidence.push(`The person said: ${fact.raw} (${sayFact(fact, language)})`);
+        else if (fact.from === 'clock') evidence.push(`Today is ${sayFact(fact, language)}`);
         fact.at.forEach((alias) => proof.add(alias));
-        calculated ||= fact.from === 'calculated';
+        calculated ||= fact.from !== 'paper';
       } else if (lines.has(id)) {
         evidence.push(lines.get(id)!);
         proof.add(id);
       } else return { ok: false, why: 'unverified-proof' };
     }
     const text = bound.text.replace(SLOT, (_slot: string, id: string) => sayFact(facts.get(id)!, language));
-    checked.push({ text, proof: [...proof], sign: calculated ? 'worked-out' : 'paper', evidence: [...new Set(evidence)].join('\n') });
+    checked.push({
+      text, proof: [...proof], sign: signOf(sources, calculated), evidence: [...new Set(evidence)].join('\n'),
+      ...(sources.length ? { sources } : {}),
+    });
   }
   const safeOpen = open.filter((text: unknown): text is string =>
     typeof text === 'string' && text.length <= 400 && !checkWords(text, facts) && !text.includes('{'));

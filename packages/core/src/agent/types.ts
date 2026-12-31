@@ -81,7 +81,8 @@ export type ModelReply =
   | { kind: 'invalid' }
   | { kind: 'too-long' };
 export type ModelFailure = 'offline' | 'busy' | 'used-up' | 'off' | 'update' | 'unclear';
-export interface Usage { in: number; out: number; paise: number }
+/** `paise` is rounded up for each call. `milli`, thousandths of a paisa, is what was really booked. `cached` of `in` were charged at the low price. */
+export interface Usage { in: number; out: number; paise: number; cached?: number; milli?: number }
 export interface WebSource {
   title: string;
   host: string;
@@ -100,6 +101,8 @@ export interface AnswerPart {
   text: string;
   proof: FactId[];
   sign: 'paper' | 'worked-out' | 'official' | 'institution' | 'website';
+  /** The web pages it rests on, if any. */
+  sources?: WebSource[];
 }
 export type StopReason = 'turns' | 'time' | 'money' | 'same-call' | 'bad-output' | 'cancelled' | 'edited' | 'permission' | ModelFailure;
 export interface TraceRow {
