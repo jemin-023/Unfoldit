@@ -10,13 +10,13 @@ An Android app that reads your documents, checks the details and shows the line 
   <a href="https://github.com/jemin-023/Unfoldit/releases/download/v0.0.1/UnfoldIt-v0.0.1.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
   <a href="https://jemin-023.github.io/Unfoldit/#/tour"><strong>Take the interactive tour</strong></a> &nbsp;·&nbsp;
   <a href="https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing"><strong>Watch the demo</strong></a> &nbsp;·&nbsp;
-  <a href="https://jemin-023.github.io/Unfoldit/#/video">Video page</a>
+  <a href="https://unfoldit-eight.vercel.app/#/tests">See the tests</a>
 </p>
 <p align="center">
   <a href="deck/UnfoldIt_Round2.pdf">Round 2 slides (PDF)</a> &nbsp;·&nbsp;
   <a href="https://github.com/jemin-023/Unfoldit/raw/main/deck/UnfoldIt_Round2.pptx">PowerPoint</a> &nbsp;·&nbsp;
-  <a href="https://unfoldit-eight.vercel.app/">Vercel</a> &nbsp;·&nbsp;
-  <a href="https://jemin-023.github.io/Unfoldit/">GitHub Pages</a>
+  <a href="https://unfoldit-eight.vercel.app/">Website</a> &nbsp;·&nbsp;
+  <a href="https://jemin-023.github.io/Unfoldit/">Website mirror</a>
 </p>
 
 <p align="center">CodeSolstice Round 2 &nbsp;·&nbsp; Theme 03, Decode the Boring &nbsp;·&nbsp; Team Kernal Panic</p>
@@ -33,9 +33,23 @@ Which one covers Riya? UnfoldIt keeps both possible results visible, highlights 
 
 The dates come from the [16 November](packages/fixtures/raw/du/2026-11-16_extension.pdf), [27 November](packages/fixtures/raw/du/2026-11-27_extension.pdf) and [15 December](packages/fixtures/raw/du/2026-12-15_extension.pdf) notices. The percentages illustrate the demo’s assumed refund rules. Only the institution can confirm a real student’s eligibility.
 
+### What the chatbots said
+
+On 25 December 2026 we gave Riya's saved notice to ChatGPT, Gemini and Claude and asked for her last date, three times each. **None of the nine answers noticed that a newer notice existed.** Told to search the web, two of the three found the newest notice, but none got the refund fully right. This is one case, and chatbots do better on others. The [answers and screenshots](evidence) are in this repository and on the [Tests page](https://unfoldit-eight.vercel.app/#/tests).
+
+## For judges
+
+| Deliverable | Where |
+|---|---|
+| Final presentation | [PDF](deck/UnfoldIt_Round2.pdf) or [PowerPoint](https://github.com/jemin-023/Unfoldit/raw/main/deck/UnfoldIt_Round2.pptx) |
+| Demo video | [Google Drive](https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing) or the [website](https://unfoldit-eight.vercel.app/#/video) |
+| Code walkthrough | [Four checks, with links to the lines](#code-walkthrough) |
+| Live project | [Website and tour](https://unfoldit-eight.vercel.app/), [Android app](https://github.com/jemin-023/Unfoldit/releases/tag/v0.0.1) |
+| Contributions and AI use | [Who built what](#who-built-what) |
+
 ## Try it in 90 seconds
 
-**No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. Watch the [demo video](https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing) (also embedded on the [video page](https://jemin-023.github.io/Unfoldit/#/video) alongside the chaptered silent walkthrough).
+**No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. Watch the [demo video](https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing) (also on the [video page](https://unfoldit-eight.vercel.app/#/video), with a longer silent walkthrough of every screen).
 
 **On Android**, install the [signed v0.0.1 release](https://github.com/jemin-023/Unfoldit/releases/tag/v0.0.1) on an ARM64 phone running Android 7 or later. No account is required.
 
@@ -99,6 +113,17 @@ The development run recorded **zero invented values**. The arithmetic checks ove
 ## How it works
 
 The AI proposes an answer. Code on the phone checks numbers and quotations against the paper, performs arithmetic and keeps unsupported details out of the result. A sentence printed on a page cannot authorize an action.
+
+### Code walkthrough
+
+Four short pieces of code decide what a person gets to see.
+
+| The question | What the code does | Read it |
+|---|---|---|
+| Did the AI write a number or date of its own? | Values must come from facts the code has checked. A loose number, date or web address rejects the answer. | [`checkWords`](https://github.com/jemin-023/Unfoldit/blob/d5e30fc/packages/core/src/agent/words.ts#L35-L43) |
+| Is every part of the answer proved? | Each part must point to a checked fact or a line on the paper. No proof, no answer. | [`checkAnswer`](https://github.com/jemin-023/Unfoldit/blob/d5e30fc/packages/core/src/agent/answer.ts#L99-L148) |
+| Do the amounts add up? | The AI only says which amounts belong together. Code adds them and compares the result with the printed total. | [`record.sums`](https://github.com/jemin-023/Unfoldit/blob/d5e30fc/packages/core/src/agent/record.ts#L129-L155) |
+| Can a paper make the AI ask for a PIN? | The AI may ask the person a question, but one that asks for a PIN, OTP or password is refused, whatever the paper told it. | [`asksForSecret`](https://github.com/jemin-023/Unfoldit/blob/d5e30fc/packages/core/src/agent/words.ts#L45-L47) |
 
 <details>
 <summary><strong>Architecture and source map</strong></summary>
