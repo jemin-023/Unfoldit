@@ -9,7 +9,8 @@ An Android app that reads your documents, checks the details and shows the line 
 <p align="center">
   <a href="https://github.com/jemin-023/Unfoldit/releases/download/v0.0.1/UnfoldIt-v0.0.1.apk"><strong>Download Android APK</strong></a> &nbsp;·&nbsp;
   <a href="https://jemin-023.github.io/Unfoldit/#/tour"><strong>Take the interactive tour</strong></a> &nbsp;·&nbsp;
-  <a href="https://jemin-023.github.io/Unfoldit/#/video"><strong>Watch the demo</strong></a>
+  <a href="https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing"><strong>Watch the demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://jemin-023.github.io/Unfoldit/#/video">Video page</a>
 </p>
 <p align="center">
   <a href="deck/UnfoldIt_Round2.pdf">Round 2 slides (PDF)</a> &nbsp;·&nbsp;
@@ -34,7 +35,7 @@ The dates come from the [16 November](packages/fixtures/raw/du/2026-11-16_extens
 
 ## Try it in 90 seconds
 
-**No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. The [silent video](https://jemin-023.github.io/Unfoldit/#/video) has chapter controls.
+**No installation needed.** Open the [tour](https://jemin-023.github.io/Unfoldit/#/tour), choose **DU sample** and use Next to follow the case. Search for “office” or “correction” to jump to another feature. Watch the [demo video](https://drive.google.com/file/d/1UA7MVpHW3JuSJzSEyCzXhdP-flRhB1Z0/view?usp=sharing) (also embedded on the [video page](https://jemin-023.github.io/Unfoldit/#/video) alongside the chaptered silent walkthrough).
 
 **On Android**, install the [signed v0.0.1 release](https://github.com/jemin-023/Unfoldit/releases/tag/v0.0.1) on an ARM64 phone running Android 7 or later. No account is required.
 
